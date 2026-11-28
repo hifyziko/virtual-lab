@@ -88,7 +88,13 @@ for(const match of source.matchAll(/<details(?: class="equations")?><summary>[^<
 }
 for(const tex of content.matchAll(/data-tex="([^"]+)"/g))katex.renderToString(tex[1],{throwOnError:true,strict:'error'});
 c.location.hash='#am02-momentova-charakteristika';events.hashchange();
-c.ModuleGuide.open(content);assert(dialog.open);assert.equal(dialog.querySelector('#module-guide-content').innerHTML,content);
+c.ModuleGuide.open(content);assert(dialog.open);
+const guideWithVideos=dialog.querySelector('#module-guide-content').innerHTML;
+assert.equal(guideWithVideos.slice(0,content.length),content);
+const videoSection=guideWithVideos.slice(content.length);
+assert.match(videoSection,/<h3>Videa k pokusu<\/h3>/);
+assert.deepEqual([...videoSection.matchAll(/href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]+)"/g)].map(match=>match[1]),
+ ['7RcME07VY_E','hmNyh2oTFVs']);
 dialog.querySelector('[data-guide-close]').events.click();assert(!dialog.open);
 assert.equal(Lab.route,originalRoute);assert.equal(Lab.dispose,originalDispose);assert.deepEqual(state,{time:7,speed:-.01});
 assert(html.includes('id="import-guide"')&&html.includes('window.ModuleGuide.open(content.innerHTML)'));
