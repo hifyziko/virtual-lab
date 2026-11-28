@@ -13,15 +13,6 @@
   function fit(){
     const scale=Math.min((innerWidth-16)/1360,(innerHeight-16)/820);
     document.documentElement.style.setProperty('--fusion-fit',scale);
-    let clearance=0;
-    try{
-      const menu=window.parent.document.querySelector('.lab-tree-toggle');
-      const frame=window.frameElement;
-      if(frame && menu && menu.getClientRects().length && menu.getBoundingClientRect().right>(innerWidth-1360*scale)/2){
-        clearance=Math.max(0,menu.getBoundingClientRect().bottom-frame.getBoundingClientRect().top+4);
-      }
-    }catch{}
-    document.documentElement.style.setProperty('--heading-clearance',(clearance/scale)+'px');
   }
   fit();
   addEventListener('load',fit);

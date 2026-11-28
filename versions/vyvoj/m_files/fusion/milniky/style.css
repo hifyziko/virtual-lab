@@ -61,7 +61,7 @@ figcaption input{accent-color:#326e60}
 #controls button,#controls select{font:inherit;color:#263f50;background:white;border:1px solid #bbcecc;border-radius:5px;padding:3px 7px}
 #run{min-width:70px}
 .main-scene{display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px}
-.main-scene figure{flex:0 1 auto}
+.main-scene figure{flex:0 0 auto}
 #plant{height:auto;aspect-ratio:1466/520}
 #power-reading{display:grid;grid-template-columns:85px minmax(0,1fr);gap:5px 7px}
 #power-reading h3{align-self:center;margin:0;font-size:13px;line-height:1.15;color:#496372}

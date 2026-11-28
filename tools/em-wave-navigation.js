@@ -24,12 +24,107 @@
  }});
  Lab.catalog=Lab.catalog.filter(e=>e.id!==entry.id);Lab.catalog.push(entry);
  }
+
+ const videos={
+  ac:['FEL','HXBZv-t9tEI','Jednofázový střídavý měnič napětí'],
+  thyristor:['FEL','iMyYb7KfW2g','Třífázový řízený usměrňovač'],
+  dc:['FEL','066aVmquTYc','Pulzní měniče'],
+  rectifier:['FEL','R8O4yQL7RK4','Napěťový pulzní usměrňovač'],
+  driveTheory:['FEL','GtnIa3wxkds','Asynchronní motor napájený z frekvenčního měniče'],
+  inductionMotor:['FEL','7RcME07VY_E','Asynchronní motor (princip + točivé magnetické pole)'],
+  synchronousMotor:['FEL','5Yt2YNfT5i0','Synchronní motor – základní princip (a moment setrvačnosti)'],
+  synchronousTypes:['FEL','J_Tx_rsNyIM','Synchronní motor – přehled konstrukčních variant'],
+  synchronousCircuit:['FEL','U7X45Q6DkUI','Synchronní generátor – náhradní schéma a fázorový diagram'],
+  inrush:['FEL','8FWVLV-13O8','Transformátor – zapínací proud'],
+  magnetizing:['FEL','qMwq9txX_P0','Transformátor – magnetizační proud a magnetizace jádra'],
+  transformerCircuit:['FEL','Cm8Dbactib4','Transformátor – náhradní schéma'],
+  inductionGenerator:['FEL','hmNyh2oTFVs','Samobuzený asynchronní generátor v ostrovním režimu'],
+  rotatingField:['FEL','kbrGetJTP9g','Točivé magnetické pole – speciální případy'],
+  commutation:['FEL','qm8hd_PobzI','DC vs BLDC motor – princip komutace'],
+  lawson:['Hi! Fyziko','3qf_iuaxSL4','Klíč k jaderné fúzi na Zemi: Lawsonovo kritérium'],
+  driveLab:['FEL','V4_7Mdthq10','Asynchronní motor napájený z napěťového střídače'],
+  induction:['Hi! Fyziko','iYRDAGwQ7xw','Kde se bere střídavé napětí?'],
+
+  generator:['Hi! Fyziko','wZnj-o6T_IM','Jak generátor mění mechanickou práci na elektřinu'],
+  tokamak:['Hi! Fyziko','9ZgmyX7rf_Q','Tokamak: jak ovládnout energii hvězd na Zemi'],
+  confinement:['Hi! Fyziko','JJ2EdQtTvV0','Magnety místo gravitace'],
+  heating:['Hi! Fyziko','4YmiUwEbErg','Ohřev plazmatu']
+ };
+ const related={
+  'em10-tyristory':['thyristor'],
+  'em12-pulzni':['dc'],
+  'em08-stridac':['driveLab'],
+  'em14-stridavy':['ac'],
+  'em15-kmitocet':['driveTheory'],
+  'em16-aktivni':['rectifier'],
+  'am01-princip':['inductionMotor'],
+  'am02-momentova-charakteristika':['inductionMotor','inductionGenerator'],
+  'am04-trakcni':['driveLab'],
+  'em01-indukovane-napeti':['induction'],
+  'em01-pohybove-napeti':['induction'],
+  'em04-premena':['generator'],
+  'sm01-princip':['synchronousMotor','induction'],
+  'sm03-torque':['synchronousTypes'],
+  'sm02-schema':['synchronousCircuit','induction'],
+  'sm05-isolated':['induction','generator'],
+  'sm06-torque-origin':['generator'],
+  'tocive-pole':['rotatingField'],
+  '11-transformator':['inrush'],
+  'tr02-magnetizacni':['magnetizing'],
+  'tr03-schema':['transformerCircuit'],
+  'dc18-dve-pole':['commutation'],
+  'dc15-bldc':['commutation'],
+  'fu12-lawson':['lawson'],
+  'fu14-milniky':['lawson'],
+  'fu09-princip':['tokamak'],
+  'fu04-udrzeni':['confinement'],
+  'fu15-nbi':['heating'],
+  'fu13-ohrev':['heating']
+ };
+ Lab.lessonVideos=id=>(related[id]||[]).map(name=>videos[name]);
  const home=Lab.home;
  Lab.home=function(...args){
   const template=document.createElement('template');template.innerHTML=home.apply(this,args);
   for(const entry of entries){
    const cards=template.content.querySelector('#group-'+entry.group+' .cards');
    if(cards&&!cards.querySelector('[href="#'+entry.id+'"]'))cards.insertAdjacentHTML('beforeend','<a class="card ready" href="#'+entry.id+'"><div class="cardfoot"><span class="num">'+entry.num+'</span><span class="badge">'+entry.kind+'</span></div><h3>'+entry.title+'</h3><p>'+entry.description+'</p><div class="cardfoot"><span>Otevřít modul</span><span>↗</span></div></a>');
+  }
+
+  for(const [id,names] of Object.entries(related)){
+   const card=template.content.querySelector('.cards a.card[href="#'+id+'"]');
+   if(!card)continue;
+   const tile=document.createElement('div');
+   tile.className='card-with-video';
+   card.before(tile);
+   tile.append(card);
+   const links=document.createElement('div');
+   links.className='card-videos';
+   tile.append(links);
+   for(const name of names){
+    const [source,video,title]=videos[name];
+    const link=document.createElement('a');
+    link.className='card-video-link';
+    link.href='https://www.youtube.com/watch?v='+video;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.setAttribute('aria-label',source+' – '+title+' (YouTube, nová karta)');
+    const label=document.createElement('span');
+    label.className='card-video-label';
+    const sameChannel=names.filter(key=>videos[key][0]===source);
+    label.textContent=sameChannel.length>1?source+' '+(sameChannel.indexOf(name)+1):source;
+    const preview=document.createElement('span');
+    preview.className='card-video-preview';
+    preview.setAttribute('aria-hidden','true');
+    const thumbnail=document.createElement('span');
+    thumbnail.className='card-video-thumbnail';
+    thumbnail.style.setProperty('--video-thumbnail','url(https://i.ytimg.com/vi/'+video+'/mqdefault.jpg)');
+    const caption=document.createElement('span');
+    caption.className='card-video-caption';
+    caption.textContent=title;
+    preview.append(thumbnail,caption);
+    link.append(label,preview);
+    links.append(link);
+   }
   }
   return template.innerHTML;
  };

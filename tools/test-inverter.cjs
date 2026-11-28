@@ -51,3 +51,18 @@ for(const mode of ['bench','six','pwm'])for(const loadType of ['r','rl','motor']
   }
 }
 console.log('PASS inverter conduction across all three phases, neutral and DC power balance.');
+
+for(const mode of ['bench','six','pwm'])for(const loadType of ['r','rl','motor']){
+  const pLoss={...p,mode,loadType,conductionDrops:true};
+  const m=inverter.build(pLoss);
+  for(const s of m.segments){
+    const t=(s.start+s.end)/2;
+    const i=s.bits.map((_,k)=>m.current(s,t,k));
+    const v=s.bits.map((_,k)=>m.voltage(s,t,k,'load'));
+    const DC=inverter.dc*i.reduce((sum,value,k)=>sum+value*s.bits[k],0);
+    near(v.reduce((sum,value,k)=>sum+value*i[k],0)+
+      inverter.switchResistance*i.reduce((sum,value)=>sum+value*value,0),DC,1e-8);
+    near(v.reduce((sum,value)=>sum+value,0),0,1e-9);
+  }
+}
+console.log('PASS inverter with conduction drops: phase balance and nonnegative loss.');

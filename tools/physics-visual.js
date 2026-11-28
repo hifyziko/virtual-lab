@@ -87,9 +87,9 @@
     hero.append(scene);
     if (!area) {
       root.querySelector('.physics-navigation').remove();
-      hero.querySelector('.eyebrow').textContent = 'Virtuální laboratoř fyziky';
+      hero.querySelector('.eyebrow').textContent = 'VIRTUÁLNÍ LABORATOŘ FYZIKY';
       hero.querySelector('h1').innerHTML = 'Fyzika, kterou<br><em>rozhýbete.</em>';
-      hero.querySelector('p').textContent = 'Od neviditelného pole k pohybu stroje. Objevujte souvislosti vlastním experimentem.';
+      hero.querySelector('p').textContent = 'Zkoumejte fyzikální jevy, objevujte souvislosti a porozumějte jejich podstatě.';
       hero.querySelector('p').insertAdjacentHTML('afterend','<span class="wow-hero-note">Ve vlastním tempu. Přímo v prohlížeči.</span>');
       const label = document.createElement('div');
       label.className = 'wow-worlds-heading';
@@ -140,5 +140,14 @@
   if(!found){const p=document.createElement('p');p.textContent='Žádný dostupný modul.';nav.append(p);}
  }
  toggle.onclick=()=>{render();dialog.showModal();dialog.querySelector('button').focus();};dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX>dialog.getBoundingClientRect().right)dialog.close();});dialog.addEventListener('close',()=>toggle.focus());
- function update(){toggle.hidden=false;document.body.classList.add('lab-tree-active');if(dialog.open)dialog.close();}window.addEventListener('hashchange',update);update();
+ function update(){
+  const moduleOpen=Lab.modules.has(location.hash.slice(1));
+  const footer=document.getElementById('app-project-credit');
+  if(moduleOpen&&footer){if(toggle.parentElement!==footer)footer.prepend(toggle);}
+  else if(toggle.parentElement!==document.body)document.body.append(toggle);
+  if(dialog.open)dialog.close();
+ }
+ window.addEventListener('hashchange',update);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});
+ update();
 })();

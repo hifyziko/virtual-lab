@@ -4,11 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const dir = path.resolve(__dirname,'../versions/vyvoj/m_files/menice');
-const {simulate} = require(path.join(dir,'model.js'));
+const ConverterModel = require(path.join(dir,'model.js'));
+const {simulate} = ConverterModel;
 const katex = require(path.join(dir,'../fusion/particles/vendor/katex.js'));
 const lessons = vm.runInNewContext(fs.readFileSync(path.join(dir,'lessons.js'),'utf8')+';ConverterLessons');
 const Inverter=require(path.join(dir,'../stridac/model.js'));
-const diagram = vm.runInNewContext(fs.readFileSync(path.join(dir,'diagram.js'),'utf8')+';ConverterDiagram',{katex,Inverter});
+const diagram = vm.runInNewContext(fs.readFileSync(path.join(dir,'diagram.js'),'utf8')+';ConverterDiagram',{katex,Inverter,ConverterModel});
 const near = (a,b,tolerance) => assert.ok(Math.abs(a-b)<tolerance, a+' vs '+b);
 for(const [id,lesson] of Object.entries(lessons)){
   const p=Object.fromEntries(lesson.controls.map(c=>[c.key,c.items?c.items[0][0]:c.value]));
@@ -23,6 +24,13 @@ for(const [id,lesson] of Object.entries(lessons)){
     }
   }
 }
+for(const mode of ['star','three','single']){
+  const state=[0,1], params={mode,load:'r'};
+  const ideal=diagram.draw('diody',state,params);
+  const withDrop=diagram.draw('diody',state,{...params,diodeDrop:true});
+  assert.ok(!ideal.includes('diode-drop-annotation'));
+  assert.ok(withDrop.includes('diode-drop-annotation'));
+}
 const mean = (id,p) => simulate(id,p).result;
 for(const duty of [10,25,50,90]) {
   near(mean('pwm',{mode:'fixed',carrier:500,duty}),30*duty/100,.12);
@@ -33,6 +41,19 @@ const ud0=36*Math.sqrt(3)/Math.PI;
 for(const angle of [0,45,90,150])near(mean('tyristory',{angle,load:'motor',emf:-24,inductance:100}),ud0*Math.cos(angle*Math.PI/180),.05);
 near(mean('diody',{mode:'three'}),2*ud0,.001);
 near(mean('diody',{mode:'single'}),48/Math.PI,.001);
+for(const supply of ['bench','drive']){
+  for(const [mode,drop] of [['star',.7],['three',1.4],['single',1.4]]){
+    const params={mode,supply,load:'r',resistance:10};
+    const ideal=simulate('diody',params);
+    const withDrop=simulate('diody',{...params,diodeDrop:true});
+    withDrop.samples.forEach(({values,state},k)=>{
+      const expected=Math.max(0,ideal.samples[k].values[3]-drop);
+      near(values[3],expected,1e-8);
+      near(values[4],expected/10,1e-8);
+      if(!expected)assert.deepEqual(state,[-1,-1]);
+    });
+  }
+}
 near(mean('aktivni',{mode:'active',resistance:10}),52**2/30,.001);
 near(mean('pwm',{mode:'fixed',supply:'drive',duty:50,carrier:500}),162.5,.01);
 const generating=simulate('kmitocet',{mode:'vf',freq:35,supply:'drive',load:'motor',emf:330});
@@ -88,4 +109,36 @@ for(const id of ['diody','tyristory']){
   const m=simulate(id,{mode:'star',load:'motor',emf:24});
   assert.ok(m.samples.every(s=>s.values[4]===0&&s.state[0]===-1));
 }
+for(const [resistance,inductance,supply] of [[5,2,'bench'],[10,5,'bench'],[40,100,'drive']]){
+  const settings={mode:'six',load:'rl',resistance,inductance,supply};
+  const wave=simulate('jednofazovy',settings);
+  const last=wave.samples.length-1, half=last/2;
+  const voltage=30*(supply==='drive'?325/30:1);
+  const peak=voltage/resistance*Math.tanh(.005*resistance/(inductance/1000));
+  const ohmic=simulate('jednofazovy',{...settings,load:'r'});
+  for(const [index,sign] of [[0,1],[half,-1],[last,1]]){
+    near(wave.samples[index].values[3],sign*voltage,1e-10);
+    near(wave.samples[index].values[4],-sign*peak,1e-10);
+    near(ohmic.samples[index].values[4],sign*voltage/resistance,1e-10);
+  }
+  near(wave.result,0,1e-12);
+}
+
+const dropSettings={load:'r',resistance:10,inductance:5,angle:45,carrier:500,duty:50,emf:0};
+for(const [id,mode] of [['diody','three'],['tyristory',''],['stridavy',''],['pulzni','buck'],
+                       ['pulzni','boost'],['pwm','fixed'],['jednofazovy','six'],['jednofazovy','pwm'],
+                       ['aktivni','diode'],['aktivni','active'],['kmitocet','vf']]){
+  const p={...dropSettings,mode};
+  const ideal=simulate(id,p), lossy=simulate(id,{...p,conductionDrops:true});
+  assert.ok(lossy.samples.every(s=>s.values.every(Number.isFinite)),id);
+  assert.ok(lossy.samples.some((s,j)=>s.values.some((v,k)=>Math.abs(v-ideal.samples[j].values[k])>1e-8)),id);
+}
+const idealThyristor=simulate('tyristory',{...dropSettings,load:'motor',emf:-24,inductance:100});
+const lossyThyristor=simulate('tyristory',{...dropSettings,load:'motor',emf:-24,inductance:100,conductionDrops:true});
+near(idealThyristor.result-lossyThyristor.result,.9,1e-8);
+const lossyPwm=simulate('pwm',{...dropSettings,mode:'fixed',carrier:100000,conductionDrops:true});
+near(lossyPwm.result,15*10/10.1,1e-8);
+const lossyBridge=simulate('jednofazovy',{...dropSettings,mode:'six',conductionDrops:true});
+near(lossyBridge.samples[0].values[4],30/10.2,1e-12);
+near(lossyBridge.samples[0].values[3],10*lossyBridge.samples[0].values[4],1e-12);
 console.log('PASS converter lessons, circuit states, PWM, rectifier mean voltages, AC RMS and input power.');

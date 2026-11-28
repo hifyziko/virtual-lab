@@ -57,6 +57,7 @@ main.uniform-module-layout:has(#hardness) .hero p{margin:0;font-size:13px}
 
 main.uniform-module-layout[data-foundation-module]{height:var(--module-host-height,1000px)!important;min-height:var(--module-host-height,1000px)!important;max-height:none!important}
 main[data-foundation-module="mag03-hysterezni-ztraty"] .formula{overflow:visible;padding:3px 0}
+main[data-foundation-module="mag03-hysterezni-ztraty"] #insight{min-block-size:2lh}
 main[data-foundation-module="mag01-magnetizace"],main[data-foundation-module="em02-vzajemna-indukcnost"],main[data-foundation-module="em03-silove-ucinky"]{display:flex;flex-direction:column;gap:8px}
 main[data-foundation-module="mag01-magnetizace"]>*,main[data-foundation-module="em02-vzajemna-indukcnost"]>*,main[data-foundation-module="em03-silove-ucinky"]>*{flex-shrink:0;margin-top:0;margin-bottom:0}
 main[data-foundation-module="mag01-magnetizace"]>.stage,body.em-inductance main[data-foundation-module]>.layout,main[data-foundation-module="em03-silove-ucinky"]>.workspace{flex:1 1 0;min-height:0;height:0}
@@ -143,6 +144,8 @@ body.em-lesson main[data-foundation-module="em01-indukovane-napeti"]>.toolbar{
 main[data-foundation-module="em01-indukovane-napeti"]>.toolbar>.tabs{flex:none;gap:5px;margin:0}
 main[data-foundation-module="em01-indukovane-napeti"]>.toolbar>.controls{flex:1;min-width:0;gap:6px}
 main[data-foundation-module="em01-indukovane-napeti"]>.toolbar>.controls>.control{padding:4px 6px}
+main[data-foundation-module="em01-indukovane-napeti"] #freqWrap label{display:grid;grid-template-columns:minmax(0,1fr) 8ch;align-items:baseline}
+main[data-foundation-module="em01-indukovane-napeti"] :is(#freqOut,#phaseOut){font-variant-numeric:tabular-nums;white-space:nowrap}
 main[data-foundation-module="em01-indukovane-napeti"]:has(>.rod-view-switch:not([hidden]))>.toolbar{padding-right:335px!important}
 main[data-foundation-module="em01-indukovane-napeti"]>.rod-view-switch:not([hidden]){
   position:absolute;top:9px;right:10px;z-index:2;border:0;padding:0;margin:0;gap:5px;
@@ -196,3 +199,4 @@ main[data-foundation-module="em02-vzajemna-indukcnost"]>.layout{margin-block:0}
 main[data-foundation-module="mag04-virive-proudy"]>.layout>.card{display:flex;flex-direction:column;min-height:0}
 main[data-foundation-module="mag04-virive-proudy"] :is(.wave-panel,.right-inner){display:flex;flex-direction:column;flex:1 1 0;min-height:0}
 main[data-foundation-module="mag04-virive-proudy"] :is(#waveform,#compChart,#section){width:100%;height:0!important;max-height:none!important;min-height:0;flex:1 1 0!important}
+main[data-foundation-module="mag04-virive-proudy"] #physicalExplanation{min-block-size:calc(2lh + 18px)}

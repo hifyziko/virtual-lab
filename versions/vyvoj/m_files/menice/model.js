@@ -10,6 +10,9 @@ const ConverterModel = (() => {
     const volts = [0,1,2].map(k => 24 * phase(x,k));
     return {hi, lo, volts, out:volts[hi] - volts[lo]};
   }
+  const diodeForwardDrop = 0.7;
+  const thyristorForwardDrop = 0.9;
+  const switchResistance = 0.1;
   function voltageScale(id,supply){
     if(supply!=='drive')return 1;
     if(id==='pulzni')return 220/24;
@@ -22,6 +25,11 @@ const ConverterModel = (() => {
     // bench base voltage and refer volts, amps and watts to the selected source.
     const p={...settings,emf:(settings.emf??6)/scale};
     const resistance=p.resistance??10, inductance=(p.inductance??5)/1000;
+    const drops=p.conductionDrops || (id==='diody' && p.diodeDrop);
+    const diodeDrop=drops?diodeForwardDrop/scale:0;
+    const thyristorDrop=drops?thyristorForwardDrop/scale:0;
+    const deviceR=drops?switchResistance:0;
+    const bridgeR=(id==='jednofazovy'?2:1)*deviceR;
     const lagEmf=(p.lag??0)*Math.PI/180;
     const freq = p.freq || 50, carrier = p.carrier || 500, duty = (p.duty ?? 50) / 100;
     const period = id === 'kmitocet' ? 1 / freq : .02;
@@ -29,6 +37,7 @@ const ConverterModel = (() => {
     const count = switching ? Math.max(2400,Math.ceil(period*carrier*400)) : 2400;
     const dt = period / count;
     const decay = Math.exp(-dt * resistance / inductance);
+    const bridgeDecay = bridgeR?Math.exp(-dt*(resistance+bridgeR)/inductance):decay;
     const samples = [];
     const hasEmf = p.load === 'motor';
     const emfAmplitude = hasEmf ? (p.emf ?? 6) : 0;
@@ -54,7 +63,8 @@ const ConverterModel = (() => {
         const single = p.mode === 'single';
         const b = id === 'diody' ? grid : bridge(x, delay);
         const midpoint = p.mode === 'star' || id === 'tyristory';
-        let v = single ? Math.abs(24*sine) : midpoint ? b.volts[b.hi] : b.out;
+        const rectified = single ? Math.abs(24*sine) : midpoint ? b.volts[b.hi] : b.out;
+        let v = rectified - (id==='tyristory'?thyristorDrop:diodeDrop*(midpoint?1:2));
         current = Math.max(0,loadCurrent(v,emfAmplitude));
         const i=current;
         if(!i)v=emfAmplitude;
@@ -65,14 +75,17 @@ const ConverterModel = (() => {
       } else if (id === 'pwm' || id === 'jednofazovy') {
         const half = id === 'pwm';
         const ref = half && p.mode === 'fixed' ? duty : .5 + .5*(p.depth ?? 80)/100*sine;
-        const gate = half || p.mode === 'pwm' ? ref > tri : sine >= 0;
-        const v = half ? 30 * Number(gate) : gate ? 30 : -30;
+        const gate = ref > tri;
+        const ideal = half ? 30 * Number(gate) : gate ? 30 : -30;
         const emf = half && p.mode==='fixed' ? emfAmplitude : emfAmplitude*Math.sin(theta-lagEmf);
-        const i = loadCurrent(v,emf);
+        const target = (ideal-emf)/(resistance+bridgeR);
+        current = p.load==='r'?target:current*bridgeDecay+target*(1-bridgeDecay);
+        const i = current, v = ideal-bridgeR*i;
         values = [ref, tri, Number(gate), v, i]; state = [Number(gate),Math.sign(i)]; metric = v;
       } else if (id === 'pulzni') {
         const on = cycle < duty;
         let vl = boost ? (on?24:24-capacitor) : (on?24:0)-capacitor;
+        vl-=on ? deviceR*inductor : diodeDrop;
         if(inductor<=0 && vl<0)vl=0;
         const i=loadCurrent(capacitor,emfAmplitude);
         const ic=(boost&&on?0:inductor)-i;
@@ -83,30 +96,32 @@ const ConverterModel = (() => {
         const polarity = sine >= 0 ? 1 : -1;
         // Sustained firing command from alpha to the end of each half-cycle.
         const emf=emfAmplitude*Math.sin(theta-lagEmf);
-        if (!thyristor && polarity*(24*sine-emf)>0 && mod(x, .5)*360+1e-9 >= delay) thyristor = polarity;
-        let v = thyristor ? 24*sine : emf;
+        if (!thyristor && polarity*(24*sine-emf)>thyristorDrop && mod(x, .5)*360+1e-9 >= delay) thyristor = polarity;
+        let v = thyristor ? 24*sine-thyristor*thyristorDrop : emf;
         let i = loadCurrent(v,emf);
         if (thyristor && i*thyristor <= 0) {
           current = 0; i = 0; thyristor = 0; v = emf;
         }
         values = [24*sine,v,i]; state = [thyristor]; metric = v*v;
       } else if (id === 'kmitocet') {
-        const link = 1.5*Math.sqrt(3)*48/Math.PI;
+        const link = 1.5*Math.sqrt(3)*48/Math.PI-2*diodeDrop;
         const amplitude = link/2*(p.mode === 'vf' ? freq/50 : 1);
         const u = amplitude*phase(t*freq,0);
         const reactance=p.load==='r'?0:tau*freq*inductance;
-        const lag=Math.atan2(reactance,resistance);
+        const lag=Math.atan2(reactance,resistance+deviceR);
         const currents=[0,1,2].map(k=>{
           const angle=tau*(t*freq-k/3)-lag;
-          return (amplitude*Math.sin(angle)-emfAmplitude*Math.sin(angle-lagEmf))/Math.hypot(resistance,reactance);
+          return (amplitude*Math.sin(angle)-emfAmplitude*Math.sin(angle-lagEmf))/Math.hypot(resistance+deviceR,reactance);
         });
-        values = [grid.out,link,u,amplitude*phase(t*freq,1),amplitude*phase(t*freq,2),currents[0]];
+        values = [grid.out-2*diodeDrop,link,u-deviceR*currents[0],
+          amplitude*phase(t*freq,1)-deviceR*currents[1],
+          amplitude*phase(t*freq,2)-deviceR*currents[2],currents[0]];
         const power=currents.reduce((sum,i,k)=>sum+i*amplitude*phase(t*freq,k),0);
         state = [power>1e-7?grid.hi:-1,power>1e-7?grid.lo:-1,...currents.map(direction),direction(power)];
       } else {
         // Three-phase six-pulse bridge, constant DC current. Match the PWM input's
         // sinusoidal current to the diode input's mean three-phase active power.
-        const dcCurrent = Math.max(0,loadCurrent(grid.out,emfAmplitude));
+        const dcCurrent = Math.max(0,loadCurrent(grid.out-2*diodeDrop,emfAmplitude));
         const rect = dcCurrent*(Number(grid.hi === 0)-Number(grid.lo === 0));
         values = [24*sine,rect,0,24*sine*rect]; state=[grid.hi,grid.lo]; metric=24*sine*rect;
       }
@@ -114,7 +129,9 @@ const ConverterModel = (() => {
     }
     let result = id==='kmitocet' ? null : samples.slice(0,count).reduce((sum,s) => sum+s.metric,0)/count;
     if(id==='aktivni'){
-      const dcBus=52, activePower=dcBus*(dcBus-emfAmplitude)/resistance/3;
+      const dcBus=52, dcPower=dcBus*(dcBus-emfAmplitude)/resistance/3;
+      // First-order conduction loss evaluated at the ideal sinusoidal current.
+      const activePower=dcPower+deviceR*(2*dcPower/24)**2/2;
       for(let n=0;n<=count;n++){
         const s=samples[n],x=n/count;
         s.values[2]=2*activePower/24*phase(x,0);
@@ -140,13 +157,14 @@ const ConverterModel = (() => {
   // each switching edge share a timestamp, including at the reset of the ramp.
   function fastPwm(p){
     const period=.02, fs=p.carrier, ud=30*voltageScale('pwm',p.supply);
-    const r=p.resistance??10, l=(p.inductance??5)/1000, resistive=p.load==='r';
+    const pathR=p.conductionDrops?switchResistance:0;
+    const r=(p.resistance??10)+pathR, l=(p.inductance??5)/1000, resistive=p.load==='r';
     const fixed=p.mode==='fixed', emf=p.load==='motor'?(p.emf??6):0;
     const omega=tau*50, lag=(p.lag??0)*Math.PI/180;
     const z=resistive?r:Math.hypot(r,omega*l), loadLag=resistive?0:Math.atan2(omega*l,r);
     const ref=t=>fixed?(p.duty??50)/100:.5+.005*(p.depth??80)*Math.sin(omega*t);
     const samples=[];
-    let base=0, onTime=0;
+    let base=0, onTime=0, dropArea=0;
     // The homogeneous transient has decayed by exp(-24) at the start of the record.
     const first=resistive?0:-Math.ceil(24*l/r*fs);
     for(let j=first;j<=Math.floor(period*fs);j++){
@@ -166,19 +184,53 @@ const ConverterModel = (() => {
         if(j>=0&&from<=period){
           const last=Math.min(to,period);
           const divisions=Math.max(1,Math.ceil((last-from)*Math.max(600000,4*fs)));
+          let previous;
           for(let k=0;k<=(last===from?0:divisions);k++){
             const t=k===divisions?last:from+(last-from)*k/divisions;
             const ui=fixed?emf:emf*Math.sin(omega*t-lag);
             const i0=response(t),i=i0-(fixed?emf/r:emf*Math.sin(omega*t-lag-loadLag)/z);
-            samples.push({time:t,values:[ref(t),Math.max(0,Math.min(1,(t-t0)*fs)),+on,on?ud:0,i,ui,i0],state:[+on,Math.sign(i)]});
+            const drop=pathR*i;
+            if(previous)dropArea+=(t-previous.t)*(drop+previous.drop)/2;
+            previous={t,drop};
+            samples.push({time:t,values:[ref(t),Math.max(0,Math.min(1,(t-t0)*fs)),+on,(on?ud:0)-drop,i,ui,i0],state:[+on,Math.sign(i)]});
           }
         }
         base=response(to);
       }
     }
-    return {samples,period,result:ud*onTime/period};
+    return {samples,period,result:(ud*onTime-dropArea)/period};
+  }
+  function squareBridge(p){
+    const period=.02, count=2400, omega=tau/period;
+    const u=30*voltageScale('jednofazovy',p.supply);
+    const pathR=p.conductionDrops?2*switchResistance:0;
+    const r=(p.resistance??10)+pathR, l=(p.inductance??5)/1000;
+    const resistive=p.load==='r';
+    const emf=p.load==='motor'?(p.emf??6):0, lag=(p.lag??0)*Math.PI/180;
+    const phaseLag=Math.atan2(omega*l,r);
+    const impedance=Math.hypot(r,omega*l);
+    const target=u/r;
+    const peak=target*Math.tanh(period*r/(4*l));
+    const samples=[];
+    // The two half-periods start at opposite steady-periodic current extrema.
+    // Use the integer sample index so the switch falls exactly on the edge.
+    for(let n=0;n<=count;n++){
+      const t=n*period/count;
+      const index=n%count, gate=+(index<count/2), sign=gate?1:-1;
+      const sinceEdge=(index%(count/2))*period/count;
+      const baseline=sign*(resistive?target:
+        -peak+(target+peak)*-Math.expm1(-sinceEdge*r/l));
+      const induced=emf*Math.sin(omega*t-lag);
+      const i=baseline-emf/impedance*Math.sin(omega*t-lag-phaseLag);
+      const v=sign*u-pathR*i;
+      samples.push({values:[.5+.005*(p.depth??80)*Math.sin(omega*t),
+        1-Math.abs(2*mod(t*(p.carrier||500)+1e-12,1)-1),gate,v,i,induced,baseline],
+        state:[gate,Math.sign(i)],metric:v});
+    }
+    return {samples,period,result:0};
   }
   function simulate(id,p){
+    if(id==='jednofazovy'&&p.mode!=='pwm')return squareBridge(p);
     if(id==='pwm'&&p.carrier>2000)return fastPwm(p);
     const result=solve(id,p),motor=p.load==='motor';
     // A matched second experiment isolates the effect of the induced voltage.
@@ -194,6 +246,6 @@ const ConverterModel = (() => {
     }
     return result;
   }
-  return {simulate,bridge,voltageScale};
+  return {simulate,bridge,voltageScale,diodeForwardDrop,thyristorForwardDrop,switchResistance};
 })();
 if (typeof module !== 'undefined') module.exports = ConverterModel;

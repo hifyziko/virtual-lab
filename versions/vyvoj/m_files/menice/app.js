@@ -30,7 +30,7 @@
   };
   $('lessY').onclick=()=>rescale(.5);$('moreY').onclick=()=>rescale(2);$('fitY').onclick=()=>rescale(0);
   $('circuitTitle').textContent=lesson.title;
-  $('diagram').setAttribute('viewBox',id==='kmitocet'?'0 0 704 370':'0 0 510 370');
+  $('diagram').setAttribute('viewBox',id==='kmitocet'?'0 0 755 370':id==='aktivni'?'0 0 555 370':'0 0 510 370');
   $('diagram').insertAdjacentHTML('beforebegin','<div class="key" id="key"><i></i>Proudová cesta <i></i>Vodivá dioda</div>');
   $('viewLabel').hidden=!['pwm','jednofazovy','pulzni'].includes(id);
   $('bridgeView').onchange=()=>{
@@ -41,9 +41,47 @@
   };
   $('diagram').setAttribute('aria-label',lesson.title);
   $('story').innerHTML='<h3>Základní teorie</h3><p>'+lesson.theory+'</p><p>'+tex(lesson.formula)+'</p><p>'+lesson.meaning+'</p>'+
-    '<p id="loadTheory"></p>'+
+    '<p>'+tex(lesson.derivation)+'</p><p>'+lesson.interpretation+'</p><p id="loadTheory"></p>'+
     '<h3>Pokus</h3><p>'+lesson.task+'</p><h3>Podmínky pokusu</h3><p>'+lesson.assumptions+'</p>'+
-    '<p><small>Václav Kůs, Elektrické pohony a výkonová elektronika, kap. '+lesson.source+'.</small></p>';
+    '<h3>Literatura</h3><p>Václav Kůs, <em>Elektrické pohony a výkonová elektronika</em>, kap. '+lesson.source+'. <a href="https://arl.ujep.cz/arl-ujep-repo/cs/detail-ujep_us_cat-0275266-Elektricke-pohony-a-vykonova-elektronika/?disprec=4&amp;iset=1" target="_blank" rel="noopener">Katalogový záznam</a></p>';
+  const diodeDrop=$('diodeDrop');
+  const dropsButton=diodeDrop||document.createElement('button');
+  if(!diodeDrop){
+    dropsButton.id='diodeDrop';
+    dropsButton.type='button';
+    dropsButton.textContent='Úbytky polovodičů';
+    dropsButton.setAttribute('aria-pressed','false');
+    $('circuitTitle').after(dropsButton);
+  }
+  if(diodeDrop){
+    const description=document.createElement('p');
+    description.textContent='Po zapnutí úbytků platí během vedení následující vztah. Propustný úbytek jedné diody se násobí počtem diod v proudové cestě.';
+    const correction=document.createElement('p');
+    correction.innerHTML=tex("u_d=u_{d,\\mathrm{id}}-nU_F,\\qquad U_F="+decimal(ConverterModel.diodeForwardDrop)+"\\,\\mathrm V,\\qquad n=\\begin{cases}1&\\text{uzel}\\\\2&\\text{můstek}\\end{cases}");
+    $('story').querySelector('#loadTheory').before(description,correction);
+  }else{
+    const description=document.createElement('p');
+    const diode=tex('U_F='+decimal(ConverterModel.diodeForwardDrop)+'\\,\\mathrm V');
+    const thyristor=tex('U_T='+decimal(ConverterModel.thyristorForwardDrop)+'\\,\\mathrm V');
+    const resistance=tex('R_{\\mathrm{on}}='+decimal(ConverterModel.switchResistance)+'\\,\\Omega');
+    const onState='Ekvivalentní propustný odpor jednoho vodivého prvku je '+resistance+'. Úbytek roste s proudem.';
+    description.innerHTML={
+      tyristory:'Při započtení úbytků má každý vodivý tyristor konstantní úbytek '+thyristor+'. V uzlovém zapojení vede jeden tyristor.',
+      stridavy:'Při započtení úbytků má vodivý tyristor konstantní úbytek '+thyristor+'. V daném okamžiku vede jeden ze dvojice.',
+      pwm:onState,
+      jednofazovy:onState+' Proud teče dvěma prvky můstku.',
+      pulzni:'Dioda se modeluje konstantním úbytkem '+diode+'. '+onState,
+      kmitocet:'Vstupní můstek má dvě vodivé diody s úbytkem '+diode+' na diodu. Výstupní stupeň má na fázi ekvivalentní odpor '+resistance+'.',
+      aktivni:'V diodovém můstku vedou dvě diody s úbytkem '+diode+' na diodu. U pulzního vstupu se ztráta odhaduje z ekvivalentního odporu fáze '+resistance+' a efektivního proudu v ideálním modelu.'
+    }[id];
+    $('story').querySelector('#loadTheory').before(description);
+  }
+  dropsButton.onclick=()=>{
+    p.conductionDrops=!p.conductionDrops;
+    p.diodeDrop=id==='diody'&&p.conductionDrops;
+    dropsButton.setAttribute('aria-pressed',String(p.conductionDrops));
+    update();
+  };
   for(const c of lesson.controls){
     const group=document.createElement('div');group.className='control';
     const parameter={resistance:'R',inductance:'L',emf:'u_i',lag:'\\varphi_i'}[c.key];
@@ -138,7 +176,7 @@
       const input=id==='pwm'||id==='jednofazovy'?['U_d',30]:id==='pulzni'?['U_1',24]:
         id==='aktivni'&&p.mode==='active'?['U_d',52]:['\\hat U_s',24];
       const sourceValue=input[0]+'='+decimal(input[1]*scale)+'\\,\\mathrm V';
-      $('readings').innerHTML=tex(symbol+'='+decimal(model.result)+'\\,'+u)+'<small>'+tex(sourceValue)+'</small>';
+      $('readings').innerHTML=tex((id==='diody'?lesson.formula+'\\approx ':symbol+'=')+decimal(model.result)+'\\,'+u)+'<small>'+tex(sourceValue)+'</small>';
     }
     lastState='';plot();
   }
@@ -192,13 +230,19 @@
       const digits=Math.min(8,Math.max(2,Math.ceil(-Math.log10(radius))+1));
       for(const val of [min,(max+min)/2,max])markup+='<path class="grid" d="M76 '+y(val)+'h740"/>'+label(0,y(val)-11,decimal(val,digits),70);
       for(const k of keys){
-        const step=(['pwm','jednofazovy'].includes(id)&&(k===2||k===3))||(id==='pulzni'&&k===0);
+        const step=(['pwm','jednofazovy'].includes(id)&&(k===2||k===3))||(id==='pulzni'&&k===0)||
+          (id==='jednofazovy'&&p.mode!=='pwm'&&p.load==='r'&&k===4);
         const x=n=>(76+740*position(n)).toFixed(3);
         const value=n=>model.samples[n].values[k];
         let data='M'+x(start)+' '+y(value(start)).toFixed(3);
         if(step){
           for(let n=start+1;n<=end;n++){
-            if(value(n)!==value(n-1))data+='H'+x(n)+'V'+y(value(n)).toFixed(3);
+            if(value(n)!==value(n-1)){
+              const sameGate=model.samples[n].state[0]===model.samples[n-1].state[0];
+              data+=p.conductionDrops&&k===3&&p.load!=='r'&&sameGate
+                ?'L'+x(n)+' '+y(value(n)).toFixed(3)
+                :'H'+x(n)+'V'+y(value(n)).toFixed(3);
+            }
           }
           data+='H'+x(end);
         }else{
@@ -233,7 +277,7 @@
     if(key!==lastState){
       const diagram=$('diagram');
       diagram.innerHTML=ConverterDiagram.draw(id,st,p);lastState=key;
-      const layout=p.mode+'-'+p.load;
+      const layout=p.mode+'-'+p.load+'-'+!!p.conductionDrops;
       if(layout!==diagramLayout){
         // Include the node labels (SVG foreignObjects) in the drawing bounds.
         // Holding the frame across switching states keeps the circuit stationary.
@@ -280,7 +324,7 @@
     stop();
     const loadTheory={
       r:'U odporové zátěže má proud stejný průběh jako napětí na zátěži. '+tex('i=u/R')+'.',
-      rl:'U zátěže s odporem a indukčností se část energie akumuluje v indukčnosti. Po změně napětí může proud dále téci původním směrem.',
+      rl:'U zátěže s odporem a indukčností se část energie akumuluje v indukčnosti. Po změně napětí může proud dále téci původním směrem. '+tex("L\\,\\frac{\\mathrm di}{\\mathrm dt}=u-Ri")+'.',
       motor:'U motorické zátěže představuje zdroj '+tex('u_i')+' vnitřní indukované napětí stroje. Napětí na svorkách zátěže je součtem indukovaného napětí, úbytku napětí na odporu a napětí na indukčnosti. '+tex('u=Ri+L\\,\\mathrm di/\\mathrm dt+u_i')+'.'
     };
     $('loadTheory').innerHTML=loadTheory[p.load]+' <small>(Kůs, kap. 4.1 a 6.2–6.3.1.)</small>';

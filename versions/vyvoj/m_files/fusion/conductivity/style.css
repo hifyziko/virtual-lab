@@ -9,9 +9,16 @@ main{gap:8px}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex
 
 
 
-.experiment-controls{display:flex;align-items:center;gap:7px;flex:none;font-size:13px;white-space:nowrap}
+body[data-fusion-page="fu15-vodivost"] main > header[data-fusion-heading]{
+ flex-wrap:nowrap;zoom:clamp(1,calc(1 / var(--lesson-ui-scale)),1.2);
+}
+body[data-fusion-page="fu15-vodivost"] main > header[data-fusion-heading] > h1{
+ flex:none;white-space:nowrap;
+}
+body[data-fusion-page="fu15-vodivost"] main > header[data-fusion-heading] > :is(.back,button){flex:none}
+.experiment-controls{display:flex;align-items:center;gap:7px;flex:1 1 0;min-width:0;font-size:13px;white-space:nowrap}
 .experiment-controls input[type=range]{
- appearance:none;width:clamp(190px,24vw,310px);height:34px;
+ appearance:none;flex:1 1 0;width:0;min-width:56px;height:34px;
  margin:0;background:transparent;color:#725198;cursor:pointer;
 }
 .experiment-controls input[type=range]::-webkit-slider-runnable-track{
@@ -27,6 +34,8 @@ main{gap:8px}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex
 .experiment-controls input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:currentColor}
 .experiment-controls output{min-width:4.1em;text-align:right}
 .experiment-controls button{padding:6px 9px;min-height:34px}
+.experiment-controls #play{flex:0 0 96px}
+body[data-fusion-page="fu15-vodivost"] header > [data-fusion-full]{width:128px}
 .metal-zones{display:inline-flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap;cursor:pointer}.metal-zones input{margin:0;accent-color:#b57825}
 
 .detail>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}

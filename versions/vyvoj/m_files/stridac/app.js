@@ -41,7 +41,7 @@
         trace('M35 '+(cy-6)+'h10m-5 -5v10M35 '+(cy+8)+'h10'));
       s+=math(73,cy+10,'U_d/2',58);
     }
-    s+=dot(40,154)+math(19,154,'O',30);
+    s+=dot(40,154)+math(19,154,'O',30)+math(21,175,'-',20);
     for(let k=0;k<3;k++){
       const a=legX[k],b=a+64;
       for(let j=0;j<2;j++){
@@ -55,7 +55,7 @@
         const placement='<g transform="translate('+a+' '+y+')">';
         s+=placement+'<g color="'+off+'">'+transistor+gate+'</g>'+flowGroup('di'+k+j,diode)+'</g>';
         foreground+=placement+flowGroup('tr'+k+j,transistor)+flowGroup('gate'+k+j,gate)+'</g>';
-        s+=math(a-35,y+21,'V_'+n,44)+math(a+49,y+2,'V_{\\mathrm R'+n+'}',44);
+        s+=math(a-36,y-11,'s_{'+(k+1)+(j?'-':'+')+'}',35,colors[k])+math(a-35,y+21,'V_'+n,44)+math(a+49,y+2,'V_{\\mathrm R'+n+'}',44);
         s+=dot(a,railY[j],2.8);
       }
       const crossing=k===2?'v20':'v4q10 6 0 12v4';
@@ -70,14 +70,26 @@
           load+=trace('M'+b+' 393v8m0 28v20')+
             '<circle cx="'+b+'" cy="415" r="14" stroke="currentColor" stroke-width="2" fill="white"/>'+
             trace('M'+(b-8)+' 415q4 -10 8 0t8 0');
-          s+=math(b-28,415,'u_{i'+(k+1)+'}',44)+math(b+22,403,'+',20);
+          s+=math(b-28,415,'u_{i'+(k+1)+'}',44)+math(b-18,397,'+',16)+math(b-18,433,'-',16);
         }else load+=trace('M'+b+' 393V449');
       }
       s+=flowGroup('load'+k,load)+dot(a,154,3.6)+math(b+16,152,String(k+1),23,colors[k]);
+      const axis=b+29, voltageColor=colors[k];
+      s+=math(b+19,298,'i_'+(k+1),28,voltageColor)+math(b-26,137,'u_{'+(k+1)+'O}',50,voltageColor)+
+        math(a+13,145,'+',15,voltageColor)+math(axis,311,'+',17,voltageColor)+
+        line(axis,324,axis,354,voltageColor,1.4)+math(axis,367,'u_{'+(k+1)+'N}',40,voltageColor)+
+        line(axis,381,axis,431,voltageColor,1.4)+
+        '<path d="M'+(axis-3)+' 426h6l-3 6Z" fill="'+voltageColor+'"/>'+math(axis,444,'-',17,voltageColor);
       s+='<g id="direction'+k+'" transform="translate('+b+' 297)"><path d="M-5 -5L0 5L5 -5Z" fill="'+activeWire+'"/></g>';
       if(k<2)s+=flowGroup('star'+k,trace('M'+b+' 449h148'));
     }
     s+=dot(351,449)+math(351,465,'N');
+    for(const [j,pair] of ['12','23','31'].entries()){
+      s+=math(legX[j],17,'u_{'+pair+'}=u_{'+pair[0]+'O}-u_{'+pair[1]+'O}',134,colors[j]);
+    }
+    if(p.mode!=='six')s+=math(101,405,(p.mode==='bench'?'r_1':'r_k')+'>c\\;\\Rightarrow\\;s_{'+(p.mode==='bench'?'1':'k')+'+}=1',163);
+    if(p.conductionDrops)s+=math(95,356,'R_{\\mathrm{on}}='+num(Inverter.switchResistance,1)+'\\,\\Omega',143);
+
     s+='<circle id="probeRing" r="8" fill="none" stroke="#285984" stroke-width="2"/>';
     $('circuit').innerHTML=s+'<g class="transistorHighlights" pointer-events="none" aria-hidden="true">'+foreground+'</g>';
   }
@@ -177,6 +189,10 @@
     const limit=$('currentScale').value==='fixed'?Math.ceil(35/p.resistance):autoCurrentMax;
     addRow('Fázové proudy',['current'],phaseIds,-limit,limit,'\\mathrm A');
     const lineRange=phaseIds.some(k=>enabled('line',k))?Inverter.dc:2*Inverter.dc/3;
+    const voltage=(segment,t,k,type)=>{
+      if(type==='line')return model.voltage(segment,t,k,'pole')-model.voltage(segment,t,(k+1)%3,'pole');
+      return model.voltage(segment,t,k,type==='primary'?probe:(probe==='load'?'pole':'load'));
+    };
     let body='',captions='';
     const rowHeight=520/Math.max(rows.length,1);
     function samples(times,value,Y){
@@ -216,18 +232,18 @@
         }else{
           for(const q of segments){
             const a=Math.max(start,q.start),b=Math.min(end,q.end);
-            if(type==='current'){
+            if(type==='current'||p.conductionDrops&&p.loadType!=='r'&&['primary','other','line'].includes(type)){
+              const signal=type==='current'?t=>model.current(q,t,k):t=>voltage(q,t,k,type);
               const count=Math.max(1,Math.ceil((b-a)*220/span));
               for(let h=0;h<=count;h++){
                 const t=a+(b-a)*h/count;
-                d+=(d?'L':'M')+X(t).toFixed(2)+' '+Y(model.current(q,t,k)).toFixed(2);
+                d+=(d?'L':'M')+X(t).toFixed(2)+' '+Y(signal(t)).toFixed(2);
               }
             }else{
               let v;
               if(type==='upper')v=q.bits[k];
               else if(type==='lower')v=1-q.bits[k];
-              else if(type==='line')v=q.pole[k]-q.pole[(k+1)%3];
-              else v=q[type==='primary'?probe:(probe==='load'?'pole':'load')][k];
+              else v=voltage(q,a,k,type);
               d+=d?'V'+Y(v).toFixed(2):'M'+X(a)+' '+Y(v).toFixed(2);
               d+='H'+X(b).toFixed(2);
             }
@@ -251,9 +267,14 @@
     if(previousState!==key){
       previousState=key;
       $('probeRing').setAttribute('transform',probe==='pole'?'translate(40 154)':'translate(351 449)');
-      $('readouts').innerHTML=q[probe].map((v,k)=>'<span style="color:'+colors[k]+'">'+tex('u_{'+(k+1)+(probe==='load'?'N':'O')+'}='+v+'\\,\\mathrm V')+'<small id="iRead'+k+'"></small></span>').join('');
+      $('readouts').innerHTML=phaseIds.map(k=>'<span style="color:'+colors[k]+'"><span id="vRead'+k+'"></span><small id="iRead'+k+'"></small></span>').join('');
     }
     currents.forEach((i,k)=>{
+      const volts=$('vRead'+k), valueV=num(model.voltage(q,x,k,probe),2);
+      if(volts.dataset.value!==valueV){
+        volts.dataset.value=valueV;
+        volts.innerHTML=tex('u_{'+(k+1)+(probe==='load'?'N':'O')+'}='+valueV+'\\,\\mathrm V');
+      }
       const el=$('iRead'+k);
       const value=num(Math.abs(i)<.005?0:i,2);
       if(el.dataset.value!==value){
@@ -282,7 +303,7 @@
       const field=$(id);
       return field.value && field.validity.valid ? Number(field.value) : previous;
     }
-    p={mode,frequency:+$('frequency').value,switching:valueOf('switching',p?.switching ?? 1200),depth,duty,
+    p={mode,conductionDrops:$('conductionDrops').getAttribute('aria-pressed')==='true',frequency:+$('frequency').value,switching:valueOf('switching',p?.switching ?? 1200),depth,duty,
        loadType,resistance:valueOf('resistance',p?.resistance ?? 10),
        inductance:valueOf('inductance',(p?.inductance ?? .01)*1000)/1000,
        emf:valueOf('emf',p?.emf ?? 8),lag:valueOf('lag',p?.lag ?? 20)};
@@ -342,6 +363,14 @@
   function zoom(width,byCarrier=false){
     pulseZoom=byCarrier;span=Math.max(1/128,Math.min(1,width));updateZoom();show(true);
   }
+  $('conductionDrops').onclick=()=>{
+    const button=$('conductionDrops');
+    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
+    rebuild();
+  };
+  const dropsNote=document.createElement('p');
+  dropsNote.innerHTML='Přepínač Úbytky polovodičů přidá do vodivé cesty každé fáze ekvivalentní odpor '+tex('R_{\\mathrm{on}}='+num(Inverter.switchResistance,1)+'\\,\\Omega')+'. Úbytek roste s proudem.';
+  $('guide').append(dropsNote);
   $('bridgeView').onchange=()=>{$('bridge').dataset.view=$('bridgeView').value;};
   $('currentScale').onchange=()=>show(true);
   $('zoomIn').onclick=()=>zoom(span/2);

@@ -46,7 +46,7 @@
 #phase{margin:3px 0 5px;font-size:13px;line-height:18px;min-height:18px}
 .power-summary{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:12px}
 .recipient{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px;font-size:12px}
-.beam-results{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center;min-height:120px;padding:7px 12px;background:#fff;border:1px solid #cbd9df;border-radius:9px;font-size:13px}
+.beam-results{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center;flex:0 0 126px;min-height:126px;padding:7px 12px;background:#fff;border:1px solid #cbd9df;border-radius:9px;font-size:13px}
 .particle-results dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 9px;margin:4px 0}
 .particle-results dl > div{border-top:1px solid #dae2e5;padding-top:3px}
 .particle-results dt,.particle-results dd{margin:0;line-height:16px}

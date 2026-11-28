@@ -150,6 +150,14 @@
     '<p class="module-guide-footnote">Zavření výkladu vrací stejný pokus bez změny nastavení. Provozní hodnoty v tomto výkladu jsou snímkem okamžiku otevření.</p>';
    dialog.querySelector('#module-guide-content').append(references);
   }
+  const videos=window.Lab.lessonVideos?.(module.id)||[];
+  if(videos.length){
+   const section=document.createElement('section');
+   section.innerHTML='<h3>Videa k pokusu</h3><ul>'+videos.map(([source,id,title])=>
+    '<li><a href="https://www.youtube.com/watch?v='+esc(id)+'" target="_blank" rel="noopener noreferrer">'+esc(source)+' – '+esc(title)+'</a></li>'
+   ).join('')+'</ul>';
+   dialog.querySelector('#module-guide-content').append(section);
+  }
   // Lesson class names (explain, formula, note, etc.) describe scene layouts,
   // not a reading document. Never carry their grids/flexboxes into prose.
   for(const node of dialog.querySelector('#module-guide-content').querySelectorAll('*')){

@@ -13,17 +13,6 @@
         const scale = Math.max(0.01, Math.min((innerWidth - 12) / width, (innerHeight - 12) / height));
         root.toggleAttribute('data-portrait', portrait);
         root.style.setProperty('--fusion-fit', scale);
-        let clearance = 0;
-        try {
-          const menu = parent.document.querySelector('.lab-tree-toggle'), frame = window.frameElement;
-          if (frame && menu?.getClientRects().length) {
-            const bounds = menu.getBoundingClientRect(), frameBounds = frame.getBoundingClientRect();
-            if (bounds.right - frameBounds.left > (innerWidth - width * scale) / 2) {
-              clearance = Math.max(0, bounds.bottom - frameBounds.top - 2);
-            }
-          }
-        } catch {}
-        root.style.setProperty('--heading-clearance', clearance / scale + 'px');
       }
       fit();
       addEventListener('load', fit);

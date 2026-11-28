@@ -4,14 +4,7 @@
 <script>
 function fitInjector(){
   const k=Math.min((innerWidth-16)/1360,(innerHeight-16)/820);
-  let clearance=0;
-  try{
-    const menu=parent.document.querySelector('.lab-tree-toggle'), frame=window.frameElement;
-    if(frame && menu?.getClientRects().length && menu.getBoundingClientRect().right>(innerWidth-1360*k)/2)
-      clearance=Math.max(0,menu.getBoundingClientRect().bottom-frame.getBoundingClientRect().top+4);
-  }catch{}
   document.documentElement.style.setProperty('--fusion-fit',k);
-  document.documentElement.style.setProperty('--heading-clearance',clearance/k+'px');
 }
 fitInjector();addEventListener('resize',fitInjector);addEventListener('load',fitInjector);document.addEventListener('fullscreenchange',fitInjector);
 </script>

@@ -18,3 +18,26 @@
 @media(max-width:650px){.discovery-home,.wow-home{padding-left:10px;padding-right:10px}}
 
 @media(min-width:801px) and (max-width:1199px){.physics-areas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Related videos are independent links alongside the module tile. */
+.card-with-video{display:grid;position:relative;min-width:0}
+.card-with-video > .card > .cardfoot:first-child{padding-inline-end:100px}
+.card-with-video:has(.card-video-link:nth-child(2)) > .card > .cardfoot:first-child{padding-block-start:25px;padding-inline-end:0}
+.card-videos{position:absolute;top:10px;right:10px;display:flex;gap:4px}
+.card-with-video:is(:hover,:focus-within){z-index:2}
+.discovery-home .topic-group:has(.card-video-link:is(:hover,:focus-visible)){overflow:visible}
+.card-video-link{position:relative;display:block;text-decoration:none}
+.hero-video{margin-top:12px}
+.hero-video-channel{display:inline-block}
+.hero-video-channel .card-video-label{padding:6px 10px 6px 5px;font-size:13px}
+.card-video-label{display:flex;align-items:center;gap:5px;padding:4px 7px 4px 5px;border:1px solid #c9d5d7;border-radius:999px;background:#fff;color:#253c46;font-size:11px;font-weight:650;line-height:1.2;white-space:nowrap;box-shadow:0 1px 3px #182c3a14}
+.card-video-label::before{content:'';width:19px;height:13px;flex:none;border-radius:4px;background:#d71920}
+.card-video-label::after{content:'';position:absolute;left:13px;top:50%;transform:translateY(-50%);width:0;height:0;border-block:3px solid transparent;border-left:5px solid #fff;pointer-events:none}
+.card-video-link:is(:hover,:focus-visible) .card-video-label{background:#eaf3f3;border-color:#49747a}
+.card-video-preview{display:none;position:absolute;top:calc(100% + 6px);right:0;width:min(216px,65vw);padding:6px;border:1px solid #a8bec1;border-radius:8px;background:#fff;color:#253c46;box-shadow:0 8px 20px #182c3a33;pointer-events:none}
+.card-video-link:is(:hover,:focus-visible) .card-video-preview{display:block}
+.card-video-thumbnail{display:block;aspect-ratio:16/9;border-radius:4px;background:#eaf2f2 var(--video-thumbnail) center/cover no-repeat}
+.card-video-caption{display:block;padding:6px 2px 2px;font-size:12px;font-weight:600;line-height:1.35}
+
+.group-banner > .topic-heading-art{width:112px;height:80px;flex:0 0 112px}
+@media(max-width:650px){.group-banner > .topic-heading-art{width:72px;height:54px;flex-basis:72px}}

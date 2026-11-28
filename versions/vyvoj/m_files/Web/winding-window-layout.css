@@ -14,6 +14,8 @@
 #app>.workspace[data-winding-viewport]>.gridplots.winding-overview{grid-template-rows:minmax(0,1.65fr) minmax(0,1fr)}
 #app>.rf-workspace[data-winding-viewport]>.gridplots{grid-template-rows:repeat(2,minmax(0,1fr))}
 #app>.workspace[data-winding-viewport] .plotcard{min-width:0;min-height:0;height:auto}
+#app>.workspace[data-module="01-drazky"] .plotlegend:has(.phase-legend){height:34px;min-height:34px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+#app>.workspace[data-module="01-drazky"] .phase-legend{display:inline-flex;flex:none;gap:7px}
 #app>.workspace[data-winding-viewport] .canvaswrap{position:relative;min-width:0;min-height:0}
 #app>.workspace[data-winding-viewport] .canvaswrap>canvas{position:absolute;inset:0;width:100%;height:100%;min-height:0}
 #app>.workspace[data-winding-viewport]>.modulehead{width:100%;margin-left:0;margin-right:0}

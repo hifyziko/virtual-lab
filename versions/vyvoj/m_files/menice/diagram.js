@@ -29,6 +29,23 @@ const ConverterDiagram=(()=>{
   }
   const firstLoadCenter=p=>72-(p.load==='motor'?43:p.load==='r'?0:21.5);
   const loadArrowY=(railY,loadY,p)=>(railY+loadY+firstLoadCenter(p)-15)/2;
+  function voltageArrow(x,y,endX,endY){
+    const length=Math.hypot(endX-x,endY-y), angle=Math.atan2(endY-y,endX-x)*180/Math.PI;
+    const color='#315f82';
+    return '<g class="output-voltage-arrow" aria-hidden="true">'+move(x,y,angle,
+      line('M0 0H'+length,color,1.5)+
+      '<path d="M'+(length-6)+' -3.5v7l7 -3.5Z" fill="'+color+'"/>')+'</g>';
+  }
+  function outputMeasures(x,top,bottom,arrowY,voltage,current){
+    const axis=x-37;
+    return voltageArrow(axis,top+13,axis,bottom-13)+
+      math(x+19,arrowY,current,32)+math(axis-22,(top+bottom)/2,voltage,42)+
+      math(axis,top,'+',23)+math(axis,bottom,'-',23);
+  }
+  function horizontalVoltage(left,right,y,voltage){
+    return voltageArrow(left+12,y,right-12,y)+math((left+right)/2,y+15,voltage,49)+
+      math(left,y,'+',19)+math(right,y,'-',19);
+  }
   function load(x,y,a,p,sign,ac=false,labels=true){
     // The branch always spans 144 units. Positive current enters its first end.
     const elements=p.load==='motor'?['R','L',ac?'ac':'dc']:p.load==='r'?['R']:['R','L'];
@@ -79,7 +96,7 @@ const ConverterDiagram=(()=>{
     return s+dot(x,mid);
   }
   function dcSource(x,sign,label='U_d'){
-    return route('M'+x+' 38V171 M'+x+' 201V334',sign)+part(x,186,90,'dc',sign)+math(x+31,186,label)+arrow(x,112,-90,sign);
+    return route('M'+x+' 38V171 M'+x+' 201V334',sign)+part(x,186,90,'dc',sign)+voltageArrow(x+29,163,x+29,209)+math(x+53,186,label,49)+arrow(x,112,-90,sign);
   }
   function inverter(half,st,p){
     const [g,i]=st, a=half?235:125,b=385;
@@ -88,19 +105,26 @@ const ConverterDiagram=(()=>{
     s+=route('M48 38H'+a+' M48 334H'+a,sourceI);
     s+=leg(a,182,g?i:0,g?0:-i,true,g);
     if(half){
-      s+=route('M235 182H341V186 M341 330V334H235',i)+load(341,186,90,p,i,p.mode!=='fixed')+arrow((235+341)/2,182,0,i);
+      s+=route('M235 182H341V186 M341 330V334H235',i)+load(341,186,90,p,i,p.mode!=='fixed')+arrow((235+341)/2,182,0,i)+
+        outputMeasures(341,202,318,165,'u','i');
       // Complementary gate drive is drawn separately from the power conductors.
       s+=line('M110 60v44l38 -22Z',ink,2)+line('M90 72h20 M90 92h20 M148 82h68.2 M168 82V286h16',command,1.6)+
-        line('M115 71h6m-3 -3v6 M115 93h6',ink,1.3)+math(76,70,'u_r',32)+math(73,101,'u_{\\text{pila}}',54)+
+        line('M115 71h6m-3 -3v6 M115 93h6',ink,1.3)+math(76,70,'u_r^*',32)+math(157,63,'g',26)+math(73,101,'u_{\\text{pila}}',54)+
         line('M184 279v14l12 -7Z',command,1.7)+'<circle cx="199" cy="286" r="3" fill="white" stroke="'+command+'" stroke-width="1.5"/>'+line('M202 286h14.2',command,1.6)+dot(168,82);
     }else{
       s+=route('M125 38H385',!g&&i)+route('M125 334H385',g&&i)+leg(b,182,g?0:-i,g?i:0,true,!g);
-      s+=route('M125 182H183 M327 182H385',i)+load(183,182,0,p,i,true)+arrow(153,182,0,i);
+      s+=route('M125 182H183 M327 182H385',i)+load(183,182,0,p,i,true)+arrow(153,182,0,i)+math(159,201,'i',27)+
+        horizontalVoltage(183,327,224,'u');
+      if(p.mode!=='pwm')s+=math(94,65,'g',28);
+      if(p.mode==='pwm'){
+        s+=line('M216 62v38l42 -19Z M208 70h8 M208 92h8 M258 81h23',command,1.6)+
+          math(186,70,'u_r^*',40)+math(187,92,'u_{\\text{nos}}^*',49)+math(292,81,'g',28);
+      }
     }
     return s;
   }
   function gridSource(k,y,to,sign,reactor=false){
-    let s=route('M24 '+y+'H65 M95 '+y+'H'+(reactor?113:to),sign)+part(80,y,0,'ac',sign)+math(80,y-24,['u_a','u_b','u_c'][k],42);
+    let s=route('M24 '+y+'H65 M95 '+y+'H'+(reactor?113:to),sign)+part(80,y,0,'ac',sign)+voltageArrow(96,y-18,64,y-18)+math(80,y-31,['u_a','u_b','u_c'][k],42);
     if(reactor)s+=part(128,y,0,'L',sign)+route('M143 '+y+'H'+to,sign);
     return s+arrow(reactor?155:114,y,0,sign);
   }
@@ -112,13 +136,17 @@ const ConverterDiagram=(()=>{
     const dc=active?st[3]:Number(hi>=0);
     let s='';
     if(single){
-      s+=route('M46 142V167 M46 197V222',dc)+part(46,182,90,'ac',dc)+math(77,182,'u_s');
+      s+=route('M46 142V167 M46 197V222',dc)+part(46,182,90,'ac',dc)+voltageArrow(75,159,75,205)+math(96,182,'u_a',43);
       ys.forEach((y,k)=>{s+=route('M46 '+y+'H'+xs[k],signs[k])+arrow(110,y,0,signs[k]);});
     }else{
       // A separate branch of the star-connected source is drawn for each phase.
       for(let k=0;k<2;k++)s+=route('M24 '+ys[k]+'V'+ys[k+1],signs.slice(0,k+1).reduce((a,b)=>a+b,0));
       ys.forEach((y,k)=>{s+=gridSource(k,y,midpoint?162:xs[k],signs[k],active);});
       s+=dot(24,189)+math(12,189,'N',20);
+    }
+    if(id==='aktivni'){
+      s+=math(active?156:112,146,active?'i_{a,\\mathrm{PWM}}':'i_{a,\\mathrm d}',55)+
+        math(91,72,'p_a=u_a i_a',115);
     }
     if(midpoint){
       for(let k=0;k<3;k++){
@@ -127,7 +155,7 @@ const ConverterDiagram=(()=>{
       }
       if(id==='tyristory')s+=math(164,107,'A',20)+math(204,107,'K',20)+math(214,156,'G',20);
       s+=dot(268,189)+route('M268 128V70H400V117 M400 261V308H24V250',dc)+load(400,117,90,p,dc)+arrow(400,loadArrowY(70,117,p),90,dc);
-      return s;
+      return s+outputMeasures(400,117,261,loadArrowY(70,117,p),'u_d','i_d');
     }
     ys.forEach((y,k)=>{
       const upper=!active&&hi===k,lower=!active&&lo===k;
@@ -138,7 +166,8 @@ const ConverterDiagram=(()=>{
     if(active){
       s+=line('M427 38V171 M427 201V334')+part(427,186,90,'C',0)+dot(427,38)+dot(427,334);
     }
-    return s+route('M'+end+' 38V114 M'+end+' 258V334',dc)+load(end,114,90,p,dc)+arrow(end,loadArrowY(38,114,p),90,dc);
+    return s+route('M'+end+' 38V114 M'+end+' 258V334',dc)+load(end,114,90,p,dc)+arrow(end,loadArrowY(38,114,p),90,dc)+
+      outputMeasures(end,114,258,loadArrowY(38,114,p),active?'U_d':'u_d','i_d');
   }
   function chopper(st,p){
     const [on,il,ic,i]=st,boost=p.mode==='boost',input=boost?il:on*il,output=boost&&on?0:il;
@@ -151,15 +180,17 @@ const ConverterDiagram=(()=>{
       s+=route('M222 38V159 M222 201V334',!on&&il)+valve(222,180,-90,'D',!on&&il);
       s+=route('M222 38H267 M297 38H370',il)+part(282,38,0,'L',il);
     }
-    s+=math(boost?113:282,16,'L_d')+dot(222,38)+dot(222,334)+arrow(70,38,0,input);
+    const lx=boost?113:282, ix=boost?172:325;
+    s+=horizontalVoltage(lx-28,lx+28,66,'u_L')+math(ix,17,'i_L',36)+arrow(ix,38,0,il)+
+      math(boost?193:120,boost?149:72,'g',26)+math(lx,16,'L_d')+dot(222,38)+dot(222,334)+arrow(70,38,0,input);
     s+=route('M222 334H370',output)+route('M370 38V171 M370 201V334',ic)+part(370,186,90,'C',ic)+arrow(370,113,90,ic);
-    return s+dot(370,38)+dot(370,334)+route('M370 38H460V114 M460 258V334H370',i)+load(460,114,90,p,i)+arrow(460,82,90,i);
+    return s+dot(370,38)+dot(370,334)+route('M370 38H460V114 M460 258V334H370',i)+load(460,114,90,p,i)+arrow(460,82,90,i)+outputMeasures(460,114,258,82,'u_2','i_2');
   }
   function acSwitch(st,p){
     const i=st[0];
-    return route('M58 208V113H138 M58 238V333H399V295 M272 113H399V151',i)+part(58,223,90,'ac',i)+math(89,223,'u_s')+
+    return route('M58 208V113H138 M58 238V333H399V295 M272 113H399V151',i)+part(58,223,90,'ac',i)+voltageArrow(87,200,87,246)+math(109,223,'u_s',43)+
       route('M138 113V76H183 M225 76H272V113',i>0)+valve(204,76,0,'T',i>0)+
-      route('M138 113V150H183 M225 150H272V113',i<0)+valve(204,150,180,'T',i<0)+dot(138,113)+dot(272,113)+load(399,151,90,p,i,true)+arrow(399,132,90,i)+arrow(95,113,0,i);
+      route('M138 113V150H183 M225 150H272V113',i<0)+valve(204,150,180,'T',i<0)+dot(138,113)+dot(272,113)+load(399,151,90,p,i,true)+arrow(399,132,90,i)+arrow(95,113,0,i)+outputMeasures(399,151,295,132,'u','i');
   }
   function drive(st,p){
     // Fundamental-frequency equivalent. No instantaneous transistor states can
@@ -178,7 +209,8 @@ const ConverterDiagram=(()=>{
     s+=line('M355 38V173 M355 203V334')+part(355,188,90,'C',0)+dot(355,38)+dot(355,334)+math(335,186,'C');
     s+='<rect x="447" y="108" width="75" height="160" rx="3" fill="white" stroke="'+ink+'" stroke-width="2.4"/>'+
       line('M454 244L515 131 M461 138h15m-15 5h15 M493 234q4 -10 8 0t8 0')+math(485,187,'3\\sim');
-    rows.forEach((y,k)=>{s+=route('M522 '+y+'H551 M695 '+y+'H720',currents[k])+load(551,y,0,p,currents[k],true,k===0)+arrow(536,y,0,currents[k]);});
+    s+=voltageArrow(378,156,378,220)+math(391,183,'U_d',32)+math(115,67,'u_{\\text{usm}}',65);
+    rows.forEach((y,k)=>{s+=horizontalVoltage(558,699,y+20,['u_{a1}','u_{b1}','u_{c1}'][k])+route('M522 '+y+'H551 M695 '+y+'H720',currents[k])+load(551,y,0,p,currents[k],true,k===0)+arrow(536,y,0,currents[k])+(k===0?math(537,y-16,'i_a',28):'');});
     return s+route('M720 127V188',currents[0])+route('M720 188V249',currents[2])+dot(720,188)+math(739,188,'N',25);
   }
   function draw(id,st,p){
@@ -189,6 +221,33 @@ const ConverterDiagram=(()=>{
     else if(id==='pulzni')body=chopper(st,p);
     else if(id==='stridavy')body=acSwitch(st,p);
     else body=drive(st,p);
+    if(id==='diody'&&(p.diodeDrop||p.conductionDrops)){
+      const drop=ConverterModel.diodeForwardDrop;
+      const volts=value=>String(value).replace('.','{,}')+'\\,\\mathrm V';
+      const total=p.mode==='star'?'':'\\quad \\Delta U_{\\text{celkem}}='+volts(2*drop);
+      body+='<g class="diode-drop-annotation"><rect x="129" y="5" width="252" height="27" rx="5" fill="#fff7e9" stroke="#d9b77e"/>'+
+        math(255,19,'U_{\\mathrm F}='+volts(drop)+total,244)+'</g>';
+    }
+    if(p.conductionDrops&&['tyristory','stridavy'].includes(id)){
+      const drop=String(ConverterModel.thyristorForwardDrop).replace('.','{,}');
+      body+=math(255,id==='stridavy'?47:23,'U_T='+drop+'\\,\\mathrm V',130);
+    }
+    if(p.conductionDrops&&['pwm','jednofazovy','pulzni','kmitocet','aktivni'].includes(id)){
+      const ohms=String(ConverterModel.switchResistance).replace('.','{,}')+'\\,\\Omega';
+      const vf=String(ConverterModel.diodeForwardDrop).replace('.','{,}')+'\\,\\mathrm V';
+      const resistance='R_{\\mathrm{on}}='+ohms;
+      const diode='U_F='+vf;
+      const options={
+        pwm:[398,135,resistance],
+        jednofazovy:[255,285,resistance],
+        pulzni:[134,246,resistance],
+        kmitocet:[590,46,resistance],
+        aktivni:[385,23,p.mode==='active'?resistance:diode]
+      };
+      const [x,y,label]=options[id];
+      body+=math(x,y,label,132);
+      if(id==='pulzni'||id==='kmitocet')body+=math(x,y+23,diode,132);
+    }
     return body+'<g pointer-events="none">'+front+'</g>';
   }
   return {draw};

@@ -1,6 +1,7 @@
 /* Time x is measured in periods of the output frequency. */
 const Inverter = (() => {
   const dc = 30;
+  const switchResistance = 0.1;
   const triangle = x => 1 - 4 * Math.abs(x - Math.floor(x) - 0.5);
   function reference(x, phase, p) {
     if (p.mode === 'bench') return phase === 0 ? 2 * p.duty - 1 : -1;
@@ -42,7 +43,8 @@ const Inverter = (() => {
     });
   }
   function build(p) {
-    const resistance = p.resistance ?? 10;
+    const deviceR=p.conductionDrops?switchResistance:0;
+    const resistance=(p.resistance??10)+deviceR;
     const inductance = p.inductance ?? 0.04;
     const segments = intervals(p, 0, 1);
     const rate = resistance / (inductance * p.frequency);
@@ -82,12 +84,13 @@ const Inverter = (() => {
       }
       return segments[lo];
     }
-    return {segments, at, current, emf};
+    const voltage=(s,x,k,type)=>s[type][k]-deviceR*current(s,x,k);
+    return {segments, at, current, emf, voltage};
   }
   function conductingDevice(upper,current){
     if(Math.abs(current)<1e-9)return 'off';
     return (current>0)===Boolean(upper)?'transistor':'diode';
   }
-  return {build, reference, triangle, dc, conductingDevice};
+  return {build, reference, triangle, dc, conductingDevice, switchResistance};
 })();
 if (typeof module !== 'undefined') module.exports = Inverter;

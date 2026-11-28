@@ -1,5 +1,13 @@
 # Aktuální stav předání
 
+## Předání — 28. listopadu 2026
+
+Rozcestník má tematické odkazy na videa FEL ZČU a Hi! Fyziko a nové úvodní znění. V devíti pokusech skupiny Výkonové měniče jsou volitelné propustné úbytky a označení měřených veličin ve schématech. U jednofázového střídače v obdélníkovém režimu odpovídají vzorky proudu skutečnému času a proud indukčností je při přepnutí spojitý.
+
+Uvnitř pokusů je navigace Moduly ve spodní liště. V malých oknech se nabídka Pohled vejde do panelu schématu měniče a pokus s tvarem plazmatu se přizpůsobuje dostupné ploše.
+
+Aktivní web sestavte ze zdrojů příkazem `node tools/build-release.cjs`.
+
 ## Předání — 27. listopadu 2026
 
 Pohony a výkonová elektronika zahrnují třífázový střídač a osm dalších pokusů s měniči. Výklad vychází ze skript Václava Kůse. Soukromý výtisk je přibalen v `versions/vyvoj/m_files/reference/menice/`. PWM má rozsah 200 Hz až 100 kHz, detail spínací periody a zpomalení až 1 000×. U nepřímého měniče má brzdná větev více místa. Společná patička na široké obrazovce měří 26 px. Kresba cívek se přizpůsobuje panelu a ovladač mezery v proximity efektu má širší popisek.
