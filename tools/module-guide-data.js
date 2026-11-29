@@ -2,6 +2,8 @@
 (() => {
  'use strict';
  const sources = {
+  powerVoice:'Hi! Fyziko, autorský scénář o práci pole a driftu elektronů (AC_2_UI).',
+  rmsVoice:'Hi! Fyziko, autorský scénář o tepelném účinku střídavého proudu (RLC_voice_R1).',
   inverter:'Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.4, s. 65–72.',
   magnetic:'Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové vazby); Fitzgerald: Electric Machinery, kap. 1.2–1.4 (materiály a střídavé buzení).',
   energy:'Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovnice); Fitzgerald: Electric Machinery, kap. 3 (síla, moment a energetická bilance).',
@@ -258,6 +260,15 @@
   ['Začněte před pohybem a zvolte Vznik ohybu. Porovnejte bílé siločáry s původním polem; zelený kruh vyznačuje čelo změny.','Zvolte Vlna odchází. Vpravo sledujte magnetické pole, jeho znaménko a směr. Přepněte na dipólovou anténu nebo prostorový detail.'],
   ['Vzdálené pole odpovídá dřívějšímu pohybu náboje. Změna se šíří konečnou rychlostí světla; siločáry nejsou hmotná vlákna.','Model počítá retardované pole pohybujících se bodových nábojů. Neřeší impedanci ani rezonanci antény; prostorový detail je rovinné přiblížení.'],String.raw`\mathbf S=\frac{1}{\mu_0}\mathbf E\times\mathbf B`,['em01-indukovane-napeti','em03-silove-ucinky']);
  sources.chargeForces='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 21.';
+ add('em18-vykon','powerVoice',
+  ['Změňte intenzitu pole a sledujte výkon předaný jednomu elektronu.','V kroku Celý úsek zdvojnásobte průřez při stejném poli. Porovnejte počet elektronů mezi A a B, výkon jednoho elektronu a výkon celého elementu. V kroku Proud prodlužte dobu průchodu na dvojnásobek. Odečtěte náboj přenesený přes růžový průřez. Za dvojnásobnou dobu projde při stálém proudu dvojnásobný náboj.'],
+  ['Pole koná při uspořádaném pohybu elektronů práci. Při srážkách se energie předává mřížce.','Napětí vyjadřuje práci na jednotku náboje a proud prošlý náboj za jednotku času.'], 'P=UI',['em19-hodnoty']);
+ add('em20-stredni','rmsVoice',
+  ['Projděte kladnou půlperiodu sinusového proudu a odečtěte přenesený náboj. Nastavte stálý proud, který za stejných 10 ms přenese tentýž náboj.','Přepněte na celou periodu. Porovnejte návrat náboje v záporné půlvlně s jednocestným usměrněním. U tyristoru měňte úhel řízení a porovnejte součet vzorků s integrálem.'],
+  ['Střední proud přenese za zvolenou dobu stejný výsledný náboj jako proměnný proud.','Součin proudu a doby jednoho dílku udává příspěvek k přenesenému náboji. Jeho znaménko určuje směr přenosu.'],String.raw`I_{\text{stř}}=\frac{\Delta Q}{D}=\frac1D\int_0^D i(t)\,\mathrm dt`,['em19-hodnoty']);
+ add('em19-hodnoty','rmsVoice',
+  ['Projděte jednu periodu sinusovky a sledujte růst vybarvených ploch.','Měňte stejnosměrný zdroj, dokud nebude energie za periodu v obou případech stejná.'],
+  ['U sinusovky se kladná a záporná plocha pod napětím vyruší. Obě půlvlny přitom ohřívají rezistor.','Efektivní hodnota odpovídá stejnosměrnému zdroji, který předá témuž rezistoru za periodu stejnou energii.'],String.raw`U=\sqrt{\frac1T\int_0^T u^2(t)\,\mathrm dt}`,['em18-vykon']);
  add('em17-naboje','chargeForces',
   ['Připrav měření, předpověz pořadí odezvy a krátce posuň levý náboj. Porovnej vzdálenosti se zpožděním při průchodu čela.','Přepni na okamžitý Coulombův režim a zopakuj pohyb.'],
   ['Při konečné rychlosti šíření reaguje vzdálenější náboj později. V okamžitém režimu je odezva současná; odečet má přesnost omezenou krokem výpočtu a prahem detekce.','Při stejné rychlosti šíření je zpoždění přímo úměrné vzdálenosti od místa rozběhu.'],null,['em06-vlna','em03-silove-ucinky']);

@@ -1,5 +1,8 @@
 (()=>{'use strict';
  const entries=[
+  {id:'em18-vykon',group:'obvody',num:'01',title:'Proč je výkon součinem napětí a proudu?',description:'Měňte intenzitu pole a průřez vodiče a sledujte, jak pole předává energii pohybujícím se elektronům.',page:'teorie/vykon.html',kind:'Interaktivní experiment'},
+  {id:'em20-stredni',group:'obvody',num:'02',title:'Střední hodnota',description:'Najděte stálý proud, který za zvolenou dobu přenese stejný náboj jako proměnný proud.',page:'teorie/stredni.html',kind:'Interaktivní experiment'},
+  {id:'em19-hodnoty',group:'obvody',num:'03',title:'Efektivní hodnota',description:'Od okamžitého výkonu přes energii za periodu ke stejnému ohřevu.',page:'teorie/hodnoty.html',kind:'Interaktivní experiment'},
   {id:'em06-vlna',group:'electromagnetism',num:'12',title:'Anténa a elektromagnetická vlna',description:'Od střídavého proudu v anténě k vyzařování a prostorové elektromagnetické vlně.',page:'em-vlna/index.html',kind:'Interaktivní experiment'},
   {id:'em07-elektron',group:'electromagnetism',num:'13',title:'Příběh elektronu',description:'Od katodové trubice ke kvantovému poli. Prostorové modely a pokusy, které měnily představu o elektronu.',page:'pribeh-elektronu/index.html',kind:'Interaktivní experiment'},
   {id:'em17-naboje',group:'electrostatics',num:'01',title:'Silové účinky na náboj',description:'Pohybujte třemi náboji a porovnejte okamžitou Coulombovu sílu se zpožděnou odezvou a vyzařováním.',page:'silove-ucinky/index.html',kind:'Interaktivní experiment'},
