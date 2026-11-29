@@ -1,9 +1,5 @@
 # Aktuální stav předání
 
-## Pracovní fyzikální pokusy – 29. listopadu 2026
-
-Na místní větvi `revize/fundamentalni-pokusy` je [autorský přehled deseti pokusů](versions/aktualni/web/fundamentalni/index.html). Osm nových pokusů doplňuje existující tunelování a vyzařování náboje. [Revizní zpráva](docs/fundamentalni-pokusy.md) obsahuje překryvy, výpočetní kontroly a rozhodovací tabulku. Místní sestavení obnovuje celý přehled, výběr souborů pro Pages jej vynechává.
-
 ## Předání — 28. listopadu 2026
 
 Rozcestník má tematické odkazy na videa FEL ZČU a Hi! Fyziko a nové úvodní znění. V devíti pokusech skupiny Výkonové měniče jsou volitelné propustné úbytky a označení měřených veličin ve schématech. U jednofázového střídače v obdélníkovém režimu odpovídají vzorky proudu skutečnému času a proud indukčností je při přepnutí spojitý.

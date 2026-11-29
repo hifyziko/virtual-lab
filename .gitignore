@@ -15,7 +15,6 @@
 !/config/project-files.json
 !/docs/EM-VLNA.md
 !/docs/LITERATURA-MODULY.md
-!/docs/fundamentalni-pokusy.md
 !/docs/fuze/compass-u.md
 !/docs/fuze/iter-divertor-2026-11-18.md
 !/docs/fuze/iter-native-cad.md
@@ -25,7 +24,6 @@
 !/docs/grafika/README.md
 !/tools/build-atom-preview.cjs
 !/tools/build-em-wave.cjs
-!/tools/build-fundamentalni.cjs
 !/tools/build-io-retry.cjs
 !/tools/build-particle-library.cjs
 !/tools/build-physics-preview.cjs
@@ -78,8 +76,6 @@
 !/tools/test-drift.cjs
 !/tools/test-eccd.cjs
 !/tools/test-em-wave.cjs
-!/tools/test-fundamentalni-browser.cjs
-!/tools/test-fundamentalni.cjs
 !/tools/test-fusion-controls.cjs
 !/tools/test-fusion-dt.cjs
 !/tools/test-fusion-field-worker.cjs
@@ -520,13 +516,6 @@
 !/versions/vyvoj/m_files/em-core/style.css
 !/versions/vyvoj/m_files/em-core/ui.js
 !/versions/vyvoj/m_files/em-core/voltage-lesson.cjs
-!/versions/vyvoj/m_files/fundamentalni/app.js
-!/versions/vyvoj/m_files/fundamentalni/collisions.js
-!/versions/vyvoj/m_files/fundamentalni/index.html
-!/versions/vyvoj/m_files/fundamentalni/lessons.js
-!/versions/vyvoj/m_files/fundamentalni/model.js
-!/versions/vyvoj/m_files/fundamentalni/review.css
-!/versions/vyvoj/m_files/fundamentalni/scenes.js
 !/versions/vyvoj/m_files/fusion/barrier/app.js
 !/versions/vyvoj/m_files/fusion/barrier/fusion.js
 !/versions/vyvoj/m_files/fusion/barrier/index.html
