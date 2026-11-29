@@ -11,6 +11,7 @@ const commands=[
  ['versions/vyvoj/tools/test-navigation.cjs','versions/aktualni/web/index.html'],
  ['tools/test-progressive.cjs'],
  ['tools/test-em-wave.cjs'],
+ ['tools/test-charge-forces.cjs'],
  ['tools/test-module-guide.cjs'],
  ['versions/vyvoj/m_files/Web/test-module-window-fit.cjs'],
  ['versions/vyvoj/m_files/Web/test-sync-window-fit.cjs'],

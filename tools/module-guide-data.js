@@ -257,6 +257,10 @@
  add('em06-vlna','emwave',
   ['Začněte před pohybem a zvolte Vznik ohybu. Porovnejte bílé siločáry s původním polem; zelený kruh vyznačuje čelo změny.','Zvolte Vlna odchází. Vpravo sledujte magnetické pole, jeho znaménko a směr. Přepněte na dipólovou anténu nebo prostorový detail.'],
   ['Vzdálené pole odpovídá dřívějšímu pohybu náboje. Změna se šíří konečnou rychlostí světla; siločáry nejsou hmotná vlákna.','Model počítá retardované pole pohybujících se bodových nábojů. Neřeší impedanci ani rezonanci antény; prostorový detail je rovinné přiblížení.'],String.raw`\mathbf S=\frac{1}{\mu_0}\mathbf E\times\mathbf B`,['em01-indukovane-napeti','em03-silove-ucinky']);
+ sources.chargeForces='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 21.';
+ add('em17-naboje','chargeForces',
+  ['Připrav měření, předpověz pořadí odezvy a krátce posuň levý náboj. Porovnej vzdálenosti se zpožděním při průchodu čela.','Přepni na okamžitý Coulombův režim a zopakuj pohyb.'],
+  ['Při konečné rychlosti šíření reaguje vzdálenější náboj později. V okamžitém režimu je odezva současná; odečet má přesnost omezenou krokem výpočtu a prahem detekce.','Při stejné rychlosti šíření je zpoždění přímo úměrné vzdálenosti od místa rozběhu.'],null,['em06-vlna','em03-silove-ucinky']);
  sources.electron='J. J. Thomson, Cathode Rays (1897). E. Rutherford, The Scattering of α and β Particles by Matter and the Structure of the Atom (1911). Další zdroje jsou u jednotlivých etap.';
  sources["kus-diody"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 4.2.3–4.2.5, obr. 4-5 až 4-7.";
  add("em09-diody","kus-diody",["Zvolte trojfázové uzlové spojení.","Posuňte kurzor přes průsečík dvou fázových napětí. Která dioda převzala proud? Porovnejte průběh na zátěži s jednofázovým můstkovým spojením."],["V trojfázovém uzlovém spojení komutuje proud na následující diodu v průsečíku kladných půlvln fázových napětí.","Na zátěži je napětí fáze, jejíž dioda vede proud."],null,[]);

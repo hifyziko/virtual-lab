@@ -51,9 +51,10 @@ const foundationOrder=['mag01-magnetizace','mag02-hystereze','em01-indukovane-na
 for(const m of modules){const i=foundationOrder.indexOf(m.id);if(i>=0){m.group='electromagnetism';m.num=String(i+1).padStart(2,'0')}}
 modules.sort((a,b)=>(foundationOrder.indexOf(a.id)<0?99:foundationOrder.indexOf(a.id))-(foundationOrder.indexOf(b.id)<0?99:foundationOrder.indexOf(b.id)));
 let html=fs.readFileSync(file,'utf8').replaceAll("id==='transformer'?Number(a.num)-Number(b.num):0","(id==='transformer'||id==='induction')?Number(a.num)-Number(b.num):0").replaceAll(/C\.mount\(app,\{num:'[^']*',title:'Asynchronní/g,"C.mount(app,{num:'02',title:'Asynchronní").replace(/<!-- transformer-modules:start -->[\s\S]*?<!-- transformer-modules:end -->\s*/,'');
+if(!html.includes("['electrostatics',"))html=html.replace('const groups=[',"const groups=[['electrostatics','Elektrostatika','Elektrický náboj, Coulombův zákon a elektrické pole.'],");
 if(!html.includes("['electromagnetism',"))html=html.replace('const groups=[',"const groups=[['electromagnetism','Elektromagnetická indukce','Od změny magnetického toku k indukovanému napětí a vazbě dvou cívek.'],");
 html=html.replace(/\/\* induction-art:start \*\/[\s\S]*?\/\* induction-art:end \*\/[\r\n]*/,'');
-html=html.replace('Lab.home=function()',()=> '/* induction-art:start */\nLab.groupArt.electromagnetism='+JSON.stringify(fs.readFileSync(path.join(__dirname,'electromagnetism-group.svg'),'utf8'))+';\n/* induction-art:end */\nLab.home=function()');
+html=html.replace('Lab.home=function()',()=> '/* induction-art:start */\nLab.groupArt.electromagnetism='+JSON.stringify(fs.readFileSync(path.join(__dirname,'electromagnetism-group.svg'),'utf8'))+';\nLab.groupArt.electrostatics='+JSON.stringify(fs.readFileSync(path.join(__dirname,'electrostatics-group.svg'),'utf8'))+';\n/* induction-art:end */\nLab.home=function()');
 html=html.replace(/<!-- magnetization-module:start -->[\s\S]*?<!-- magnetization-module:end -->\s*/,'');
 
 // Keep the material-science section and its artwork in the offline home page.

@@ -62,6 +62,7 @@
 !/tools/project/zip.cjs
 !/tools/scene-loading.js
 !/tools/test-am-coil.cjs
+!/tools/test-charge-forces.cjs
 !/tools/test-commutation.cjs
 !/tools/test-compass-u.cjs
 !/tools/test-conductivity.cjs
@@ -151,6 +152,7 @@
 !/versions/vyvoj/m_files/Web/direct-current/visuals.js
 !/versions/vyvoj/m_files/Web/direct-current/winding-commutation.js
 !/versions/vyvoj/m_files/Web/electromagnetism-group.svg
+!/versions/vyvoj/m_files/Web/electrostatics-group.svg
 !/versions/vyvoj/m_files/Web/energy-experiments/armature-art.js
 !/versions/vyvoj/m_files/Web/energy-experiments/circuit-field.js
 !/versions/vyvoj/m_files/Web/energy-experiments/field-lines.js
@@ -479,6 +481,10 @@
 !/versions/vyvoj/m_files/Web/visual-proposal.css
 !/versions/vyvoj/m_files/Web/visual-proposal.js
 !/versions/vyvoj/m_files/Web/winding-window-layout.css
+!/versions/vyvoj/m_files/charge-forces/app.js
+!/versions/vyvoj/m_files/charge-forces/index.html
+!/versions/vyvoj/m_files/charge-forces/model.js
+!/versions/vyvoj/m_files/charge-forces/style.css
 !/versions/vyvoj/m_files/electromagnetic-wave/app.js
 !/versions/vyvoj/m_files/electromagnetic-wave/field-gpu.js
 !/versions/vyvoj/m_files/electromagnetic-wave/field-renderer.js

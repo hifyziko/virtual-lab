@@ -59,8 +59,8 @@ function scan(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){cons
 scan(path.join(dest,'web'));
 fs.writeFileSync(path.join(dest,'manifest.json'),JSON.stringify({version:activate?'1.0':version,channel:version,date:'2026-11-12',entry:'web/index.html',bytes:files.reduce((n,f)=>n+f.bytes,0),files},null,2));
 if(!activate)fs.copyFileSync(path.join(source,'COPYRIGHT.md'),path.join(dest,'COPYRIGHT.md'));
-fs.writeFileSync(path.join(dest,'CTETE.txt'),'Zkušební členění Virtuální laboratoře fyziky. Otevřete web/index.html. Aktuální aplikace zůstává beze změny. Elektrostatika a plazma/fúze jsou náměty, nikoli hotové simulace. Pro přenos použijte celou složku web. Zdroj úprav: tools/physics-preview.*; vytvoření: node tools/build-physics-preview.cjs (z aktuální dodávky, bez přepsání existujícího náhledu).');
+fs.writeFileSync(path.join(dest,'CTETE.txt'),'Zkušební členění Virtuální laboratoře fyziky. Otevřete web/index.html. Aktuální aplikace zůstává beze změny. Pro přenos použijte celou složku web. Zdroj úprav: tools/physics-preview.*; vytvoření: node tools/build-physics-preview.cjs (z aktuální dodávky, bez přepsání existujícího náhledu).');
 console.log(JSON.stringify({version,files:files.length,entry:path.join(dest,'web/index.html')}));
 if(activate){
- fs.writeFileSync(path.join(dest,'CTETE.txt'),'Virtuální laboratoř fyziky — verze 1.0. Otevřete web/index.html. Sestavení z kořene projektu: node tools/build-release.cjs. Schválený vizuální rozcestník se přidává automaticky. Elektrostatika a plazma/fúze jsou zatím náměty.');
+ fs.writeFileSync(path.join(dest,'CTETE.txt'),'Virtuální laboratoř fyziky — verze 1.0. Otevřete web/index.html. Sestavení z kořene projektu: node tools/build-release.cjs. Schválený vizuální rozcestník se přidává automaticky.');
 }

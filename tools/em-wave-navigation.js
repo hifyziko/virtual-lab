@@ -2,6 +2,7 @@
  const entries=[
   {id:'em06-vlna',group:'electromagnetism',num:'12',title:'Anténa a elektromagnetická vlna',description:'Od střídavého proudu v anténě k vyzařování a prostorové elektromagnetické vlně.',page:'em-vlna/index.html',kind:'Interaktivní experiment'},
   {id:'em07-elektron',group:'electromagnetism',num:'13',title:'Příběh elektronu',description:'Od katodové trubice ke kvantovému poli. Prostorové modely a pokusy, které měnily představu o elektronu.',page:'pribeh-elektronu/index.html',kind:'Interaktivní experiment'},
+  {id:'em17-naboje',group:'electrostatics',num:'01',title:'Silové účinky na náboj',description:'Pohybujte třemi náboji a porovnejte okamžitou Coulombovu sílu se zpožděnou odezvou a vyzařováním.',page:'silove-ucinky/index.html',kind:'Interaktivní experiment'},
   {id:'em09-diody',group:'converters',num:'01',title:'Diodové usměrňovače',description:'Uzlové a můstkové spojení, komutace proudu a usměrněné napětí.',page:'menice/diody.html',kind:'Interaktivní experiment'},
   {id:'em10-tyristory',group:'converters',num:'02',title:'Řízený tyristorový usměrňovač',description:'Vliv úhlu řízení na střední hodnotu usměrněného napětí v trojfázovém uzlovém spojení.',page:'menice/tyristory.html',kind:'Interaktivní experiment'},
   {id:'em11-pwm',group:'converters',num:'03',title:'Princip pulzně šířkové modulace',description:'Porovnání řídicího a nosného signálu, poměrná doba sepnutí a proud zátěže.',page:'menice/pwm.html',kind:'Interaktivní experiment'},

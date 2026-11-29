@@ -2,12 +2,12 @@
 (() => {
   const originalHome = Lab.home;
   const areas = [
-    {id:'electricity', title:'Elektřina a magnetismus', intro:'Od základních zákonů k elektrickému a magnetickému poli.', groups:['electromagnetism','materials'], topics:'Elektromagnetická indukce · silové účinky · materiály'},
+    {id:'electricity', title:'Elektřina a magnetismus', intro:'Od základních zákonů k elektrickému a magnetickému poli.', groups:['electrostatics','electromagnetism','materials'], topics:'Elektrostatika · elektromagnetická indukce · materiály'},
     {id:'machines', title:'Elektrické stroje', intro:'Využití elektromagnetických principů v transformátorech, motorech a generátorech.', groups:['transformer','common','induction','sync','dc'], topics:'Transformátory · vinutí · motory · generátory'},
     {id:'drives', title:'Pohony a výkonová elektronika', intro:'Od spínání polovodičů k napájení motoru a pohybu vozidla.', groups:['converters','drive'], topics:'Usměrňovače · pulzní měniče · střídače · pohony'},
     {id:'plasma', title:'Jaderná fúze a tokamaky', intro:'Od částic a fúzních reakcí k magnetickému udržení a tokamaku.', groups:['fusion'], topics:'Plazma a fúzní reakce · magnetické udržení · tokamak'}
   ];
-  const groupTitles = {electromagnetism:'Základní elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony vozidel',fusion:'Jaderná fúze a tokamaky'};
+  const groupTitles = {electrostatics:'Elektrostatika',electromagnetism:'Základní elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony vozidel',fusion:'Jaderná fúze a tokamaky'};
   const areaForGroup = group => areas.find(a => a.groups.includes(group)) || areas[0];
   const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function context() {
@@ -74,7 +74,6 @@
         const known = areas.some(a => a.groups.includes(id));
         if (area.groups.includes(id) || (!known && area.id === 'electricity')) section.append(group);
       }
-      if (area.id === 'electricity') section.insertAdjacentHTML('beforeend', '<aside class="physics-proposal"><span class="badge">Námět k doplnění</span><h3>Elektrostatika</h3><p>Elektrický náboj, Coulombův zákon, elektrické pole, potenciál a kondenzátor. Tato část zatím neobsahuje interaktivní moduly.</p></aside>');
       if (area.id === 'machines') section.insertAdjacentHTML('beforeend', '<p class="physics-connection">Potřebujete si připomenout principy? <a href="#group-electromagnetism">Přejít k základům elektromagnetismu →</a></p>');
       if (area.id === 'plasma') section.insertAdjacentHTML('beforeend', '<div class="physics-proposals"><article class="physics-proposal"><h3>Tepelný oběh fúzní elektrárny</h3><p>Přenos tepla z blanketu chladivem do parního oběhu a pohon turbíny.</p></article></div>');
       footer.before(section);

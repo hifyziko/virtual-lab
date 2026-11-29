@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silové účinky na náboj · Virtuální laboratoř</title>
+<link rel="stylesheet" href="../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="../fusion/navigation/style.css">
+<link rel="stylesheet" href="style.css">
+<script src="../fusion/confinement/layout.js"></script>
+<script defer src="../fusion/particles/vendor/katex.js"></script>
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
+<script defer src="../fusion/navigation/page.js"></script>
+</head>
+<body data-fusion-page="em17-naboje">
+<main>
+<header data-fusion-heading>
+<a class="back" href="../index.html#group-electrostatics" target="_top"><span aria-hidden="true">←</span> Zpět</a>
+<h1 data-module-number="01">Silové účinky na náboj</h1>
+<button id="help">Ovládání a výklad</button><button data-fusion-full>Celá obrazovka</button>
+</header>
+<div class="workspace desk">
+<aside class="controlRail">
+<div class="controls">
+<fieldset class="mode">
+<legend>Rychlost šíření pole</legend>
+<label><input type="radio" name="propagation" id="finite" checked> Konečná rychlost světla</label>
+<label><input type="radio" name="propagation" id="instant"> Okamžitě (Coulomb)</label>
+</fieldset>
+<label>Pohled <select id="plane"><option value="0">Shora</option><option value="1">Zepředu</option><option value="2">Z boku</option></select></label>
+<label>Mapa <select id="map"><option value="radiation">Vyzařovaná složka</option><option value="flux">Tok záření (Poynting)</option><option value="electric" selected>Celkové pole</option><option value="none">Bez mapy</option></select></label>
+<div class="layers">
+<label><input type="checkbox" id="vectors" checked> Vektory pole</label>
+<label><input type="checkbox" id="poynting"> Poyntingův vektor</label>
+</div>
+<div class="actions"><button id="play">Pozastavit</button><button id="reset">Od začátku</button></div>
+</div>
+<h2>Náboje</h2>
+<div class="charge-list" id="chargeList"></div>
+<h2>Cílová poloha</h2>
+<div id="coordinates"></div>
+<section class="measurement" aria-labelledby="measurementTitle">
+<h2 id="measurementTitle">Doba šíření změny</h2>
+<button id="prepare" aria-pressed="false">Připravit měření</button>
+<table>
+<thead><tr><th scope="col">Náboj</th><th scope="col">Síla</th><th scope="col" title="Vzdálenost od místa rozběhu">Odstup</th><th scope="col">Zpoždění</th></tr></thead>
+<tbody>
+<tr><th scope="row" data-tex="q_1"></th><td><output id="force1"></output></td><td>—</td><td>—</td></tr>
+<tr><th scope="row" data-tex="q_2"></th><td><output id="force2"></output></td><td id="distance2">—</td><td><output id="arrival2">—</output></td></tr>
+<tr><th scope="row" data-tex="q_3"></th><td><output id="force3"></output></td><td id="distance3">—</td><td><output id="arrival3">—</output></td></tr>
+</tbody>
+</table>
+</section>
+</aside>
+<section class="scene" aria-label="Rovinný řez pole a projekce nábojů">
+<canvas id="scene" aria-label="Mapa pole a silové šipky. Náboje lze přesunout tažením nebo souřadnicovými ovladači."></canvas>
+<div class="overlay" id="overlay"></div>
+<div class="legend">
+<div><span class="force-key">➝</span> Síla na náboj</div>
+<div>Elektrické pole v řezu<div id="fieldSources"><span class="warm-key">Kladné zdroje</span> <span class="cool-key">Záporný zdroj</span></div></div>
+<div id="energyKey" hidden><span class="energy-key">➝</span> Tok energie <span data-tex="\mathbf S"></span></div>
+<div id="frontKey"><span class="front-key"></span> Čelo změny pole</div>
+<div class="map-legend"><span id="mapLabel"></span><div id="ramp"></div><div class="ticks"><span data-tex="0"></span><span id="mapMax"></span></div></div>
+</div>
+</section>
+</div>
+</main>
+<dialog id="explanation">
+<form method="dialog"><button>Zavřít</button></form>
+<h2>Ovládání a výklad</h2>
+<h3>Pokus: Za jak dlouho se změna dostane k sousedním nábojům?</h3>
+<ol>
+<li>Zapni konečnou rychlost světla a klikni na <strong>Připravit měření</strong>. Dva pravé náboje se zafixují. Podle vzdáleností v tabulce předpověz, který zaznamená změnu dřív.</li>
+<li>Posuň levý náboj krátce nahoru a pusť jej. Sleduj čárkované čelo a šipky síly u obou nábojů. Tabulka zaznamená dobu od začátku pohybu zdroje po zjistitelnou změnu vektoru síly na daném náboji. Pokud je čelo mimo obraz, odečet pokračuje.</li>
+<li>Porovnej odečtené zpoždění s předpovědí <span data-tex="\Delta t=d/c"></span>. <span data-tex="d"></span> je vzdálenost od místa rozběhu a <span data-tex="c"></span> rychlost světla. V normalizovaných jednotkách je <span data-tex="c=1"></span>, takže čísla ve sloupcích vyjdou přibližně stejná.</li>
+<li>Přepni na <strong>Okamžitě (Coulomb)</strong> a zopakuj stejný pohyb. Zpoždění u obou nábojů bude blízké nule, s přesností danou krokem výpočtu a prahem detekce. Vysvětli, proč v tomto přiblížení jejich vzdálenost ovlivňuje velikost síly, ale zpoždění je stejné. Volné přesouvání všech nábojů obnovíš tlačítkem <strong>Od začátku</strong>.</li>
+</ol>
+<p>Změnu síly rozpoznáváme podle velikosti rozdílu celého vektoru síly oproti počátečnímu stavu, nikoli pouze podle změny její velikosti. Práh je jedna stotisícina počátečního příspěvku síly od levého náboje; slabý pohyb jej nemusí překročit. Čas odečítáme po krocích simulace, takže výsledek může být mírně větší než teoretická doba průchodu čela.</p>
+<h3>Volné zkoumání pole</h3>
+<ol>
+<li>Zvolte Okamžitě (Coulomb) a táhněte levý kladný náboj směrem k zápornému. Sledujte okamžitou změnu síly na obou zbývajících nábojích. Změňte pohled a stejný náboj přesuňte i ve třetí souřadnici.</li>
+<li>Vraťte pokus na začátek, zapněte konečnou rychlost světla a zvolte mapu Vyzařovaná složka. Potom pohněte stejným nábojem krátce nahoru a zase dolů. Všimněte si, kdy pulz dorazí ke vzdáleným nábojům. Modrá čárkovaná kružnice je průnik čela změny s rovinou řezu. Její střed značí místo začátku pohybu v projekci. Poloměr roste, dokud čelo neopustí scénu. Po ustálení zdroje se pulz dál šíří. Tlačítkem Pozastavit scénu zastavíte.</li>
+<li>Náboje v každém pohledu vidíte v projekci. Mapa počítá pole v rovině procházející počátkem. Tenké šipky ukazují průmět zvoleného elektrického pole do roviny řezu. Silné tmavé šipky ukazují průmět celkové síly na náboj. Délky šipek mají stlačené měřítko. Sloupec Síla ukazuje plnou prostorovou velikost výsledné síly.</li>
+</ol>
+<h3>Tok energie</h3>
+<ol>
+<li>Zapni konečnou rychlost světla a zvol mapu <strong>Tok záření (Poynting)</strong>. Kolečkem nad scénou přibliž nebo oddal pohled. Dvojklik do volného místa obnoví výchozí měřítko.</li>
+<li>Pohybuj nábojem po přímce nebo v malých kroužcích. Sleduj, kterým směrem žluté šipky ukazují a jak se pulz šíří i po zastavení náboje. Přepni na <strong>Vyzařovanou složku</strong> a porovnej mapu velikosti elektrického pole s mapou toku energie.</li>
+<li>Šipky toku energie vyjadřují průmět Poyntingova vektoru <span data-tex="\mathbf S=(\mathbf E\times\mathbf B)/\mu_0"></span>. Na mapě vyzařované složky se počítají ze zářivých členů obou polí. Mapa toku používá pevnou logaritmickou barevnou škálu. Hodnoty jsou vztažené k pevné referenci <span data-tex="S_\mathrm{ref}"></span>. U celkového pole šipky zahrnují i tok v blízkosti nábojů.</li>
+</ol>
+<h3>Výpočtový model</h3>
+<p>Pro pole stojících nábojů zvolte Celkové pole. Vektory míří k zápornému náboji a od kladného, pokud v daném místě převládá pole tohoto náboje. V mapě celkového pole označuje modrá převahu příspěvku záporného zdroje a teplá barva převahu kladných zdrojů. Sytost ukazuje velikost výsledného pole. Fialová mapa vyzařované složky se objeví při zrychlení zdroje.</p>
+<p>V okamžitém režimu se sčítají Coulombova pole z aktuálních poloh. V režimu s konečnou rychlostí se pro každý zdroj hledá retardovaný čas <span data-tex="t_\mathrm{r}+R(t_\mathrm{r})/c=t"></span>. Liénardovo–Wiechertovo elektrické pole zahrnuje člen závislý na rychlosti (úměrný <span data-tex="1/R^2"></span>) a vyzařovaný člen závislý na zrychlení (úměrný <span data-tex="1/R"></span>). Mapa vyzařované složky ukazuje velikost součtu těchto zrychlových členů, včetně složky kolmé k řezu.</p>
+<p>Síla <span data-tex="\mathbf F=q(\mathbf E+\mathbf v\times\mathbf B)"></span> využívá pole ostatních nábojů. Pohyb určuje kurzor nebo souřadnicové posuvníky a průběh má omezenou rychlost a zrychlení. Síly slouží k odečtu, náboje se jimi samovolně nerozbíhají. Výpočet vynechává bezprostřední okolí bodového zdroje. Měřítka délky, času a náboje jsou normalizovaná, v modelu platí <span data-tex="c=1"></span>. Několik časových jednotek simulace lze sledovat v řádu sekund.</p>
+<p><a href="https://www.feynmanlectures.caltech.edu/II_21.html" target="_blank" rel="noopener">Feynman, Leighton, Sands, The Feynman Lectures on Physics II, kap. 21</a></p>
+</dialog>
+</body>
+</html>
