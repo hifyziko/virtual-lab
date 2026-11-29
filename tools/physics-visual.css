@@ -111,3 +111,7 @@ html[data-tone] body{background:var(--tone-paper)}
 .wow-home[data-physics-area="drives"] .physics-section-hero{background:linear-gradient(110deg,#fff 39%,#faf5e9 79%,#f3e6c9)}
 
 .wow-home[data-physics-area=""] .hero .eyebrow{letter-spacing:.28em}
+.wow-home .physics-area-link.area-theory{background:#edf5f5;border-color:#cddfe1}
+.theory-cursor{animation:theory-sweep 4s linear infinite}
+@keyframes theory-sweep{to{transform:translateX(320px)}}
+@media(prefers-reduced-motion:reduce){.theory-cursor{animation:none}}

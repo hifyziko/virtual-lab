@@ -12,6 +12,14 @@ function build(web){const manifestPath=path.join(web,'../manifest.json'),m=JSON.
   entries.push({path:rel,bytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')});
  }
  const charges=path.join(source,'../charge-forces');
+ for(const name of ['vykon.html','stredni.html','hodnoty.html','lesson.js','style.css']){
+  let data=fs.readFileSync(path.join(source,'../teorie',name));
+  if(name.endsWith('.html'))data=Buffer.from(data.toString().replaceAll('../fusion/conductivity/','../fuze-vodivost/').replaceAll('../fusion/particles/','../shared/particles/').replaceAll('../fusion/confinement/','../fuze-udrzeni/').replaceAll('../fusion/navigation/','../shared/fusion/'));
+  const rel='teorie/'+name,out=path.join(web,rel);
+  fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,data);
+  entries.push({path:rel,bytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')});
+ }
+ m.files=m.files.filter(f=>!f.path.startsWith('teorie/'));
  for(const name of ['index.html','style.css','model.js','app.js']){
   let data=fs.readFileSync(path.join(charges,name));
   if(name==='index.html')data=Buffer.from(data.toString().replaceAll('../fusion/particles/','../shared/particles/').replaceAll('../fusion/confinement/','../fuze-udrzeni/').replaceAll('../fusion/navigation/','../shared/fusion/'));

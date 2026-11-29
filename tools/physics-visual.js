@@ -32,6 +32,16 @@
       <path d="M76 244h366M137 215v58m61 -58v58m61 -58v58m61 -58v58m61 -58v58" stroke="#375262" fill="none"/><path d="M76 233h61v-11h61v11h61v22h61v11h61v-11h61" stroke="#73f1c9" stroke-width="4" fill="none" stroke-linejoin="round"/>
       <g class="drive-sweep"><path d="M76 215v58" stroke="#ffc56b" stroke-dasharray="3 4"/><g class="drive-sample"><circle cx="76" cy="233" r="5.6" fill="#ffbd4e" stroke="#142f40" stroke-width="1.5"/></g></g></svg>`;
   }
+  function theoryArt(){
+    const trace=(mid,height,squared)=>Array.from({length:161},(_,i)=>{
+      const v=Math.sin(i*Math.PI/40);
+      return (i?'L':'M')+(70+2*i)+' '+(mid-height*(squared?v*v:v)).toFixed(2);
+    }).join(' ');
+    return `<svg class="theory-scope" data-plain-svg viewBox="15 18 450 264" aria-hidden="true"><rect x="35" y="35" width="405" height="214" rx="19" fill="#cfdfdf" stroke="#76949d" stroke-width="3"/><rect x="52" y="52" width="355" height="177" rx="10" fill="#193d4c"/>
+    <path d="M65 107h332M65 206h332 M110 58v162m40 -162v162m40 -162v162m40 -162v162m40 -162v162m40 -162v162m40 -162v162" stroke="#365b65" fill="none"/>
+    <path d="${trace(107,39,false)}" fill="none" stroke="#7ee6db" stroke-width="4"/><path d="${trace(206,48,true)} L390 206H70Z" fill="#f7ba5a" fill-opacity=".2" stroke="#edb464" stroke-width="3"/>
+    <path class="theory-cursor" d="M70 60v158" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="423" cy="78" r="7" fill="#739298"/><circle cx="423" cy="103" r="7" fill="#739298"/><path d="M75 250v7h46v-7m231 0v7h46v-7" fill="#59727e"/></svg>`;
+  }
   const tokamakCardArt = () => `<div class="iter-card-scene" aria-hidden="true">
     <picture>
       <source media="(prefers-reduced-motion: reduce)" srcset="shared/fusion/iter-card-still.webp">
@@ -80,7 +90,7 @@
       }
       hero.querySelector('h1').parentElement.append(branding);
     }
-    const art = id => id === 'plasma' ? tokamakCardArt() : id === 'drives' ? driveArt() : id === 'machines' ? machineArt() : fieldArt();
+    const art = id => id === 'theory' ? theoryArt() : id === 'plasma' ? tokamakCardArt() : id === 'drives' ? driveArt() : id === 'machines' ? machineArt() : fieldArt();
     const scene = document.createElement('div');
     scene.className = 'wow-scene';
     scene.innerHTML = art(area || 'electricity') + '<span class="wow-scene-caption">POZOROVAT · ZKOUMAT · POROZUMĚT</span>';
@@ -134,6 +144,8 @@
  const nav=dialog.querySelector('nav');let opened='';
  const areas=[['Elektřina a magnetismus',['electrostatics','electromagnetism','materials']],['Elektrické stroje',['transformer','common','induction','sync','dc']],['Pohony a výkonová elektronika',['converters','drive']],['Jaderná fúze a tokamaky',['fusion']]];
  const titles={electrostatics:'Elektrostatika',electromagnetism:'Elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony',fusion:'Jaderná fúze a tokamaky'};
+ areas.unshift(['Teoretická elektrotechnika',['obvody']]);
+ titles.obvody='Výkon a časové průběhy';
  function render(){nav.replaceChildren();const home=document.createElement('a');home.href='#';home.textContent='⌂ Hlavní rozcestník';home.className='lab-tree-home';home.title='Přejít na nejvyšší úroveň laboratoře';home.onclick=()=>dialog.close();nav.append(home);const id=location.hash.slice(1);let found=0;
   const available=(Lab.catalog||[]).filter(m=>Lab.modules.has(m.id));const selected=available.find(m=>m.id===id)?.group||opened;
   for(const [area,groups]of areas){const section=document.createElement('section'),heading=document.createElement('h3');heading.textContent=area;section.append(heading);let count=0;for(const group of groups){const items=available.filter(m=>m.group===group);if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=titles[group]||group;details.append(summary);details.name='module-tree-topic';details.open=group===selected;details.addEventListener('toggle',()=>{if(details.open){for(const other of nav.querySelectorAll('details'))if(other!==details)other.open=false;opened=group;}else if(opened===group)opened='';});for(const m of items){const link=document.createElement('a');link.href='#'+m.id;link.textContent=m.title;if(m.id===id)link.setAttribute('aria-current','page');link.onclick=()=>dialog.close();details.append(link);}section.append(details);count+=items.length;}if(count){nav.append(section);found+=count;}}

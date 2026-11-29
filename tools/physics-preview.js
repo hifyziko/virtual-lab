@@ -2,13 +2,15 @@
 (() => {
   const originalHome = Lab.home;
   const areas = [
+    {id:'theory', title:'Teoretická elektrotechnika', intro:'Jak se pohyb náboje projeví ve výkonu a ohřevu vodiče?', groups:['obvody'], topics:'Elektrický výkon · střední a efektivní hodnota'},
     {id:'electricity', title:'Elektřina a magnetismus', intro:'Od základních zákonů k elektrickému a magnetickému poli.', groups:['electrostatics','electromagnetism','materials'], topics:'Elektrostatika · elektromagnetická indukce · materiály'},
     {id:'machines', title:'Elektrické stroje', intro:'Využití elektromagnetických principů v transformátorech, motorech a generátorech.', groups:['transformer','common','induction','sync','dc'], topics:'Transformátory · vinutí · motory · generátory'},
     {id:'drives', title:'Pohony a výkonová elektronika', intro:'Od spínání polovodičů k napájení motoru a pohybu vozidla.', groups:['converters','drive'], topics:'Usměrňovače · pulzní měniče · střídače · pohony'},
     {id:'plasma', title:'Jaderná fúze a tokamaky', intro:'Od částic a fúzních reakcí k magnetickému udržení a tokamaku.', groups:['fusion'], topics:'Plazma a fúzní reakce · magnetické udržení · tokamak'}
   ];
   const groupTitles = {electrostatics:'Elektrostatika',electromagnetism:'Základní elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony vozidel',fusion:'Jaderná fúze a tokamaky'};
-  const areaForGroup = group => areas.find(a => a.groups.includes(group)) || areas[0];
+  groupTitles.obvody='Výkon a časové průběhy';
+  const areaForGroup = group => areas.find(a => a.groups.includes(group)) || areas.find(a=>a.id==='electricity');
   const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function context() {
     const id = location.hash.slice(1);
@@ -59,6 +61,14 @@
       section.id = 'group-area-' + area.id;
       section.setAttribute('aria-labelledby', 'heading-' + area.id);
       section.innerHTML = `<header class="physics-area-heading"><div><h2 id="heading-${area.id}">${area.title}</h2><p>${area.intro}</p></div><a href="#">↑ Všechny oblasti</a></header>`;
+      if(area.id==='theory'){
+        const topic=document.createElement('details');
+        topic.id='group-obvody';topic.name='home-topic';topic.className='group-block topic-group';
+        topic.open=current.area===area;
+        const count=Lab.catalog.filter(m=>m.group==='obvody').length;
+        topic.innerHTML='<summary class="group-banner"><h2>'+groupTitles.obvody+'</h2><span class="topic-count">'+count+' moduly</span></summary><div class="cards"></div>';
+        section.append(topic);
+      }
       if(area.id==='drives'){
         const converters=document.createElement('details');
         converters.id='group-converters';converters.className='group-block topic-group';converters.name='home-topic';

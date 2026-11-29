@@ -687,6 +687,11 @@
 !/versions/vyvoj/m_files/stridac/model.js
 !/versions/vyvoj/m_files/stridac/stanoviste.jpg
 !/versions/vyvoj/m_files/stridac/style.css
+!/versions/vyvoj/m_files/teorie/hodnoty.html
+!/versions/vyvoj/m_files/teorie/lesson.js
+!/versions/vyvoj/m_files/teorie/stredni.html
+!/versions/vyvoj/m_files/teorie/style.css
+!/versions/vyvoj/m_files/teorie/vykon.html
 !/versions/vyvoj/tools/build-release.cjs
 !/versions/vyvoj/tools/test-navigation.cjs
 !/versions/vyvoj/tools/update-version-index.cjs
