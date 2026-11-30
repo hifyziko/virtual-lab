@@ -4,7 +4,7 @@ let footerTop=724,frameTop=80,width=1334;
 const style=()=>({zoom:'',removeProperty(name){delete this[name];},setProperty(name,value){this[name]=value;},getPropertyValue(name){return this[name]||'';}});
 const classList={add(){},remove(){},contains(){return false;}};
 const app={get clientWidth(){return width;},classList:{toggle(){}},firstElementChild:null},footer={getBoundingClientRect:()=>({top:footerTop})};
-const ctx={console,innerHeight:1200,scrollY:120,location:{hash:'#am05-odpor-rotoru'},document:{getElementById:id=>id==='app'?app:footer,body:{},addEventListener(){}},matchMedia:()=>({matches:true}),getComputedStyle:element=>({paddingLeft:'0',paddingRight:'0',...element.metrics}),ResizeObserver:class{observe(){}disconnect(){}},MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame(fn){ctx.pending=fn;return 1;},addEventListener(){}};ctx.window=ctx;
+const ctx={console,innerWidth:undefined,innerHeight:1200,scrollY:120,location:{hash:'#am05-odpor-rotoru'},document:{getElementById:id=>id==='app'?app:footer,body:{},addEventListener(){}},matchMedia:()=>({matches:true}),getComputedStyle:element=>({paddingLeft:'0',paddingRight:'0',...element.metrics}),ResizeObserver:class{observe(){}disconnect(){}},MutationObserver:class{observe(){}disconnect(){}},requestAnimationFrame(fn){ctx.pending=fn;return 1;},addEventListener(){}};ctx.window=ctx;
 vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/module-window-fit.js','utf8'),ctx);
 const host={get clientWidth(){return width;},querySelector:()=>null};
 const stage={style:style(),classList:{contains:name=>name==='module-frame-stage'},parentElement:host};
@@ -115,7 +115,7 @@ for(const height of [864,780,740]){
  for(let pass=0;pass<30;pass++){
   const result=geometry.fit(1492,1000,height-130,heading);
   assert(result.scale>.49,'125% Full HD layout must retain a usable scene');
-  assert.equal(Number(heading.style.zoom),Math.min(1,result.scale/.8));
+  assert.equal(Number(heading.style.zoom),1,'all module headers keep the common screen text size');
   assert(Math.abs(parseFloat(heading.style.width)*Number(heading.style.zoom)-1600*result.scale)<.01);
   assert(1000*result.scale+(heading.offsetHeight+12)*Number(heading.style.zoom)<=height-130+.2,'header and scene fit the height');
  }
@@ -123,3 +123,10 @@ for(const height of [864,780,740]){
 const windingCss=fs.readFileSync(__dirname+'/winding-window-layout.css','utf8');
 assert(windingCss.includes('.rf-workspace[data-winding-viewport]:not(:has(>.modulehead)){grid-template-rows:minmax(0,1fr) auto}'));
 console.log('PASS: HF wrapping header and 125% Full HD geometry model; rotating field has no reserved hidden status track. Not a browser visual test.');
+
+// Text growth uses the reference viewport, independently of a lesson's scene.
+footer.getBoundingClientRect=()=>({height:26});
+ctx.innerWidth=1536;ctx.innerHeight=864;assert.equal(ctx.moduleTextGrowth(),1);
+ctx.innerWidth=2560;ctx.innerHeight=1440;assert.equal(ctx.moduleTextGrowth(),1.354);
+for(const scale of [.55,.8,1,1.7]){content.style?.setProperty('--module-scene-scale',String(scale));assert.equal(ctx.moduleTextGrowth(),1.354);}
+console.log('PASS: shared monitor text growth, independent scene fits and fixed screen-sized headers.');

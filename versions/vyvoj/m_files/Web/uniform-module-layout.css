@@ -57,7 +57,7 @@ main.uniform-module-layout:has(#zoomWall){--module-flexible-height:1;height:var(
 
 /* The host is the available window; only its lesson has a 1600px design width. */
 #app>.workspace.imported-workspace{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box}
-#app.module-window-host{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;padding:6px 10px 0;box-sizing:border-box}
+#app.module-window-host{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;padding:14px 22px 0;box-sizing:border-box}
 @media(max-width:650px){#app.module-window-host{padding:10px 10px 0}}
 #app>.module-window-expanded{zoom:1!important}
 /* An embedded fixed-width canvas must not lose space to a reserved scrollbar. */
@@ -142,3 +142,16 @@ main.uniform-module-layout:has(#zoomWall){grid-template-rows:100px minmax(0,1fr)
 #app .transient-view-switch button[aria-pressed="true"]{background:#007e6c;border-color:#007e6c;color:#fff}
 #app .workspace>.modulehead:has(.transient-view-switch){display:flex!important;flex-wrap:wrap;align-items:center}
 #app .modulehead:has(.transient-view-switch)>.actions{margin-left:auto;max-width:100%}
+
+/* Native and embedded lessons share one outer frame and a wrapping heading. */
+#app{--module-frame-pad-x:22px;--module-frame-pad-top:14px}
+#app.module-window-host,#app>.workspace.imported-workspace{padding:var(--module-frame-pad-top) var(--module-frame-pad-x) 0!important}
+@media(max-width:650px){#app{--module-frame-pad-x:10px;--module-frame-pad-top:10px}}
+#app :is(.workspace>.modulehead,.module-window-heading.modulehead){display:flex!important;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%;box-sizing:border-box}
+#app :is(.modulehead,.module-window-heading)>:is(.back,.num){flex:0 0 auto}
+#app :is(.modulehead,.module-window-heading)>h1{flex:1 1 260px;min-width:0;overflow-wrap:anywhere;white-space:normal!important}
+#app :is(.modulehead,.module-window-heading)>.actions{flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto!important;justify-content:flex-end;flex-wrap:wrap}
+#app :is(.modulehead,.module-window-heading)>.actions>*{min-width:0;max-width:100%}
+
+#app :is(.modulehead,.module-window-heading)>.actions :is(button,summary){flex-shrink:0;white-space:nowrap}
+#app :is(.modulehead,.module-window-heading)>.actions :is(label,output){font-size:var(--lesson-control-size)!important}

@@ -34,3 +34,5 @@ main>section>article>#polarization{
 
 .section-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-height:335px;padding:0 8px;gap:1px}.section-views svg{width:100%;display:block}section article:first-child .section-views #field-profile{height:auto}.section-views #field-profile foreignObject{font-size:13px}
 #orbit g[aria-hidden=true] foreignObject{font-size:12px;color:#405969;pointer-events:none}
+
+

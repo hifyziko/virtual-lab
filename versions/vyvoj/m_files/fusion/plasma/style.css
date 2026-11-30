@@ -41,7 +41,7 @@ body[data-fusion-page="fu07-plazma"] .controls button {
  padding: 4px 6px;
 }
 body[data-fusion-page="fu07-plazma"] .controls .statePresets button {
- font-size: var(--lesson-detail);
+ font-size: inherit;
 }
 body[data-fusion-page="fu07-plazma"] .scene {
  display: grid;

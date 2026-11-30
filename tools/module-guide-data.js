@@ -2,6 +2,7 @@
 (() => {
  'use strict';
  const sources = {
+  fourier:'Jez Swanson, An Interactive Introduction to Fourier Transforms.',
   powerVoice:'Hi! Fyziko, autorský scénář o práci pole a driftu elektronů (AC_2_UI).',
   rmsVoice:'Hi! Fyziko, autorský scénář o tepelném účinku střídavého proudu (RLC_voice_R1).',
   inverter:'Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.4, s. 65–72.',
@@ -260,6 +261,8 @@
   ['Začněte před pohybem a zvolte Vznik ohybu. Porovnejte bílé siločáry s původním polem; zelený kruh vyznačuje čelo změny.','Zvolte Vlna odchází. Vpravo sledujte magnetické pole, jeho znaménko a směr. Přepněte na dipólovou anténu nebo prostorový detail.'],
   ['Vzdálené pole odpovídá dřívějšímu pohybu náboje. Změna se šíří konečnou rychlostí světla; siločáry nejsou hmotná vlákna.','Model počítá retardované pole pohybujících se bodových nábojů. Neřeší impedanci ani rezonanci antény; prostorový detail je rovinné přiblížení.'],String.raw`\mathbf S=\frac{1}{\mu_0}\mathbf E\times\mathbf B`,['em01-indukovane-napeti','em03-silove-ucinky']);
  sources.chargeForces='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 21.';
+ add('em22-tok','magnetic',['Stiskni Vyrovnaný tok a porovnej mapy jednotlivých zdrojů.','Obrať proud cívky B a sleduj součet.'],['Znaménko určuje směr pole vůči normále snímače.','Oblasti opačného znaménka se při integraci přes otvor mohou vyrušit.'],String.raw`\Psi_{\mathrm S}=N_{\mathrm S}\int_S\mathbf B\cdot\mathbf n\,\mathrm dS`,['em02-vzajemna-indukcnost','em01-indukovane-napeti']);
+ add('em21-fft','fourier',['Posouvejte táhlo rozkladu a sledujte, jak z původního napětí postupně vystupují jednotlivé složky. Omezte nejvyšší řád a prohlédněte si zbývající průběh.','Přepněte na obdélník. Sledujte, jak vyšší liché harmonické dotvářejí hranu.'],['Kmitočet určuje počet kmitů za sekundu. Výška spektrální čáry udává amplitudu harmonické.','Posuňte signál v čase. Amplitudy zůstanou stejné, změní se fáze.'],String.raw`f_{\mu}=\mu f_1`,['em20-stredni','em19-hodnoty']);
  add('em18-vykon','powerVoice',
   ['Změňte intenzitu pole a sledujte výkon předaný jednomu elektronu.','V kroku Celý úsek zdvojnásobte průřez při stejném poli. Porovnejte počet elektronů mezi A a B, výkon jednoho elektronu a výkon celého elementu. V kroku Proud prodlužte dobu průchodu na dvojnásobek. Odečtěte náboj přenesený přes růžový průřez. Za dvojnásobnou dobu projde při stálém proudu dvojnásobný náboj.'],
   ['Pole koná při uspořádaném pohybu elektronů práci. Při srážkách se energie předává mřížce.','Napětí vyjadřuje práci na jednotku náboje a proud prošlý náboj za jednotku času.'], 'P=UI',['em19-hodnoty']);

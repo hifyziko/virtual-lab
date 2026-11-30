@@ -20,6 +20,15 @@
 .fusion-future>summary{cursor:pointer;font-weight:600;padding:12px 0}
 body[data-fusion-page]{--fusion-accent:#725198;--fusion-ink:#49355c;--fusion-line:#ded2e8;background:#f7f3fa;color:#233f49;font-family:'Segoe UI',Arial,sans-serif}
 body[data-fusion-page] main{box-sizing:border-box;margin:0 auto}
+/* One section frame, including the gallery. Local scene proportions remain
+   inside it; per-lesson padding/790px layouts must not shift the next lesson. */
+body[data-fusion-page^="fu"] main{
+ position:fixed!important;left:50%!important;top:8px!important;
+ width:1360px!important;max-width:none!important;height:820px!important;
+ min-height:0!important;padding:0!important;margin:0!important;zoom:1!important;
+ transform:translateX(-50%) scale(var(--fusion-section-fit,var(--fusion-fit,1)))!important;
+ transform-origin:top center!important;
+}
 body[data-fusion-page] a:focus-visible,body[data-fusion-page] button:focus-visible,body[data-fusion-page] select:focus-visible{outline:3px solid var(--fusion-accent);outline-offset:3px}
 body[data-fusion-page] .fusion-tabs{display:flex;flex-wrap:wrap;gap:7px;flex:none;align-items:center}
 body[data-fusion-page] .fusion-tabs a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid var(--fusion-line);border-radius:9px;background:#fff;color:var(--fusion-ink);font-size:14px;font-weight:600;line-height:1.25;text-decoration:none}

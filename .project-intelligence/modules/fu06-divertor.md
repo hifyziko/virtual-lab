@@ -187,5 +187,6 @@ V evidenci nedoloženo.
 - Posuvníkem Výška řezu posouvejte vodorovnou zelenou úsečku v poloidálním řezu. Graf ukazuje zvolenou veličinu podél této úsečky v závislosti na vzdálenosti  $R$  od osy tokamaku. Zobrazená veličina odpovídá barevné mapě; bez barevné mapy se kreslí tlak plazmatu. Čárkované značky ukazují průchody separatrix, tečkované první stěnou.
 - Začněte řezem přes magnetickou osu a zapněte mapu tlaku. Posouvejte řez k X-bodu a porovnejte šířku tlakové oblasti. Potom zvolte poloidální magnetickou indukci a sledujte její zeslabení u X-bodu. Poloha řezu nemění rovnováhu ani vybraný magnetický povrch.
 - Jde o vzorkování výukového modelu, nikoli o simulaci konkrétního měřicího přístroje. Tlak, proudová hustota a lokální beta se kreslí pouze v uzavřené oblasti plazmatu. V SOL pro ně není určen profil. V materiálu a mimo výpočetní oblast je křivka přerušená. Magnetické veličiny lze zobrazit i ve vakuové oblasti komory.
+- Model ITER používá statickou výukovou rovnováhu. Posun plazmatu vytvářejí proudy cívek.
 
 Další zásady a stav odborného ověření viz docs/LITERATURA-MODULY.md.

@@ -65,3 +65,5 @@ body:has(#mirrorRelation:not([hidden])) #status{display:none}
 /* Keep the header spacing in the shared frame. */
 body[data-fusion-page="fu04-udrzeni"] main{gap:0}
 body[data-fusion-page="fu04-udrzeni"] main>header{margin-bottom:10px}
+
+body[data-fusion-page="fu04-udrzeni"] .controls :is(#pitchRow,#bRow,#energyRow){grid-column:1/-1}

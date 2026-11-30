@@ -7,6 +7,8 @@
   {id:'em07-elektron',group:'electromagnetism',num:'13',title:'Příběh elektronu',description:'Od katodové trubice ke kvantovému poli. Prostorové modely a pokusy, které měnily představu o elektronu.',page:'pribeh-elektronu/index.html',kind:'Interaktivní experiment'},
   {id:'em17-naboje',group:'electrostatics',num:'01',title:'Silové účinky na náboj',description:'Pohybujte třemi náboji a porovnejte okamžitou Coulombovu sílu se zpožděnou odezvou a vyzařováním.',page:'silove-ucinky/index.html',kind:'Interaktivní experiment'},
   {id:'em09-diody',group:'converters',num:'01',title:'Diodové usměrňovače',description:'Uzlové a můstkové spojení, komutace proudu a usměrněné napětí.',page:'menice/diody.html',kind:'Interaktivní experiment'},
+  {id:'em22-tok',group:'obvody',num:'05',title:'Spřažený magnetický tok',description:'Posouvejte a natáčejte tři cívky, měňte jejich proudy a sledujte na mapách snímače, jak se příspěvky ke spřaženému toku sčítají nebo ruší.',page:'teorie/tok.html',kind:'Interaktivní experiment'},
+  {id:'em21-fft',group:'obvody',num:'04',title:'FFT · Rozklad a skládání signálu',description:'Rozložte napětí na harmonické složky a složte z nich původní průběh.',page:'teorie/fft.html',kind:'Interaktivní experiment'},
   {id:'em10-tyristory',group:'converters',num:'02',title:'Řízený tyristorový usměrňovač',description:'Vliv úhlu řízení na střední hodnotu usměrněného napětí v trojfázovém uzlovém spojení.',page:'menice/tyristory.html',kind:'Interaktivní experiment'},
   {id:'em11-pwm',group:'converters',num:'03',title:'Princip pulzně šířkové modulace',description:'Porovnání řídicího a nosného signálu, poměrná doba sepnutí a proud zátěže.',page:'menice/pwm.html',kind:'Interaktivní experiment'},
   {id:'em12-pulzni',group:'converters',num:'04',title:'Stejnosměrné pulzní měniče',description:'Přenos energie tlumivkou ve snižujícím a zvyšujícím měniči.',page:'menice/pulzni.html',kind:'Interaktivní experiment'},
@@ -30,6 +32,8 @@
  }
 
  const videos={
+  electricPower:['Hi! Fyziko','TRPdQ8eZvvk','P=U·I: proč je výkon součin napětí a proudu?'],
+  effectiveValue:['Hi! Fyziko','qg5NEnb1tIY','Efektivní hodnota: Jak ji počítat z hlavy!'],
   ac:['FEL','HXBZv-t9tEI','Jednofázový střídavý měnič napětí'],
   thyristor:['FEL','iMyYb7KfW2g','Třífázový řízený usměrňovač'],
   dc:['FEL','066aVmquTYc','Pulzní měniče'],
@@ -55,6 +59,9 @@
   heating:['Hi! Fyziko','4YmiUwEbErg','Ohřev plazmatu']
  };
  const related={
+  'em18-vykon':['electricPower'],
+  'em20-stredni':['effectiveValue'],
+  'em19-hodnoty':['effectiveValue'],
   'em10-tyristory':['thyristor'],
   'em12-pulzni':['dc'],
   'em08-stridac':['driveLab'],

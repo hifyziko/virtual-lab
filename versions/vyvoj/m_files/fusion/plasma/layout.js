@@ -2,7 +2,7 @@
   'use strict';
   const root = document.documentElement;
   const width = 1360;
-  const plasmaHeight = 790;
+  const plasmaHeight = 820;
   const inset = 8;
 
   function fit() {

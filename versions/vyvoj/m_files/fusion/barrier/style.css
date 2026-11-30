@@ -151,3 +151,5 @@ body[data-fusion-page="fu01-reakce"] .settingsPanel:focus-visible{outline:3px so
 body[data-fusion-page="fu01-reakce"] main>header.modulehead button,body[data-fusion-page="fu01-reakce"] main>header.modulehead summary,body[data-fusion-page="fu01-reakce"] main>
 body[data-fusion-page="fu01-reakce"] main>header.modulehead .headerOption{flex:0 0 auto;font-size:13px;gap:4px;white-space:nowrap}
 body[data-fusion-page="fu01-reakce"] main>header.modulehead .settings{flex:0 0 auto}
+body[data-fusion-page="fu01-reakce"] .graphHeading{flex-wrap:wrap}
+body[data-fusion-page="fu01-reakce"] .graphHeading .graphNote{white-space:normal}

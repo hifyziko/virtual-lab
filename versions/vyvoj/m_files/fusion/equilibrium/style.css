@@ -65,3 +65,10 @@
 .mathOverlay>span.sectionCoilLabel[data-coil-kind=tf]{font-weight:700}
 .mathOverlay>span.sectionCoilActive{color:#75451f;background:#fff0ce;outline:1px solid #bb8848;border-radius:2px;padding:0 2px;font-weight:700}
 .scale{bottom:2px}
+/* Compact spacing accommodates the common readable type without an empty hint row. */
+.eqDesk aside{gap:3px}
+.eqDesk .controls{gap:3px}
+.eqDesk .eqHint:empty{display:none}
+@media(max-height:700px){
+ .eqDesk .miniPlot{min-height:180px}
+}

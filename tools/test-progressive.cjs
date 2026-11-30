@@ -179,6 +179,24 @@ async function run(){
  for(const key of Object.keys(p.assets))await c.LabProgress.load(key);
  assert.equal(typeof c.ArmatureFieldLines,'function');
  assert.equal(Object.keys(p.assets).length,manifest.progressiveFiles.length);
+ const retentionRoot=fs.mkdtempSync(path.join(root,'tmp/progressive-retention-'));
+ try{
+  const live=path.join(retentionRoot,'live'),isolated=path.join(retentionRoot,'isolated');
+  const old='lesson-old-1111111111111111.js',current='lesson-current-2222222222222222.js';
+  for(const dir of [live,isolated]){
+   fs.mkdirSync(path.join(dir,'lazy'),{recursive:true});
+   for(const name of [old,current])fs.writeFileSync(path.join(dir,'lazy',name),'/* retained lesson */');
+  }
+  const prune=require('./build-progressive-web.cjs').pruneObsoleteChunks,keep=new Set(['lazy/'+current]);
+  prune(live,keep,live);prune(isolated,keep,live);
+  assert(fs.existsSync(path.join(live,'lazy',old)),'An already open hub must retain its earlier lazy lesson');
+  assert(!fs.existsSync(path.join(isolated,'lazy',old)),'An isolated delivery can remove obsolete lazy lessons');
+  assert(fs.existsSync(path.join(isolated,'lazy',current)),'The current delivery payload must remain');
+ }finally{
+  assert.equal(path.dirname(path.resolve(retentionRoot)),path.join(root,'tmp'));
+  fs.rmSync(retentionRoot,{recursive:true,force:true});
+ }
+ console.log('PASS: live rebuilds retain lessons requested by open hubs; isolated deliveries remove obsolete payloads.');
  console.log('PASS: all original lesson/data hashes, all lazy payloads, startup without downloads, direct links, streaming, route cancellation, shared cache, retry, checksum rejection and file:// loading.');
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

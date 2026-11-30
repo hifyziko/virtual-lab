@@ -3,6 +3,17 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),source=path.join(root,'versions/vyvoj/m_files/Web');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const encode=value=>JSON.stringify(value).replace(/</g,'\\u003c');
+function pruneObsoleteChunks(web,retained,liveWeb=path.join(root,'versions/aktualni/web')){
+ // An open live hub can still request its earlier content-addressed lessons.
+ // They are excluded from the new manifest and publication, but must survive
+ // incremental rebuilds while that browser document remains open.
+ const comparable=p=>process.platform==='win32'?path.resolve(p).toLowerCase():path.resolve(p);
+ if(comparable(web)===comparable(liveWeb))return;
+ const lazy=path.join(web,'lazy');
+ if(fs.existsSync(lazy))for(const entry of fs.readdirSync(lazy,{withFileTypes:true})){
+  if(entry.isFile()&&/^[a-z0-9-]+-[a-f0-9]{16}\.js$/.test(entry.name)&&!retained.has('lazy/'+entry.name))fs.unlinkSync(path.join(lazy,entry.name));
+ }
+}
 const dataModules={
  'em05-reluktance':['armature-fields'],
  'dc18-dve-pole':['dc-simple-fields'],
@@ -157,11 +168,8 @@ function build(directory){
  manifest.progressiveFiles=Object.values(output.assets).map(asset=>asset.path).sort();
  manifest.progressive={schema:1,originalBytes:output.originalBytes,shellBytes:shell.length,assets:output.assets,dependencies:output.dependencies,preserved:output.preserved};
  fs.writeFileSync(index,shell);fs.writeFileSync(manifestPath,JSON.stringify(manifest,null,2)+'\n');
- // Only obsolete content-addressed payloads may be removed, after publishing the new manifest.
- const retained=new Set(manifest.progressiveFiles),lazy=path.join(web,'lazy');
- if(fs.existsSync(lazy))for(const entry of fs.readdirSync(lazy,{withFileTypes:true})){
-  if(entry.isFile()&&/^[a-z0-9-]+-[a-f0-9]{16}\.js$/.test(entry.name)&&!retained.has('lazy/'+entry.name))fs.unlinkSync(path.join(lazy,entry.name));
- }
+ // Clean isolated delivery trees; preserve readers of the live working tree.
+ pruneObsoleteChunks(web,new Set(manifest.progressiveFiles));
  console.log(JSON.stringify({web,originalBytes:output.originalBytes,shellBytes:shell.length,deferredFiles:manifest.progressiveFiles.length,reductionPercent:+(100*(1-shell.length/output.originalBytes)).toFixed(1)}));
  return output;
 }
@@ -170,4 +178,4 @@ if(require.main===module){
  const release=require('./project/release-output.cjs');
  for(const directory of targets.length?targets:[path.join(release.current(),'web')])build(path.resolve(root,directory));
 }
-module.exports={transform,build,dataModules,stringEnd};
+module.exports={transform,build,dataModules,stringEnd,pruneObsoleteChunks};

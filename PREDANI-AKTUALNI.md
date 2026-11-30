@@ -1,5 +1,21 @@
 # Aktuální stav předání
 
+## Rámec a hlavičky — ověření 30. listopadu 2026
+
+Nativní pracovní plochy a vložené stroje sdílejí vnější okraje (14 px nahoře a 22 px po stranách; kompaktní varianta společně přes CSS proměnné). Hlavičky se přirozeně zalamují, mají omezenou šířku podle okna a počítají i s delším nápisem Ukončit celou obrazovku. Odstraněna místní nezalomitelná hlavička vodivosti. Neviditelné HTML boxy KaTeXu již nemohou zachytit kliknutí nad sousedním tlačítkem.
+
+Nový samostatný test `tools/test-header-layout-browser.cjs` ověřil všech 94 modulů v pěti stavech okna, tedy 470 stavů bez vyjetých či překrytých ovladačů a bez chyb vstupu/výstupu z celé obrazovky. Dalších 20 střídavých otevření Činitele kroku a Principu AM potvrdilo shodný vnější rámec na obou monitorových profilech. Aktuální důkazy jsou v `tmp/header-audit/results.json` a `frame-pair.json`; 188 celých monitorových snímků a porovnání jsou obnovené v `tmp/monitory/`.
+
+Průběžná sestavení nyní zachovávají starší odložené balíčky živého místního webu, které může ještě potřebovat již otevřený rozcestník. Do manifestu a publikace stále patří pouze aktuální progressiveFiles; izolované dodávky nepotřebné balíčky odstraňují. Ochrana je ověřená regresí v `tools/test-progressive.cjs`.
+
+## Typografie modulů — 30. listopadu 2026
+
+Společné role textu jsou v `versions/vyvoj/m_files/Web/module-ui.css`. Referencí jsou točivé stroje: hlavička 24 px v prostoru obrazovky, nadpisy panelů se základem 16 px a ovládání 14 px. Vnitřní text roste jednotným měřítkem referenčního prostoru 1600 × 1000; různé rozměry scén již nemění skutečnou velikost stejné role. Měřítko sdílí `module-window-fit.js` s nativními lekcemi přes `fusion/navigation/page.js`.
+
+Odstraněny drobné místní nadpisy výsledků TR04/TR05, upraveno zalamování a prostor ovládání PMSM. Doplňující věty samostatného generátoru jsou zachované v Ovládání a výklad. U zkratového proudu se celý blok rovnic a časový odečet vejdou bez zmenšení písma. Nová kontrola hlaviček zachovává tlačítka v obraze i na 4K.
+
+Monitorové exporty jsou soukromě v `tmp/monitory/`: notebook 1920 × 1080 při 125 % (předpokládaný 15,6″), zjištěný velký monitor 3840 × 2160 při 150 %. `srovnani.html` porovnává celé snímky, nikoli výřezy. Audit pokrývá 94 výchozích pohledů, ne všechny kombinace parametrů. Projektové kontroly prošly; regresní testy ověřují společné měřítko a hlavičky.
+
 ## Předání — 28. listopadu 2026
 
 Rozcestník má tematické odkazy na videa FEL ZČU a Hi! Fyziko a nové úvodní znění. V devíti pokusech skupiny Výkonové měniče jsou volitelné propustné úbytky a označení měřených veličin ve schématech. U jednofázového střídače v obdélníkovém režimu odpovídají vzorky proudu skutečnému času a proud indukčností je při přepnutí spojitý.
@@ -4275,3 +4291,24 @@ V části Magnetické udržení a tokamak otevírá odkaz `#fu18-injektor` řez 
 
 V injektoru nyní sdílí horní řez a graf jeden řádek. Hlavní animace výboje plynule spojuje přílet elektronu, rozštěpení molekuly, nárazovou ionizaci druhého atomu a přenos elektronu z povrchu s cesiem. Detail přiblíží povrch a sleduje iont až k otvoru mřížky. Krokování i ruční posuv používají stejný čas jako změny náboje.
 Čas přehrávání je odstupňován po komentovaných dějích. Každý průběžný popisek v dolní části obrazu má ve výchozí rychlosti alespoň tři sekundy, zásadní srážky a zachycení elektronu mají vlastní intervaly. Tlačítko kroku i posuvník synchronizují pohyb a komentář v obou variantách pokusu.
+
+## Využití plochy a přeskakování uvnitř sekcí — 30. 11. 2026
+
+- Navazující kontrola se zaměřuje také na obsah panelů, nejen hlavičky. Původní kontrola dosažitelnosti tlačítek neprokazovala využití plochy.
+- Fúzní stránky mají společný rámec 1360 × 820 bez místních vnějších výplní; společný přepočet je v fusion/navigation/page.js a style.css. Plasma/layout.js už nepoužívá zvláštní výšku 790. Rezonance nesmí kombinovat zoom a transformaci.
+- Vložené moduly se měří s očekávaným měřítkem textu namísto pevného .8. To odstraňuje falešně vysoký rám po prvním měření ve 4K (HF, synchronní princip, zkratový proud).
+- Silové účinky mezi vodiči: souvislý oddíl .laws je zachován ve společném výkladu; výsledky a odečty zůstávají ve scéně.
+- Vznik momentu z fázorového diagramu: řada rovnic má přirozenou výšku, nikoli pevnou rezervu 150 px.
+- První audit 94 modulů na dvou profilech odhalil přetékání odvození momentu a tři případy nevyužité výšky. Závěrečné výsledky a snímky jsou v tmp/space-audit a tmp/monitory.
+
+Výsledek závěrečného auditu plochy: 94 modulů × 2 velikosti okna = 188 stavů, bez zjištěného přetékání kontrolovaných panelů a bez původních tří prázdných rezerv pod vloženými moduly. Měření je v tmp/space-audit/results.json. Geometrické testy škálování, synchronních modulů, fúzní navigace, výkladů a progresivního načítání prošly. Audit veřejných souborů: 803 souborů, kontrola tajných údajů prošla. Fyzikální modely nebyly změněny.
+
+Dokončení: obnoveno všech 188 celých snímků, opticky prošly přehledy obou profilů. Dynamický test všech 94 modulů v pěti stavech okna prošel (470 stavů, bez chyb hranic a dosažitelnosti tlačítek); úplný výsledek tmp/header-audit/results-all-modules.json. Dvacet střídavých otevření Činitele kroku a Principu AM potvrdilo shodný rámec. Všech 20 fúzních modulů má při stejném viewportu identický vnější rámec (tmp/space-audit/fusion-frames.txt). Galerie tmp/monitory/srovnani.html byla obnovena.
+
+## Oprava přehlédnuté spodní rezervy nativních modulů — 30. 11. 2026
+
+Předchozí kontrola obsahu a iframe nepokrývala spodní odstup nativního modulu vůči autorství. Uživatel doložil Činitel zešikmení, Náhradní schéma a řízení otáček a referenční Elektromechanickou přeměnu. Ve 4K měl Činitel zešikmení odstup 38,4 px. Také nativní větev module-window-fit.js měřila s pevným předběžným měřítkem .8; nyní používá odhad výsledného měřítka shodně s vloženými moduly.
+
+Ověřeno všech 24 nativních modulů na 1957 × 1300 (poměr uživatelova snímku), 2560 × 1440 a 1536 × 864: 72 měření, maximální spodní odstup 4,8125 px, žádný přes 10 px. U všech tří doložených modulů je ve 4K odstup 4 px. Celé snímky přesného poměru jsou v tmp/space-audit/user-window-*.png, porovnání user-window-comparison.png. Geometrické testy nativních i vložených modulů a synchronních scén prošly. Trvalá kontrola hlaviček nově měří také mezeru pod nativní plochou v monitorových stavech (výška alespoň 800 CSS px).
+
+Závěrečná regrese po této opravě: celý katalog 94 modulů × 5 stavů okna (470 stavů), bez chyb; samostatná nová kontrola spodní mezery u tří doložených modulů 15 stavů, bez chyb. Obnoveno všech 188 snímků a galerie. Výsledky aktuálního úplného průchodu: tmp/header-audit/results.json, nová konkrétní regrese: results-native-bottom-regression.json. Audit veřejného výběru a progresivního načítání prošly.

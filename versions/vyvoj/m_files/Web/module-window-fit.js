@@ -3,6 +3,14 @@
   const app=document.getElementById('app');
   const desktop=matchMedia('(min-width:851px)');
   const DESIGN_WIDTH=1600,DESIGN_HEIGHT=1000;
+  // UI text follows one machine-sized reference viewport, not each lesson's
+  // different drawing dimensions. Keep the scene's independent fit intact.
+  function moduleTextGrowth(){
+    if(!Number.isFinite(window.innerWidth)||!Number.isFinite(window.innerHeight))return 1;
+    const credit=document.getElementById('app-project-credit')?.getBoundingClientRect().height||0;
+    return Math.max(1,Math.min((window.innerWidth-20)/DESIGN_WIDTH,(window.innerHeight-credit-60)/DESIGN_HEIGHT));
+  }
+  window.moduleTextGrowth=moduleTextGrowth;
   // The transformer section shares one outer width across native and embedded
   // lessons. Reserve the same space for the heading, gutters and credit.
   function transformerWidth(element){
@@ -15,6 +23,7 @@
   // Shared by native workspaces and iframe lessons; round down to stay in bounds.
   function setModuleTextScale(content,scale){
     const style=content?.style;
+    style?.setProperty('--lesson-screen-growth',String(moduleTextGrowth()));
     if(style&&style.getPropertyValue('--module-scene-scale')!==String(scale)){
       style.setProperty('--module-scene-scale',String(scale));
     }
@@ -22,10 +31,10 @@
   function boundedScale(width,height,available,designWidth=DESIGN_WIDTH){
     return Math.max(.0001,Math.floor(Math.min(width/designWidth,Math.max(1,available)/height)*10000)/10000);
   }
-  // Match the fusion header: compensate for scene scale down to 80% and cap at 1.
+  // Headers use one screen size, independent of a lesson's scene dimensions.
   function measureHeading(heading,width,sceneScale){
     if(!heading)return 0;
-    const zoom=Math.min(1,sceneScale/.8);
+    const zoom=1;
     heading.style.width=(width*sceneScale/zoom)+'px';
     heading.style.zoom=String(zoom);
     const style=getComputedStyle(heading);
@@ -43,8 +52,7 @@
     let headingHeight=measureHeading(heading,headingWidth,scale);
     while(scale>.0001&&height*scale+headingHeight>available+.001){
       // A narrower row can wrap. Remeasure using its displayed width before accepting.
-      const logicalHeight=headingHeight/Math.min(1,scale/.8);
-      const next=available>=.8*height+logicalHeight?(available-logicalHeight)/height:available/(height+logicalHeight/.8);
+      const next=(available-headingHeight)/height;
       scale=Math.max(.0001,Math.floor(Math.min(scale-.0001,next)*10000+1e-8)/10000);
       headingHeight=measureHeading(heading,headingWidth,scale);
     }
@@ -197,7 +205,13 @@
     const standard=main?.classList?.contains('uniform-module-layout');
     const host=frameHost(frame);
     const available=Math.max(1,Math.floor(main?.dataset?.transformerLesson?transformerWidth(host):widthOf(host)));
-    if(standard)setModuleTextScale(main,.8);
+    if(standard){
+      // Measure text at the frame's expected screen scale. A fixed .8 scale
+      // inflated controls on 4K, leaving a tall empty iframe after text shrank.
+      const heading=host.querySelector(':scope > .modulehead');
+      const expected=layoutScale(available,DESIGN_HEIGHT,availableHeight(heading||frame),heading).scale;
+      setModuleTextScale(main,expected);
+    }
     const width=standard?1600:main?naturalWidth(main,available):available;
     frameWidths.set(frame,width);
     if(frame.style.width!==width+'px')frame.style.width=width+'px';
@@ -423,8 +437,12 @@
     app.classList.toggle('module-window-host',!!native);
     if(!native)return;
     native.classList.add('workspace','uniform-module-layout');
-    // Measure at the largest logical text size before applying the fitted scale.
-    setModuleTextScale(native,.8);
+    // Native lessons need the same screen-scale estimate as embedded lessons.
+    // Inflating text before measurement can add wrapping/overflow that later
+    // disappears, leaving a narrower canvas and an unused strip at the bottom.
+    const initialHeading=nativeHeadings.get(native)||native.querySelector?.(':scope > .modulehead');
+    const expectedScale=layoutScale(widthOf(app),DESIGN_HEIGHT,availableHeight(initialHeading||native),initialHeading).scale;
+    setModuleTextScale(native,expectedScale);
     native.dataset.nativeViewport='true';
     prepareExplanations(native);
     let heading=nativeHeadings.get(native)||native.querySelector?.(':scope > .modulehead');

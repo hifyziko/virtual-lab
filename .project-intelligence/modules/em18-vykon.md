@@ -64,7 +64,7 @@ V evidenci nedoloženo.
 
 ## Odkazy stránky
 
-V evidenci nedoloženo.
+- https://www.youtube.com/watch?v=TRPdQ8eZvvk
 
 ## Implementační symboly připojených modelů
 
@@ -76,10 +76,10 @@ V evidenci nedoloženo.
 
 ## Výuková videa
 
-V evidenci nedoloženo.
+- Hi! Fyziko — P=U·I: proč je výkon součin napětí a proudu? https://www.youtube.com/watch?v=TRPdQ8eZvvk
 
 ## Podrobný výklad ze společného dialogu stránky
 
-V evidenci nedoloženo.
+- Hi! Fyziko – P=U·I: proč je výkon součin napětí a proudu?
 
 Další zásady a stav odborného ověření viz docs/LITERATURA-MODULY.md.

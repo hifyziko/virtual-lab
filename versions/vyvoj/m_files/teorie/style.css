@@ -51,16 +51,16 @@ body[data-fusion-page] [hidden]{display:none!important}
 #voltageMarks{position:absolute;inset:0;pointer-events:none}#voltageMarks span[id]{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 6px;border-radius:5px;background:#fcfaf1ee;color:#204c51}
 #voltageMarks #voltageMark{padding:5px 12px;border:1px solid #b4c9c1}#voltageMarks #fieldMark{color:#945529}
 
-body[data-fusion-page="em19-hodnoty"] main{gap:var(--lesson-gap)}
-body[data-fusion-page="em19-hodnoty"] main :is(label,button,select,output){font-family:var(--lesson-control-font);font-size:var(--lesson-text)}
-body[data-fusion-page="em19-hodnoty"] main label{font-weight:var(--lesson-control-label-weight)}
-body[data-fusion-page="em19-hodnoty"] main h2{font-size:var(--lesson-heading)}
+body:is([data-fusion-page="em19-hodnoty"],[data-fusion-page="em21-fft"]) main{gap:var(--lesson-gap)}
+body:is([data-fusion-page="em19-hodnoty"],[data-fusion-page="em21-fft"]) main :is(label,button,select,output){font-family:var(--lesson-control-font);font-size:var(--lesson-text)}
+body:is([data-fusion-page="em19-hodnoty"],[data-fusion-page="em21-fft"]) main label{font-weight:var(--lesson-control-label-weight)}
+body:is([data-fusion-page="em19-hodnoty"],[data-fusion-page="em21-fft"]) main h2{font-size:var(--lesson-heading)}
 .instruments #relation{font-size:var(--lesson-equation)}
-.scope .plothead span{font-size:var(--lesson-text)}
+:is(.scope,.fft-scene) .plothead>span{font-size:var(--lesson-text)}
 body[data-fusion-page="em19-hodnoty"] .lesson-panel{gap:var(--lesson-gap)}
 
 /* Axis numbers and quantities share the panel-reader scale inside the fixed SVG viewport. */
-.scope .axis-label{font-size:clamp(var(--lesson-panel-title-size),var(--lesson-heading),var(--lesson-equation-size));text-align:center;white-space:nowrap}
+:is(.scope,.fft-scene,.fft-spectrum) .axis-label{font-size:clamp(var(--lesson-panel-title-size),var(--lesson-heading),var(--lesson-equation-size));text-align:center;white-space:nowrap}
 .instruments #readouts small{font-size:max(var(--lesson-panel-title-size),var(--lesson-heading));font-weight:500;line-height:1.2;color:#364f50}
 .instruments .lesson-panel{gap:var(--lesson-gap)}
 .instruments #readouts .value{padding:5px 0}
@@ -76,4 +76,42 @@ body[data-fusion-page="em19-hodnoty"] .lesson-panel{gap:var(--lesson-gap)}
   body[data-fusion-page="em18-vykon"] #relation{
     font-size:var(--lesson-equation);
   }
+}
+
+.fft-scene,.fft-spectrum{background:linear-gradient(135deg,#fffefa,#f1f6f2);min-height:0}
+.fft-scene{flex:2.15}.fft-spectrum{flex:1}.fft-spectrum select{min-width:70px}
+.fft-scene .plothead,.fft-spectrum .plothead{padding-inline:15px;gap:12px}
+.fft-spectrum .plothead h2{margin-right:auto}.fft-spectrum output{min-width:365px}
+.fft-dot,.fft-line{display:inline-block;vertical-align:middle;background:#70878e}
+.fft-dot{width:7px;height:7px;border-radius:50%}.fft-line{width:22px;height:3px;background:#147975}
+.fft-scene foreignObject,.fft-spectrum foreignObject{color:#354f54;text-align:center;pointer-events:none}
+
+.fft-scene .fft-dot{background:#904759}
+
+.fft-scene{background:radial-gradient(ellipse at 45% 38%,#fffcf2,#f7f7ef 57%,#eaf0e9);border-color:#bacbc2}
+.fft-scene #separation{margin-left:auto;color:#176d66;font-weight:600}
+.fft-scene .plothead span{margin-left:14px;color:#535e5b}
+body[data-fusion-page="em21-fft"] .wave-timing output{min-width:56px;text-align:right}
+
+.fft-preset{margin:0 7px 0 3px;padding:2px 6px;border-radius:6px;background:#dfeee9;color:#254f4c}
+.fft-preset select{background:#f5faf7;color:#20524d}.fft-scene #scene{touch-action:none;cursor:grab}.fft-scene #scene:active{cursor:grabbing}
+
+/* Equal columns and equal readout slots keep all three tracks equally long. */
+body[data-fusion-page="em21-fft"] .wave-timing{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px
+}
+body[data-fusion-page="em21-fft"] .wave-timing .time-control{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 5px;
+  align-items:center
+}
+body[data-fusion-page="em21-fft"] .wave-timing input{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0}
+body[data-fusion-page="em21-fft"] .wave-timing output{grid-column:2;grid-row:1;min-width:0;text-align:right}
+
+#componentTip{position:fixed;z-index:10;pointer-events:none;padding:5px 9px;border:1px solid #abc8bf;border-radius:6px;background:#fffefa;color:#174d49;box-shadow:0 2px 10px #284b4820;font-size:14px;white-space:nowrap}
+
+
+body[data-fusion-page="em21-fft"] header[data-fusion-heading] > .fft-preset,
+body[data-fusion-page="em21-fft"] main select,
+body[data-fusion-page="em21-fft"] main select option{
+  font:500 max(20px,var(--lesson-control-size,18px))/1.2 'Segoe UI',Arial,sans-serif;
 }

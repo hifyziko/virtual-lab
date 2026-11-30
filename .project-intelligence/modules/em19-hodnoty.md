@@ -68,7 +68,7 @@ V evidenci nedoloženo.
 
 ## Odkazy stránky
 
-V evidenci nedoloženo.
+- https://www.youtube.com/watch?v=qg5NEnb1tIY
 
 ## Implementační symboly připojených modelů
 
@@ -80,10 +80,10 @@ V evidenci nedoloženo.
 
 ## Výuková videa
 
-V evidenci nedoloženo.
+- Hi! Fyziko — Efektivní hodnota: Jak ji počítat z hlavy! https://www.youtube.com/watch?v=qg5NEnb1tIY
 
 ## Podrobný výklad ze společného dialogu stránky
 
-V evidenci nedoloženo.
+- Hi! Fyziko – Efektivní hodnota: Jak ji počítat z hlavy!
 
 Další zásady a stav odborného ověření viz docs/LITERATURA-MODULY.md.

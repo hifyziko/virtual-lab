@@ -1,6 +1,23 @@
 /* Also usable when a gallery or experiment is opened directly. */
 (()=>{'use strict';
+ const textScale=()=>{
+  let growth=1;
+  try{growth=window.parent.moduleTextGrowth?.()||1;}catch{}
+  document.documentElement.style.setProperty('--lesson-screen-growth',String(growth));
+ };
+ textScale();
+ addEventListener('resize',textScale);
  const id=document.body.dataset.fusionPage;
+ // Fusion lessons share one outer drawing frame. Local layout scripts may
+ // still set their own fit variables; they must not move the section frame.
+ if(id?.startsWith('fu')){
+  const fitSection=()=>{
+   const scale=Math.max(.01,Math.min((innerWidth-16)/1360,(innerHeight-16)/820));
+   document.documentElement.style.setProperty('--fusion-section-fit',String(scale));
+   document.documentElement.style.setProperty('--fusion-fit',String(scale));
+  };
+  fitSection();addEventListener('resize',fitSection);addEventListener('load',fitSection);
+ }
  for(const link of document.querySelectorAll('[data-lab-route]')){
   if(link.dataset.labRoute===id)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
  }

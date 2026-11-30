@@ -322,7 +322,7 @@ main[data-transformer-lesson="tr03-schema"] .schema-summary tr:last-child>:is(td
 
 /* Final short-circuit layout, compiled before first paint. */
 main.uniform-module-layout[data-transformer-lesson="tr08-zkratovy-proud"]{display:grid!important;grid-template-rows:auto minmax(0,1fr) 38px}
-main[data-transformer-lesson="tr08-zkratovy-proud"]>.layout{margin:0;min-height:0;grid-template-columns:minmax(0,1fr) 490px}
+main[data-transformer-lesson="tr08-zkratovy-proud"]>.layout{margin:0;min-height:0;grid-template-columns:minmax(0,1fr) 550px}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .graph-card{display:grid;flex-direction:column;min-height:0;gap:6px;position:relative;grid-template-rows:32px 28px minmax(0,1.65fr) 20px minmax(0,1fr) 38px}
 main[data-transformer-lesson="tr08-zkratovy-proud"] #currentPlot{flex:1 1 0;height:0!important;min-height:0!important}
 main[data-transformer-lesson="tr08-zkratovy-proud"] #voltagePlot{height:90px;min-height:90px}
@@ -343,11 +343,11 @@ main[data-transformer-lesson="tr08-zkratovy-proud"] #sc-approved-schema{height:1
 main[data-transformer-lesson="tr08-zkratovy-proud"] .schema-parameters{font-size:var(--lesson-text)}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .side .equations [data-tex]{margin:10px 0;padding:2px 0;overflow:visible;display:block;white-space:nowrap}
 main[data-transformer-lesson="tr08-zkratovy-proud"] #phaseSummary :is(td,th){padding:3px 2px!important}
-main[data-transformer-lesson="tr08-zkratovy-proud"] .side>.equations{display:flex;flex-direction:column;justify-content:space-between;padding:12px 8px;font-size:var(--lesson-equation);line-height:1.35}
+main[data-transformer-lesson="tr08-zkratovy-proud"] .side>.equations{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:8px;font-size:var(--lesson-equation);line-height:1.35}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .side .equations .katex{font-size:1em}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .side .equations [data-tex]:last-child{margin-bottom:4px}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .side>.metric[hidden]{display:none!important}
-main[data-transformer-lesson="tr08-zkratovy-proud"] .side .equations>[data-tex]{margin:7px 0}
+main[data-transformer-lesson="tr08-zkratovy-proud"] .side .equations>[data-tex]{margin:2px 0;padding:0}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .equations>.envelope-results{margin-top:12px;padding:10px 0 0;border:0!important;border-top:1px solid #d9e2e1!important;border-radius:0!important}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .envelope-results #phaseSummary table{font:var(--lesson-detail)/1.4 var(--lesson-control-font)!important}
 

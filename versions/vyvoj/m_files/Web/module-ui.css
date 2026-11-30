@@ -1,4 +1,9 @@
 /* Shared typography for machine lessons and fusion experiments. */
+/* Math layout struts can extend beyond their visible glyphs. The surrounding
+   control owns pointer input; invisible KaTeX boxes must never intercept it. */
+.uniform-module-layout .katex:not(svg *),body[data-fusion-page] .katex:not(svg *),#app .modulehead .katex{
+ pointer-events:none;
+}
 :root{
  --lesson-gap:5px;
  --lesson-header-gap:8px;
@@ -18,17 +23,17 @@ body[data-fusion-page]{
  --module-scene-scale:var(--fusion-fit,var(--compass-fit,var(--fit,1)));
 }
 :is(.uniform-module-layout,body[data-fusion-page]){
- --lesson-ui-scale:max(.8,var(--module-scene-scale,1));
+ --lesson-ui-scale:calc(var(--module-scene-scale,1) / var(--lesson-screen-growth,1));
  --lesson-text:calc(var(--lesson-control-size) / var(--lesson-ui-scale));
  --lesson-heading:calc(var(--lesson-panel-title-size) / var(--lesson-ui-scale));
  --lesson-equation:calc(var(--lesson-equation-size) / var(--lesson-ui-scale));
  --lesson-detail:calc(var(--lesson-detail-size) / var(--lesson-ui-scale));
 }
 
-/* Scene-scaled text grows on large screens. On smaller windows, compensate
+/* Text follows scene growth on large screens. On smaller windows, compensate
    for scene shrinkage while keeping logical text sizes within the layout budget. */
 .uniform-module-layout:is([data-lesson-text-scaling="scene"],[data-module="02-rozloha"]){
- --lesson-ui-scale:clamp(.60,var(--module-scene-scale,1),1);
+ --lesson-ui-scale:calc(var(--module-scene-scale,1) / var(--lesson-screen-growth,1));
 }
 
 /* Machine interface typography, including embedded lessons. */
@@ -90,4 +95,122 @@ body[data-fusion-page] :is(.controls,.controlbox,.toolbar,.experiment-controls) 
 }
 .uniform-module-layout [data-lesson-plot] :is(.legend,.note,.plot-math:is(.axis,.tick,.start-tick)) .katex{
  font-size:1em;
+}
+
+
+/* Fusion lessons use the same roles throughout their controls and scene headings.
+   Important declarations retire older per-widget sizes, as in machine lessons above. */
+body[data-fusion-page] :is(label,button,select,summary,output):not(dialog *,svg *,footer *,header *, .sceneLoading *, .sceneLoadingCard *,[data-guide-source] *){
+ font-family:var(--lesson-control-font)!important;
+ font-size:var(--lesson-text)!important;
+ line-height:1.25;
+}
+body[data-fusion-page] :is(label,output):not(dialog *,svg *,footer *,header *, .sceneLoading *, .sceneLoadingCard *){
+ font-weight:var(--lesson-control-label-weight)!important;
+}
+body[data-fusion-page] :is(button,select,summary):not(dialog *,svg *,footer *,header *, .sceneLoading *, .sceneLoadingCard *){
+ font-weight:var(--lesson-control-action-weight)!important;
+}
+body[data-fusion-page] :is(.controls,.toolbar,.controlbox,.viewTools,.sceneSpeed,.plothead,.scenehead,.sceneTitle):not(dialog *,svg *){
+ font-family:var(--lesson-control-font);
+ font-size:var(--lesson-text);
+}
+body[data-fusion-page] :is(h2,h3):not(dialog *,svg *, .sceneLoading *, .sceneLoadingCard *){
+ font-family:var(--lesson-control-font)!important;
+ font-size:var(--lesson-heading)!important;
+ line-height:1.3;
+}
+body[data-fusion-page] :is(.scenehead,.sceneTitle) p:not(dialog *,svg *),
+body[data-fusion-page] :is(.plothead,.scenehead,.sceneTitle) .badge:not(dialog *,svg *){
+ font-family:var(--lesson-control-font);
+ font-size:var(--lesson-text)!important;
+}
+body[data-fusion-page] :is(label,button,select,summary,output,.controls,.toolbar) .katex:not(dialog *,svg *,footer *,header *){
+ font-size:1em!important;
+}
+body[data-fusion-page] header[data-fusion-heading] :is(label,button,select,summary,output){
+ font-family:var(--lesson-control-font)!important;
+ font-size:var(--lesson-control-size)!important;
+ line-height:1.25;
+}
+body[data-fusion-page] header[data-fusion-heading] :is(button,select,summary){
+ font-weight:var(--lesson-control-action-weight)!important;
+}
+body[data-fusion-page] :is(.legend,.trace-key,.scenefoot,.coil-key,.geometry-bar):not(dialog *,svg *){
+ font-family:var(--lesson-control-font);
+ font-size:var(--lesson-text)!important;
+}
+body[data-fusion-page] :is(.toolbar,.controls) > :is(span,p,b,strong):not(dialog *,svg *, .katex *, .katex),
+body[data-fusion-page] .scenefoot > :is(div,span):not(.katex, .katex *){
+ font-size:inherit!important;
+}
+
+/* Explicit roles also cover plain text nodes and dynamic captions in custom bars. */
+:is(.uniform-module-layout,body[data-fusion-page]) [data-lesson-controls]{
+ font-family:var(--lesson-control-font)!important;
+ font-size:var(--lesson-text)!important;
+ line-height:1.25;
+}
+:is(.uniform-module-layout,body[data-fusion-page]) [data-lesson-controls] :is(span,p,b,strong,div):not(.katex,.katex *){
+ font-family:inherit;
+ font-size:inherit!important;
+}
+:is(.uniform-module-layout,body[data-fusion-page]) [data-lesson-panel-title]:not(svg *,dialog *){
+ font-family:var(--lesson-control-font)!important;
+ font-size:var(--lesson-heading)!important;
+ font-weight:650;
+ line-height:1.3;
+}
+
+/* Ordinary interface text inherits its role from the containing panel.
+   Legacy span/div sizes must not create a second scale beside the controls. */
+body[data-fusion-page]{
+ font-family:var(--lesson-control-font);
+ font-size:var(--lesson-text);
+}
+body[data-fusion-page] :is(p,span,small,div,b,strong):not(
+ svg *,svg,dialog *,dialog,header *,footer *,header,footer,
+ .katex,.katex *,math,math *,[data-lesson-panel-title],
+ .sceneLoading,.sceneLoading *,.sceneLoadingCard,.sceneLoadingCard *,
+ [data-guide-source],[data-guide-source] *
+){
+ font-size:inherit!important;
+}
+body[data-fusion-page] :is(.equation,.formula,#relation):not(svg *,dialog *){
+ font-size:var(--lesson-equation)!important;
+}
+body[data-fusion-page] .katex:not(svg *,dialog *){
+ font-size:1em;
+}
+
+/* Native lessons follow the machine workspace's screen-sized UI roles.
+   The scene keeps its fit, while its header is laid out at the rendered width. */
+body[data-fusion-page],body[data-fusion-page] main{
+ --module-scene-scale:var(--fusion-fit,var(--compass-fit,var(--fit,1)));
+ --lesson-ui-scale:calc(var(--module-scene-scale,1) / var(--lesson-screen-growth,1));
+ --lesson-text:calc(var(--lesson-control-size) / var(--lesson-ui-scale));
+ --lesson-heading:calc(var(--lesson-panel-title-size) / var(--lesson-ui-scale));
+ --lesson-equation:calc(var(--lesson-equation-size) / var(--lesson-ui-scale));
+ --lesson-detail:calc(var(--lesson-detail-size) / var(--lesson-ui-scale));
+}
+.uniform-module-layout :is(h2,h3):not(dialog *,svg *, .modulehead *){
+ font-family:var(--lesson-control-font);
+ font-size:var(--lesson-heading)!important;
+ line-height:1.3;
+}
+.uniform-module-layout{
+ font-family:var(--lesson-control-font);
+ font-size:var(--lesson-text);
+}
+.uniform-module-layout :is(p,span,small,div,b,strong):not(
+ svg *,svg,dialog *,dialog,.modulehead *,.modulehead,footer *,footer,
+ .katex,.katex *,math,math *,.plot-math,.plot-math *,
+ [data-lesson-panel-title],[data-lesson-readout],[data-lesson-readouts] *,
+ [data-guide-source],[data-guide-source] *,.equation,.formula
+){
+ font-size:inherit!important;
+}
+body[data-fusion-page] main > header[data-fusion-heading]{
+ zoom:calc(1 / var(--module-scene-scale,1));
+ width:100%;
 }

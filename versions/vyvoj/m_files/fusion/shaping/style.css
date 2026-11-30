@@ -115,3 +115,9 @@ main:not([data-mode=pressure]) :is(.pressure-micro,.field-note),
 .field-note {height:42px;flex:none;padding:9px 16px}
 .guided-action input[type=checkbox] {width:auto}
 .map-toggle {display:inline-flex;align-items:center;gap:3px;font-size:13px;white-space:nowrap;cursor:pointer}.map-toggle input {accent-color:#725198}
+
+
+
+/* Let chart legends wrap when the shared type scale grows with the scene. */
+.profile-key{flex-wrap:wrap;min-width:0}
+.current-views>*{min-width:0}

@@ -35,7 +35,7 @@
   'mag02-hystereze':'.controls > .referenceNotice',
   'em01-indukovane-napeti':'main .modelnote',
   'em02-vzajemna-indukcnost':'main .modelnote,.toolbar .tabs,.toolbar .control > .note',
-  'em03-silove-ucinky':'main > .modelNote,.mapPanel > .help',
+  'em03-silove-ucinky':'main > .modelNote,.mapPanel > .help,main .laws',
   'mag03-hysterezni-ztraty':'main > .equations > .card,.controls .hint',
   'mag04-virive-proudy':'main > .sources,.controls .button-note',
   'hf-skin-proximity':'main > .modelNotes,#hfMatrix > .matrix-note',

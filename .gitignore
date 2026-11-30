@@ -57,6 +57,7 @@
 !/.project-intelligence/modules/em18-vykon.md
 !/.project-intelligence/modules/em19-hodnoty.md
 !/.project-intelligence/modules/em20-stredni.md
+!/.project-intelligence/modules/em21-fft.md
 !/.project-intelligence/modules/fu01-reakce.md
 !/.project-intelligence/modules/fu02-galerie.md
 !/.project-intelligence/modules/fu03-drift.md
@@ -187,6 +188,7 @@
 !/tools/test-fusion-reactions.cjs
 !/tools/test-fusion-render-lifecycle.cjs
 !/tools/test-fusion-visual-contract.cjs
+!/tools/test-header-layout-browser.cjs
 !/tools/test-helicity.cjs
 !/tools/test-injector.cjs
 !/tools/test-inverter.cjs
@@ -790,10 +792,14 @@
 !/versions/vyvoj/m_files/stridac/model.js
 !/versions/vyvoj/m_files/stridac/stanoviste.jpg
 !/versions/vyvoj/m_files/stridac/style.css
+!/versions/vyvoj/m_files/teorie/fft.html
+!/versions/vyvoj/m_files/teorie/fft.js
 !/versions/vyvoj/m_files/teorie/hodnoty.html
 !/versions/vyvoj/m_files/teorie/lesson.js
 !/versions/vyvoj/m_files/teorie/stredni.html
 !/versions/vyvoj/m_files/teorie/style.css
+!/versions/vyvoj/m_files/teorie/tok.html
+!/versions/vyvoj/m_files/teorie/tok.js
 !/versions/vyvoj/m_files/teorie/vykon.html
 !/versions/vyvoj/tools/build-release.cjs
 !/versions/vyvoj/tools/test-navigation.cjs
