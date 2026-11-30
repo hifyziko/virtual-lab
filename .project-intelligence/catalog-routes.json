@@ -1,0 +1,462 @@
+[
+  {
+    "id": "mag01-magnetizace",
+    "title": "Magnetizace feromagnetika",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "mag02-hystereze",
+    "title": "Hystereze a pohyb doménové stěny",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em01-indukovane-napeti",
+    "title": "Transformační indukované napětí",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em01-pohybove-napeti",
+    "title": "Pohybové indukované napětí",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em02-vzajemna-indukcnost",
+    "title": "Vlastní a vzájemná indukčnost",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em03-silove-ucinky",
+    "title": "Silové účinky mezi vodiči",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "mag03-hysterezni-ztraty",
+    "title": "Hysterezní ztráty",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "mag04-virive-proudy",
+    "title": "Ztráty vířivými proudy",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "hf-skin-proximity",
+    "title": "Skin a proximity efekt",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "sm01-princip",
+    "title": "Princip synchronního stroje",
+    "group": "sync"
+  },
+  {
+    "id": "sm07-dq",
+    "title": "Proč potřebujeme složky d a q?",
+    "group": "sync"
+  },
+  {
+    "id": "sm02-schema",
+    "title": "Náhradní schéma a fázory synchronního stroje",
+    "group": "sync"
+  },
+  {
+    "id": "sm06-torque-origin",
+    "title": "Vznik momentu z fázorového diagramu",
+    "group": "sync"
+  },
+  {
+    "id": "sm03-torque",
+    "title": "Momentová charakteristika",
+    "group": "sync"
+  },
+  {
+    "id": "sm11-v-curves",
+    "title": "V-křivky a PQ diagram",
+    "group": "sync"
+  },
+  {
+    "id": "sm05-isolated",
+    "title": "Samostatně pracující generátor",
+    "group": "sync"
+  },
+  {
+    "id": "sm12-synchronizing",
+    "title": "Fázování generátoru k síti",
+    "group": "sync"
+  },
+  {
+    "id": "sm04-transients",
+    "title": "Přechodové a rázové reaktance",
+    "group": "sync"
+  },
+  {
+    "id": "09-synchronni",
+    "title": "Dynamická stabilita synchronního generátoru",
+    "group": "sync"
+  },
+  {
+    "id": "sm08-rotor-dq",
+    "title": "Parkova transformace statorových proudů",
+    "group": "sync"
+  },
+  {
+    "id": "am05-odpor-rotoru",
+    "title": "Proč rotor potřebuje odpor?",
+    "group": "induction"
+  },
+  {
+    "id": "am04-trakcni",
+    "title": "Trakční charakteristika AM",
+    "group": "induction"
+  },
+  {
+    "id": "am01-princip",
+    "title": "Princip asynchronního motoru",
+    "group": "induction"
+  },
+  {
+    "id": "am02-momentova-charakteristika",
+    "title": "Momentová charakteristika AM",
+    "group": "induction"
+  },
+  {
+    "id": "tr01-matematicky",
+    "title": "Matematický transformátor",
+    "group": "transformer"
+  },
+  {
+    "id": "tr04-pricna-vetev",
+    "title": "Příčná magnetizační větev",
+    "group": "transformer"
+  },
+  {
+    "id": "tr05-rozptylova-reaktance",
+    "title": "Rozptylová reaktance",
+    "group": "transformer"
+  },
+  {
+    "id": "tr02-magnetizacni",
+    "title": "Magnetizační proud",
+    "group": "transformer"
+  },
+  {
+    "id": "tr06-hodinove-cislo",
+    "title": "Hodinové číslo transformátoru",
+    "group": "transformer"
+  },
+  {
+    "id": "tr03-schema",
+    "title": "Náhradní schéma transformátoru",
+    "group": "transformer"
+  },
+  {
+    "id": "tr08-zkratovy-proud",
+    "title": "Zkratový proud transformátoru",
+    "group": "transformer"
+  },
+  {
+    "id": "11-transformator",
+    "title": "Zapínací proud transformátoru",
+    "group": "transformer"
+  },
+  {
+    "id": "tocive-pole",
+    "title": "Točivé pole",
+    "group": "common"
+  },
+  {
+    "id": "01-drazky",
+    "title": "Od drážek k MMF",
+    "group": "common"
+  },
+  {
+    "id": "07-vinuti",
+    "title": "Třífázové vinutí a MMF",
+    "group": "common"
+  },
+  {
+    "id": "12-krok",
+    "title": "Činitel kroku",
+    "group": "common"
+  },
+  {
+    "id": "02-rozloha",
+    "title": "Činitel rozlohy",
+    "group": "common"
+  },
+  {
+    "id": "04-cinitel",
+    "title": "Činitel vinutí",
+    "group": "common"
+  },
+  {
+    "id": "03-pohyb",
+    "title": "Prostorové a časové harmonické magnetického napětí",
+    "group": "common"
+  },
+  {
+    "id": "05-drazkove",
+    "title": "Činitel vinutí drážkových harmonických",
+    "group": "common"
+  },
+  {
+    "id": "06-casoprostor",
+    "title": "Časové a prostorové harmonické",
+    "group": "common"
+  },
+  {
+    "id": "10-asynchronni",
+    "title": "Asynchronní motor pod lupou",
+    "group": "induction"
+  },
+  {
+    "id": "08-vozidla",
+    "title": "Jízdní odpory vozidel",
+    "group": "drive"
+  },
+  {
+    "id": "08-zesikmeni",
+    "title": "Činitel zešikmení drážek",
+    "group": "common"
+  },
+  {
+    "id": "em05-reluktance",
+    "title": "Reluktanční síla a moment",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em04-premena",
+    "title": "Elektromechanická přeměna energie",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "sm09-pmsm-phasor",
+    "title": "PMSM: proud, tok a moment",
+    "group": "sync"
+  },
+  {
+    "id": "sm10-pmsm-drive",
+    "title": "PMSM: limity měniče a rozjezd",
+    "group": "sync"
+  },
+  {
+    "id": "dc18-dve-pole",
+    "title": "Dvě pole a princip komutace",
+    "group": "dc"
+  },
+  {
+    "id": "dc01-princip",
+    "title": "Princip stejnosměrného stroje",
+    "group": "dc"
+  },
+  {
+    "id": "dc02-kotva",
+    "title": "Od jedné cívky ke skutečné kotvě",
+    "group": "dc"
+  },
+  {
+    "id": "dc19-vinuti-komutace",
+    "title": "Smyčkové vinutí a princip komutace",
+    "group": "dc"
+  },
+  {
+    "id": "dc06-komutace",
+    "title": "Komutace pod kartáčem",
+    "group": "dc"
+  },
+  {
+    "id": "dc17-rozvinuti",
+    "title": "Rozvinutý stroj a skládání polí",
+    "group": "dc"
+  },
+  {
+    "id": "dc03-schema",
+    "title": "Náhradní schéma a řízení otáček",
+    "group": "dc"
+  },
+  {
+    "id": "dc16-bldc-poloha",
+    "title": "Princip řízení BLDC",
+    "group": "dc"
+  },
+  {
+    "id": "dc15-bldc",
+    "title": "BLDC a elektronická komutace",
+    "group": "dc"
+  },
+  {
+    "id": "fu07-plazma",
+    "title": "Plyn, ionizovaný plyn a plazma",
+    "group": "fusion"
+  },
+  {
+    "id": "fu17-rozptyl",
+    "title": "Coulombovský rozptyl a kolizní relaxace",
+    "group": "fusion"
+  },
+  {
+    "id": "fu15-vodivost",
+    "title": "Teplotní závislost odporu",
+    "group": "fusion"
+  },
+  {
+    "id": "fu01-reakce",
+    "title": "Fúzní reakce a coulombovská bariéra",
+    "group": "fusion"
+  },
+  {
+    "id": "fu12-lawson",
+    "title": "Lawsonovo kritérium",
+    "group": "fusion"
+  },
+  {
+    "id": "fu14-milniky",
+    "title": "Energetické milníky fúze",
+    "group": "fusion"
+  },
+  {
+    "id": "fu03-drift",
+    "title": "Drift částic v poli",
+    "group": "fusion"
+  },
+  {
+    "id": "fu04-udrzeni",
+    "title": "Magnetické udržení",
+    "group": "fusion"
+  },
+  {
+    "id": "fu09-princip",
+    "title": "Princip tokamaku",
+    "group": "fusion"
+  },
+  {
+    "id": "fu06-divertor",
+    "title": "Tokamak: pole a plazma",
+    "group": "fusion"
+  },
+  {
+    "id": "fu19-tvar",
+    "title": "Proč má plazma v tokamaku tvar D?",
+    "group": "fusion"
+  },
+  {
+    "id": "fu20-rezonance",
+    "title": "Bezpečnostní faktor a ohyb siločar",
+    "group": "fusion"
+  },
+  {
+    "id": "fu11-rekonexe",
+    "title": "Magnetické přepojení a vznik ostrova",
+    "group": "fusion"
+  },
+  {
+    "id": "fu18-injektor",
+    "title": "NBI – injektor neutrálního svazku",
+    "group": "fusion"
+  },
+  {
+    "id": "fu15-nbi",
+    "title": "NBI – ohřev plazmatu",
+    "group": "fusion"
+  },
+  {
+    "id": "fu13-ohrev",
+    "title": "Vlnový ohřev plazmatu",
+    "group": "fusion"
+  },
+  {
+    "id": "fu16-eccd",
+    "title": "ECCD – neindukční vlečení proudu",
+    "group": "fusion"
+  },
+  {
+    "id": "fu10-compass",
+    "title": "COMPASS-U",
+    "group": "fusion"
+  },
+  {
+    "id": "fu02-galerie",
+    "title": "Galerie částic, jader a atomů",
+    "group": "fusion"
+  },
+  {
+    "id": "fu21-zareni",
+    "title": "Brzdné záření elektronu u deuteronu",
+    "group": "fusion"
+  },
+  {
+    "id": "em18-vykon",
+    "title": "Proč je výkon součinem napětí a proudu?",
+    "group": "obvody"
+  },
+  {
+    "id": "em20-stredni",
+    "title": "Střední hodnota",
+    "group": "obvody"
+  },
+  {
+    "id": "em19-hodnoty",
+    "title": "Efektivní hodnota",
+    "group": "obvody"
+  },
+  {
+    "id": "em06-vlna",
+    "title": "Anténa a elektromagnetická vlna",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em07-elektron",
+    "title": "Příběh elektronu",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em17-naboje",
+    "title": "Silové účinky na náboj",
+    "group": "electrostatics"
+  },
+  {
+    "id": "em09-diody",
+    "title": "Diodové usměrňovače",
+    "group": "converters"
+  },
+  {
+    "id": "em10-tyristory",
+    "title": "Řízený tyristorový usměrňovač",
+    "group": "converters"
+  },
+  {
+    "id": "em11-pwm",
+    "title": "Princip pulzně šířkové modulace",
+    "group": "converters"
+  },
+  {
+    "id": "em12-pulzni",
+    "title": "Stejnosměrné pulzní měniče",
+    "group": "converters"
+  },
+  {
+    "id": "em13-jednofazovy",
+    "title": "Jednofázový napěťový střídač",
+    "group": "converters"
+  },
+  {
+    "id": "em08-stridac",
+    "title": "Třífázový napěťový střídač",
+    "group": "converters"
+  },
+  {
+    "id": "em14-stridavy",
+    "title": "Střídavý měnič napětí",
+    "group": "converters"
+  },
+  {
+    "id": "em15-kmitocet",
+    "title": "Nepřímý měnič kmitočtu",
+    "group": "converters"
+  },
+  {
+    "id": "em16-aktivni",
+    "title": "Pulzní usměrňovač a síť",
+    "group": "converters"
+  }
+]

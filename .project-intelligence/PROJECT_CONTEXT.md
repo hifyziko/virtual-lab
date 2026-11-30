@@ -1,0 +1,17 @@
+# Hi!Fyziko Virtual Lab
+
+Laboratoř pro studenty elektrotechniky a fyziky propojuje pozorování, předpověď a měření. Model musí vycházet z odborného podkladu. Odlišujte výpočty, jejich aproximace a názorné kresby. Při předání pokusu má student vědět, co změnit, co měřit a proč změna vyvolala pozorovaný jev.
+
+## První minuta nového úkolu
+
+Z kořene projektu spusťte node tools/project_intelligence/lab.cjs find "skin effect". Karta nalezeného pokusu ve složce modules popisuje ovládání, předpoklady, rovnice ve výkladu, související moduly a zdroje. Otevírejte jen relevantní nadpis. Nástroj nabízí také module ID, dependencies ID, symbol název a impact relativní/cesta. Pro dohledání řádku symbolu použijte rg -n v nalezeném souboru. Příkaz status zobrazí předání. Novému chatu stačí běžné zadání ve složce projektu.
+
+## Zdroje a rozhodnutí
+
+Aktivní strom je versions/vyvoj/m_files. Některé pokusy mají samostatnou stránku, jiné se registrují do Lab nebo vkládají při sestavení. V kartě odlišujte zmínku ID od programové závislosti. Výchozí rozměry scén, pravidla rozestupů a matematické sazby popisuje versions/PRAVIDLA_LADENI_MODULU.md. Souvislá vysvětlení patří do Ovládání a výklad. Terminologii, vektorové značení a dlouhodobá autorská rozhodnutí shrnuje AGENTS.md. Odborné podklady dohledávejte od docs/LITERATURA-MODULY.md a docs/fuze/. Knihy zůstávají v soukromých podkladech.
+
+## Údržba
+
+Pro změnu modelu vyberte analytický nebo referenční případ. Ověřte jednotky, znaménka a meze platnosti. Změnu vzhledu zkontrolujte na vykreslené scéně. Sestavení zajišťuje node tools/build-release.cjs a společné kontroly node tools/project/check.cjs. Výstup je versions/aktualni/web. Publikovat lze jen výběr prepare-web a push vyžaduje výslovný pokyn autora.
+
+Karty jsou generované. Trvalý odborný doplněk ukládejte do samostatné poznámky a přidejte ji vědomě do výběru souborů. Stav rozpracovaného úkolu průběžně zapisujte podle tasks/SABLONA.md. Automatickou aktualizaci indexů spustí příkaz update, kontrolu bez zápisu check. Přenos přes Git nebo soukromý balíček popisuje PREDANI_PROJEKTU.md.

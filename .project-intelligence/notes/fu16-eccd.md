@@ -1,0 +1,5 @@
+# ECCD – výpočet a ověření
+
+V souboru versions/vyvoj/m_files/fusion/eccd/model.js vytváří experiment(angle, frequency, intervals, continuous) výpočet pro jeden úhel a frekvenci. Výchozí diskretizace používá 400 intervalů. Funkce selection uvnitř experiment vybírá ohřátou část elektronů Gaussovou funkcí rozdílu rozladění a Dopplerova příspěvku. Počáteční ohřev mění kolmou složku. Asymetrie vzniká rozdílem paměti směru ohřáté a studené populace. Pro impulz má paměť exponenciální časový průběh, spojitý režim používá odlišnou algebraickou aproximaci.
+
+Pro kontrolu znaménka začněte u current(time). Odvozené rozdělení poskytuje distribution(time), polohu značek displacement(time) a scénu jednotlivého elektronu pulseState. Pro kontrolu symetrie nastavte kolmý vstup: test tools/test-eccd.cjs požaduje current(t) přesně nula v časech 0, 1, 4 a 30, přestože část elektronů získala energii. Při obracení náklonu ověřte také orientaci elektronového toku vůči konvenčnímu proudu. Kapitoly knihy a omezení modelu jsou v generované kartě.

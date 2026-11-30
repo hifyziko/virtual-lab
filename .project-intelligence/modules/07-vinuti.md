@@ -1,0 +1,79 @@
+# Třífázové vinutí a MMF
+
+Skutečné zapojení cívek, proudy v drážkách, harmonické napájení a FFT.
+
+ID `07-vinuti` · skupina `common`
+
+Odborná kontrola implementace v samostatné poznámce zatím neevidována.
+
+## Výukový pokus
+
+- Porovnávejte jednotlivé fáze a jejich výsledný prostorový součet.
+- Měňte uspořádání vinutí a sledujte základní vlnu i vyšší harmonické.
+
+## Princip a omezení podle výkladu
+
+- Časový průběh proudu a prostorové rozložení vodičů jsou dvě různé příčiny harmonických.
+- Symetrická soustava může vytvářet točivé pole i tehdy, když jednotlivé fáze samy vytvářejí pole pulzující.
+
+## Vztah ve výkladu
+
+Průvodce neuvádí samostatný vztah.
+
+## Odborný podklad
+
+Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé pole a napětí).
+
+## Místa s odkazem na ID
+
+- tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+
+## Stránka aparatury
+
+V evidenci nedoloženo.
+
+## Lokální závislosti přidružených stránek
+
+V evidenci nedoloženo.
+
+## Testy odkazující na ID
+
+V evidenci nedoloženo.
+
+Přítomnost testu nedokládá výsledek jeho posledního běhu.
+
+## Návaznosti
+
+- tocive-pole
+- 06-casoprostor
+
+## Sazba ve zdrojové stránce
+
+V evidenci nedoloženo.
+
+## Statická nastavení vstupů
+
+V evidenci nedoloženo.
+
+## Odkazy stránky
+
+V evidenci nedoloženo.
+
+## Implementační symboly připojených modelů
+
+V evidenci nedoloženo.
+
+## Registrace a integrace nativního pokusu
+
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+
+## Výuková videa
+
+V evidenci nedoloženo.
+
+## Podrobný výklad ze společného dialogu stránky
+
+V evidenci nedoloženo.
+
+Další zásady a stav odborného ověření viz docs/LITERATURA-MODULY.md.

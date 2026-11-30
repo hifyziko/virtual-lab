@@ -68,3 +68,6 @@
 - Ve všech modulech používat malé funkční mezery mezi panely. Grafy a scény mají růst podle dostupné plochy panelu. U grafů přepočítat kreslicí oblast podle rozměrů, u technických řezů zachovat poměr stran. Pevný rozměr ponechat jen tam, kde jej vyžaduje čitelnost nebo funkce ovladače.
 
 - Pro závazné rozestupy hlaviček, panelů a ovládání ve všech modulech platí část 2 v [Pravidlech ladění modulů](versions/PRAVIDLA_LADENI_MODULU.md). Používat společné styly a při úpravách ověřit odstup hlavičky i čitelné oddělení ovládacího panelu.
+## Projektová paměť
+
+Na začátku úkolu přečti .project-intelligence/PROJECT_CONTEXT.md. Při převzetí rozpracovaného úkolu začni jeho předáním v .project-intelligence/tasks/. Vyhledej modul nebo symbol, přečti relevantní část karty, ověř závislosti a konkrétní místo v aktuálním zdroji. Po významné změně zapiš dotčené odborné poznámky, schválená rozhodnutí, skutečné výsledky testů a zbývající práci. Spusť node tools/project_intelligence/lab.cjs update a poté check. Celý index do kontextu nevypisuj.
