@@ -160,6 +160,8 @@
 !/tools/project/prepare-web.cjs
 !/tools/project/release-output.cjs
 !/tools/project/restore.cjs
+!/tools/project/search-pages.cjs
+!/tools/project/test-search-pages.cjs
 !/tools/project/test-tools.cjs
 !/tools/project/zip.cjs
 !/tools/project_intelligence/lab.cjs

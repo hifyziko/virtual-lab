@@ -10,6 +10,7 @@ const commands=[
  ['tools/test-pmsm-parameter-scope.cjs'],
  ['versions/vyvoj/tools/test-navigation.cjs','versions/aktualni/web/index.html'],
  ['tools/test-progressive.cjs'],
+ ['tools/project/test-search-pages.cjs'],
  ['tools/test-em-wave.cjs'],
  ['tools/test-charge-forces.cjs'],
  ['tools/test-module-guide.cjs'],

@@ -25,6 +25,8 @@ jobs:
       - run: node tools/build-release.cjs
       - run: node tools/project/check.cjs
       - run: node tools/project/prepare-web.cjs
+        env:
+          GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: dist/pages

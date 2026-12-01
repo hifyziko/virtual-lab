@@ -34,3 +34,21 @@ vybraný hotový web při pushi do `main`. Pracovní větve se nepublikují.
 Repozitář obsahuje upravitelné zdroje a minimální potřebná data. Literatura,
 skeny, soukromá předání a výsledkové databáze FEM jsou mimo veřejný Git.
 Soukromý přenosový balíček se vytváří podle `PREDANI_PROJEKTU.md`.
+
+## Vyhledávání a Google Search Console
+
+Publikační krok `node tools/project/prepare-web.cjs` sestaví `sitemap.xml`
+a HTML stránky oblastí, témat a pokusů přímo z katalogu hotové aplikace.
+Stránky pokusů přebírají popis a dostupný výklad a odkazují na spuštění
+simulace v laboratoři. Nová položka katalogu se promítne při další publikaci.
+
+Ověřovací značka pro předponu `https://hifyziko.github.io/virtual-lab/` je součástí
+publikačního sestavení. Po publikaci v Search Console potvrďte ověření metodou
+**Značka HTML** a jednou odešlete `sitemap.xml` v sekci Soubory Sitemap.
+Pokud se ověřovací hodnota v budoucnu změní, lze ji přepsat proměnnou GitHub
+Actions `GOOGLE_SITE_VERIFICATION` v **Settings → Secrets and variables → Actions → Variables**.
+[Nápověda Google](https://support.google.com/webmasters/answer/9008080)
+
+Pravidla procházení adresy `/virtual-lab/` určuje soubor
+`https://hifyziko.github.io/robots.txt` v kořeni hostitele. Pokud tam někdy vznikne,
+musí povolit přístup k laboratoři i jejím prostředkům. [Pravidla Google pro robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro)
