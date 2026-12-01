@@ -1,5 +1,13 @@
 # Aktuální stav předání
 
+## Komplexní čísla a fázory — 1. prosince 2026
+
+Modul `em23-fazory` je v oblasti Teoretická elektrotechnika. Zdrojová stránka, ovládání, model a styly jsou v `versions/vyvoj/m_files/teorie/fazor*`. Souhrn konvencí a odborné podklady jsou v `.project-intelligence/notes/em23-fazory.md`. Při práci z domova začněte čistou kopií větve `main` a otevřete lokální rozcestník po sestavení.
+
+V pokusu porovnejte součet sinusovek ve fázi a v protifázi. Spusťte čas a sledujte pohyb komplexorů a stálou polohu amplitudových fázorů. Při shodné frekvenci se ze všech komplexorů odebere stejná rotace, takže jejich vzájemné úhly zůstávají stejné. V poslední scéně porovnejte přímý součet sinusovek se svislým průmětem výsledného komplexoru.
+
+Numerický test pokrývá 64 250 časových vzorků, úplné vyrušení, nulový dělitel a všechny kvadranty. Pro další změny modulu použijte `node tools/test-phasors.cjs` a před publikací společné kontroly. Výchozím bodem pokračování je tento stav modulu v `main`.
+
 ## Rámec a hlavičky — ověření 30. listopadu 2026
 
 Nativní pracovní plochy a vložené stroje sdílejí vnější okraje (14 px nahoře a 22 px po stranách; kompaktní varianta společně přes CSS proměnné). Hlavičky se přirozeně zalamují, mají omezenou šířku podle okna a počítají i s delším nápisem Ukončit celou obrazovku. Odstraněna místní nezalomitelná hlavička vodivosti. Neviditelné HTML boxy KaTeXu již nemohou zachytit kliknutí nad sousedním tlačítkem.

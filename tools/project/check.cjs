@@ -13,6 +13,7 @@ const commands=[
  ['tools/project/test-search-pages.cjs'],
  ['tools/test-em-wave.cjs'],
  ['tools/test-charge-forces.cjs'],
+ ['tools/test-phasors.cjs'],
  ['tools/test-module-guide.cjs'],
  ['versions/vyvoj/m_files/Web/test-module-window-fit.cjs'],
  ['versions/vyvoj/m_files/Web/test-sync-window-fit.cjs'],

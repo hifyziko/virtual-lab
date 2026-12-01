@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Komplexní čísla a fázory · Hi!Fyziko</title>
+<link rel="stylesheet" href="../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="../fusion/navigation/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fazor.css">
+<script src="../fusion/confinement/layout.js"></script>
+<script defer src="../fusion/particles/vendor/katex.js"></script>
+<script defer src="fazor-model.js"></script>
+<script defer src="fazor-app.js"></script>
+<script defer src="../fusion/navigation/page.js"></script>
+</head>
+<body data-fusion-page="em23-fazory">
+<main>
+<header data-fusion-heading>
+<a class="back" href="../index.html#group-obvody" target="_top">← Zpět</a>
+<h1 data-module-number="06">Komplexní čísla a fázory</h1>
+<button id="guide">Ovládání a výklad</button><button data-fusion-full>Celá obrazovka</button>
+</header>
+<nav id="scenes" class="controls journey" aria-label="Kroky pokusu"></nav>
+<section id="controls" class="controls" aria-label="Ovládání pokusu"></section>
+<section class="stage graph">
+<div class="read"><h2 id="sceneTitle"></h2><output id="result"></output></div>
+<svg id="drawing" aria-label="Interaktivní graf a rovina" role="group"></svg>
+</section>
+</main>
+<dialog id="explanation">
+<h2>Ovládání a výklad</h2>
+<div id="lesson"></div>
+<details><summary>Matematické vztahy</summary><div id="math"></div></details>
+<details><summary>Zdroje</summary><p>Terminologie a sinusová konvence vycházejí z videí Jiřího Mušky, KEP FEL ZČU. Vlastní demonstrace používá časový argument u komplexoru a rekonstruuje sinusový průběh jeho svislým průmětem.</p><ul>
+<li><a href="https://www.youtube.com/watch?v=xUMZ6EC1RX4">Střídavý harmonický signál</a></li>
+<li><a href="https://www.youtube.com/watch?v=XDmAG5MFk0I">Úvod do fázorových diagramů</a></li>
+<li><a href="https://www.youtube.com/watch?v=lKpecnEIqlA">Symbolicko-komplexní metoda</a></li>
+</ul></details>
+<form method="dialog"><button>Zavřít</button></form>
+</dialog>
+</body></html>

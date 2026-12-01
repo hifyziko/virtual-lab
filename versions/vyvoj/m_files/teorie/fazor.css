@@ -1,0 +1,26 @@
+html:has(body[data-fusion-page="em23-fazory"]){
+  --fusion-fit:min(calc((100vw - 16px)/1360px),calc((100vh - 16px)/820px));
+}
+body[data-fusion-page="em23-fazory"] main{gap:var(--lesson-gap,5px)}
+body[data-fusion-page="em23-fazory"] main :is(label,button,output,#drawing foreignObject){
+  font-family:var(--lesson-control-font);
+  font-size:var(--lesson-text,14px);
+}
+body[data-fusion-page="em23-fazory"] main label{font-weight:var(--lesson-control-label-weight,550)}
+#sceneTitle{font-size:var(--lesson-heading,16px)}
+#scenes,#controls{justify-content:flex-start;flex-wrap:wrap}
+#scenes button{flex:1}
+#scenes button[aria-current],#controls button[aria-pressed=true]{background:#216662;color:white;border-color:#216662}
+#controls label{gap:5px;white-space:nowrap}
+#controls output{min-width:0}
+#controls input[type=range]{width:90px}
+.stage{flex:1;min-width:0;min-height:0;padding:7px 10px 0}
+.read{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.read output{text-align:right}
+#drawing{width:100%;height:0;min-height:0;flex:1;display:block;touch-action:none;user-select:none}
+#drawing .axis{stroke:#80979a;stroke-width:1.35}
+#drawing .grid{stroke:#e2ebea;stroke-width:1}
+#drawing .hint{stroke-dasharray:5 5;opacity:.64}
+#drawing foreignObject{overflow:visible;pointer-events:none}
+#drawing .handle{cursor:grab}
+dialog details,dialog form{margin-top:12px}

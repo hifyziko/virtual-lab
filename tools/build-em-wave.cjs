@@ -12,7 +12,7 @@ function build(web){const manifestPath=path.join(web,'../manifest.json'),m=JSON.
   entries.push({path:rel,bytes:data.length,sha256:crypto.createHash('sha256').update(data).digest('hex')});
  }
  const charges=path.join(source,'../charge-forces');
- for(const name of ['vykon.html','stredni.html','fft.html','fft.js','tok.html','tok.js','hodnoty.html','lesson.js','style.css']){
+ for(const name of ['vykon.html','stredni.html','fft.html','fft.js','tok.html','tok.js','hodnoty.html','fazor.html','fazor.css','fazor-model.js','fazor-app.js','lesson.js','style.css']){
   let data=fs.readFileSync(path.join(source,'../teorie',name));
   if(name.endsWith('.html'))data=Buffer.from(data.toString().replaceAll('../fusion/conductivity/','../fuze-vodivost/').replaceAll('../fusion/particles/','../shared/particles/').replaceAll('../fusion/confinement/','../fuze-udrzeni/').replaceAll('../fusion/navigation/','../shared/fusion/'));
   const rel='teorie/'+name,out=path.join(web,rel);

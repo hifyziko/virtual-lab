@@ -2,6 +2,7 @@
 (() => {
  'use strict';
  const sources = {
+  kep:'Jiří Muška, KEP FEL ZČU: Střídavý harmonický signál, Úvod do fázorových diagramů a Symbolicko-komplexní metoda.',
   fourier:'Jez Swanson, An Interactive Introduction to Fourier Transforms.',
   powerVoice:'Hi! Fyziko, autorský scénář o práci pole a driftu elektronů (AC_2_UI).',
   rmsVoice:'Hi! Fyziko, autorský scénář o tepelném účinku střídavého proudu (RLC_voice_R1).',
@@ -261,6 +262,7 @@
   ['Začněte před pohybem a zvolte Vznik ohybu. Porovnejte bílé siločáry s původním polem; zelený kruh vyznačuje čelo změny.','Zvolte Vlna odchází. Vpravo sledujte magnetické pole, jeho znaménko a směr. Přepněte na dipólovou anténu nebo prostorový detail.'],
   ['Vzdálené pole odpovídá dřívějšímu pohybu náboje. Změna se šíří konečnou rychlostí světla; siločáry nejsou hmotná vlákna.','Model počítá retardované pole pohybujících se bodových nábojů. Neřeší impedanci ani rezonanci antény; prostorový detail je rovinné přiblížení.'],String.raw`\mathbf S=\frac{1}{\mu_0}\mathbf E\times\mathbf B`,['em01-indukovane-napeti','em03-silove-ucinky']);
  sources.chargeForces='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 21.';
+ add('em23-fazory','kep',['Porovnej součet sinusovek ve fázi a v protifázi.','V pohledu na fázory sleduj čas a polohu šipek.'],['Stejná frekvence dovoluje odebrat společnou rotaci.','Svislý průmět komplexoru rekonstruuje sinusový průběh.'],null,['em21-fft']);
  add('em22-tok','magnetic',['Stiskni Vyrovnaný tok a porovnej mapy jednotlivých zdrojů.','Obrať proud cívky B a sleduj součet.'],['Znaménko určuje směr pole vůči normále snímače.','Oblasti opačného znaménka se při integraci přes otvor mohou vyrušit.'],String.raw`\Psi_{\mathrm S}=N_{\mathrm S}\int_S\mathbf B\cdot\mathbf n\,\mathrm dS`,['em02-vzajemna-indukcnost','em01-indukovane-napeti']);
  add('em21-fft','fourier',['Posouvejte táhlo rozkladu a sledujte, jak z původního napětí postupně vystupují jednotlivé složky. Omezte nejvyšší řád a prohlédněte si zbývající průběh.','Přepněte na obdélník. Sledujte, jak vyšší liché harmonické dotvářejí hranu.'],['Kmitočet určuje počet kmitů za sekundu. Výška spektrální čáry udává amplitudu harmonické.','Posuňte signál v čase. Amplitudy zůstanou stejné, změní se fáze.'],String.raw`f_{\mu}=\mu f_1`,['em20-stredni','em19-hodnoty']);
  add('em18-vykon','powerVoice',
