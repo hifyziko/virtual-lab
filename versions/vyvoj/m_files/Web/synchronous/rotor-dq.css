@@ -11,3 +11,5 @@
 .park-trace{filter:drop-shadow(0 2px 2.4px currentColor)}
 #theta,#amp{accent-color:var(--green)}
 #rho{accent-color:var(--gold)}
+.toolbar label:has(#speed){flex:1 1 16em;white-space:nowrap}
+.toolbar #speed{flex:1 1 0;min-width:5em;width:100%}
