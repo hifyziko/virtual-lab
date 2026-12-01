@@ -10,12 +10,18 @@ body[data-fusion-page="em23-fazory"] main label{font-weight:var(--lesson-control
 #sceneTitle{font-size:var(--lesson-heading,16px)}
 #scenes,#controls{justify-content:flex-start;flex-wrap:wrap}
 #scenes button{flex:1}
+/* Keep the control text readable while wide monitors give the extra space to the tracks. */
+#controls{--lesson-text:calc(clamp(var(--lesson-control-size),var(--lesson-control-size) * var(--lesson-screen-growth,1),18px) / var(--module-scene-scale,1))}
 #scenes button[aria-current],#controls button[aria-pressed=true]{background:#216662;color:white;border-color:#216662}
-#controls label{flex:1 1 11em;min-width:0;gap:5px;white-space:nowrap}
-#controls output{display:flex;align-items:center;flex:0 0 4.5em;min-width:0;height:1.55em;text-align:left;font-variant-numeric:tabular-nums}
-#controls input[type=range]{flex:1 1 0;min-width:3em;width:0;margin-inline:2px}
+#controls label{display:grid;grid-template-columns:max-content max-content minmax(4em,1fr);flex:1 1 12em;min-width:min-content;gap:.28em;white-space:nowrap}
+#controls label:has(+ label){margin-inline-end:.65em}
+#controls output{display:flex;align-items:center;min-width:0;height:1.55em;font-variant-numeric:tabular-nums}
+#controls #val-time{width:3.25em;justify-content:flex-end}
+#controls input[type=range]{box-sizing:border-box;width:100%;min-width:0;max-width:none;margin-inline:0;accent-color:#596c70}
+#controls input[data-range=a]{accent-color:var(--first-wave)}
+#controls input[data-range=b]{accent-color:var(--second-wave)}
 #controls [data-range=time]{touch-action:none}
-#controls [data-action=play]{min-width:7em}
+#controls [data-action=play]{box-sizing:border-box;flex:0 0 8em;width:8em;white-space:nowrap}
 #controls .quarter-turns{display:inline-flex;gap:inherit;align-items:center;margin-inline:4px;padding-inline-start:8px;border-inline-start:1px solid #c8d6d5}
 .stage{flex:1;min-width:0;min-height:0;padding:7px 10px 0}
 .read{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);align-items:center;min-height:2em;gap:8px}

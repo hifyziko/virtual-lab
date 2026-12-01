@@ -2,6 +2,8 @@
 (() => {
   const M = PhasorModel, $ = id => document.getElementById(id), svg = $('drawing');
   const colors = ['#286db7', '#bd5d17', '#168052'];
+  $('controls').style.setProperty('--first-wave',colors[0]);
+  $('controls').style.setProperty('--second-wave',colors[1]);
   const names = ['Součet sinusovek','Komplexory','Komplexory a fázory','Komplexní rovina','Čtvrtotáčky','Početní operace','Zpět k sinusovkám'];
   const state = {scene:0,a:8,b:6,phase:60,time:0,run:true,sum:true,
     point:[2,1],unit:[1,0],history:[],trail:true,chain:0,points:[[1.6,.9],[.8,1.1]],op:'+'};
@@ -321,7 +323,8 @@
       $('result').innerHTML=value?value.split(/\\q?quad\s*/).map(part=>'<span>'+tex(part)+'</span>').join(''):'';
       readout=value;
     }
-    for(const [id,value] of Object.entries({a:unit(state.a),b:unit(state.b),phase:deg(M.radians(state.phase)),time:num(state.time,3)+'\\,\\mathrm s'})) {
+    const timeValue=state.time.toFixed(3).replace('.','{,}')+'\\,\\mathrm s';
+    for(const [id,value] of Object.entries({a:unit(state.a),b:unit(state.b),phase:deg(M.radians(state.phase)),time:timeValue})) {
       const out=$('val-'+id);
       if(out&&out.dataset.tex!==value) {
         out.innerHTML=tex(value);
