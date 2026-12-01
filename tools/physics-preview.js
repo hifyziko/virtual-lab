@@ -2,14 +2,14 @@
 (() => {
   const originalHome = Lab.home;
   const areas = [
-    {id:'theory', title:'Teoretická elektrotechnika', intro:'Co prozradí časový průběh proudu o přeneseném náboji a ohřevu vodiče? Z čeho se skládá signál a jak se v měřicí cívce sčítají magnetické toky?', groups:['obvody'], topics:'Elektrický výkon · střední a efektivní hodnota · Fourierův rozklad (FFT) · spřažený magnetický tok'},
+    {id:'theory', title:'Teoretická elektrotechnika', intro:'Co prozradí časový průběh proudu o přeneseném náboji a ohřevu vodiče? Z čeho se skládá signál a jak se v měřicí cívce sčítají magnetické toky?', groups:['obvody'], topics:'Elektrický výkon · střední a efektivní hodnota · fázory a Parkova transformace · Fourierův rozklad (FFT) · spřažený magnetický tok'},
     {id:'electricity', title:'Elektřina a magnetismus', intro:'Od základních zákonů k elektrickému a magnetickému poli.', groups:['electrostatics','electromagnetism','materials'], topics:'Elektrostatika · elektromagnetická indukce · materiály'},
     {id:'machines', title:'Elektrické stroje', intro:'Využití elektromagnetických principů v transformátorech, motorech a generátorech.', groups:['transformer','common','induction','sync','dc'], topics:'Transformátory · vinutí · motory · generátory'},
     {id:'drives', title:'Pohony a výkonová elektronika', intro:'Od spínání polovodičů k napájení motoru a pohybu vozidla.', groups:['converters','drive'], topics:'Usměrňovače · pulzní měniče · střídače · pohony'},
     {id:'plasma', title:'Jaderná fúze a tokamaky', intro:'Od částic a fúzních reakcí k magnetickému udržení a tokamaku.', groups:['fusion'], topics:'Plazma a fúzní reakce · magnetické udržení · tokamak'}
   ];
   const groupTitles = {electrostatics:'Elektrostatika',electromagnetism:'Základní elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony vozidel',fusion:'Jaderná fúze a tokamaky'};
-  groupTitles.obvody='Výkon, časové průběhy a magnetický tok';
+  groupTitles.obvody='Výkon, časové průběhy, transformace a magnetický tok';
   Lab.directory = {areas, groupTitles};
   const areaForGroup = group => areas.find(a => a.groups.includes(group)) || areas.find(a=>a.id==='electricity');
   const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -67,7 +67,7 @@
         topic.id='group-obvody';topic.name='home-topic';topic.className='group-block topic-group';
         topic.open=current.area===area;
         const count=Lab.catalog.filter(m=>m.group==='obvody').length;
-        topic.innerHTML='<summary class="group-banner"><h2>'+groupTitles.obvody+'</h2><span class="topic-count">'+count+' moduly</span></summary><div class="cards"></div>';
+        topic.innerHTML='<summary class="group-banner"><h2>'+groupTitles.obvody+'</h2><span class="topic-count">'+count+' modulů</span></summary><div class="cards"></div>';
         section.append(topic);
       }
       if(area.id==='drives'){

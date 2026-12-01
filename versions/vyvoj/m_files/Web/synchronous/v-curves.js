@@ -59,8 +59,9 @@ function vPlot(s,d,reference){
  a+=`<rect x="65" y="70" width="${span}" height="${Math.max(0,Y(state.iaMax)-70)}" fill="${C.red}" opacity=".05"/><rect x="${X(state.ikMax)}" y="70" width="${right-X(state.ikMax)}" height="445" fill="${C.gold}" opacity=".08"/>`;
  const curve=(samples,c,w,end=3)=>path(samples.map(s=>s&&s.ik<=end?[X(s.ik),Y(s.ia)]:null),c,w);
  for(const samples of d.curves.slice(0,6))a+=curve(samples,'#a7bbc1',1.5);
- const tracing=animation!==0||startTime!==null;a+=curve(d.curves[6],tracing?'#a7bbc1':C.blue,tracing?1.2:2.1);
- if(tracing)a+=curve(d.curves[6],C.blue,2.1,state.ik);
+ const tracing=animation!==0||startTime!==null;
+ if(tracing)a+=curve(d.curves[6],'#a7bbc1',1.2);
+ a+=`<g class="glow-trace" color="${C.blue}">${curve(d.curves[6],C.blue,2.1,tracing?state.ik:3)}</g>`;
  const stability=d.boundary.filter(b=>b.p*mode>=-.001&&Math.abs(b.p)<=1.5&&b.selected).map(b=>[X(b.ik),Y(b.ia)]);
  a+='<g data-stability-boundary="true">'+path(stability,'#e0e4e9',5)+path(stability,'#374151',2,'7 4')+'</g>';
  const pfLine=M.equalPowerFactor(s,state);if(pfLine.length)a+='<g data-equal-pf="true">'+path(pfLine.map(v=>v?[X(v.ik),Y(v.ia)]:null),'#813ba0',2.1,'7 4')+'</g>';

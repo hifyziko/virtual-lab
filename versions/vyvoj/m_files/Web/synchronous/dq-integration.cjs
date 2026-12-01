@@ -22,7 +22,7 @@ window.prepareModuleFrame?.(frame);frame.srcdoc=source;window.addEventListener('
 Lab.dispose=()=>{disposed=true;cancelAnimationFrame(queued);observer?.disconnect();mutation.disconnect();window.removeEventListener('resize',resize);frame.srcdoc='';document.body.classList.remove('fullscreen');};
 }});
 Lab.catalog=Lab.catalog.filter(m=>m.id!==entry.id);Lab.catalog.push(entry);
-const known=["sm01-princip","sm07-dq","sm02-schema","sm06-torque-origin","sm03-torque","sm11-v-curves","sm05-isolated","sm04-transients","09-synchronni","sm08-rotor-dq","sm09-pmsm-phasor","sm10-pmsm-drive"];
+const known=["sm01-princip","sm07-dq","sm02-schema","sm06-torque-origin","sm03-torque","sm11-v-curves","sm05-isolated","sm04-transients","09-synchronni","sm09-pmsm-phasor","sm10-pmsm-drive"];
 const items=[...known.map(id=>Lab.catalog.find(m=>m.id===id)).filter(Boolean),...Lab.catalog.filter(m=>m.group==='sync'&&!known.includes(m.id))];items.forEach((m,i)=>m.num=String(i+1).padStart(2,'0'));let index=0;Lab.catalog=Lab.catalog.map(m=>m.group==='sync'?items[index++]:m);Lab.route();
 })();</script>
 <!-- sync-dq:end -->`;

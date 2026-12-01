@@ -5,10 +5,10 @@ module.exports=function integrateDQ(file){
  let html=fs.readFileSync(file,'utf8').replace(/<!-- sync-rotor-dq:start -->[\s\S]*?<!-- sync-rotor-dq:end -->\s*/g,'');
  const script=`<!-- sync-rotor-dq:start -->
 <script>(()=>{'use strict';
-const entry={id:'sm08-rotor-dq',group:'sync',num:'03',title:'Parkova transformace statorových proudů',draft:false,description:'Pohled ze statoru a z rotoru. Táhněte proudem i osami; sledujte, proč se střídavé proudy v synchronně rotujících osách změní na konstantní složky.'};
+const entry={id:'sm08-rotor-dq',group:'obvody',num:'05',title:'Parkova transformace statorových proudů',draft:false,description:'Pohled ze statoru a z rotoru. Táhněte proudem i osami; sledujte, proč se střídavé proudy v synchronně rotujících osách změní na konstantní složky.'};
 const source=${JSON.stringify(source).replace(/</g,'\\u003c')};
 Lab.register({id:entry.id,title:entry.title,mount(app){
-app.innerHTML='<div class="workspace imported-workspace"><div class="modulehead"><a class="back" href="#group-sync">← Synchronní stroje</a><span class="num">'+entry.num+'</span><h1>'+entry.title+'</h1><div class="actions"><button id="rotor-dq-fullscreen">Celá obrazovka</button></div></div><iframe id="transformer-frame" class="transformer-frame" title="'+entry.title+'"></iframe></div>';
+app.innerHTML='<div class="workspace imported-workspace"><div class="modulehead"><a class="back" href="#group-obvody">← Teoretická elektrotechnika</a><span class="num">'+entry.num+'</span><h1>'+entry.title+'</h1><div class="actions"><button id="rotor-dq-fullscreen">Celá obrazovka</button></div></div><iframe id="transformer-frame" class="transformer-frame" title="'+entry.title+'"></iframe></div>';
 const frame=app.querySelector('iframe');let disposed=false,queued=0,observer,fontsReady=false;
 const heading=app.querySelector('.modulehead');
 // Prepare the logical viewport and centering before loading the child.
@@ -22,7 +22,7 @@ window.prepareModuleFrame?.(frame);frame.srcdoc=source;window.addEventListener('
 Lab.dispose=()=>{disposed=true;cancelAnimationFrame(queued);observer?.disconnect();mutation.disconnect();window.removeEventListener('resize',resize);frame.srcdoc='';document.body.classList.remove('fullscreen');};
 }});
 Lab.catalog=Lab.catalog.filter(m=>m.id!==entry.id);Lab.catalog.push(entry);
-const known=["sm01-princip","sm07-dq","sm02-schema","sm06-torque-origin","sm03-torque","sm11-v-curves","sm05-isolated","sm04-transients","09-synchronni","sm08-rotor-dq","sm09-pmsm-phasor","sm10-pmsm-drive"];
+const known=["sm01-princip","sm07-dq","sm02-schema","sm06-torque-origin","sm03-torque","sm11-v-curves","sm05-isolated","sm04-transients","09-synchronni","sm09-pmsm-phasor","sm10-pmsm-drive"];
 const items=[...known.map(id=>Lab.catalog.find(m=>m.id===id)).filter(Boolean),...Lab.catalog.filter(m=>m.group==='sync'&&!known.includes(m.id))];items.forEach((m,i)=>m.num=String(i+1).padStart(2,'0'));let index=0;Lab.catalog=Lab.catalog.map(m=>m.group==='sync'?items[index++]:m);Lab.route();
 })();</script>
 <!-- sync-rotor-dq:end -->`;

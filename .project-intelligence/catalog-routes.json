@@ -95,8 +95,8 @@
     "group": "sync"
   },
   {
-    "id": "sm08-rotor-dq",
-    "title": "Parkova transformace statorových proudů",
+    "id": "sm09-pmsm-phasor",
+    "title": "PMSM: proud, tok a moment",
     "group": "sync"
   },
   {
@@ -228,11 +228,6 @@
     "id": "em04-premena",
     "title": "Elektromechanická přeměna energie",
     "group": "electromagnetism"
-  },
-  {
-    "id": "sm09-pmsm-phasor",
-    "title": "PMSM: proud, tok a moment",
-    "group": "sync"
   },
   {
     "id": "sm10-pmsm-drive",
@@ -402,6 +397,11 @@
   {
     "id": "em23-fazory",
     "title": "Komplexní čísla a fázory",
+    "group": "obvody"
+  },
+  {
+    "id": "sm08-rotor-dq",
+    "title": "Parkova transformace statorových proudů",
     "group": "obvody"
   },
   {

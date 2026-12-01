@@ -1,24 +1,24 @@
 # Parkova transformace statorových proudů
 
-Souřadnicová transformace mění popis stejného proudového vektoru, nikoli proud ve stroji.
+Fázor v předchozím pokusu popisuje jediný harmonický časový průběh. Prostorový vektor statorového proudu skládáme ze tří okamžitých fázových proudů.
 
-ID `sm08-rotor-dq` · skupina `sync`
+ID `sm08-rotor-dq` · skupina `obvody`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Táhněte zlatým úchytem rotoru a zeleným úchytem proudu; porovnejte oba pohledy.
-- Vyzkoušejte „Rotor stojí“, „Stejná rychlost“ a „Pomalejší rotor“.
+- Natočte zelený vektor do kladného směru osy první fáze. Její proud dosáhne maxima. Po otočení o čtvrt otáčky klesne její proud na nulu.
+- Zvolte „Stejná rychlost“. Fázové proudy kmitají, zatímco oba průměty na rotorové osy zůstávají stálé. Pak zvolte „Pomalejší rotor“ a sledujte změnu průmětů.
 
 ## Princip a omezení podle výkladu
 
-- Souřadnicová transformace mění popis stejného proudového vektoru, nikoli proud ve stroji.
-- Modul zachovává amplitudu a předpokládá vyváženou soustavu bez nulové složky. Nejde o výkonově invariantní normalizaci ani simulaci rozběhu.
+- Fázor v předchozím pokusu popisuje jediný harmonický časový průběh. Prostorový vektor statorového proudu skládáme ze tří okamžitých fázových proudů.
+- Proudy mají společnou referenční hodnotu. Pro vyváženou sinusovou soustavu bez nulové složky použitá transformace zachovává amplitudu. Úhel proudového vektoru měříme od statorové osy první fáze.
 
 ## Vztah ve výkladu
 
-Průvodce neuvádí samostatný vztah.
+i_a(t)=I_m\cos\theta_s(t),\qquad I_m=\lvert\mathbf{i}_s\rvert
 
 ## Odborný podklad
 
@@ -27,10 +27,10 @@ Chmelík: kap. 37, tištěné str. 120–121 (Parkova transformace); normalizace
 ## Místa s odkazem na ID
 
 - tools/build-progressive-web.cjs
+- tools/em-wave-navigation.js
 - tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
-- versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 - versions/vyvoj/m_files/Web/unify-module-presentation.cjs
 
@@ -50,6 +50,7 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Návaznosti
 
+- em23-fazory
 - sm07-dq
 - sm09-pmsm-phasor
 
@@ -72,7 +73,6 @@ V evidenci nedoloženo.
 ## Registrace a integrace nativního pokusu
 
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
-- versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 - versions/vyvoj/m_files/Web/unify-module-presentation.cjs
 

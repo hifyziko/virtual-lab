@@ -7,3 +7,7 @@
 .numbers .katex{white-space:nowrap}.numbers>div:last-child>span{font-size:11px}.recipe-live{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:13px;padding:8px 10px;background:#edf5f0;border-radius:7px;font-size:12px}.recipe-live span{white-space:nowrap}.recipe-tip{font-size:11px;margin-top:8px}
 
 .views>.card{height:360px}.insight{height:110px}.insight>div:first-child{height:86px;overflow:auto}@media(max-width:600px){.views>.card{height:380px}.insight{height:230px}.insight>div:first-child{height:130px}}
+
+.park-trace{filter:drop-shadow(0 2px 2.4px currentColor)}
+#theta,#amp{accent-color:var(--green)}
+#rho{accent-color:var(--gold)}

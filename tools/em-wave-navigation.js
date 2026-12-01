@@ -4,8 +4,8 @@
   {id:'em20-stredni',group:'obvody',num:'02',title:'Střední hodnota',description:'Najděte stálý proud, který za zvolenou dobu přenese stejný náboj jako proměnný proud.',page:'teorie/stredni.html',kind:'Interaktivní experiment'},
   {id:'em19-hodnoty',group:'obvody',num:'03',title:'Efektivní hodnota',description:'Od okamžitého výkonu přes energii za periodu ke stejnému ohřevu.',page:'teorie/hodnoty.html',kind:'Interaktivní experiment'},
   {id:'em23-fazory',group:'obvody',num:'04',title:'Komplexní čísla a fázory',description:'Součet sinusových napětí v časovém grafu, pomocí komplexorů a ve fázorovém diagramu.',page:'teorie/fazor.html',kind:'Interaktivní experiment'},
-  {id:'em21-fft',group:'obvody',num:'05',title:'FFT · Rozklad a skládání signálu',description:'Rozložte napětí na harmonické složky a složte z nich původní průběh.',page:'teorie/fft.html',kind:'Interaktivní experiment'},
-  {id:'em22-tok',group:'obvody',num:'06',title:'Spřažený magnetický tok',description:'Posouvejte a natáčejte tři cívky, měňte jejich proudy a sledujte na mapách snímače, jak se příspěvky ke spřaženému toku sčítají nebo ruší.',page:'teorie/tok.html',kind:'Interaktivní experiment'},
+  {id:'em21-fft',group:'obvody',num:'06',title:'FFT · Rozklad a skládání signálu',description:'Rozložte napětí na harmonické složky a složte z nich původní průběh.',page:'teorie/fft.html',kind:'Interaktivní experiment'},
+  {id:'em22-tok',group:'obvody',num:'07',title:'Spřažený magnetický tok',description:'Posouvejte a natáčejte tři cívky, měňte jejich proudy a sledujte na mapách snímače, jak se příspěvky ke spřaženému toku sčítají nebo ruší.',page:'teorie/tok.html',kind:'Interaktivní experiment'},
   {id:'em06-vlna',group:'electromagnetism',num:'12',title:'Anténa a elektromagnetická vlna',description:'Od střídavého proudu v anténě k vyzařování a prostorové elektromagnetické vlně.',page:'em-vlna/index.html',kind:'Interaktivní experiment'},
   {id:'em07-elektron',group:'electromagnetism',num:'13',title:'Příběh elektronu',description:'Od katodové trubice ke kvantovému poli. Prostorové modely a pokusy, které měnily představu o elektronu.',page:'pribeh-elektronu/index.html',kind:'Interaktivní experiment'},
   {id:'em17-naboje',group:'electrostatics',num:'01',title:'Silové účinky na náboj',description:'Pohybujte třemi náboji a porovnejte okamžitou Coulombovu sílu se zpožděnou odezvou a vyzařováním.',page:'silove-ucinky/index.html',kind:'Interaktivní experiment'},
@@ -32,6 +32,12 @@
  Lab.catalog=Lab.catalog.filter(e=>e.id!==entry.id);Lab.catalog.push(entry);
  }
 
+ // Park shares the theory catalog but keeps its original machine renderer and URL.
+ const park=Lab.catalog.find(entry=>entry.id==='sm08-rotor-dq');
+ if(park){
+  Lab.catalog.splice(Lab.catalog.indexOf(park),1);
+  Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id==='em23-fazory')+1,0,park);
+ }
  const videos={
   electricPower:['Hi! Fyziko','TRPdQ8eZvvk','P=U·I: proč je výkon součin napětí a proudu?'],
   effectiveValue:['Hi! Fyziko','qg5NEnb1tIY','Efektivní hodnota: Jak ji počítat z hlavy!'],
@@ -97,11 +103,15 @@
  const home=Lab.home;
  Lab.home=function(...args){
   const template=document.createElement('template');template.innerHTML=home.apply(this,args);
-  for(const entry of entries){
+  const cardsInOrder=[...entries];
+  if(park)cardsInOrder.splice(cardsInOrder.findIndex(entry=>entry.id==='em23-fazory')+1,0,{...park,kind:'Interaktivní experiment'});
+  for(const entry of cardsInOrder){
    const cards=template.content.querySelector('#group-'+entry.group+' .cards');
    if(cards&&!cards.querySelector('[href="#'+entry.id+'"]'))cards.insertAdjacentHTML('beforeend','<a class="card ready" href="#'+entry.id+'"><div class="cardfoot"><span class="num">'+entry.num+'</span><span class="badge">'+entry.kind+'</span></div><h3>'+entry.title+'</h3><p>'+entry.description+'</p><div class="cardfoot"><span>Otevřít modul</span><span>↗</span></div></a>');
   }
 
+  const syncCards=template.content.querySelector('#group-sync .cards');
+  if(park&&syncCards)syncCards.insertAdjacentHTML('afterend','<p><a href="#sm08-rotor-dq">Parkova transformace statorových proudů →</a></p>');
   for(const [id,names] of Object.entries(related)){
    const card=template.content.querySelector('.cards a.card[href="#'+id+'"]');
    if(!card)continue;

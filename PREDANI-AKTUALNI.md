@@ -1,5 +1,13 @@
 # Aktuální stav předání
 
+## Podsvícení grafů a Parkova transformace – 1. prosince 2026
+
+Podsvícení je výchozí kresba bez ovladače. Ve zkratovém proudu zvýrazňuje výsledné proudy, v momentové charakteristice synchronního stroje součet momentů, ve V-křivkách zvolený výkon, ve vinutí součet MMF, v PWM proud zátěže, v hysterezi konec poslední větve a v Lawsonově kritériu vybraný průběh chladnutí. Pro všech sedm pokusů byly v Edge ověřeny velikosti 1536 × 864 a 2560 × 1440. Porovnání snímků je místně v tmp/porovnani-podsviceni.html.
+
+Parkova transformace (sm08-rotor-dq) je v oblasti Teoretická elektrotechnika za Komplexními čísly a fázory. Ze skupiny Synchronní stroje vede odkaz na tentýž pokus. Grafy používají barvy průmětů, jemný podklad, podsvícené průběhy a kroužky okamžitých hodnot. Ověřen vstup ze strojů, pořadí karet, zpětný odkaz, pět průběhů v obou velikostech a test modelu pro rekonstrukci, normalizaci i souběžné otáčení.
+
+Parkova transformace používá malé i pro okamžité proudy a I_m pro amplitudu podle příkladu Lenky Šroubové z Úvodu do elektrotechniky, s. 1–2. Prostorový vektor je tučný, všechny proudy jsou v poměrných hodnotách a úhly se měří od statorové osy první fáze. V Edge ověřeny obě velikosti obrazovky, pět legend a sazba číselných odečtů. Při jednotkové amplitudě, úhlu vektoru 90° a úhlu rotoru 0° ukázal panel d = 0, q = 1 a velikost 1. Numerické testy transformace i fázorů prošly.
+
 ## Komplexní čísla a fázory — 1. prosince 2026
 
 Modul `em23-fazory` je v oblasti Teoretická elektrotechnika. Zdrojová stránka, ovládání, model a styly jsou v `versions/vyvoj/m_files/teorie/fazor*`. Souhrn konvencí a odborné podklady jsou v `.project-intelligence/notes/em23-fazory.md`. Při práci z domova začněte čistou kopií větve `main` a otevřete lokální rozcestník po sestavení.

@@ -27,7 +27,7 @@ for(const k of ['excitation','reluctance','total']){let d='',prev=null;for(const
    momentFill+=`<path d="M${segment}L${end},${y(0)}L${start},${y(0)}Z" fill="url(#sync-moment-fill)" clip-path="url(#sync-moment-clip)"/>`;
   }
  }
- momentLines+=`<path d="${d}" fill="none" stroke="${C[k]}" stroke-width="${k==='total'?2.8:2}" ${k==='total'?'':`stroke-dasharray="${k==='excitation'?'7 4':'2 4'}"`}/>`;if(!inner||a.innerDefined)momentLines+=`<circle cx="${x(inner?a.internalBeta:a.beta)}" cy="${y(a[k])}" r="${k==='total'?6:4}" fill="${C[k]}" stroke="white" stroke-width="1.5"/>`;}
+ momentLines+=`<path ${k==='total'?`class="glow-trace" color="${C[k]}"`: ''} d="${d}" fill="none" stroke="${C[k]}" stroke-width="${k==='total'?2.8:2}" ${k==='total'?'':`stroke-dasharray="${k==='excitation'?'7 4':'2 4'}"`}/>`;if(!inner||a.innerDefined)momentLines+=`<circle cx="${x(inner?a.internalBeta:a.beta)}" cy="${y(a[k])}" r="${k==='total'?6:4}" fill="${C[k]}" stroke="white" stroke-width="1.5"/>`;}
 out+=momentFill+momentLines;
 if($('showStability').checked)for(const p of stability.turningPoints){if(inner&&!p.innerDefined)continue;out+=`<circle data-stability-limit cx="${x(inner?p.internalBeta:p.beta)}" cy="${y(p.total)}" r="5" fill="white" stroke="${C.total}" stroke-width="1.6"><title>Nulová tuhost · β = ${num(p.beta)}° · β′ = ${num(p.internalBeta)}°</title></circle>`;}
 svg.innerHTML=out;$('totalValue').textContent=num(a.total);$('excValue').textContent=num(a.excitation);$('relValue').textContent=num(a.reluctance);$('mode').textContent=Math.abs(a.total)<1e-6?'Nulový moment':a.total>0?'Motor':'Generátor';$('outer').setAttribute('aria-pressed',!inner);$('inner').setAttribute('aria-pressed',inner);window.SyncVoltage(a);SyncTorqueRotor(a);

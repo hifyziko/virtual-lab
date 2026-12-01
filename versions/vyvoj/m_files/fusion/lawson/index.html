@@ -375,7 +375,7 @@ body:is([data-phase="1"],[data-phase="2"]) #tauControl{grid-row:4;margin:0}
 .panel .temps button{padding:6px 4px}
 
 </style>
-<script>(()=>{'use strict';const root=document.documentElement;function fit(){root.style.setProperty('--fusion-fit',String(Math.max(.01,Math.min(((root.clientWidth||innerWidth)-16)/1360,(innerHeight-16)/820))));}fit();addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);})();</script></head>
+<script>(()=>{'use strict';const root=document.documentElement;function fit(){root.style.setProperty('--fusion-fit',String(Math.max(.01,Math.min(((root.clientWidth||innerWidth)-16)/1360,(innerHeight-16)/820))));}fit();addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);})();</script><style>.glow-trace{filter:drop-shadow(0 2px 2.4px currentColor)}</style></head>
 <body data-fusion-page="fu12-lawson"><main class="shell">
 <header data-fusion-heading><a class="back" href="../index.html#group-area-plasma" target="_top" aria-label="Zpět do skupiny Jaderná fúze a tokamaky"><span aria-hidden="true">←</span> Zpět</a><h1 data-module-number="05">Lawsonovo kritérium</h1><button id="import-guide">Ovládání a výklad</button><button data-fusion-full>Celá obrazovka</button></header>
 <section class="hero"><h2 id="heroTitle">Co znamená doba udržení energie?</h2><p id="heroIntro">Než budeš hledat Lawsonovo kritérium, ověř si na stejném plazmatu, proč <strong>delší doba udržení energie znamená menší únik energie</strong>. Teprve potom se odemkne další experiment.</p>
@@ -709,7 +709,7 @@ function drawCoolingCurve(t,w){
     for(let tt=0;tt<=end+.00001;tt+=.04)pts.push([tt,COOL_W0*Math.exp(-tt/tau)]);
     pts.push([end,COOL_W0*Math.exp(-end/tau)]);
     const color=key==='fast'?'#285b76':'#845219';
-    a.push(`<polyline points="${pts.map(z=>X(z[0]).toFixed(1)+','+Y(z[1]).toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`);
+    a.push(`<polyline class="${key===C.key?'glow-trace':''}" color="${color}" points="${pts.map(z=>X(z[0]).toFixed(1)+','+Y(z[1]).toFixed(1)).join(' ')}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"/>`);
     if(C.completed[key]){
       a.push(`<line x1="${X(tau)}" y1="${Y(COOL_W0*COOL_EFOLD)}" x2="${X(tau)}" y2="${H-B}" stroke="${color}" stroke-dasharray="3 5" opacity=".55"/>`);
       a.push(`<circle cx="${X(tau)}" cy="${Y(COOL_W0*COOL_EFOLD)}" r="5" fill="${color}"/>`);

@@ -260,7 +260,8 @@
               data+='L'+x(i)+' '+y(value(i)).toFixed(3);
           }
         }
-        markup+='<path class="trace" clip-path="url(#bandClip'+band+')" stroke="'+signalColor(k)+'" '+(lesson.signals[k][3]==='comparison'?'stroke-dasharray="5 4" ':'')+'d="'+data+'"/>';
+        const glow=id==='pwm'&&lesson.signals[k][0]==='i';
+        markup+='<path class="trace'+(glow?' glow-trace':'')+'" color="'+signalColor(k)+'" clip-path="url(#bandClip'+band+')" stroke="'+signalColor(k)+'" '+(lesson.signals[k][3]==='comparison'?'stroke-dasharray="5 4" ':'')+'d="'+data+'"/>';
       }
     }
     const microseconds=width<.001;
