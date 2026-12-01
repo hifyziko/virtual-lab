@@ -27,6 +27,7 @@
 
 - Komplexní veličiny sázet v KaTeXu s pruhem nahoře (`\overline{...}`), nikoli podtržením. Skalární velikosti nemají pruh.
 - Ve fázorových diagramech je reálná osa svislá, imaginární vodorovná. Zachovat orientaci násobení j; v aktuálním modulu je kladná reálná osa nahoru a kladná imaginární doleva.
+- Matematický modul „Komplexní čísla a fázory“ používá ve všech kartách kladnou reálnou osu doprava a kladnou imaginární osu nahoru. Výška hrotu komplexoru tak přímo udává okamžitou hodnotu při sinusové konvenci.
 - Ve fázorovém diagramu náhradního schématu synchronního stroje leží na kladné reálné ose svorkové napětí Ua (výslovná úprava uživatele). Vnitřní napětí Ui odpovídá uzlu mezi reakcí kotvy a rozptylovou reaktancí s odporem; obecně neleží na reálné ose. Budicí napětí značit Uib, ne Ef. Rozlišovat svorkové U a vnitřní Ui.
 - Vnější zátěžný úhel beta je mezi Ua a Uib; ovládání a oblouk používají beta a solve. Vnitřní úhel Ui/Uib se značí beta s čárkou a používá internalBeta. Samostatný modul Momentová charakteristika dovoluje obě úhlové osy.
 - Pro tvary strojů používat existující renderer machine-art.js, nikoli nové zjednodušené náhražky.

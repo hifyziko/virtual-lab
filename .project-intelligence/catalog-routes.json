@@ -400,6 +400,21 @@
     "group": "obvody"
   },
   {
+    "id": "em23-fazory",
+    "title": "Komplexní čísla a fázory",
+    "group": "obvody"
+  },
+  {
+    "id": "em21-fft",
+    "title": "FFT · Rozklad a skládání signálu",
+    "group": "obvody"
+  },
+  {
+    "id": "em22-tok",
+    "title": "Spřažený magnetický tok",
+    "group": "obvody"
+  },
+  {
     "id": "em06-vlna",
     "title": "Anténa a elektromagnetická vlna",
     "group": "electromagnetism"
@@ -418,21 +433,6 @@
     "id": "em09-diody",
     "title": "Diodové usměrňovače",
     "group": "converters"
-  },
-  {
-    "id": "em23-fazory",
-    "title": "Komplexní čísla a fázory",
-    "group": "obvody"
-  },
-  {
-    "id": "em22-tok",
-    "title": "Spřažený magnetický tok",
-    "group": "obvody"
-  },
-  {
-    "id": "em21-fft",
-    "title": "FFT · Rozklad a skládání signálu",
-    "group": "obvody"
   },
   {
     "id": "em10-tyristory",

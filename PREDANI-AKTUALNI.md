@@ -4,9 +4,9 @@
 
 Modul `em23-fazory` je v oblasti Teoretická elektrotechnika. Zdrojová stránka, ovládání, model a styly jsou v `versions/vyvoj/m_files/teorie/fazor*`. Souhrn konvencí a odborné podklady jsou v `.project-intelligence/notes/em23-fazory.md`. Při práci z domova začněte čistou kopií větve `main` a otevřete lokální rozcestník po sestavení.
 
-V pokusu porovnejte součet sinusovek ve fázi a v protifázi. Spusťte čas a sledujte pohyb komplexorů a stálou polohu amplitudových fázorů. Při shodné frekvenci se ze všech komplexorů odebere stejná rotace, takže jejich vzájemné úhly zůstávají stejné. V poslední scéně porovnejte přímý součet sinusovek se svislým průmětem výsledného komplexoru.
+V pokusu porovnejte součet sinusovek ve fázi a v protifázi. Spusťte čas a sledujte pohyb komplexorů a stálou polohu amplitudových fázorů. Při shodné frekvenci se ze všech komplexorů odebere stejná rotace, takže jejich vzájemné úhly zůstávají stejné. V poslední scéně porovnejte přímý součet sinusovek s imaginární částí výsledného komplexoru.
 
-Numerický test pokrývá 64 250 časových vzorků, úplné vyrušení, nulový dělitel a všechny kvadranty. Pro další změny modulu použijte `node tools/test-phasors.cjs` a před publikací společné kontroly. Výchozím bodem pokračování je tento stav modulu v `main`.
+Numerický test pokrývá 64 250 časových vzorků, úplné vyrušení, nulový dělitel a všechny kvadranty. Pro další změny modulu použijte `node tools/test-phasors.cjs` a před publikací společné kontroly. Místní úpravy porovnávají komplexory a fázory vedle sebe. Obě vstupní napětí jsou plná, výsledný součet čárkovaný.
 
 ## Rámec a hlavičky — ověření 30. listopadu 2026
 

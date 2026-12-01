@@ -18,25 +18,136 @@
 <main>
 <header data-fusion-heading>
 <a class="back" href="../index.html#group-obvody" target="_top">← Zpět</a>
-<h1 data-module-number="06">Komplexní čísla a fázory</h1>
+<h1 data-module-number="04">Komplexní čísla a fázory</h1>
 <button id="guide">Ovládání a výklad</button><button data-fusion-full>Celá obrazovka</button>
 </header>
 <nav id="scenes" class="controls journey" aria-label="Kroky pokusu"></nav>
 <section id="controls" class="controls" aria-label="Ovládání pokusu"></section>
+<datalist id="stops-amplitude">
+<option value="0"></option><option value="2.5"></option><option value="5"></option><option value="7.5"></option><option value="10"></option>
+</datalist>
+<datalist id="stops-phase">
+<option value="-180"></option><option value="-150"></option><option value="-135"></option><option value="-120"></option><option value="-90"></option><option value="-60"></option><option value="-45"></option><option value="-30"></option><option value="0"></option><option value="30"></option><option value="45"></option><option value="60"></option><option value="90"></option><option value="120"></option><option value="135"></option><option value="150"></option><option value="180"></option>
+</datalist>
+<datalist id="stops-time">
+<option value="0"></option><option value="0.25"></option><option value="0.5"></option><option value="0.75"></option><option value="1"></option>
+</datalist>
 <section class="stage graph">
-<div class="read"><h2 id="sceneTitle"></h2><output id="result"></output></div>
+<div class="read"><h2 id="sceneTitle"></h2><output id="result"></output><button id="planeReset" data-action="zero" hidden>Počátek</button></div>
 <svg id="drawing" aria-label="Interaktivní graf a rovina" role="group"></svg>
+<div id="pairEquations" hidden></div>
+<div id="planeEquations" hidden></div>
 </section>
 </main>
 <dialog id="explanation">
 <h2>Ovládání a výklad</h2>
 <div id="lesson"></div>
-<details><summary>Matematické vztahy</summary><div id="math"></div></details>
-<details><summary>Zdroje</summary><p>Terminologie a sinusová konvence vycházejí z videí Jiřího Mušky, KEP FEL ZČU. Vlastní demonstrace používá časový argument u komplexoru a rekonstruuje sinusový průběh jeho svislým průmětem.</p><ul>
-<li><a href="https://www.youtube.com/watch?v=xUMZ6EC1RX4">Střídavý harmonický signál</a></li>
-<li><a href="https://www.youtube.com/watch?v=XDmAG5MFk0I">Úvod do fázorových diagramů</a></li>
-<li><a href="https://www.youtube.com/watch?v=lKpecnEIqlA">Symbolicko-komplexní metoda</a></li>
-</ul></details>
 <form method="dialog"><button>Zavřít</button></form>
 </dialog>
+<template id="lesson-0">
+<h3>Součet sinusovek</h3>
+<p>Okamžitou hodnotu napětí <span data-tex="u_k(t)"></span> určuje maximální hodnota <span data-tex="U_{km}"></span>, počáteční fáze <span data-tex="\varphi_k"></span> a čas <span data-tex="t"></span>. Obě napětí mají stejný kmitočet <span data-tex="f"></span>. První začíná s fází <span data-tex="\varphi_1=0^\circ"></span>, druhé s fází <span data-tex="\varphi_2=\Delta\varphi"></span>. V každém okamžiku se sčítají výšky obou křivek.</p>
+<h3>Pokus</h3>
+<p>Nastav <span data-tex="U_{1m}=8\,\mathrm V"></span> a <span data-tex="U_{2m}=6\,\mathrm V"></span>. Stiskni <b>Ve fázi</b>. Obě maxima nastanou současně a zelená křivka dosáhne <span data-tex="14\,\mathrm V"></span>. Přepni na <b>Protifáze</b>. Ve chvíli, kdy první napětí dosáhne <span data-tex="8\,\mathrm V"></span>, má druhé <span data-tex="-6\,\mathrm V"></span> a součet je <span data-tex="2\,\mathrm V"></span>. Tlačítko <b>Vyrušení</b> nastaví stejné amplitudy v protifázi. Táhla se přichytí na značkách, šipkami na klávesnici můžeš hodnotu jemně doladit.</p>
+<details><summary>Matematické vztahy</summary>
+<p><span data-tex="u_k(t)=U_{km}\sin(\omega t+\varphi_k)"></span></p>
+<p><span data-tex="\omega=2\pi f,\qquad T=1/f"></span></p>
+<p><span data-tex="u_\Sigma(t)=u_1(t)+u_2(t)"></span></p>
+</details>
+<details><summary>Zdroje</summary><ul>
+<li><a href="https://www.youtube.com/watch?v=xUMZ6EC1RX4">Jiří Muška, KEP FEL ZČU, Střídavý harmonický signál</a></li>
+<li><a href="https://home.zcu.cz/~lsroubov/UE/UE_7_symbolicko_komplexni_zobrazeni.pdf#page=1">Lenka Šroubová, Úvod do elektrotechniky, symbolicko-komplexní zobrazení, s. 1 – maximální a efektivní hodnota</a></li>
+</ul></details>
+</template>
+<template id="lesson-1">
+<h3>Komplexory</h3>
+<p>Komplexor <span data-tex="\overline{u}(t)"></span> představuje harmonickou veličinu v komplexní rovině. Jeho délka odpovídá amplitudě <span data-tex="U_m"></span>. Od kladné reálné osy svírá úhel <span data-tex="\omega t+\varphi"></span>, kde <span data-tex="\varphi"></span> je počáteční fáze a <span data-tex="\omega"></span> úhlový kmitočet. Při sinusové konvenci odečítáš okamžité napětí na imaginární ose jako výšku hrotu.</p>
+<h3>Pokus</h3>
+<p>Sleduj modrý hrot. Uchop časové táhlo a posuň ho z <span data-tex="t=0"></span> na <span data-tex="t=T/4"></span>. Hrot se otočí zprava nahoru a napětí vzroste z nuly na maximum. V pokusu je <span data-tex="f=1\,\mathrm{Hz}"></span> a <span data-tex="T=1\,\mathrm s"></span>. Při přehrávání uvidíš jednu periodu za <span data-tex="8\,\mathrm s"></span>.</p>
+<details><summary>Matematické vztahy</summary>
+<p><span data-tex="\overline{u}(t)=U_m e^{j(\omega t+\varphi)}"></span></p>
+<p><span data-tex="u(t)=\operatorname{Im}\{\overline{u}(t)\}=U_m\sin(\omega t+\varphi)"></span></p>
+</details>
+<details><summary>Zdroje</summary><ul>
+<li><a href="https://www.youtube.com/watch?v=XDmAG5MFk0I&amp;t=45s">Jiří Muška, KEP FEL ZČU, Úvod do fázorových diagramů, od 0:45</a></li>
+<li><a href="https://www.youtube.com/watch?v=xUMZ6EC1RX4">Jiří Muška, KEP FEL ZČU, Střídavý harmonický signál</a></li>
+</ul></details>
+</template>
+<template id="lesson-2">
+<h3>Komplexory a fázory</h3>
+<p>Fázor maximální hodnoty <span data-tex="\overline U_m"></span> uchovává amplitudu a počáteční fázi. Komplexor z něj získáš násobením časovým faktorem <span data-tex="e^{j\omega t}"></span>. V čase <span data-tex="t=0"></span> je tento faktor roven jedné.</p>
+<p>V příkladu Lenky Šroubové má zdroj maximální hodnotu <span data-tex="10\,\mathrm V"></span>, fázi <span data-tex="30^\circ"></span> a kmitočet <span data-tex="50\,\mathrm{Hz}"></span>. Jeho fázor maximální hodnoty je <span data-tex="\overline U_{0m}=10\,e^{j30^\circ}\,\mathrm V"></span>. Fázor efektivní hodnoty má stejný úhel a velikost <span data-tex="10/\sqrt{2}\,\mathrm V\approx7{,}071\,\mathrm V"></span>. Učební list komplexní veličiny podtrhuje, v této laboratoři je poznáš podle pruhu nahoře.</p>
+<h3>Pokus</h3>
+<p>Nastav druhé napětí na <span data-tex="10\,\mathrm V"></span> a <span data-tex="\Delta\varphi=30^\circ"></span>. Vynuluj čas táhlem a porovnej obě oranžové šipky. Po čtvrtině periody ukazuje komplexor doleva nahoru pod úhlem <span data-tex="120^\circ"></span>, zatímco fázor dál ukazuje <span data-tex="30^\circ"></span>. Pokus používá pro názornost kmitočet <span data-tex="1\,\mathrm{Hz}"></span>.</p>
+<details><summary>Matematické vztahy</summary>
+<p><span data-tex="\overline U_m=U_m e^{j\varphi}"></span></p>
+<p><span data-tex="\overline U=\frac{\overline U_m}{\sqrt 2},\qquad \overline u(t)=\overline U_m e^{j\omega t}"></span></p>
+</details>
+<details><summary>Zdroje</summary><ul>
+<li><a href="https://home.zcu.cz/~lsroubov/UE/UE_7_symbolicko_komplexni_zobrazeni.pdf#page=1">Lenka Šroubová, Úvod do elektrotechniky, symbolicko-komplexní zobrazení, s. 1 – maximální a efektivní hodnota</a></li>
+<li><a href="https://www.youtube.com/watch?v=XDmAG5MFk0I&amp;t=45s">Jiří Muška, KEP FEL ZČU, Úvod do fázorových diagramů, od 0:45</a></li>
+<li><a href="https://www.youtube.com/watch?v=lKpecnEIqlA&amp;t=52s">Jiří Muška, KEP FEL ZČU, Symbolicko-komplexní metoda, převod od 0:52</a></li>
+</ul></details>
+</template>
+<template id="lesson-3">
+<h3>Komplexní rovina</h3>
+<p>Bod <span data-tex="\overline z=a+jb"></span> má vodorovnou souřadnici <span data-tex="a"></span> a svislou souřadnici <span data-tex="b"></span>. Symbol <span data-tex="j"></span> je imaginární jednotka. Číslo <span data-tex="r"></span> je vzdálenost bodu od počátku a argument <span data-tex="\theta"></span> je úhel měřený od kladné reálné osy. Tři zápisy vedle grafu popisují tentýž bod.</p>
+<h3>Pokus</h3>
+<p>Přetáhni hrot z prvního do druhého kvadrantu. Reálná část změní znaménko, imaginární zůstane kladná a úhel překročí <span data-tex="90^\circ"></span>. Stiskni <b>Počátek</b>. Při <span data-tex="r=0"></span> nemá šipka určený směr.</p>
+<details><summary>Matematické vztahy</summary>
+<p><span data-tex="\overline z=a+jb=r\angle\theta=r e^{j\theta}"></span></p>
+<p><span data-tex="r=\sqrt{a^2+b^2},\quad \theta=\operatorname{atan2}(b,a)\quad(r&gt;0)"></span></p>
+<p><span data-tex="a=r\cos\theta,\qquad b=r\sin\theta"></span></p>
+</details>
+<details><summary>Zdroje</summary><ul>
+<li><a href="https://portal.zcu.cz/portal/studium/courseware/kep/ue/cviceni/index.html">KEP/UE, 6. cvičení – algebraické operace, složkový a Eulerův tvar</a></li>
+<li><a href="https://portal.zcu.cz/CoursewarePortlets2/DownloadDokumentu?id=27190#page=1">ZČU, Komplexní čísla, s. 1–2 – operace, absolutní hodnota a argument</a></li>
+</ul></details>
+</template>
+<template id="lesson-4">
+<h3>Čtvrtotáčky</h3>
+<p>Imaginární jednotka <span data-tex="j"></span> má velikost jedna a argument <span data-tex="90^\circ"></span>. Při násobení číslem <span data-tex="j"></span> se velikost zachová a argument se zvětší o čtvrt otáčky. Souřadnice <span data-tex="(a,b)"></span> přejdou na <span data-tex="(-b,a)"></span>. Násobení číslem <span data-tex="-j"></span> otáčí v opačném smyslu.</p>
+<h3>Pokus</h3>
+<p>Zvol <b>Výchozí šipka</b> a dvakrát stiskni <span data-tex="\times j"></span>. Z bodu <span data-tex="1"></span> přejdeš nejprve do <span data-tex="j"></span> a potom do <span data-tex="-1"></span>. Obě čtvrtotáčky dohromady ukazují, proč platí <span data-tex="j^2=-1"></span>. Zopakuj pokus s hrotem přetaženým mimo osy a sleduj jeho vzdálenost od počátku.</p>
+<details><summary>Matematické vztahy</summary>
+<p><span data-tex="j=e^{j\pi/2},\qquad j^2=-1"></span></p>
+<p><span data-tex="j(a+jb)=-b+ja"></span></p>
+<p><span data-tex="(-j)(a+jb)=b-ja"></span></p>
+</details>
+<details><summary>Zdroje</summary><ul>
+<li><a href="https://portal.zcu.cz/portal/studium/courseware/kep/ue/cviceni/index.html">KEP/UE, 6. cvičení – algebraické operace, složkový a Eulerův tvar</a></li>
+<li><a href="https://portal.zcu.cz/CoursewarePortlets2/DownloadDokumentu?id=27190#page=1">ZČU, Komplexní čísla, s. 1–2 – operace, absolutní hodnota a argument</a></li>
+</ul></details>
+</template>
+<template id="lesson-5">
+<h3>Početní operace</h3>
+<p>Při sčítání sečti zvlášť reálné a imaginární části. Rozdíl vytvoříš přičtením opačného čísla. Pro násobení a dělení je výhodný Eulerův tvar. U součinu se velikosti násobí a argumenty sčítají. U podílu se velikosti dělí a argumenty odčítají.</p>
+<h3>Pokus</h3>
+<p>Zvol <b>Odčítání</b> a spusť konstrukci. Spojnice od hrotu druhého čísla k hrotu prvního má stejnou délku a směr jako výsledná zelená šipka. Pak zvol <b>Dělení</b> a <b>Druhé číslo do počátku</b>. Nulová velikost jmenovatele vysvětluje, proč výsledek nelze zakreslit.</p>
+<details><summary>Matematické vztahy</summary>
+<p><span data-tex="\overline z_k=a_k+jb_k=r_k e^{j\theta_k}"></span></p>
+<p><span data-tex="\overline z_1\pm\overline z_2=(a_1\pm a_2)+j(b_1\pm b_2)"></span></p>
+<p><span data-tex="\overline z_1\overline z_2=r_1r_2 e^{j(\theta_1+\theta_2)}"></span></p>
+<p><span data-tex="\frac{\overline z_1}{\overline z_2}=\frac{r_1}{r_2}e^{j(\theta_1-\theta_2)}\quad(r_2&gt;0)"></span></p>
+</details>
+<details><summary>Zdroje</summary><ul>
+<li><a href="https://portal.zcu.cz/portal/studium/courseware/kep/ue/cviceni/index.html">KEP/UE, 6. cvičení – algebraické operace, složkový a Eulerův tvar</a></li>
+<li><a href="https://portal.zcu.cz/CoursewarePortlets2/DownloadDokumentu?id=27190#page=1">ZČU, Komplexní čísla, s. 1–2 – operace, absolutní hodnota a argument</a></li>
+</ul></details>
+</template>
+<template id="lesson-6">
+<h3>Zpět k sinusovkám</h3>
+<p>Obě napětí mají společný časový faktor <span data-tex="e^{j\omega t}"></span>. Proto můžeš nejprve sečíst jejich fázory, součet tímto faktorem vynásobit a odečíst jeho imaginární část. Dostaneš stejnou okamžitou hodnotu jako při přímém sečtení obou sinusovek. V řešeném příkladu KEP/UE se stejný převod používá po výpočtu fázorů proudů v obvodu.</p>
+<h3>Pokus</h3>
+<p>Nastav <span data-tex="U_{1m}=4\,\mathrm V"></span>, <span data-tex="U_{2m}=3\,\mathrm V"></span> a <span data-tex="\Delta\varphi=90^\circ"></span>. Fázory svírají pravý úhel, takže výsledná amplituda je <span data-tex="5\,\mathrm V"></span>. V čase <span data-tex="t=0"></span> odečteš na zelené křivce <span data-tex="3\,\mathrm V"></span> a při <span data-tex="t=T/4"></span> hodnotu <span data-tex="4\,\mathrm V"></span>. Maximum přijde mezi nimi.</p>
+<details><summary>Matematické vztahy</summary>
+<p><span data-tex="\overline U_{\Sigma m}=\overline U_{1m}+\overline U_{2m}"></span></p>
+<p><span data-tex="u_\Sigma(t)=\operatorname{Im}\{\overline U_{\Sigma m}e^{j\omega t}\}"></span></p>
+<p><span data-tex="u_\Sigma(t)=U_{\Sigma m}\sin(\omega t+\varphi_\Sigma)"></span></p>
+</details>
+<details><summary>Zdroje</summary><ul>
+<li><a href="https://home.zcu.cz/~lsroubov/UE/UE_7_symbolicko_komplexni_zobrazeni.pdf#page=2">Lenka Šroubová, Úvod do elektrotechniky, s. 2 – součet fázorů proudů v uzlu a převod zpět na časové průběhy</a></li>
+<li><a href="https://www.youtube.com/watch?v=lKpecnEIqlA&amp;t=52s">Jiří Muška, KEP FEL ZČU, Symbolicko-komplexní metoda, převod od 0:52</a></li>
+</ul></details>
+</template>
 </body></html>
