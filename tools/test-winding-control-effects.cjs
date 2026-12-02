@@ -17,7 +17,14 @@ env.Path2D=class {constructor(path){this.path=path}};
 const machineArt=fs.readFileSync('versions/vyvoj/m_files/Web/synchronous/machine-art.js','utf8');
 vm.runInContext(machineArt.slice(machineArt.indexOf('// Shared induction cross-section'),machineArt.indexOf('// DC machine extension')),env);
 Object.assign(plot,{w:700,h:400});
-function load(id){const a=html.indexOf("Lab.register({id:'"+id+"'"),b=html.indexOf('</script>',a);vm.runInContext(html.slice(a,b),env);registered.mount({});return cfg;}
+function load(id){
+ if(id==='03-pohyb')vm.runInContext(fs.readFileSync('versions/vyvoj/m_files/Web/harmonic-motion.js','utf8'),env);
+ else{
+  const a=html.indexOf("Lab.register({id:'"+id+"'"),b=html.indexOf('</script>',a);
+  vm.runInContext(html.slice(a,b),env);
+ }
+ registered.mount({});return cfg;
+}
 function context(state){const nodes={};return {state,$:id=>nodes[id]??={classList:{toggle(){}},setAttribute(){}},canvases:Array.from({length:4},()=>({clientWidth:700,clientHeight:400})),chart:(i,...a)=>chart(i,...a),equal:(i,...a)=>chart(i,...a)};}
 function signature(c,state){trace=[];c.draw(context(state));return crypto.createHash('sha256').update(JSON.stringify(trace)).digest('hex');}
 const cases={
@@ -42,6 +49,7 @@ for(const [id,changes]of Object.entries(cases)){
    assert(markup.includes('<canvas id="'+id+'" role="img" aria-labelledby="'+id+'-title"></canvas>'));
   });
   assert.equal(c.layout,'harmonic-motion');
+  assert.match(c.panels[0].legend,/<span id="motion-coil-pair">Cívka mezi drážkami 1 a <span id="motion-coil-end"><\/span><\/span>/);
   const css=fs.readFileSync('versions/vyvoj/m_files/Web/winding-window-layout.css','utf8');
   assert.match(css,/\.gridplots\.harmonic-motion\{[^}]*grid-template-rows:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(c.help,/class="katex"/);
@@ -50,7 +58,7 @@ for(const [id,changes]of Object.entries(cases)){
    trace=[];c.draw(ctx);
    const copper=trace.filter(row=>row[0]==='canvas.fillRect'&&(row[1]===183||row[1]===192));
    assert.equal(copper.length,2*2*6*p*q); // Two layers in both views.
-   assert.equal(ctx.$('motion-coil-pair').textContent,'Cívka mezi drážkami 1 a '+(y+1));
+   assert.equal(ctx.$('motion-coil-end').textContent,String(y+1));
    const pitch=2*Math.PI/(6*p*q);
    assert(trace.some(row=>row[0]==='canvas.arc'&&row[6]===true&&Math.abs(row[4]-row[5]-y*pitch)<1e-10));
   }
