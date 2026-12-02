@@ -11,14 +11,17 @@ const ConverterLessons = (() => {
   const pwmSignals = [['u_r^*','1',0],['u_{\\text{pila}}^*','1',0],['g','1',0],['u',voltage,1],['i',current,2]];
   const lessons = {
     diody:{
-      title:'Neřízený usměrňovač',controls:[modes(['star','Trojfázové uzlové spojení'],['three','Trojfázové můstkové spojení'],['single','Jednofázový můstek'])],signals:rectSignals,reading:['U_d',voltage],
-      theory:'V trojfázovém uzlovém spojení komutuje proud na následující diodu v průsečíku kladných půlvln fázových napětí. Na zátěži je napětí fáze, jejíž dioda vede proud.',
-      meaning:'Střední usměrněné napětí je plocha pod průběhem okamžitého napětí za jednu periodu dělená dobou této periody. V simulaci se integrál počítá jako průměr rovnoměrně rozložených vzorků výstupního napětí za periodu. V jednofázovém můstku s odporovou zátěží přispívají obě půlvlny stejnou plochou.',
-      task:'Zvolte trojfázové uzlové spojení. Posuňte kurzor přes průsečík dvou fázových napětí. Která dioda převzala proud? Porovnejte průběh na zátěži s jednofázovým můstkovým spojením. Potom zapněte Úbytky na diodách a při stejné zátěži odečtěte změnu středního napětí.',
-      assumptions:'Ideální diody, při zániku proudu se větev uzavře pro proud v závěrném směru. Trojfázové můstkové spojení je doplňující zapojení pro porovnání.',formula:"U_d=\\frac1T\\int_0^T u_d(t)\\,\\mathrm dt",
-      derivation:"\\begin{aligned}u_{d,\\mathrm{id}}&=\\max(u_a,u_b,u_c) &&\\text{uzel}\\\\ u_{d,\\mathrm{id}}&=\\max(u_a,u_b,u_c)-\\min(u_a,u_b,u_c) &&\\text{trojfázový můstek}\\\\ u_{d,\\mathrm{id}}&=|u_a| &&\\text{jednofázový můstek}\\end{aligned}",
-      interpretation:"Index id označuje ideální průběh při vedení proudu. Uzlové zapojení vybírá fázi s nejvyšším napětím. Trojfázový můstek připojuje také fázi s nejnižším napětím, takže na jeho výstupu vidíte rozdíl obou fází.",
-      source:'4.2.3–4.2.5, obr. 4-5 až 4-7'},
+      title:'Schéma neřízeného usměrňovače',controls:[{...modes(['star','Trojfázové uzlové spojení'],['three','Trojfázové můstkové spojení'],['single','Jednofázové můstkové spojení']),label:'Zapojení'},slider('inputVoltage','Vstupní napětí',.5,230,230,voltage,.5)],signals:rectSignals,
+      // Include maximum phase voltage, diode reverse voltage and motor-mode current.
+      axisLimits:[[-350,350],[-750,750],[0,200]],
+      theory:'Usměrňovač napájí stejnosměrnou zátěž ze střídavého zdroje. Proud zátěží teče jedním směrem nebo je nulový. Ideální dioda se otevírá při přechodu do propustného směru. Při vedení má nulové napětí a zavírá se při zániku proudu. Převzetí proudu další diodou se nazývá komutace.',
+      meaning:'Pulznost je počet výstupních pulzů za jednu periodu vstupního napětí. Jednofázové můstkové, trojfázové uzlové a trojfázové můstkové spojení má postupně dva, tři a šest pulzů. V ustáleném stavu se stejnými pulzy lze střední hodnotu určit i za dobu jednoho pulzu.',
+      task:'Zvolte trojfázové uzlové spojení s odporovou zátěží. Posuňte kurzor přes průsečík kladných půlvln. Sledujte, která dioda přebírá proud a jak se mění vztah pod schématem. V nabídce Kanály zapněte napětí a proud vybrané diody. Před komutací a po ní porovnejte její proud a polaritu napětí. Přepněte postupně na obě můstková spojení a spočítejte pulzy za jednu periodu vstupu. Nakonec snižte vstupní napětí a zapněte Úbytky na diodách. Sledujte změnu středního výstupního napětí i proudu.',
+      assumptions:'Zdroj je souměrný a bez vnitřní indukčnosti, proto komutace probíhá okamžitě. Při úplném zablokování můstku model určuje rozdíl potenciálů výstupních svorek. Napětí na jednotlivé diodě v tomto intervalu graf vynechá.',
+      formula:"U_d=\\frac1T\\int_0^T u_d(t)\\,\\mathrm dt,\\qquad I_d=\\frac1T\\int_0^T i_d(t)\\,\\mathrm dt",
+      derivation:"\\begin{aligned}u_d&=\\max(u_a,u_b,u_c) &&\\text{trojfázové uzlové spojení}\\\\ u_d&=\\max(u_a,u_b,u_c)-\\min(u_a,u_b,u_c) &&\\text{trojfázové můstkové spojení}\\\\ u_d&=|u_a| &&\\text{jednofázové můstkové spojení}\\end{aligned}",
+      interpretation:'V uzlovém spojení přebírá proud dioda fáze s nejvyšším napětím. U trojfázového můstku komutuje anodová skupina (anody ke zdroji) v průsečících kladných půlvln a katodová skupina v průsečících záporných půlvln. Zátěž dostává sdružené napětí mezi vedoucími fázemi. V jednofázovém můstku přebírá druhá dvojice diod proud při změně polarity vstupu.',
+      source:'4.2.3–4.2.5, s. 35–37, obr. 4-4 až 4-7, a 14.4.4, pozn. 103'},
     tyristory:{
       title:'Trojfázové uzlové spojení',controls:[angle],signals:rectSignals,reading:['U_d',voltage],
       theory:'Řídicí úhel se měří od okamžiku přirozené komutace do přivedení řídicího impulzu. Při nepřerušovaném proudu převezme nově sepnutý tyristor proud předchozí fáze. Na zátěži je pak napětí nově připojené fáze. U odporové zátěže může proud zaniknout již při průchodu tohoto napětí nulou. Do sepnutí dalšího tyristoru je pak proud nulový. Při nepřerušovaném kladném proudu a záporném středním napětí se energie předává ze stejnosměrné strany na střídavou.',
@@ -89,6 +92,7 @@ const ConverterLessons = (() => {
     // lesson needs its own list before adding measurements at different ports.
     lesson.signals=[...lesson.signals,['u_i',voltage,id==='aktivni'?0:1,'emf'],
       [id==='aktivni'?'i_{a\\,|\\,u_i=0}':'i_{\\,|\\,u_i=0}',current,id==='aktivni'?1:2,'comparison']];
+    if(id==='diody')lesson.signals.push(['u_{\\mathrm D}',voltage,1,'diode'],['i_{\\mathrm D}',current,2,'diode']);
     lesson.controls=lesson.controls.filter(c=>c.key!=='load'&&c.key!=='amps');
     lesson.controls.push(load,slider('resistance','Odpor',5,40,10,'\\Omega'),
       slider('inductance','Indukčnost',2,100,5,'\\mathrm{mH}'),

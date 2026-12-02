@@ -75,3 +75,17 @@ html:has(#import-guide) #module-guide-launch{display:none}
 
 #module-guide-dialog[data-lesson="fu12-lawson"] #module-guide-content{font-size:19px;line-height:1.55}
 #module-guide-dialog[data-lesson="fu12-lawson"] #module-guide-content :is(.module-guide-source,.module-guide-footnote)[data-guide-prose]{font-size:17px}
+
+/* Reading type follows the viewport and browser text size, independently of the experiment. */
+#module-guide-dialog{
+ --guide-reading:clamp(1.1875rem,calc(.97rem + .48vw),1.75rem);
+ width:min(48em,calc(100vw - 24px));font:400 var(--guide-reading)/1.6 system-ui,"Segoe UI",sans-serif;
+}
+#module-guide-dialog #module-guide-content,
+#module-guide-dialog[data-lesson] #module-guide-content{font-size:var(--guide-reading);line-height:1.6}
+#module-guide-dialog #module-guide-content :is(h2,h3,h4)[data-guide-prose]{font-size:1.12em}
+#module-guide-dialog #module-guide-title{font-size:1.35em}
+#module-guide-dialog #module-guide-content :is(.module-guide-source,.module-guide-footnote)[data-guide-prose]{font-size:max(1rem,.9em)}
+#module-guide-dialog #module-guide-content [data-guide-equation][data-guide-prose],
+#module-guide-dialog #module-guide-content div[data-guide-prose]:has(>.katex){font-size:1.05em;overflow-x:auto}
+#module-guide-dialog .module-guide-contents button,#module-guide-dialog .module-guide-related a{font-size:1em}

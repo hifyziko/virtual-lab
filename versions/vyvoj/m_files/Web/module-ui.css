@@ -219,3 +219,16 @@ body[data-fusion-page] main > header[data-fusion-heading]{
 .uniform-module-layout :is(#wc-play,#cm-play){min-inline-size:10em}
 .uniform-module-layout :is(#bc-play,#ee-pause),.uniform-module-layout:has(#grade) #play{min-inline-size:8em}
 .uniform-module-layout:has(#grade) #timeValue{min-inline-size:9ch;text-align:end}
+
+/* Native teaching dialogs also open directly from standalone experiments. */
+body dialog:is(#help,#explanation,#guide,#theory,#compass-help,#lawson-guide,[aria-labelledby="helpTitle"],[data-guide-fusion-theory]){
+ --guide-reading:clamp(1.1875rem,calc(.97rem + .48vw),1.75rem);
+ font:400 var(--guide-reading)/1.6 system-ui,"Segoe UI",sans-serif!important;
+ width:min(44em,calc(100vw - 24px));max-width:calc(100vw - 24px)!important;
+ max-height:calc(100dvh - 24px);overflow:auto;
+}
+body dialog:is(#help,#explanation,#guide,#theory,#compass-help,#lawson-guide,[aria-labelledby="helpTitle"],[data-guide-fusion-theory]) :is(p,li,summary,button,table){
+ font-size:var(--guide-reading)!important;line-height:1.6;
+}
+body dialog:is(#help,#explanation,#guide,#theory,#compass-help,#lawson-guide,[aria-labelledby="helpTitle"],[data-guide-fusion-theory]) :is(h2,h3){font-size:1.18em!important}
+body dialog:is(#help,#explanation,#guide,#theory,#compass-help,#lawson-guide,[aria-labelledby="helpTitle"],[data-guide-fusion-theory]) .katex:not(svg *){font-size:1.06em!important}

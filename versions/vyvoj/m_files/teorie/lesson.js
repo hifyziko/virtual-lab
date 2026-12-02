@@ -478,10 +478,10 @@
       const c=id==='signal'?'#116d86':'#a05b1c';
       const grid=Array.from({length:21},(_,k)=>`<path d="M${x(k/20/span)} 23V${bottom+1}" stroke="${k%5?'#e4ebe7':'#c9d5cf'}"/>`).join('');
       const ticks=[min,(min+scale)/2,scale].map(z=>`<path d="M80 ${y(z)}H860" stroke="#c9d5cf"/>${text(0,y(z)-10,fmt(z,3),70)}`).join('');
-      const baseArea='<polygon points="'+pts([[0,0],...curve,[1,0]])+'" fill="url(#wash-'+id+')"/>';
+      const baseArea=rms?shadeWaveTrace('rms-'+id,c,pts(curve),x(0),x(1),y(0),bottom-21):'<polygon points="'+pts([[0,0],...curve,[1,0]])+'" fill="url(#wash-'+id+')"/>';
       let shapes='';
       if(fill){const until=wavePoints(settings.fn,t),parts=mode==='positive'?[until]:[until.filter(p=>p[0]<=.5),until.filter(p=>p[0]>.5)];if(mode!=='positive'&&t>.5&&m.b>=.5){parts[0].push([.5,0]);parts[1].unshift([.5,0]);}
-        for(const [i,part] of parts.entries())if(part.length)shapes+=`<polygon points="${pts([[part[0][0],0],...part,[part.at(-1)[0],0]])}" fill="${id==='signal'&&i?'#a478d0':id==='signal'?'#389bb7':'#bf803c'}" opacity=".68"/>`;
+        for(const [i,part] of parts.entries())if(part.length)shapes+=`<polygon points="${pts([[part[0][0],0],...part,[part.at(-1)[0],0]])}" fill="${id==='signal'&&i?'#a478d0':id==='signal'?'#389bb7':'#bf803c'}" opacity="${rms?.20:.68}"/>`;
       }
       if(dcBox&&reference!==undefined)shapes+=`<rect x="82" y="${Math.min(y(0),y(reference))}" width="${778*span*(rms?t:1)}" height="${Math.abs(y(0)-y(reference))}" fill="url(#hatch-${id})"/>`;
       let selectedSample='';

@@ -4,6 +4,8 @@
 
 - Ve skupině Výkonové měniče přebírat odborný výklad a názvosloví výhradně ze skript Václava Kůse, Elektrické pohony a výkonová elektronika. Uvést kapitolu a podle možnosti obrázek. Pokyny k ovládání a předpoklady konkrétní simulace oddělit od výkladu. Katederní video lze uvést jako zdroj záběru stanoviště a číslování součástek.
 
+- Ve skupině Výkonové měniče vyznačovat referenční polaritu napětí zátěže šipkou od kladné referenční svorky k záporné. Ke šipce u zátěže nepřidávat znaménka plus a minus.
+
 Pravidla Gitu, publikace a přesunu mezi počítači z 15. 11. 2026 jsou v `../../AGENTS.md` a `../../PREDANI_PROJEKTU.md`. Jsou závazná i zde. Veřejný výběr zdrojů řídí `../../config/project-files.json`; knihy a výpočetní mezivýsledky do Gitu nepatří.
 
 - Prostorové vektory polí a souvisejících veličin sázet tučně stojatě v KaTeXu (`\mathbf{E}`, `\mathbf{B}`, `\mathbf{H}`, `\mathbf{J}`, obdobně síla a rychlost), včetně rovnic, výkladu a popisků scén. Nepoužívat pro ně kurzivní `\boldsymbol` ani šipku nad značkou. Skalární velikosti a složky zůstávají běžnou matematickou kurzivou; komplexní fázory zachovávají pruh nahoře.

@@ -39,12 +39,10 @@ const ConverterDiagram=(()=>{
   function outputMeasures(x,top,bottom,arrowY,voltage,current){
     const axis=x-37;
     return voltageArrow(axis,top+13,axis,bottom-13)+
-      math(x+19,arrowY,current,32)+math(axis-22,(top+bottom)/2,voltage,42)+
-      math(axis,top,'+',23)+math(axis,bottom,'-',23);
+      math(x+19,arrowY,current,32)+math(axis-22,(top+bottom)/2,voltage,42);
   }
   function horizontalVoltage(left,right,y,voltage){
-    return voltageArrow(left+12,y,right-12,y)+math((left+right)/2,y+15,voltage,49)+
-      math(left,y,'+',19)+math(right,y,'-',19);
+    return voltageArrow(left+12,y,right-12,y)+math((left+right)/2,y+15,voltage,49);
   }
   function load(x,y,a,p,sign,ac=false,labels=true){
     // The branch always spans 144 units. Positive current enters its first end.
@@ -128,7 +126,34 @@ const ConverterDiagram=(()=>{
     if(reactor)s+=part(128,y,0,'L',sign)+route('M143 '+y+'H'+to,sign);
     return s+arrow(reactor?155:114,y,0,sign);
   }
+  function diodeLabels(x,y,n,p){
+    const symbol='D_'+n;
+    const name=n===p.selectedDiode
+      ?'<g class="selected-diode">'+math(x+26,y,'\\boldsymbol{'+symbol+'}',32)+'</g>'
+      :math(x+26,y,symbol,32);
+    // The diodes point upwards, so the anode is below the cathode.
+    return name+'<g class="diode-voltage-polarity">'+voltageArrow(x-18,y+18,x-18,y-18)+'</g>';
+  }
+  function diodeStar(st,p){
+    const [hi]=st, dc=hi>=0;
+    const xs=[96,204,312], loadX=448, neutral=320;
+    const {upper}=ConverterModel.diodeGroups.star;
+    let s='';
+    xs.forEach((x,k)=>{
+      const on=hi===k, next=xs[k+1]??loadX;
+      s+=route('M'+x+' 38V61 M'+x+' 103V228 M'+x+' 258V'+neutral,on)+
+        route('M'+x+' 38H'+next+' M'+x+' '+neutral+'H'+next,dc&&hi<=k)+
+        valve(x,82,-90,'D',on)+diodeLabels(x,82,upper[k],p)+
+        part(x,243,0,'ac',on)+arrow(x,157,-90,on)+
+        voltageArrow(x+25,221,x+25,265)+math(x+50,243,['u_a','u_b','u_c'][k],32);
+      if(k)s+=dot(x,38)+dot(x,neutral);
+    });
+    const y=loadArrowY(38,114,p);
+    return s+math(80,309,'N',20)+route('M448 38V114 M448 258V320',dc)+load(448,114,90,p,dc)+
+      arrow(448,y,90,dc)+outputMeasures(448,114,258,y,'u_d','i_d');
+  }
   function rectifier(id,st,p){
+    if(id==='diody'&&p.mode==='star')return diodeStar(st,p);
     const midpoint=id==='tyristory'||p.mode==='star',single=p.mode==='single',active=id==='aktivni'&&p.mode==='active';
     const ys=single?[142,222]:[128,189,250],xs=single?[178,287]:[184,261,338];
     const end=id==='aktivni'?506:448;
@@ -136,7 +161,7 @@ const ConverterDiagram=(()=>{
     const dc=active?st[3]:Number(hi>=0);
     let s='';
     if(single){
-      s+=route('M46 142V167 M46 197V222',dc)+part(46,182,90,'ac',dc)+voltageArrow(75,159,75,205)+math(96,182,'u_a',43);
+      s+=route('M46 142V167 M46 197V222',dc)+part(46,182,0,'ac',dc)+voltageArrow(75,159,75,205)+math(96,182,'u_a',43);
       ys.forEach((y,k)=>{s+=route('M46 '+y+'H'+xs[k],signs[k])+arrow(110,y,0,signs[k]);});
     }else{
       // A separate branch of the star-connected source is drawn for each phase.
@@ -163,6 +188,12 @@ const ConverterDiagram=(()=>{
       const next=xs[k+1]??end;
       s+=route('M'+xs[k]+' 38H'+next,active?k===xs.length-1&&dc:hi>=0&&hi<=k)+route('M'+xs[k]+' 334H'+next,active?k===xs.length-1&&dc:lo>=0&&lo<=k);
     });
+    if(id==='diody'){
+      const {upper,lower}=ConverterModel.diodeGroups[single?'single':'three'];
+      xs.forEach((x,k)=>{s+=diodeLabels(x,82,upper[k],p)+diodeLabels(x,286,lower[k],p);});
+      s+='<text x="275" y="21" text-anchor="middle">Anodová komutační skupina</text>'+
+        '<text x="275" y="358" text-anchor="middle">Katodová komutační skupina</text>';
+    }
     if(active){
       s+=line('M427 38V171 M427 201V334')+part(427,186,90,'C',0)+dot(427,38)+dot(427,334);
     }
@@ -181,7 +212,8 @@ const ConverterDiagram=(()=>{
       s+=route('M222 38H267 M297 38H370',il)+part(282,38,0,'L',il);
     }
     const lx=boost?113:282, ix=boost?172:325;
-    s+=horizontalVoltage(lx-28,lx+28,66,'u_L')+math(ix,17,'i_L',36)+arrow(ix,38,0,il)+
+    s+=horizontalVoltage(lx-28,lx+28,66,'u_L')+math(lx-28,66,'+',19)+math(lx+28,66,'-',19)+
+      math(ix,17,'i_L',36)+arrow(ix,38,0,il)+
       math(boost?193:120,boost?149:72,'g',26)+math(lx,16,'L_d')+dot(222,38)+dot(222,334)+arrow(70,38,0,input);
     s+=route('M222 334H370',output)+route('M370 38V171 M370 201V334',ic)+part(370,186,90,'C',ic)+arrow(370,113,90,ic);
     return s+dot(370,38)+dot(370,334)+route('M370 38H460V114 M460 258V334H370',i)+load(460,114,90,p,i)+arrow(460,82,90,i)+outputMeasures(460,114,258,82,'u_2','i_2');
@@ -225,8 +257,8 @@ const ConverterDiagram=(()=>{
       const drop=ConverterModel.diodeForwardDrop;
       const volts=value=>String(value).replace('.','{,}')+'\\,\\mathrm V';
       const total=p.mode==='star'?'':'\\quad \\Delta U_{\\text{celkem}}='+volts(2*drop);
-      body+='<g class="diode-drop-annotation"><rect x="129" y="5" width="252" height="27" rx="5" fill="#fff7e9" stroke="#d9b77e"/>'+
-        math(255,19,'U_{\\mathrm F}='+volts(drop)+total,244)+'</g>';
+      body+='<g class="diode-drop-annotation"><rect x="129" y="-25" width="252" height="27" rx="5" fill="#fff7e9" stroke="#d9b77e"/>'+
+        math(255,-11,'U_{\\mathrm F}='+volts(drop)+total,244)+'</g>';
     }
     if(p.conductionDrops&&['tyristory','stridavy'].includes(id)){
       const drop=String(ConverterModel.thyristorForwardDrop).replace('.','{,}');

@@ -14,6 +14,7 @@ const commands=[
  ['tools/test-em-wave.cjs'],
  ['tools/test-charge-forces.cjs'],
  ['tools/test-phasors.cjs'],
+ ['--test','tools/test-mathematics-lab.mjs'],
  ['tools/test-module-guide.cjs'],
  ['versions/vyvoj/m_files/Web/test-module-window-fit.cjs'],
  ['versions/vyvoj/m_files/Web/test-sync-window-fit.cjs'],

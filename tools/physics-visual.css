@@ -107,6 +107,8 @@ html[data-tone] body{background:var(--tone-paper)}
 
 .wow-home .wow-scene>.drive-card-art{width:100%;max-width:100%;overflow:visible}
 #group-converters .group-banner{background:#faf2e5;color:#543c25}
+#group-converters .topic-credit{margin:4px 0 0;font-size:14px;line-height:1.4}
+#group-converters .topic-credit span{white-space:nowrap}
 
 .wow-home[data-physics-area="drives"] .physics-section-hero{background:linear-gradient(110deg,#fff 39%,#faf5e9 79%,#f3e6c9)}
 

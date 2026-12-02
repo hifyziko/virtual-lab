@@ -28,7 +28,17 @@ body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-l
 .control output{min-width:46px}
 body[data-fusion-page] main{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
 body:is([data-lesson=diody],[data-lesson=tyristory],[data-lesson=aktivni]) main{grid-template-rows:auto minmax(0,1fr) auto}
-body:is([data-lesson=diody],[data-lesson=tyristory]) header #settings{min-height:0;padding:0;margin-inline:5px;border:0;background:transparent}
+body[data-lesson=tyristory] header #settings{min-height:0;padding:0;margin-inline:5px;border:0;background:transparent}
+body[data-lesson=diody] #settings{min-height:0;margin-right:auto;padding:0;border:0}
+body[data-lesson=diody] #settings .control>span{display:none}
+body[data-lesson=diody] :is(#periods,.channelPanel){
+  --lesson-text:calc(18px / var(--lesson-ui-scale,1));
+}
+body[data-lesson=diody] select option{font-size:inherit}
+body[data-lesson=diody] :is(#mode,#scopeZero) option{font-size:calc(18px / var(--lesson-ui-scale,1))}
+body[data-lesson=diody] #channelMenu summary{white-space:nowrap}
+body[data-lesson=diody] #loadSetup .control:has(#inputVoltage){grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) 72px}
+body[data-lesson=diody] #inputVoltageOut{text-align:right}
 .workspace{min-height:0;display:grid;grid-template-columns:42% 1fr;grid-template-rows:minmax(0,1fr);gap:7px}
 .panel{min-width:0;min-height:0;display:flex;flex-direction:column}
 .transport{position:static}
@@ -70,6 +80,7 @@ body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[dat
 .source,.block{fill:white}
 .block{stroke:#68848b;stroke-width:1.8}
 .selected{fill:#e0f4ee;stroke:#00806f}
+.selected-diode .eq{color:#08766a}
 .junction{fill:#304952}
 .device path{stroke:#73858a}
 .on path,.diode-on path{stroke:#00796b;stroke-width:4}
@@ -78,6 +89,11 @@ body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[dat
 .axis,.eq{text-align:center;color:#264551;font-size:14px}
 #readings{padding:12px 2px 5px;border-top:1px solid #cadad8;font-size:23px;text-align:left;color:#086b60}
 #readings small{float:right;margin-top:5px;font-size:15px;color:#425d66}
+body[data-lesson=diody] #readings{display:flex;flex-wrap:wrap;gap:5px 24px;padding:7px 2px 3px;font-size:19px}
+#diodeTact{display:flex;align-items:center;gap:5px;min-height:30px;font-size:15px}
+#diodeTact .diodeTactVoltage{margin-left:auto}
+.diodePicker{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:14px}
+.diodePicker select{padding:3px 6px}
 #signals{min-height:36px;flex-wrap:wrap}
 .verticalScale{display:flex;gap:4px;align-items:center;font-size:13px}
 .verticalScale label{display:flex;align-items:center;gap:6px}
@@ -86,11 +102,18 @@ body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[dat
 .scopeHeader{display:flex;align-items:center;gap:8px}
 .scopeHeader h2{margin:0}
 .scopeHeader .verticalScale{margin-left:auto}
+.scopeHeader #scopeZero{margin-left:auto}
+.scopeHeader :is(#scopeZero,.scopeScale button){padding:3px 8px;white-space:nowrap}
+.scopeScale{display:inline-flex;flex:none}
+.scopeScale button:first-child{border-radius:6px 0 0 6px}
+.scopeScale button:last-child{border-radius:0 6px 6px 0;border-inline-start:0}
+.scopeScale button[aria-pressed=true]{background:#126b60;color:white;border-color:#105d54}
 #plot{height:100%;display:block}
 #channelMenu{position:relative}
 #channelMenu summary{cursor:pointer;border:1px solid #afc4c6;background:white;border-radius:5px;padding:3px 8px;font-size:14px}
 .channelPanel{position:absolute;z-index:3;top:calc(100% + 4px);left:0;width:350px;padding:10px;border:1px solid #afc4c6;background:white;border-radius:6px;box-shadow:0 4px 12px #25475020}
 .channelPanel #signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13px}
+body[data-lesson=diody] .channelPanel{width:460px}
 .channelPanel button{margin-top:8px}
 .plotLegend,.plotLegend>span{display:flex;align-items:center}
 .plotLegend{height:22px;gap:12px;font-size:13px;color:#25424e}
@@ -98,11 +121,14 @@ body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[dat
 .plotLegend i{display:inline-block;width:18px}
 #signals label{display:flex;align-items:center;gap:3px}
 #signals label:has(:disabled){opacity:.35}
+body[data-lesson=diody] #signals label[hidden]{display:none}
 #signals i{width:18px;height:3px;background:var(--signal)}
 .graticule{fill:#f7faf9;stroke:#b1c8c6}
 .grid{stroke:#d5e2e0;stroke-width:1}
+.zero-line{stroke:#849c9d;stroke-width:1.4}
 .trace{fill:none;stroke-width:2.3;stroke-linejoin:round}
 .marker{stroke:#233e47;stroke-width:1.6;stroke-dasharray:5 4;pointer-events:none}
+.curve-marker{stroke:white;stroke-width:1.5;pointer-events:none}
 .transport label{display:flex;align-items:center;gap:8px}
 .transport label:first-of-type,.transport label:first-of-type input{flex:1}
 dialog{max-width:620px;border:1px solid #9bb7b4;border-radius:12px;color:#173945;padding:25px;line-height:1.65}

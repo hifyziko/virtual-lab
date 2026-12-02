@@ -18,7 +18,8 @@ for(const [id,lesson] of Object.entries(lessons)){
   for(const mode of lesson.controls.find(c=>c.key==='mode')?.items || [[undefined]]){
     const params={...p,mode:mode[0]};
     const result=simulate(id,params);
-    assert.ok(result.samples.every(s=>s.values.length===lesson.signals.length && s.values.every(Number.isFinite)),id);
+    assert.ok(result.samples.every(s=>s.values.length===lesson.signals.length && s.values.every((v,k)=>
+      Number.isFinite(v)||(id==='diody'&&params.mode!=='star'&&s.state[0]===-1&&k===7&&v===null))),id);
     for(const sample of result.samples.filter((_,i)=>i%61===0)){
       assert.ok(diagram.draw(id,sample.state,params).includes('<path'),id);
     }
@@ -52,6 +53,53 @@ for(const supply of ['bench','drive']){
       near(values[4],expected/10,1e-8);
       if(!expected)assert.deepEqual(state,[-1,-1]);
     });
+  }
+}
+for(const [mode,coefficient] of [['star',3*Math.sqrt(3)/(2*Math.PI)],
+                                  ['three',3*Math.sqrt(3)/Math.PI],['single',2/Math.PI]]){
+  const p={mode,load:'r',inputVoltage:12,resistance:10};
+  const ideal=simulate('diody',p);
+  const twice=simulate('diody',{...p,periods:2});
+  assert.equal(twice.samples.length,4801);
+  near(twice.period,.04,1e-12);
+  near(ideal.result,coefficient*Math.SQRT2*p.inputVoltage,2e-5);
+  near(twice.result,ideal.result,1e-12);
+  near(twice.meanCurrent,ideal.result/p.resistance,1e-12);
+  const {upper,lower}=ConverterModel.diodeGroups[mode];
+  for(const [numbers,stateIndex] of [[upper,0],[lower,1]]){
+    for(const selectedDiode of numbers){
+      const m=simulate('diody',{...p,selectedDiode,diodeDrop:true});
+      for(const {values,state} of m.samples){
+        const [u,i]=values.slice(-2);
+        const conducts=state[0]>=0&&state[stateIndex]===numbers.indexOf(selectedDiode);
+        near(i,conducts?values[4]:0,1e-12);
+        if(conducts)near(u,.7,1e-12);
+        else if(state[0]<0&&lower.length)assert.equal(u,null);
+        else assert.ok(u<=.7+1e-10);
+      }
+    }
+  }
+}
+const cutoff=simulate('diody',{mode:'single',load:'r',inputVoltage:.5,diodeDrop:true});
+assert.equal(cutoff.result,0);
+assert.equal(cutoff.meanCurrent,0);
+assert.ok(cutoff.samples.every(s=>s.values.at(-2)===null&&s.values.at(-1)===0));
+const diodeLesson=lessons.diody;
+const limitCases=diodeLesson.controls.filter(c=>['inputVoltage','emf','resistance','inductance'].includes(c.key));
+let settingsCases=[{}];
+for(const {key,min,max} of limitCases)
+  settingsCases=settingsCases.flatMap(settings=>[min,max].map(value=>({...settings,[key]:value})));
+for(const {key,items} of diodeLesson.controls.filter(c=>['mode','load'].includes(c.key)))
+  settingsCases=settingsCases.flatMap(settings=>items.map(([value])=>({...settings,[key]:value})));
+for(const settings of settingsCases){
+  for(const conductionDrops of [false,true]){
+    const m=simulate('diody',{...settings,conductionDrops});
+    for(const {values} of m.samples){
+      for(const [k,[,,band]] of diodeLesson.signals.entries()){
+        const [low,high]=diodeLesson.axisLimits[band],v=values[k];
+        if(v!==null&&!(v>=low&&v<=high))assert.fail(JSON.stringify({settings,k,v,low,high}));
+      }
+    }
   }
 }
 near(mean('aktivni',{mode:'active',resistance:10}),52**2/30,.001);

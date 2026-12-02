@@ -41,12 +41,13 @@ Hi! Fyziko, autorský scénář o tepelném účinku střídavého proudu (RLC_v
 - versions/vyvoj/m_files/fusion/confinement/layout.js
 - versions/vyvoj/m_files/fusion/navigation/page.js
 - versions/vyvoj/m_files/fusion/navigation/style.css
+- versions/vyvoj/m_files/teorie/fazor-model.js
 - versions/vyvoj/m_files/teorie/lesson.js
 - versions/vyvoj/m_files/teorie/style.css
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- tools/test-phasors.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -72,7 +73,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-V evidenci nedoloženo.
+- versions/vyvoj/m_files/teorie/fazor-model.js — operation, signals, createPhasorDrawing, handleMarker, sizeAxisCaptions, axisCaption, arrow, axes, arc, planeForms, construct, createWaveDrawing, wavePoints, legendItem, shadeWaveTrace
 
 ## Registrace a integrace nativního pokusu
 

@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import r from '../versions/vyvoj/m_files/teorie/mathematics-model.js';
+const near=(x,y,tol=1e-10)=>assert.ok(Math.abs(x-y)<=tol*Math.max(1,Math.abs(x),Math.abs(y)),`${x} ≠ ${y}`);
+const zn=(x,y,tol)=>{near(x.re,y.re,tol);near(x.im,y.im,tol);};
+const z=r.z;
+test('complex addition subtraction multiplication division',()=>{zn(r.add(z(2,1),z(1,2)),z(3,3));zn(r.sub(z(2,1),z(1,2)),z(1,-1));zn(r.mul(z(2,1),z(1,2)),z(0,5));zn(r.div(z(1,1),z(1,-1)),z(0,1));assert.throws(()=>r.div(z(1),z()));assert.equal(r.arg(z()),null);});
+test('powers and all roots',()=>{zn(r.pow(z(0,1),2),z(-1));zn(r.pow(r.a,3),z(1));zn(r.add(r.add(z(1),r.a),r.a2),z());for(const n of [1,2,3,4,7])for(const w of r.roots(z(2,-3),n))zn(r.pow(w,n),z(2,-3));assert.deepEqual(r.roots(z(),3),[z()]);assert.throws(()=>r.pow(z(),0));});
+test('three pure symmetrical sequences',()=>{for(let k=0;k<3;k++){const s=[z(),z(),z()];s[k]=z(2,-3);r.sequences(r.phases(s)).forEach((v,i)=>zn(v,s[i]));}});
+test('phase A loss',()=>{const s=r.sequences([z(),r.a2,r.a]);[-1/3,2/3,-1/3].forEach((v,i)=>zn(s[i],z(v)));});
+test('arbitrary reconstruction, centroid and common shift',()=>{for(let k=0;k<100;k++){const xs=[z(Math.sin(k)*10,k/7),z(-k/3,Math.cos(k)),z(k/8,-2)];const s=r.sequences(xs);r.phases(s).forEach((v,i)=>zn(v,xs[i]));zn(r.centroid(r.centered(xs)),z());const shifted=r.sequences(xs.map(x=>r.add(x,z(2,7))));zn(shifted[0],r.add(s[0],z(2,7)));zn(shifted[1],s[1]);zn(shifted[2],s[2]);}r.sequences([z(),z(),z()]).forEach(x=>zn(x,z()));});
+test('field expression vs direct spatial sum',()=>{const s=[z(5,2),z(1,3),z(-2,4)],xs=r.phases(s),axes=[z(1),r.a,r.a2];for(const t of [0,.01,.05,.1]){const direct=xs.map((u,k)=>r.scale(axes[k],r.instant(u,50,t))).reduce(r.add,z());zn(direct,r.field(s[1],s[2],50,t,3/Math.sqrt(2)));}});
+test('derivative and Riemann sums',()=>{const m=r.motion('accelerated',{v0:0,acc:2});near(m.v(2),4);near(r.secant(m.x,2,.001),4.001);near(r.riemann(m.v,0,4,4,'left'),12);near(r.riemann(m.v,0,4,4),16);assert.throws(()=>r.secant(m.x,2,0));near(r.motion('constant',{x0:4}).v(2),r.motion('constant',{x0:10}).v(2));});
+test('signed displacement and total distance',()=>{const m=r.motion('sinusoidal',{A:3,omega:2});near(m.x(Math.PI)-m.x(0),0);near(r.distance('sinusoidal',0,Math.PI,{A:3,omega:2}),12);near(r.distance('accelerated',0,4,{v0:-2,acc:1}),4);});
+test('linear magnetic reference',()=>{const m=r.magnetic(1,.001);near(m.B,4*Math.PI*1e-7*300/.00115);near(m.SI,m.B);near(m.Sg,-m.B/.00115);const d=r.differential(1,.001,.1,-.0001);near(d.linear,m.SI*.1-m.Sg*.0001);near(d.exact,r.magnetic(1.1,.0009).B-m.B);});
+test('magnetic residual, signs, central differences in both material regimes',()=>{for(const mode of ['linear','nonlinear'])for(const I of [-5,0,.2,1,3,8])for(const g of [.0002,.001,.005]){const m=r.magnetic(I,g,mode);near(m.residual,0,1e-9);assert.ok(m.SI>0);if(I>0)assert.ok(m.Sg<0);if(I===0){near(m.B,0);near(m.Sg,0);}const di=1e-5,dg=1e-8;near(m.SI,(r.magnetic(I+di,g,mode).B-r.magnetic(I-di,g,mode).B)/(2*di),1e-6);near(m.Sg,(r.magnetic(I,g+dg,mode).B-r.magnetic(I,g-dg,mode).B)/(2*dg),1e-6);}});
+test('differential residual quadratic locally and exact constant-B compensation',()=>{for(const mode of ['linear','nonlinear']){const d1=r.differential(1,.001,.05,-.00005,mode),d2=r.differential(1,.001,.025,-.000025,mode);assert.ok(Math.abs(d2.residual)<.35*Math.abs(d1.residual));const m=r.magnetic(1,.001,mode),dg=.0002,di=-m.Sg/m.SI*dg;near(r.magnetic(1+di,.001+dg,mode).B,m.B);near(r.differential(1,.001,0,0,mode).exact,0);const e=r.induced(1,.001,2,-.0002,mode);near(e.total,-r.defaults.N*r.defaults.S*(m.SI*2-m.Sg*.0002));}});
+test('saturation decreases current sensitivity',()=>{assert.ok(r.magnetic(8,.0002,'nonlinear').SI<r.magnetic(.2,.0002,'nonlinear').SI);assert.throws(()=>r.magnetic(1,0));});
+

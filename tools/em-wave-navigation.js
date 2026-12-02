@@ -19,6 +19,21 @@
   {id:'em15-kmitocet',group:'converters',num:'08',title:'Nepřímý měnič kmitočtu',description:'Od síťového můstku přes meziobvod k výstupu s proměnným kmitočtem.',page:'menice/kmitocet.html',kind:'Interaktivní experiment'},
   {id:'em16-aktivni',group:'converters',num:'09',title:'Pulzní usměrňovač a síť',description:'Síťový proud neřízeného a pulzního usměrňovače při stejné zátěži.',page:'menice/aktivni.html',kind:'Interaktivní experiment'}
  ];
+ // Local review pages are already built under teorie/ and open in their own frame.
+ if(globalThis.location?.protocol==='file:'){
+  const previews=[
+   ['operace','Geometrie komplexních operací','Sledujte posunutí, otáčení a změny měřítka v komplexní rovině.'],
+   ['slozky','Souměrné složky','Rozložte trojici fázorů a sestavte ji zpět z jejích složek.'],
+   ['derivace','Derivace a integrál','Změřte rychlost vozidla a určete posunutí z plochy pod grafem rychlosti.'],
+   ['diferencial','Totální diferenciál','Změňte proud a mezeru elektromagnetu a porovnejte odhad se skutečnou změnou indukce.']
+  ];
+  previews.forEach(([slug,title,description],i)=>entries.push({id:'mat-'+slug,group:'obvody',num:['04a','04b','08','09'][i],title,description,page:'teorie/'+slug+'.html',kind:'Interaktivní experiment',localPreview:true}));
+ }
+ const afterSequences=entries.some(e=>e.id==='mat-slozky')?'mat-slozky':'em23-fazory';
+ if(afterSequences==='mat-slozky'){
+  const operations=entries.splice(entries.findIndex(e=>e.id==='mat-operace'),2);
+  entries.splice(entries.findIndex(e=>e.id==='em23-fazory')+1,0,...operations);
+ }
  for(const entry of entries){
  Lab.register({...entry,mount(app){
   const shell=document.createElement('section');shell.className='fusion-module-shell imported-workspace';
@@ -26,7 +41,8 @@
   const frame=document.createElement('iframe');frame.className='fusion-module-frame';frame.title=entry.title;frame.setAttribute('allow','fullscreen');frame.setAttribute('allowfullscreen','');shell.append(loading,frame);app.classList.add('fusion-module-host');app.replaceChildren(shell);
   let disposed=false,loaded=false;const fail=()=>{if(disposed||loaded)return;loading.querySelector('p').textContent='Modul se nepodařilo načíst.';loading.querySelector('progress')?.remove();if(!loading.querySelector('button')){const b=document.createElement('button');b.textContent='Zkusit znovu';b.onclick=()=>Lab.route();loading.append(b);}};
   const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='virtual-lab:fusion-ready'||e.data.id!==entry.id||disposed)return;loaded=true;clearTimeout(timer);loading.remove();frame.classList.add('is-ready');};
-  const timer=setTimeout(fail,30000);window.addEventListener('message',ready);frame.onerror=fail;frame.srcdoc=LabProgress.value('fusion-'+entry.id);
+  const timer=setTimeout(fail,30000);window.addEventListener('message',ready);frame.onerror=fail;
+  if(entry.localPreview)frame.src=entry.page;else frame.srcdoc=LabProgress.value('fusion-'+entry.id);
   Lab.dispose=()=>{disposed=true;clearTimeout(timer);window.removeEventListener('message',ready);try{frame.contentWindow.HiFyzikoFusionDispose?.();}catch{}frame.remove();app.classList.remove('fusion-module-host');};
  }});
  Lab.catalog=Lab.catalog.filter(e=>e.id!==entry.id);Lab.catalog.push(entry);
@@ -36,7 +52,7 @@
  const park=Lab.catalog.find(entry=>entry.id==='sm08-rotor-dq');
  if(park){
   Lab.catalog.splice(Lab.catalog.indexOf(park),1);
-  Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id==='em23-fazory')+1,0,park);
+  Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id===afterSequences)+1,0,park);
  }
  const videos={
   electricPower:['Hi! Fyziko','TRPdQ8eZvvk','P=U·I: proč je výkon součin napětí a proudu?'],
@@ -104,7 +120,7 @@
  Lab.home=function(...args){
   const template=document.createElement('template');template.innerHTML=home.apply(this,args);
   const cardsInOrder=[...entries];
-  if(park)cardsInOrder.splice(cardsInOrder.findIndex(entry=>entry.id==='em23-fazory')+1,0,{...park,kind:'Interaktivní experiment'});
+  if(park)cardsInOrder.splice(cardsInOrder.findIndex(entry=>entry.id===afterSequences)+1,0,{...park,kind:'Interaktivní experiment'});
   for(const entry of cardsInOrder){
    const cards=template.content.querySelector('#group-'+entry.group+' .cards');
    if(cards&&!cards.querySelector('[href="#'+entry.id+'"]'))cards.insertAdjacentHTML('beforeend','<a class="card ready" href="#'+entry.id+'"><div class="cardfoot"><span class="num">'+entry.num+'</span><span class="badge">'+entry.kind+'</span></div><h3>'+entry.title+'</h3><p>'+entry.description+'</p><div class="cardfoot"><span>Otevřít modul</span><span>↗</span></div></a>');

@@ -4,7 +4,7 @@ Uzlové a můstkové spojení, komutace proudu a usměrněné napětí.
 
 ID `em09-diody` · skupina `converters`
 
-Odborná kontrola implementace v samostatné poznámce zatím neevidována.
+[Ověřený rozbor implementace](../notes/em09-diody.md)
 
 ## Výukový pokus
 
@@ -71,7 +71,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

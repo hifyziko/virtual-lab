@@ -1,18 +1,18 @@
-html:has(body[data-fusion-page="em23-fazory"]){
+html:has(body:is([data-fusion-page="em23-fazory"],[data-fusion-page^="mat-"])){
   --fusion-fit:min(calc((100vw - 16px)/1360px),calc((100vh - 16px)/820px));
 }
-body[data-fusion-page="em23-fazory"] main{gap:var(--lesson-gap,5px)}
-body[data-fusion-page="em23-fazory"] main :is(label,button,output,#drawing foreignObject){
+body:is([data-fusion-page="em23-fazory"],[data-fusion-page^="mat-"]) main{gap:var(--lesson-gap,5px)}
+body:is([data-fusion-page="em23-fazory"],[data-fusion-page^="mat-"]) main :is(label,button,output,:is(#drawing,#plot) foreignObject){
   font-family:var(--lesson-control-font);
   font-size:var(--lesson-text,14px);
 }
-body[data-fusion-page="em23-fazory"] main label{font-weight:var(--lesson-control-label-weight,550)}
+body:is([data-fusion-page="em23-fazory"],[data-fusion-page^="mat-"]) main label{font-weight:var(--lesson-control-label-weight,550)}
 #sceneTitle{font-size:var(--lesson-heading,16px)}
-#scenes,#controls{justify-content:flex-start;flex-wrap:wrap}
-#scenes button{flex:1}
+:is(#scenes,#tabs),#controls{justify-content:flex-start;flex-wrap:wrap}
+:is(#scenes,#tabs) button{flex:1}
 /* Keep the control text readable while wide monitors give the extra space to the tracks. */
 #controls{--lesson-text:calc(clamp(var(--lesson-control-size),var(--lesson-control-size) * var(--lesson-screen-growth,1),18px) / var(--module-scene-scale,1))}
-#scenes button[aria-current],#controls button[aria-pressed=true]{background:#216662;color:white;border-color:#216662}
+:is(#scenes,#tabs) button[aria-current],#controls button[aria-pressed=true]{background:#216662;color:white;border-color:#216662}
 #controls label{display:grid;grid-template-columns:max-content max-content minmax(4em,1fr);flex:1 1 12em;min-width:min-content;gap:.28em;white-space:nowrap}
 #controls label:has(+ label){margin-inline-end:.65em}
 #controls output{display:flex;align-items:center;min-width:0;height:1.55em;font-variant-numeric:tabular-nums}
@@ -29,51 +29,53 @@ body[data-fusion-page="em23-fazory"] main label{font-weight:var(--lesson-control
 .read:has(output:empty){grid-template-columns:1fr}
 .read output:empty{display:none}
 #result.operation-equation{--lesson-text:calc(22px / var(--lesson-ui-scale));min-height:1.55em;align-items:center}
-#drawing{width:100%;height:0;min-height:0;flex:1;display:block;touch-action:none;user-select:none}
-#drawing .axis{stroke:#80979a;stroke-width:1.35}
-#drawing .grid{stroke:#e2ebea;stroke-width:1}
-#drawing .hint{stroke-width:1;stroke-dasharray:4 5;stroke-linecap:round;opacity:.64}
-#drawing foreignObject{overflow:visible;pointer-events:none}
-#drawing .axis-caption{height:100%;display:flex;align-items:center;color:#304951}
-#drawing .axis-caption.above{justify-content:center;align-items:flex-end}
-#drawing .axis-symbol{position:relative;white-space:nowrap}
-#drawing .axis-caption.above .axis-unit{position:absolute;left:100%;bottom:0}
-#drawing .scale-tick{stroke:#71878a;stroke-width:1}
-#drawing .magnitude-ring{fill:none;stroke:#dbe4e5;stroke-width:1;stroke-dasharray:3 5}
-#drawing .scale-value{fill:#63777a;font:13px var(--lesson-control-font)}
-#drawing .handle{cursor:grab}
+:is(#drawing,#plot){width:100%;height:0;min-height:0;flex:1;display:block;touch-action:none;user-select:none}
+:is(#drawing,#plot) .axis{stroke:#80979a;stroke-width:1.35}
+:is(#drawing,#plot) .grid{stroke:#e2ebea;stroke-width:1}
+:is(#drawing,#plot) .hint{stroke-width:1;stroke-dasharray:4 5;stroke-linecap:round;opacity:.64}
+:is(#drawing,#plot) foreignObject{overflow:visible;pointer-events:none}
+:is(#drawing,#plot,#phaseWaves,.motion-speed) .axis-caption{height:100%;display:flex;align-items:center;color:#304951}
+:is(#drawing,#plot,#phaseWaves,.motion-speed) .axis-caption.above{justify-content:center;align-items:flex-end}
+:is(#drawing,#plot,#phaseWaves,.motion-speed) .axis-symbol{position:relative;white-space:nowrap}
+:is(#drawing,#plot,#phaseWaves,.motion-speed) .axis-caption.above .axis-unit{position:absolute;left:100%;bottom:0}
+:is(#drawing,#plot) .scale-tick{stroke:#71878a;stroke-width:1}
+:is(#drawing,#plot) .magnitude-ring{fill:none;stroke:#dbe4e5;stroke-width:1;stroke-dasharray:3 5}
+:is(#drawing,#plot) .scale-value{fill:#63777a;font:13px var(--lesson-control-font)}
+:is(#drawing,#plot) .handle{cursor:grab}
 #pairEquations{display:grid;gap:5px;margin-bottom:5px;container-type:inline-size}
 #pairEquations[hidden]{display:none}
 #pairEquations>div{display:grid;grid-template-columns:7.5em repeat(3,minmax(0,1fr));align-items:center;min-height:3em;column-gap:8px;padding:6px 12px;text-align:left;background:#f6fafb;border:1px solid #d5e2e2;border-radius:6px}
-#pairEquations,#planeEquations{--lesson-equation:calc(18px / var(--lesson-ui-scale))}
-#pairEquations strong,#planeEquations strong{font-family:var(--lesson-control-font);font-weight:600;font-size:var(--lesson-equation)!important}
+#pairEquations,:is(#planeEquations,#complexForms){--lesson-equation:calc(18px / var(--lesson-ui-scale))}
+#pairEquations strong,:is(#planeEquations,#complexForms) strong{font-family:var(--lesson-control-font);font-weight:600;font-size:var(--lesson-equation)!important}
 #controls[hidden],#planeReset[hidden]{display:none}
 .read:has(#planeReset:not([hidden])){grid-template-columns:max-content auto}
 #planeReset{justify-self:start}
-#planeEquations:not([hidden]){display:grid;align-content:center;gap:8px;padding:4px 8px;border-left:1px solid #d5e2e2}
-#planeEquations>div{display:grid;align-content:center;gap:3px;padding:6px 2px}
-#planeEquations .equation{height:2em;line-height:2;white-space:nowrap}
-#planeEquations .katex-html .mrel{display:inline-block;width:1em;text-align:center}
-.stage:has(#planeEquations:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) min(30%,18em);grid-template-rows:auto minmax(0,1fr)}
-.stage:has(#planeEquations:not([hidden])) .read{grid-column:1/-1}
-.stage:has(#planeEquations:not([hidden])) #drawing{height:100%}
+:is(#planeEquations,#complexForms):not([hidden]){display:grid;align-content:center;gap:8px;padding:4px 8px;border-left:1px solid #d5e2e2}
+:is(#planeEquations,#complexForms)>div{display:grid;align-content:center;gap:3px;padding:6px 2px}
+:is(#planeEquations,#complexForms) .equation{height:2em;line-height:2;white-space:nowrap}
+:is(#planeEquations,#complexForms) .katex-html .mrel{display:inline-block;width:1em;text-align:center}
+.stage:has(:is(#planeEquations,#complexForms):not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) min(30%,18em);grid-template-rows:auto minmax(0,1fr)}
+.stage:has(:is(#planeEquations,#complexForms):not([hidden])) .read{grid-column:1/-1}
+.stage:has(:is(#planeEquations,#complexForms):not([hidden])) :is(#drawing,#plot){height:100%}
 @container (max-width:760px){
   #pairEquations>div{grid-template-columns:minmax(0,1fr);gap:3px}
 }
 @media (max-width:600px) and (orientation:portrait){
-  body[data-fusion-page="em23-fazory"] main{height:max(820px,calc((100dvh - 16px)/var(--fusion-fit)))!important}
+  body:is([data-fusion-page="em23-fazory"],[data-fusion-page^="mat-"]) main{height:max(820px,calc((100dvh - 16px)/var(--fusion-fit)))!important}
   #pairEquations{grid-template-columns:repeat(2,minmax(0,1fr))}
   #pairEquations>div{grid-template-columns:minmax(0,1fr);gap:4px;padding:8px}
-  #pairEquations,#planeEquations{--lesson-equation:calc(12px / var(--fusion-fit))}
-  .stage:has(#planeEquations:not([hidden])){grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
-  #planeEquations:not([hidden]){gap:4px}
-  #planeEquations>div{grid-template-columns:2fr 3fr;align-items:center;min-height:1.6em}
-  #drawing{--lesson-text:12px;--lesson-heading:14px}
-  #drawing .scale-value{font-size:10px}
+  #pairEquations,:is(#planeEquations,#complexForms){--lesson-equation:calc(12px / var(--fusion-fit))}
+  .stage:has(:is(#planeEquations,#complexForms):not([hidden])){grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+  :is(#planeEquations,#complexForms):not([hidden]){gap:4px}
+  :is(#planeEquations,#complexForms)>div{grid-template-columns:2fr 3fr;align-items:center;min-height:1.6em}
+  :is(#drawing,#plot){--lesson-text:12px;--lesson-heading:14px}
+  :is(#drawing,#plot) .scale-value{font-size:10px}
 }
-#drawing .pair-title{font:600 var(--lesson-heading,16px) var(--lesson-control-font);fill:#29444a;text-anchor:middle}
+:is(#drawing,#plot) .pair-title{font:600 var(--lesson-heading,16px) var(--lesson-control-font);fill:#29444a;text-anchor:middle}
 dialog details,dialog form{margin-top:12px}
 #explanation{font-size:16px;max-width:min(760px,calc(100vw - 20px))}
 #lesson details p{overflow-x:auto;padding-block:2px}
 
 #controls output:not(#val-time){min-inline-size:4em;justify-content:flex-end}
+
+:is(#drawing,#plot,#phaseWaves,#auxiliary .motion-speed) .axis-caption .axis-symbol .katex{font-size:var(--axis-type)!important}

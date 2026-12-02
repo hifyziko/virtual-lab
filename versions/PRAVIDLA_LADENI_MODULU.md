@@ -34,6 +34,15 @@ Závazné zadání vycházející z odsouhlasených úprav projektu. Platí pro 
 
 - Výjimka pro Točivé pole: nastavení je v levém bočním panelu, čtyři hlavní grafy mají stabilní plochu vpravo. Fázové ovladače přibývají svisle; při překročení dostupné výšky se posouvá pouze panel nastavení, nikoli celá stránka. Ostatní moduly Vinutí zachovávají horní ovládání.
 
+### Společný styl čtyř matematických modulů
+
+V sekci Teoretická elektrotechnika jsou pro Geometrii komplexních operací, Derivaci a integrál a Totální diferenciál závazným vzorem Souměrné složky. Všechny čtyři moduly používají společné styly a vykreslovací funkce v adresáři `teorie`. Úpravu společného prvku provést jednou ve společném zdroji.
+
+- Karty, nadpisy panelů, popisky, posuvníky, tlačítka a číselné odečty přebírají velikost písma a škálování podle své role. Matematický výraz vedle slovního popisku má stejnou základní velikost jako popisek. Indexy a exponenty mají vlastní matematickou sazbu.
+- Lišta karet sdílí písmo, řádkování, výšku a vzhled aktivní volby. Dvě řady ovládání sdílejí rozestupy a rozměry tlačítek. Sloupce se přizpůsobují veličinám pokusu. Při přepnutí karty nebo spuštění animace zůstávají grafy na místě.
+- Ovladač, křivka, vektor a jeho značka používají stejnou barvu. Pro stejnou interakci používat stejný způsob tažení, označení u hrotu a zvýraznění přehrávání. Pomocnou konstrukci zobrazit v okamžiku, kdy vysvětluje daný krok.
+- Při úpravě společného prvku porovnat vykreslené rozměry všech čtyř modulů se Souměrnými složkami na notebooku a na velkém monitoru. Shodu karet a ovladačů kontroluje `tools/test-mathematics-browser.cjs`.
+
 ## 3. KaTeX — povinné pravidlo
 
 - **Veškerou matematiku vždy sázet přes KaTeX:** vztahy, veličiny, řecká písmena, indexy, výsledky, čísla s jednotkami, tabulky, ovladače, popisky os, schémata i dynamické hlášky.

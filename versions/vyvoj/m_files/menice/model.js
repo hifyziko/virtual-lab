@@ -11,6 +11,26 @@ const ConverterModel = (() => {
     return {hi, lo, volts, out:volts[hi] - volts[lo]};
   }
   const diodeForwardDrop = 0.7;
+  const diodeGroups = {
+    star: {upper:[1,2,3],lower:[]},
+    three: {upper:[1,3,5],lower:[4,6,2]},
+    single: {upper:[1,3],lower:[4,2]}
+  };
+  function diodeReading(sample,mode,selected,drop){
+    const {upper,lower}=diodeGroups[mode];
+    const upperPhase=upper.indexOf(selected);
+    const top=upperPhase>=0;
+    const k=top?upperPhase:lower.indexOf(selected);
+    const [hi,lo]=sample.state;
+    const v=sample.values;
+    const phaseVoltage=v[k];
+    const conducting=k===(top?hi:lo);
+    // Both DC rails float relative to the source when the whole bridge blocks.
+    // Only the difference between the rail potentials is known in this state.
+    if(hi<0&&mode!=='star')return [null,0];
+    const rail=top?(mode==='star'?v[3]:v[hi]-drop):v[lo]+drop;
+    return [conducting?drop:top?phaseVoltage-rail:rail-phaseVoltage,conducting?v[4]:0];
+  }
   const thyristorForwardDrop = 0.9;
   const switchResistance = 0.1;
   function voltageScale(id,supply){
@@ -20,7 +40,8 @@ const ConverterModel = (() => {
     return 230*Math.SQRT2/24;
   }
   function solve(id, settings) {
-    const scale=voltageScale(id,settings.supply);
+    const scale=id==='diody'&&settings.inputVoltage>0
+      ?settings.inputVoltage*Math.SQRT2/24:voltageScale(id,settings.supply);
     // The ideal circuits are linear for fixed switching states. Solve at the
     // bench base voltage and refer volts, amps and watts to the selected source.
     const p={...settings,emf:(settings.emf??6)/scale};
@@ -32,9 +53,11 @@ const ConverterModel = (() => {
     const bridgeR=(id==='jednofazovy'?2:1)*deviceR;
     const lagEmf=(p.lag??0)*Math.PI/180;
     const freq = p.freq || 50, carrier = p.carrier || 500, duty = (p.duty ?? 50) / 100;
-    const period = id === 'kmitocet' ? 1 / freq : .02;
+    const sourcePeriod = id === 'kmitocet' ? 1 / freq : .02;
+    const periods = id==='diody'&&p.periods===2 ? 2 : 1;
+    const period = periods*sourcePeriod;
     const switching = id==='pwm' || id==='pulzni' || (id==='jednofazovy' && p.mode==='pwm');
-    const count = switching ? Math.max(2400,Math.ceil(period*carrier*400)) : 2400;
+    const count = switching ? Math.max(2400,Math.ceil(period*carrier*400)) : 2400*periods;
     const dt = period / count;
     const decay = Math.exp(-dt * resistance / inductance);
     const bridgeDecay = bridgeR?Math.exp(-dt*(resistance+bridgeR)/inductance):decay;
@@ -63,14 +86,16 @@ const ConverterModel = (() => {
         const single = p.mode === 'single';
         const b = id === 'diody' ? grid : bridge(x, delay);
         const midpoint = p.mode === 'star' || id === 'tyristory';
-        const rectified = single ? Math.abs(24*sine) : midpoint ? b.volts[b.hi] : b.out;
+        const halfCycle = mod(n,2400);
+        const input = single&&(halfCycle%1200===0) ? 0 : 24*sine;
+        const rectified = single ? Math.abs(input) : midpoint ? b.volts[b.hi] : b.out;
         let v = rectified - (id==='tyristory'?thyristorDrop:diodeDrop*(midpoint?1:2));
         current = Math.max(0,loadCurrent(v,emfAmplitude));
         const i=current;
         if(!i)v=emfAmplitude;
-        state = single ? (sine >= 0 ? [0,1] : [1,0]) : [b.hi,b.lo];
+        state = single ? (halfCycle<1200 ? [0,1] : [1,0]) : [b.hi,id==='diody'&&midpoint?-1:b.lo];
         if(!i)state=[-1,-1];
-        values = [single ? 24*sine : b.volts[0], single ? 0 : b.volts[1], single ? 0 : b.volts[2], v, i];
+        values = [single ? input : b.volts[0], single ? 0 : b.volts[1], single ? 0 : b.volts[2], v, i];
         metric = v;
       } else if (id === 'pwm' || id === 'jednofazovy') {
         const half = id === 'pwm';
@@ -127,7 +152,8 @@ const ConverterModel = (() => {
       }
       if (n >= 0) samples.push({values,state,metric});
     }
-    let result = id==='kmitocet' ? null : samples.slice(0,count).reduce((sum,s) => sum+s.metric,0)/count;
+    const meanCount=count/periods;
+    let result = id==='kmitocet' ? null : samples.slice(0,meanCount).reduce((sum,s) => sum+s.metric,0)/meanCount;
     if(id==='aktivni'){
       const dcBus=52, dcPower=dcBus*(dcBus-emfAmplitude)/resistance/3;
       // First-order conduction loss evaluated at the ideal sinusoidal current.
@@ -244,8 +270,17 @@ const ConverterModel = (() => {
       const ui=motor?(p.emf??6)*(ac?Math.sin(tau*frequency*time-(p.lag??0)*Math.PI/180):1):0;
       sample.values.push(ui,baseline.samples[n].values[currentIndex]);
     }
+    if(id==='diody'){
+      const mode=Object.hasOwn(diodeGroups,p.mode)?p.mode:'three';
+      const {upper,lower}=diodeGroups[mode];
+      const selected=[...upper,...lower].includes(p.selectedDiode)?p.selectedDiode:upper[0];
+      const drop=p.diodeDrop||p.conductionDrops?diodeForwardDrop:0;
+      result.meanCurrent=result.samples.slice(0,2400).reduce((sum,s)=>sum+s.values[4],0)/2400;
+      for(const sample of result.samples)
+        sample.values.push(...diodeReading(sample,mode,selected,drop));
+    }
     return result;
   }
-  return {simulate,bridge,voltageScale,diodeForwardDrop,thyristorForwardDrop,switchResistance};
+  return {simulate,bridge,voltageScale,diodeGroups,diodeForwardDrop,thyristorForwardDrop,switchResistance};
 })();
 if (typeof module !== 'undefined') module.exports = ConverterModel;

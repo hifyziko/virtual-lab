@@ -5,6 +5,8 @@
   const tex = s => katex.renderToString(s,{output:'html',throwOnError:true});
   const num = (x,d=0) => x.toFixed(d).replace('.', '{,}');
   const line = (x,y,X,Y,color='#536c75',w=2) => '<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+w+'"/>';
+  const downVoltageArrow = (x,top,bottom,color) => line(x,top,x,bottom-6,color,1.4)+
+    '<path d="M'+(x-3)+' '+(bottom-6)+'h6l-3 6Z" fill="'+color+'"/>';
   const path = (d,color,w=2,fill='none') => '<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" fill="'+fill+'" stroke-linejoin="round"/>';
   const dot = (x,y,r=3,color='#425e67') => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>';
   const math = (x,y,s,width=68,color='#284651') => '<foreignObject x="'+(x-width/2)+'" y="'+(y-13)+'" width="'+width+'" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="math" style="color:'+color+'">'+tex(s)+'</div></foreignObject>';
@@ -71,16 +73,15 @@
           load+=trace('M'+b+' 393v8m0 28v20')+
             '<circle cx="'+b+'" cy="415" r="14" stroke="currentColor" stroke-width="2" fill="white"/>'+
             trace('M'+(b-8)+' 415q4 -10 8 0t8 0');
-          s+=math(b-28,415,'u_{i'+(k+1)+'}',44)+math(b-18,397,'+',16)+math(b-18,433,'-',16);
+          s+=math(b-34,415,'u_{i'+(k+1)+'}',44)+downVoltageArrow(b-18,397,433,'#315f82');
         }else load+=trace('M'+b+' 393V449');
       }
       s+=flowGroup('load'+k,load)+dot(a,154,3.6)+math(b+16,152,String(k+1),23,colors[k]);
       const axis=b+29, voltageColor=colors[k];
       s+=math(b+19,298,'i_'+(k+1),28,voltageColor)+math(b-26,137,'u_{'+(k+1)+'O}',50,voltageColor)+
-        math(a+13,145,'+',15,voltageColor)+math(axis,311,'+',17,voltageColor)+
+        math(a+13,145,'+',15,voltageColor)+
         line(axis,324,axis,354,voltageColor,1.4)+math(axis,367,'u_{'+(k+1)+'N}',40,voltageColor)+
-        line(axis,381,axis,431,voltageColor,1.4)+
-        '<path d="M'+(axis-3)+' 426h6l-3 6Z" fill="'+voltageColor+'"/>'+math(axis,444,'-',17,voltageColor);
+        downVoltageArrow(axis,381,432,voltageColor);
       s+='<g id="direction'+k+'" transform="translate('+b+' 297)"><path d="M-5 -5L0 5L5 -5Z" fill="'+activeWire+'"/></g>';
       if(k<2)s+=flowGroup('star'+k,trace('M'+b+' 449h148'));
     }
