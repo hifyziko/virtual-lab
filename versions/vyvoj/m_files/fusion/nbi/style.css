@@ -55,3 +55,10 @@
 .particle-results .shares{margin-top:4px;height:6px}
 #transfer{display:grid;grid-template-columns:max-content repeat(3,minmax(0,1fr));align-items:baseline;gap:6px;padding:3px 5px;background:#f1f6f6;border-radius:5px;font-size:11px;line-height:16px;white-space:nowrap}
 #transfer b{font-weight:500}
+
+.toolbar #nv{min-inline-size:8em;text-align:end}
+
+.transport #play{min-inline-size:7em}
+.beam-results>div:first-child{align-self:start}
+#mapScale{display:inline-block;min-block-size:1.5em;vertical-align:middle}
+#beamTotals{min-block-size:2lh}

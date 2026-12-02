@@ -31,7 +31,7 @@ Lab.register({id:'03-pohyb',title:'Prostorové a časové harmonické magnetick�
   const {c,w,h}=plot,ink='#294650',paper='#fbfcfa';
   const s=ctx.state;
   if(!winding||winding.q!==s.q||winding.p!==s.p||winding.y!==s.y)winding=W.winding(s.q,s.p,s.y);
-  const pair=ctx.$('motion-coil-pair'),pairText='Cívka mezi drážkami 1 a '+(winding.coils[0].end+1);
+  const pair=ctx.$('motion-coil-end'),pairText=String(winding.coils[0].end+1);
   if(pair.textContent!==pairText)pair.textContent=pairText;
   const slotPitch=W.T/winding.Q,slotOffset=slotPitch/2,slotScale=Math.min(1,24/winding.Q);
   const supply=s.mode?terms.filter(h=>h.dir).map(h=>h.mu):[1];
@@ -136,7 +136,7 @@ Lab.register({id:'03-pohyb',title:'Prostorové a časové harmonické magnetick�
   tempo.classList.add('harmonic-header-tempo');
   ctx.app.querySelector('.modulehead .actions').prepend(tempo,ctx.$('reset'));
  },
- panels:[{title:'Příčný řez strojem',legend:phaseColors.map((color,i)=>C.legend('Fáze '+['A','B','C'][i],color)).join('')+C.legend('Kladná MMF','#b8482b')+C.legend('Záporná MMF','#2860b3')+'<span id="motion-coil-pair"></span>'},{title:'Postup jednotlivých vln po obvodu mezery'},{title:'Výsledné magnetické napětí',legend:C.legend('Součet','#142b35')+C.legend('Základní vlna','#007c69')},{title:'Mechanická rychlost vln při '+math(String.raw`50\,\mathrm{Hz}`),legend:'Kladná hodnota označuje pohyb proti směru hodinových ručiček.'}],
+ panels:[{title:'Příčný řez strojem',legend:phaseColors.map((color,i)=>C.legend('Fáze '+['A','B','C'][i],color)).join('')+C.legend('Kladná MMF','#b8482b')+C.legend('Záporná MMF','#2860b3')+'<span id="motion-coil-pair">Cívka mezi drážkami 1 a <span id="motion-coil-end"></span></span>'},{title:'Postup jednotlivých vln po obvodu mezery'},{title:'Výsledné magnetické napětí',legend:C.legend('Součet','#142b35')+C.legend('Základní vlna','#007c69')},{title:'Mechanická rychlost vln při '+math(String.raw`50\,\mathrm{Hz}`),legend:'Kladná hodnota označuje pohyb proti směru hodinových ručiček.'}],
  change(ctx,id,el){
   const s=ctx.state;
   if(id==='orders'){

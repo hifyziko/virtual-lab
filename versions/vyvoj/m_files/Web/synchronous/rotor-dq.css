@@ -13,3 +13,14 @@
 #rho{accent-color:var(--gold)}
 .toolbar label:has(#speed){flex:1 1 16em;white-space:nowrap}
 .toolbar #speed{flex:1 1 0;min-width:5em;width:100%}
+
+#recipe{container-type:inline-size}
+#recipeLive{display:grid;column-gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(calc((100% - 24px)/3),6em)),1fr));align-items:center;text-align:left}
+#recipeLive>b{grid-column:1/-1}
+#recipeLive>span{display:flex;align-items:center;height:1.75em;white-space:nowrap;font-size:min(1em,15cqi)!important}
+#recipe .recipe-row div[data-math]>.katex,#recipeLive>span>.katex{font-size:1.21em!important}
+#live-d{grid-column:1}
+
+.machine-backdrop > :not(.drive-marker){opacity:.3}
+.machine-backdrop .drive-marker circle{r:17px}
+.machine-backdrop .drive-marker text{font:italic 700 24px KaTeX_Main,serif;dominant-baseline:central;transform:translateY(-4px)}

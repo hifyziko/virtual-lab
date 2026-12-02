@@ -30,6 +30,7 @@ Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor roto
 - versions/vyvoj/m_files/Web/induction/resistance-template.html
 - versions/vyvoj/m_files/Web/induction/resistance.html
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
+- versions/vyvoj/m_files/Web/machine-window-layout.css
 
 ## Stránka aparatury
 

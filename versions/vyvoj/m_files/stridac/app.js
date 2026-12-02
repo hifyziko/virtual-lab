@@ -13,7 +13,7 @@
   let duty=.5, depth=.8, pulseZoom=false, autoCurrentMax=2;
   document.querySelectorAll('[data-tex]').forEach(el => el.innerHTML=tex(el.dataset.tex));
 
-  const legX=[139,287,435], railY=[38,270], off='#a5b3b8';
+  const sourceX=58, legX=[139,287,435], railY=[38,270], off='#a5b3b8';
   const activeWire='#13796d', diodeInk='#b36916';
   function flowGroup(id,body){return '<g class="flow" id="'+id+'">'+body+'</g>';}
   const trace=d=>'<path class="trace" d="'+d+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
@@ -31,17 +31,18 @@
       const y=railY[j],cy=j?211:97;
       let bus='';
       for(let k=0;k<3;k++){
-        const left=k?legX[k-1]:40;
+        const left=k?legX[k-1]:sourceX;
         bus+=flowGroup('rail'+j+k,trace('M'+left+' '+y+'H'+legX[k]));
       }
       s+=bus;
       const from=j?154:38,to=j?270:154;
-      s+=flowGroup('source'+j,trace('M40 '+from+'V'+(cy-17)+'M40 '+(cy+17)+'V'+to)+
-        '<circle cx="40" cy="'+cy+'" r="17" stroke="currentColor" stroke-width="2" fill="white"/>'+
-        trace('M35 '+(cy-6)+'h10m-5 -5v10M35 '+(cy+8)+'h10'));
-      s+=math(73,cy+10,'U_d/2',58);
+      s+=flowGroup('source'+j,'<g transform="translate('+sourceX+' '+cy+')">'+
+        trace('M0 '+(from-cy)+'V-17M0 17V'+(to-cy))+
+        '<circle r="17" stroke="currentColor" stroke-width="2" fill="white"/>'+
+        trace('M-5 -6h10m-5 -5v10M-5 8h10')+'</g>');
+      s+=math(sourceX-38,cy,'U_d/2',40);
     }
-    s+=dot(40,154)+math(19,154,'O',30)+math(21,175,'-',20);
+    s+=dot(sourceX,154)+math(sourceX-21,154,'O',30)+math(sourceX-19,175,'-',20);
     for(let k=0;k<3;k++){
       const a=legX[k],b=a+64;
       for(let j=0;j<2;j++){
@@ -193,7 +194,7 @@
       if(type==='line')return model.voltage(segment,t,k,'pole')-model.voltage(segment,t,(k+1)%3,'pole');
       return model.voltage(segment,t,k,type==='primary'?probe:(probe==='load'?'pole':'load'));
     };
-    let body='',captions='';
+    let body='',captions='',axisLabels='';
     const rowHeight=520/Math.max(rows.length,1);
     function samples(times,value,Y){
       return times.map((t,i)=>(i?'L':'M')+X(t).toFixed(2)+' '+Y(value(t)).toFixed(2)).join('');
@@ -211,8 +212,9 @@
         body+=line(77,yy,769,yy,'#e2eaeb',.8);
       }
       body+=line(77,Y(0),769,Y(0),'#b4c7c9',1);
-      captions+=label(7,top-9,row.title)+math(48,Y(max),String(max).replace('.','{,}'),54)+math(48,Y(min),String(min).replace('.','{,}'),54);
-      if(unit)captions+=math(34,(top+bottom)/2,unit,50);
+      captions+=label(7,top-9,row.title);
+      axisLabels+=math(48,Y(max),String(max).replace('.','{,}'),54)+math(48,Y(min),String(min).replace('.','{,}'),54);
+      if(unit)axisLabels+=math(34,(top+bottom)/2,unit,50);
       for(const [j,{type,k}] of signals.entries()){
         const color=type==='carrier'?grey:type==='emf'?'#41565a':type==='current'?[green,colors[1],colors[2]][k]:colors[k];
         const dash=styles[type],wrap=d=>'<g'+(dash?' stroke-dasharray="'+dash+'"':'')+'>'+path(d,color,type==='carrier'?1.4:2)+'</g>';
@@ -252,8 +254,9 @@
         body+=wrap(d);
       }
     }
-    for(let j=0;j<=4;j++)captions+=math(77+j*173,542,num((start+span*j/4)*1000/p.frequency,2),74);
-    captions+=math(730,567,'t\\,/\\,\\mathrm{ms}',102);
+    for(let j=0;j<=4;j++)axisLabels+=math(77+j*173,542,num((start+span*j/4)*1000/p.frequency,2),74);
+    axisLabels+=math(730,567,'t\\,/\\,\\mathrm{ms}',102);
+    captions+='<g class="scopeAxes">'+axisLabels+'</g>';
     if(!rows.length)captions+=label(250,250,'Vyberte měřenou veličinu v nabídce Kanály.');
     $('graph').innerHTML=body+'<g id="marker"><path d="M0 23V520" stroke="#354e57" stroke-dasharray="4 4"/><path d="M-5 20H5L0 27Z" fill="#354e57"/></g><g class="scopeCaptions" pointer-events="none">'+captions+'</g>';
   }
@@ -266,7 +269,7 @@
     const key=q.bits.join('')+probe;
     if(previousState!==key){
       previousState=key;
-      $('probeRing').setAttribute('transform',probe==='pole'?'translate(40 154)':'translate(351 449)');
+      $('probeRing').setAttribute('transform',probe==='pole'?'translate('+sourceX+' 154)':'translate(351 449)');
       $('readouts').innerHTML=phaseIds.map(k=>'<span style="color:'+colors[k]+'"><span id="vRead'+k+'"></span><small id="iRead'+k+'"></small></span>').join('');
     }
     currents.forEach((i,k)=>{

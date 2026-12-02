@@ -75,3 +75,5 @@ body[data-fusion-page="em23-fazory"] main label{font-weight:var(--lesson-control
 dialog details,dialog form{margin-top:12px}
 #explanation{font-size:16px;max-width:min(760px,calc(100vw - 20px))}
 #lesson details p{overflow-x:auto;padding-block:2px}
+
+#controls output:not(#val-time){min-inline-size:4em;justify-content:flex-end}

@@ -66,10 +66,10 @@ html:has(#import-guide) #module-guide-launch{display:none}
 @media(max-width:600px){#module-guide-dialog .equation-content{padding:8px}#module-guide-dialog .equation-content .katex,#module-guide-dialog .detail-grid .katex{font-size:.85em}}
 
 /* Study typography: inline symbols stay with prose; standalone relations stand out. */
-#module-guide-dialog #module-guide-content .katex{font-size:1.12em;color:#142b35}
+#module-guide-dialog #module-guide-content .katex{font-size:1.08em;color:#142b35}
 #module-guide-dialog #module-guide-content [data-guide-equation][data-guide-prose],
-#module-guide-dialog #module-guide-content div[data-guide-prose]:has(>.katex){display:block;font-size:20px;line-height:1.65;text-align:center;margin:20px 0;padding:16px 20px;background:#f0f7f4;border:1px solid #d5e5de;border-left:3px solid #78a996;border-radius:6px;max-width:100%;box-sizing:border-box}
-#module-guide-dialog #module-guide-content [data-guide-equation] .katex{font-size:1.15em}
+#module-guide-dialog #module-guide-content div[data-guide-prose]:has(>.katex){display:block;font-size:18px;line-height:1.65;text-align:center;margin:20px 0;padding:16px 20px;background:#f0f7f4;border:1px solid #d5e5de;border-left:3px solid #78a996;border-radius:6px;max-width:100%;box-sizing:border-box}
+#module-guide-dialog #module-guide-content [data-guide-equation] .katex{font-size:1.08em}
 #module-guide-dialog #module-guide-content svg .katex{font-size:1.05em;color:inherit}
 @media(max-width:600px){#module-guide-dialog #module-guide-content [data-guide-equation][data-guide-prose],#module-guide-dialog #module-guide-content div[data-guide-prose]:has(>.katex){font-size:18px;padding:12px 10px;margin:16px 0}}
 

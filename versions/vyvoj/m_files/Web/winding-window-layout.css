@@ -8,6 +8,8 @@
 #app .harmonic-header-tempo select{width:auto;min-width:0}
 #app>.workspace[data-module="03-pohyb"]>.controls{gap:5px 10px;padding:6px 10px;margin-bottom:6px}
 #app>.workspace[data-module="03-pohyb"] #orders{width:12ch}
+#motion-coil-pair{white-space:nowrap}
+#motion-coil-end{display:inline-block;width:2ch;font-variant-numeric:tabular-nums}
 #app>.workspace[data-module="03-pohyb"] .parameter-slider{width:135px;gap:4px}
 #app>.workspace[data-module="03-pohyb"] .parameter-slider output{flex:0 0 2ch;min-width:0;text-align:left;margin:0;padding:0}
 #app>.workspace[data-winding-viewport]>.gridplots.three{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
@@ -91,3 +93,9 @@
 #app>.sk-blocks[data-winding-viewport] .sk-phasor-panel{min-height:0}
 #app>.sk-blocks[data-winding-viewport] #sk-phasors{height:260px}
 #app>.sk-blocks[data-winding-viewport] #sk-wave{height:130px}
+
+#app>.workspace[data-winding-viewport] .control.time output{flex:none;min-inline-size:6ch;text-align:end}
+
+#app>.workspace[data-winding-viewport] #play{min-inline-size:7.5em}
+#app>.workspace[data-module="01-drazky"] #pitchValue{min-inline-size:18ch}
+#app>.workspace[data-module="08-vozidla"] #timeValue{min-inline-size:8ch}

@@ -109,3 +109,5 @@ dialog{max-width:620px;border:1px solid #9bb7b4;border-radius:12px;color:#173945
 dialog::backdrop{background:#17394555}
 
 #slowFactor{min-width:5ch;text-align:right;font-variant-numeric:tabular-nums}
+
+.transport #slowFactor{min-inline-size:6.5ch;text-align:end}

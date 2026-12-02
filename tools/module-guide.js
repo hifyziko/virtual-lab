@@ -79,13 +79,16 @@
   }
   for(const [content,button]of [['dialog#theory','#help'],['dialog#guide','#help'],['dialog#explanation','button#theory'],['dialog.arm-explanation','#arm-explain'],['dialog.energy-help','.energy-bottom'],['section.explain#help','#explain'],['#dd-theory-panel','#dd-theory-toggle']]){
    const trigger=scope.querySelector(button);
-   if(scope.querySelector(content)?.hasAttribute('data-guide-source')&&trigger&&trigger.style.display!=='none')trigger.style.setProperty('display','none','important');
+   if(scope.querySelector(content)?.hasAttribute('data-guide-source')&&trigger&&trigger.getAttribute('aria-controls')!=='module-guide-dialog'&&trigger.style.display!=='none')trigger.style.setProperty('display','none','important');
   }
  }
  function prepareHeading(heading,fullscreen){
   if(!heading||!fullscreen)return;
   let button=heading.querySelector('[data-module-guide],#import-guide');
-  if(button?.hasAttribute('data-module-guide'))return;
+  if(button?.hasAttribute('data-module-guide')){
+   if(button.style?.display!=='none')return;
+   button.style.removeProperty('display');
+  }
   if(!button){button=document.createElement('button');button.type='button';fullscreen.before(button);}
   button.setAttribute('data-module-guide','');button.textContent='Ovládání a výklad';
   button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls','module-guide-dialog');

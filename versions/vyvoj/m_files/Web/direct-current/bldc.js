@@ -31,7 +31,7 @@ function bridge(s){const q=state(s);let h='';
   h+=math(267,y-24,'R_'+phases[k],c,16,65)+math(355,y-24,'L_'+phases[k],c,16,65)+math(450,y-28,'u_{i'+phases[k].toLowerCase()+'}',c,16,80)+math(550,y-26,'i_'+phases[k].toLowerCase()+'='+q.currents[k].toFixed(1).replace('.','{,}'),c,16,130);
   if(i)h+=arr(i>0?490:600,y+18,i>0?90:-90,0,c);
  }
- h+=math(650,550,'N',ink,19,40)+text(350,690,'Dvě fáze vedou proud · třetí fáze je odpojená',ink,18);
+ h+=math(650,550,'N',ink,19,40)+text(350,690,'Dvě fáze vedou proud · třetí fáze je odpojená',ink,21);
  if(plusPhase>=0&&minusPhase>=0){const yp=445+plusPhase*92,ym=445+minusPhase*92;h+=line(625,yp,625,ym,green,4)+arr(625,(yp+ym)/2-15*Math.sign(ym-yp),0,30*Math.sign(ym-yp),green);}
  const plus=q.currents.findIndex(i=>i>0),minus=q.currents.findIndex(i=>i<0);
  h+=text(350,44,plus<0?'Proud je nulový':`Proudová cesta: + → T${top[plus]} → ${phases[plus]} → N → ${phases[minus]} → T${bottom[minus]} → −`,green,18);
@@ -43,8 +43,8 @@ for(let r=0;r<9;r++){const isGate=r>=3,y=isGate?218+(r-3)*32:66+r*48;h+=math(40,
 h+=line(left,192,right,192,ink,.8);
 h+='<path d="M'+(left+q.angle/360*(right-left))+' 27V417" stroke="'+green+'" stroke-width="1.5" stroke-dasharray="5 3"/>';return h;}
 function voltagePlot(angle,speed=1){const l=52,r=714,t=28,b=128,X=a=>l+(r-l)*a/360,Y=v=>(t+b)/2-v*(b-t)/2.4;let h='';
-for(const v of [-1,0,1])h+=line(l,Y(v),r,Y(v),v?'#e1e6e8':'#a7b3b8',.8)+text(30,Y(v)+4,String(v),muted,12);
-for(let k=0;k<=6;k++){const x=X(k*60);h+=line(x,t,x,b,'#e1e6e8',.7)+text(x,149,k*60+'°',muted,12);}
+for(const v of [-1,0,1])h+=line(l,Y(v),r,Y(v),v?'#e1e6e8':'#a7b3b8',.8)+text(30,Y(v)+4,String(v),muted,17);
+for(let k=0;k<=6;k++){const x=X(k*60);h+=line(x,t,x,b,'#e1e6e8',.7)+text(x,149,k*60+'°',muted,17);}
 for(let k=0;k<3;k++){let d='';for(let a=0;a<=360;a++)d+=(a?'L':'M')+X(a)+','+Y(emf(a-k*120)*speed);h+='<path d="'+d+'" fill="none" stroke="'+colors[k]+'" stroke-width="1.8" stroke-linejoin="round"/>';h+=line(440+k*90,10,458+k*90,10,colors[k],2)+math(478+k*90,13,'u_{i'+phases[k].toLowerCase()+'}',colors[k],13,55);}
 h+=math(55,13,'u_i/\\mathrm{p.u.}',muted,12,95)+'<path d="M'+X(angle)+' '+t+'V'+b+'" fill="none" stroke="'+green+'" stroke-width="1" stroke-dasharray="4 3"/>';return h;}
 // Averaged two-phase circuit: L dI/dt = U - 2|omega| - RI.
@@ -59,7 +59,7 @@ function mount(app,entry){const initial={angle:43.2,current:0,voltage:1,load:.1,
  const rotor=q.angle*Math.PI/180-5*Math.PI/6;
  const fieldAngle=Math.atan2(Math.sqrt(3)/2*(q.currents[1]-q.currents[2]),q.currents[0]-.5*(q.currents[1]+q.currents[2]));
  const vectors=DCVisual.arrow(0,0,155*s.current*Math.cos(fieldAngle),-155*s.current*Math.sin(fieldAngle),green,3.5)+DCVisual.arrow(0,0,170*Math.cos(rotor),-170*Math.sin(rotor),'#a76914',3.5);
- $('machine').innerHTML='<g transform="translate(190 170) scale(.66)">'+DCMachineArt.bldc(rotor,q.currents,DCVisual.bldcField(q.currents,rotor))+vectors+'</g>'+text(500,28,'Zelená: pole statoru',green,16)+text(500,52,'Okrová: směr pole rotoru','#a76914',16)+math(520,95,'n='+s.speed.toFixed(2).replace('.','{,}')+'\\,\\mathrm{p.u.}',ink,21,260)+math(520,150,'M='+q.torque.toFixed(2).replace('.','{,}'),green,26,260)+math(520,205,'p_{\\mathrm{em}}=\\sum u_{ik}i_k',ink,19,320)+text(520,263,'Hallův kód: '+q.hall,muted,19)+text(520,300,'Aktivní stav '+(q.sector+1)+' ze 6',green,17);
+ $('machine').innerHTML='<g transform="translate(190 170) scale(.66)">'+DCMachineArt.bldc(rotor,q.currents,DCVisual.bldcField(q.currents,rotor))+vectors+'</g>'+text(500,28,'Zelená: pole statoru',green,21)+text(500,52,'Okrová: směr pole rotoru','#a76914',21)+math(520,95,'n='+s.speed.toFixed(2).replace('.','{,}')+'\\,\\mathrm{p.u.}',ink,21,260)+math(520,150,'M='+q.torque.toFixed(2).replace('.','{,}'),green,26,260)+math(520,205,'p_{\\mathrm{em}}=\\sum u_{ik}i_k',ink,19,320)+text(520,263,'Hallův kód: '+q.hall,muted,21)+text(520,300,'Aktivní stav '+(q.sector+1)+' ze 6',green,21);
  $('wave').innerHTML=voltagePlot(q.angle,s.speed);
  const active=q.gates.map((g,k)=>g?'T_'+(k+1):null).filter(Boolean).join(',\\;');$('readout').innerHTML='<strong>'+ (active?DCVisual.tex(active):'Nulový proud')+'</strong><p>'+DCVisual.tex('i_a+i_b+i_c=0')+'</p>';
  }

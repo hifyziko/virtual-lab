@@ -200,3 +200,25 @@ main[data-foundation-module="mag04-virive-proudy"]>.layout>.card{display:flex;fl
 main[data-foundation-module="mag04-virive-proudy"] :is(.wave-panel,.right-inner){display:flex;flex-direction:column;flex:1 1 0;min-height:0}
 main[data-foundation-module="mag04-virive-proudy"] :is(#waveform,#compChart,#section){width:100%;height:0!important;max-height:none!important;min-height:0;flex:1 1 0!important}
 main[data-foundation-module="mag04-virive-proudy"] #physicalExplanation{min-block-size:calc(2lh + 18px)}
+
+/* Allow every percentage and both transport captions to occupy the same slot. */
+main[data-foundation-module] :is(.phasebox,.phase) #phaseOut{flex:none;min-inline-size:5ch;text-align:end}
+main[data-foundation-module="em01-indukovane-napeti"] #play,
+main[data-foundation-module="mag03-hysterezni-ztraty"] #play{min-inline-size:9em}
+main[data-foundation-module="mag04-virive-proudy"] .right-result{display:flex;flex-direction:column;flex:1;min-height:0}
+main[data-foundation-module="mag04-virive-proudy"] .model-check{min-block-size:2lh}
+main[data-foundation-module="hf-skin-proximity"] #concept text{font-size:max(25px,1em)}
+
+main[data-foundation-module="mag01-magnetizace"] #playBtn{min-inline-size:9.5em}
+main[data-foundation-module="mag02-hystereze"] #play{min-inline-size:11em}
+main[data-foundation-module="mag04-virive-proudy"] #play{min-inline-size:10em}
+main[data-foundation-module="em03-silove-ucinky"] #message{min-block-size:1.55em}
+.hf-embedded #playPhase{min-inline-size:11em}
+.hf-embedded #phaseValue{min-inline-size:5ch;text-align:end}
+.hf-embedded #decompositionNote{min-block-size:calc(4lh + 18px)}
+.hf-embedded #field text{font-size:20px}
+.hf-embedded .couplingCycle text{font-size:20px}
+
+main[data-foundation-module="mag01-magnetizace"] .readouts{min-block-size:5.4em}
+main[data-foundation-module="mag01-magnetizace"] .sectionhead em{font-size:var(--lesson-detail)}
+main[data-foundation-module='mag03-hysterezni-ztraty'] #mechanismCaption{min-block-size:calc(2lh + 12px)}

@@ -10,7 +10,11 @@ button,.back{font:inherit;font-size:13px;text-decoration:none;color:#354d69;back
 .story button{flex:1 1 0;min-height:30px;padding:4px 8px;line-height:1.15}.stage b{margin-right:5px}.stage.active,#play{background:#356ac3;color:white}.workspace{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:minmax(0,1.12fr) minmax(0,.88fr);gap:9px}
 .panel{background:white;border:1px solid #d7dfe4;border-radius:10px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;min-width:0;overflow:hidden}.main{grid-row:1/3;grid-template-rows:57px minmax(0,1fr) 56px}.workspace.focus-local .main{grid-template-rows:76px minmax(0,1fr) 74px}.main header>span{flex-shrink:0}.workspace.focus-local .main header>span{display:grid;gap:2px}.main .legend{align-items:flex-start}
 .panel header{padding:10px 14px 3px;display:flex;align-items:center;justify-content:space-between;gap:10px}.panel h2{font-size:16px;margin:0}.panel svg{width:100%;height:100%;display:block;stroke-linecap:round;stroke-linejoin:round}.legend{font-size:13px;line-height:1.35;padding:6px 14px 10px;margin:0;color:#4c6272}.legend i{width:21px;border-top:2px solid #356ac3}.legend .tracked{border-color:#8743b1}.legend .ref{border-top:2px dashed #879bab}
-.transport{padding:6px 10px;background:white;border:1px solid #d7dfe4;border-radius:8px}.timeline{flex:1;display:flex}.timeline input{width:100%;accent-color:#356ac3}.stepinfo{min-width:145px;font-size:13px}
+.transport{padding:6px 10px;background:white;border:1px solid #d7dfe4;border-radius:8px}.transport:has(#timeline){display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(18em,26%);align-items:center}
+.transport #spinToggle[hidden]{display:inline-block!important;visibility:hidden}
+.transport #spinToggle{min-inline-size:10em}
+.transport #play{min-inline-size:8em}
+.timeline{min-width:0;display:flex}.timeline input{width:100%;accent-color:#356ac3}.stepinfo{min-width:145px;font-size:13px}
 .workspace.focus-local{grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);grid-template-rows:minmax(0,1.45fr) minmax(0,.55fr)}#cut.is-3d{cursor:grab;touch-action:none}#cut.dragging{cursor:grabbing}
 dialog{width:min(820px,90vw);max-height:80vh;overflow:auto;border:1px solid #cfd9df;border-radius:10px;line-height:1.55;color:#273e49}dialog button{float:right}dialog::backdrop{background:#263d4866}</style>
 </head>

@@ -343,3 +343,10 @@ main.uniform-module-layout[data-machine-viewport="sm01-princip"] > .workspace{
 main.uniform-module-layout[data-machine-viewport="sm01-princip"] > :not(.workspace){
  flex-shrink:0;
 }
+
+main[data-machine-viewport="am05-odpor-rotoru"] #play{min-inline-size:9em}
+main[data-machine-viewport="sm12-synchronizing"] #pause,
+main[data-machine-viewport="sm10-pmsm-drive"] #play{min-inline-size:9em}
+main.torque-derivation .origin-steps #eq3{min-block-size:7.5em}
+main[data-machine-viewport="sm07-dq"] .drive-marker text{font-size:20px}
+main[data-machine-viewport="sm09-pmsm-phasor"] .mini-machine text[font-size="12"]{font-size:28px}

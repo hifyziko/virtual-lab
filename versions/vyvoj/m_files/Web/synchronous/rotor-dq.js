@@ -10,17 +10,54 @@
  function scene(relative,a){
   const s=SyncPrinciple.create();Object.assign(s,{type:'salient',rotor:state.rho,field:state.theta,excitation:false,excitationLevel:0});
   let h=SyncMachineArt(s,relative,{axes:false,forces:false,currentScale:state.amp,driveLabel:'i',salientPath:SyncRotorGeometry.salientPath},'');
-  h='<g opacity=".3">'+h+'</g>';
+  h='<g class="machine-backdrop">'+h+'</g>';
   const rho=relative?0:state.rho,theta=relative?a.relative:state.theta,scale=100,d=[Math.cos(rho),-Math.sin(rho)],q=[-Math.sin(rho),-Math.cos(rho)];
+  const gx=280+178*d[0],gy=267+178*d[1];
+  const occupied=[[280+232*Math.cos(theta),267-232*Math.sin(theta)]];
+  if(!relative)occupied.push([gx,gy]);
+  const rotorAxes=relative?[[d,'d',C.d],[q,'q',C.q]]:[];
+  // Axis names stay on the positive ray. Other labels move around these fixed positions.
+  const axisLabelRadius=183;
+  for(const [v] of rotorAxes)occupied.push([280+axisLabelRadius*v[0],267+axisLabelRadius*v[1]]);
+  // Choose the closest clear label position around the tip in scene coordinates.
+  function tipLabel(x,y,v,symbol,color,offsets,allowed=()=>true){
+   const positions=offsets.map(([along,side])=>[x+along*v[0]-side*v[1],y+along*v[1]+side*v[0]]);
+   const clear=([cx,cy])=>allowed(cx,cy)&&occupied.every(([px,py])=>Math.abs(cx-px)>38||Math.abs(cy-py)>48);
+   let position=positions.find(clear);
+   for(let radius=40;!position;radius+=10){
+    for(let i=0;i<12;i++){
+     const angle=i*Math.PI/6,candidate=[x+radius*Math.cos(angle),y+radius*Math.sin(angle)];
+     if(clear(candidate)){position=candidate;break}
+    }
+   }
+   occupied.push(position);
+   return math(position[0],position[1],symbol,color,29,true);
+  }
+  function componentLabel(value,axis,outside,symbol,color){
+   const tipX=280+scale*value*axis[0],tipY=267+scale*value*axis[1];
+   const sign=value < -1e-10 ? -1 : 1;
+   // Leave the entire glyph outside the projection rectangle and clear of both axes.
+   const allowed=(cx,cy)=>outside*((cy-267)*axis[0]-(cx-280)*axis[1])>=28 &&
+     sign*((cx-280)*axis[0]+(cy-267)*axis[1])>=24;
+   const nearTip=[[0,28*outside],[26*sign,28*outside],[-26*sign,28*outside],[0,42*outside]];
+   return tipLabel(tipX,tipY,axis,symbol,color,nearTip,allowed);
+  }
+  function phaseLabel(axis,symbol,color){
+   const x=280+195*axis[0],y=267+195*axis[1];
+   // Stay beyond this phase axis, moving sideways when a rotating grip approaches.
+   const beyondTip=(cx,cy)=>(cx-280)*axis[0]+(cy-267)*axis[1]>=184;
+   return tipLabel(x,y,axis,symbol,color,[[0,0],[0,-30],[0,30],[0,-50],[0,50],[24,-38],[24,38]],beyondTip);
+  }
+  const beside=[[0,-21],[0,21],[25,0],[-24,-24],[-24,24],[28,22],[28,-22]];
   // Spatial stator axes remain fixed on the left and turn past the observer on the right.
   const stator=-relative*state.rho,sa=[Math.cos(stator),-Math.sin(stator)],sb=[-Math.sin(stator),-Math.cos(stator)];
-  for(const [v,t] of [[sa,'\\alpha'],[sb,'\\beta']]){h+=`<path d="M${280-165*v[0]} ${267-165*v[1]}L${280+165*v[0]} ${267+165*v[1]}" stroke="#a9bcb7" stroke-dasharray="4 6"/>`+(state.step===4?math(280+203*v[0],272+203*v[1],t,C.muted,13,true):'');}
-  for(const [v,name,color] of (relative?[[d,'d',C.d],[q,'q',C.q]]:[])){h+=`<path d="M${280-160*v[0]} ${267-160*v[1]}L${280+160*v[0]} ${267+160*v[1]}" stroke="${color}" stroke-width="1.4" opacity=".8"/>`+math(280+174*v[0],272+174*v[1],name,color,18,true);}
-  if(relative){const px=280+scale*state.amp*Math.cos(theta),py=267-scale*state.amp*Math.sin(theta),dx=scale*a.d*d[0],dy=scale*a.d*d[1],qx=scale*a.q*q[0],qy=scale*a.q*q[1];h+=`<path d="M${280+dx} ${267+dy}L${px} ${py}L${280+qx} ${267+qy}" fill="none" stroke="${C.d}" stroke-width="2" stroke-dasharray="6 4"/>`+`<path d="M${px} ${py}L${280+qx} ${267+qy}" fill="none" stroke="${C.q}" stroke-width="2" stroke-dasharray="6 4"/>`;h+=arrow(280,267,dx,dy,C.d,4)+arrow(280,267,qx,qy,C.q,4);h+=math(280+dx*.55+q[0]*15,267+dy*.55+q[1]*15,'i_d',C.d)+math(280+qx*.55-d[0]*19,267+qy*.55-d[1]*19,'i_q',C.q);}
-  if(!relative){const tip=[280+scale*state.amp*Math.cos(theta),267-scale*state.amp*Math.sin(theta)];for(let k=0;k<3;k++){const ang=k*2*Math.PI/3,v=[Math.cos(ang),-Math.sin(ang)],color=[C.a,C.b,C.c][k],x=280+scale*a.abc[k]*v[0],y=267+scale*a.abc[k]*v[1];h+='<path d="M'+(280-160*v[0])+' '+(267-160*v[1])+'L'+(280+160*v[0])+' '+(267+160*v[1])+'" stroke="'+color+'" stroke-width="1.2"/>';h+='<path class="phase-projection" d="M'+tip[0]+' '+tip[1]+'L'+x+' '+y+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-dasharray="6 4"/>';h+=arrow(280,267,x-280,y-267,color,3)+math(280+187*v[0],267+187*v[1],'i_'+['a','b','c'][k],color,18,true);}}
+  for(const [v,t] of [[sa,'\\alpha'],[sb,'\\beta']]){h+=`<path d="M${280-165*v[0]} ${267-165*v[1]}L${280+165*v[0]} ${267+165*v[1]}" stroke="#a9bcb7" stroke-dasharray="4 6"/>`+(state.step===4?tipLabel(280+205*v[0],267+205*v[1],v,t,C.muted,[[12,0],[12,-24],[12,24]]):'');}
+  for(const [v,name,color] of rotorAxes){h+=`<path d="M${280-160*v[0]} ${267-160*v[1]}L280 267" stroke="${color}" stroke-width="1.4" opacity=".8"/>`+arrow(280,267,160*v[0],160*v[1],color,1.5)+math(280+axisLabelRadius*v[0],267+axisLabelRadius*v[1],name,color,29,true);}
+  if(relative){const px=280+scale*state.amp*Math.cos(theta),py=267-scale*state.amp*Math.sin(theta),dx=scale*a.d*d[0],dy=scale*a.d*d[1],qx=scale*a.q*q[0],qy=scale*a.q*q[1];h+=`<path d="M${280+dx} ${267+dy}L${px} ${py}L${280+qx} ${267+qy}" fill="none" stroke="${C.d}" stroke-width="2" stroke-dasharray="6 4"/>`+`<path d="M${px} ${py}L${280+qx} ${267+qy}" fill="none" stroke="${C.q}" stroke-width="2" stroke-dasharray="6 4"/>`;h+=arrow(280,267,dx,dy,C.d,4)+arrow(280,267,qx,qy,C.q,4);h+=componentLabel(a.d,d,a.q < -1e-10 ? -1 : 1,'i_d',C.d)+componentLabel(a.q,q,a.d < -1e-10 ? 1 : -1,'i_q',C.q);}
+  if(!relative){const tip=[280+scale*state.amp*Math.cos(theta),267-scale*state.amp*Math.sin(theta)];for(let k=0;k<3;k++){const ang=k*2*Math.PI/3,v=[Math.cos(ang),-Math.sin(ang)],color=[C.a,C.b,C.c][k],x=280+scale*a.abc[k]*v[0],y=267+scale*a.abc[k]*v[1];h+='<path d="M'+(280-160*v[0])+' '+(267-160*v[1])+'L'+(280+160*v[0])+' '+(267+160*v[1])+'" stroke="'+color+'" stroke-width="1.2"/>';h+='<path class="phase-projection" d="M'+tip[0]+' '+tip[1]+'L'+x+' '+y+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-dasharray="6 4"/>';h+=arrow(280,267,x-280,y-267,color,3)+phaseLabel(v,'i_'+['a','b','c'][k],color);}}
   h+=arrow(280,267,scale*state.amp*Math.cos(theta),-scale*state.amp*Math.sin(theta),C.current,4.3);
-  const gx=280+178*d[0],gy=267+178*d[1];h+=`<g class="rotor-grip"><circle cx="${gx}" cy="${gy}" r="15" fill="${C.d}" stroke="white" stroke-width="2"/>${math(gx,gy,'d','white',16,true)}</g>`;
-  h+=math(280+(scale*state.amp+24)*Math.cos(theta),267-(scale*state.amp+24)*Math.sin(theta),'\\mathbf i_s',C.current,17,true);
+  if(!relative)h+=`<g class="rotor-grip"><circle cx="${gx}" cy="${gy}" r="15" fill="${C.d}" stroke="white" stroke-width="2"/>${math(gx,gy,'d','white',23,true)}</g>`;
+  h+=tipLabel(280+scale*state.amp*Math.cos(theta),267-scale*state.amp*Math.sin(theta),[Math.cos(theta),-Math.sin(theta)],'\\mathbf i_s',C.current,[[25,0],...beside,[0,45],[0,-45],[42,32],[42,-32]]);
   return h;
  }
  function graph(id,keys,colors){
@@ -45,7 +82,12 @@
   $('relativeNote').innerHTML='Úhel vůči rotoru '+tex('\\theta_s-\\theta_r='+degrees(a.relative/rad));
   const explanations={2:['Jeden proudový vektor, dva souřadnicové systémy.',state.playing?(state.ratio===1?'Rotor a proudový vektor se otáčejí stejně rychle. Rotorové průměty jsou konstantní; porovnejte oba časové grafy. Zkuste nyní Pomalejší rotor.':'Proudový vektor se vůči rotoru pohybuje, proto jeho rotorové průměty kmitají. Přepněte na Stejnou rychlost a porovnejte grafy.'):'Otočte pouze zlatými osami: proud ve statoru se nezmění, ale jeho průměty ano. Pak spusťte Stejnou rychlost a porovnejte oba grafy.'],4:['Z fázových proudů do rotorových souřadnic.','Výpočet dole nejprve složí tři fázové proudy do prostorového vektoru a pak jej promítne na osy rotoru. Změňte proud nebo natočení rotoru a sledujte číselný převod.']};
   if(state.step===2)explanations[2]=['Průměty a okamžité hodnoty','Barva bodu na křivce odpovídá průmětu prostorového vektoru na stejnobarevnou osu.'];const info=explanations[state.step];$('insightTitle').textContent=info[0];$('insightText').textContent=info[1];
-  $('recipeLive').innerHTML='<b>Teď:</b>'+a.abc.map((v,i)=>'<span class="phase-'+['a','b','c'][i]+'">'+tex('i_'+['a','b','c'][i]+'='+fmt(v).replace(',','{,}'))+'</span>').join('')+'<span>→</span><span class="gold">'+tex('i_d='+fmt(a.d).replace(',','{,}'))+'</span><span class="blue">'+tex('i_q='+fmt(a.q).replace(',','{,}'))+'</span>';
+  for(const [key,value] of [['a',a.abc[0]],['b',a.abc[1]],['c',a.abc[2]],['d',a.d],['q',a.q]]){
+   const cell=$('live-'+key),formatted=number(value);
+   if(cell.dataset.value===formatted)continue;
+   cell.innerHTML=tex('i_'+key+'='+(formatted.startsWith('-')?'':'\\phantom{-}')+formatted);
+   cell.dataset.value=formatted;
+  }
   $('recipe').hidden=false;document.querySelector('.charts').hidden=false;
   $('traceNote').textContent=state.ratio===1?'Zlatý a modrý průmět → stejně barevné průběhy':state.ratio===0?'Rotor stojí → průměty kmitají':'Rozdílné rychlosti → průměty pomalu kmitají';
   graph('abcChart',[0,1,2],[C.a,C.b,C.c]);graph('dqChart',['d','q'],[C.d,C.q]);

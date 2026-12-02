@@ -49,6 +49,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1 a 5.4, obr. 
 ## Testy odkazující na ID
 
 - tools/test-inverter.cjs
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

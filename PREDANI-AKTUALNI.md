@@ -1,5 +1,13 @@
 # Aktuální stav předání
 
+U hodinového čísla mají nápověda a vzorec rezervu pro zalomení. Všech pět příkladů prošlo přepnutím kroků 1–2–3–4 a zpět bez změny polohy obou diagramů na obou profilech. U zapínacího proudu prošla kontrola KaTeXu pro normalizované napětí a tok v legendě a na ose grafu.
+
+## Kontrola celých obrazovek – 1. prosince 2026
+
+V Edge prošlo 95 aktivních pokusů dvěma samostatnými vykresleními. Windows na hlavním monitoru hlásí 3840 × 2160 a 144 DPI. Notebook byl emulován jako 15,6″ Full HD při 125 %. Pro každý profil vzniklo 291 přímých PNG celých obrazovek s výchozí scénou, výkladem a dostupnými rozšířenými pohledy. Místní galerie je v tmp/kontrola-cele-plochy/Vysledek, uživatelská kopie na ploše. Galerie a její snímky zůstávají mimo veřejné sestavení.
+
+Kontrola zahrnovala text rozhraní, KaTeX, SVG, písmo kreslené na canvas, polohu panelů při přehrávání, 521 měření posuvníků v různých stavech a 549 změn voleb na profil. Dalších 334 ovládacích prvků bylo ověřeno po přepnutí zobrazení na každém profilu. Šlo o průchod nastaveními, nikoli o kartézský součin všech kombinací. Opraveno zejména místo pro proměnlivá čísla a popisky přehrávání u vinutí, strojů, magnetismu, transformátorů, fúze a měničů, šířka legendy PMSM, využití plochy profilu skinefektu a nulová výška grafu laminace. U pokusu Proč potřebujeme složky d a q se obsah kroku při kliknutí přepíná ihned. Kontrola devíti reprodukovatelných případů a okamžité změny kroku na obou monitorech je v tools/test-scene-layout-browser.cjs, spouští se po sestavení s nastaveným PLAYWRIGHT_MODULE. Test obou profilů, sestavení, kontrola progresivního načtení i projektová sada prošly.
+
 ## Podsvícení grafů a Parkova transformace – 1. prosince 2026
 
 Podsvícení je výchozí kresba bez ovladače. Ve zkratovém proudu zvýrazňuje výsledné proudy, v momentové charakteristice synchronního stroje součet momentů, ve V-křivkách zvolený výkon, ve vinutí součet MMF, v PWM proud zátěže, v hysterezi konec poslední větve a v Lawsonově kritériu vybraný průběh chladnutí. Pro všech sedm pokusů byly v Edge ověřeny velikosti 1536 × 864 a 2560 × 1440. Porovnání snímků je místně v tmp/porovnani-podsviceni.html.
@@ -7,6 +15,16 @@ Podsvícení je výchozí kresba bez ovladače. Ve zkratovém proudu zvýrazňuj
 Parkova transformace (sm08-rotor-dq) je v oblasti Teoretická elektrotechnika za Komplexními čísly a fázory. Ze skupiny Synchronní stroje vede odkaz na tentýž pokus. Grafy používají barvy průmětů, jemný podklad, podsvícené průběhy a kroužky okamžitých hodnot. Ověřen vstup ze strojů, pořadí karet, zpětný odkaz, pět průběhů v obou velikostech a test modelu pro rekonstrukci, normalizaci i souběžné otáčení.
 
 Parkova transformace používá malé i pro okamžité proudy a I_m pro amplitudu podle příkladu Lenky Šroubové z Úvodu do elektrotechniky, s. 1–2. Prostorový vektor je tučný, všechny proudy jsou v poměrných hodnotách a úhly se měří od statorové osy první fáze. V Edge ověřeny obě velikosti obrazovky, pět legend a sazba číselných odečtů. Při jednotkové amplitudě, úhlu vektoru 90° a úhlu rotoru 0° ukázal panel d = 0, q = 1 a velikost 1. Numerické testy transformace i fázorů prošly.
+
+Posuvník úhlové rychlosti má jemný krok 1 °/s a záchytné značky po 5 °/s. Živý odečet má pevné buňky pro fáze a pro rotorové složky. V Edge při průchodu celou otáčkou po 10° na 2560 × 1440, 1536 × 864, 960 × 600 a 390 × 844 nevznikl posun buněk ani přesah hodnot. Klávesnice i přichycení myší ověřeny na dvou monitorech.
+
+V obou řezech Parkovy transformace jsou zvětšené značky vektorů a os. Rotorové osy mají kladné hroty, označení d a q u nich a značky složek u konců příslušných šipek. V Edge prošlo 63 kombinací velikosti proudu a natočení na každém ze dvou monitorových profilů (1536 × 864 a 2560 × 1440) bez vzájemného překryvu měřených matematických popisků.
+
+Popisky složek proudu v Parkově transformaci přecházejí na vnější stranu podle znaménka druhé složky. V Edge prošlo 63 kombinací na každé velikosti 1536 × 864 a 2560 × 1440 bez zjištěného překryvu. V principu synchronního motoru dostává scéna samostatný mezisnímek. Při pomalém vykreslení se krok simulace omezí na 30 ms. Test pomalého otáčení zachytil 18 různých poloh pole při 9 překresleních grafů.
+
+V rotorovém pohledu jsou názvy os d a q pevně na prodloužení hrotů. Zelený úchyt proudu má větší písmeno a plný kontrast. Ve statorovém pohledu se popisky fází při přiblížení úchytu osy d odsouvají stranou. Edge ověřil 189 kombinací úhlů a amplitudy na každém z rozlišení 1536 × 864 a 2560 × 1440 včetně průchodu přes všechny tři osy fází.
+
+Matematika v živém odečtu má stejnou velikost jako rovnice průmětů. Kontrola v Edge při 1536 × 864 a 2560 × 1440 potvrdila shodné písmo i velikost a hodnoty se vešly do sloupců.
 
 ## Komplexní čísla a fázory — 1. prosince 2026
 
@@ -4328,3 +4346,17 @@ Předchozí kontrola obsahu a iframe nepokrývala spodní odstup nativního modu
 Ověřeno všech 24 nativních modulů na 1957 × 1300 (poměr uživatelova snímku), 2560 × 1440 a 1536 × 864: 72 měření, maximální spodní odstup 4,8125 px, žádný přes 10 px. U všech tří doložených modulů je ve 4K odstup 4 px. Celé snímky přesného poměru jsou v tmp/space-audit/user-window-*.png, porovnání user-window-comparison.png. Geometrické testy nativních i vložených modulů a synchronních scén prošly. Trvalá kontrola hlaviček nově měří také mezeru pod nativní plochou v monitorových stavech (výška alespoň 800 CSS px).
 
 Závěrečná regrese po této opravě: celý katalog 94 modulů × 5 stavů okna (470 stavů), bez chyb; samostatná nová kontrola spodní mezery u tří doložených modulů 15 stavů, bez chyb. Obnoveno všech 188 snímků a galerie. Výsledky aktuálního úplného průchodu: tmp/header-audit/results.json, nová konkrétní regrese: results-native-bottom-regression.json. Audit veřejného výběru a progresivního načítání prošly.
+
+## 1. prosince 2026 – čitelnost a stabilita celého okna
+
+Edge vykreslil 95 modulů na profilech 1920 × 1080 při 125 % a 3840 × 2160 při 150 %. Galerie na ploše obsahuje 292 celých obrazovek pro každý profil. Všechny výklady byly otevřeny a zachyceny. Společný výklad používá základ 16 px, matematiku v řádku 17,28 px a samostatnou rovnici 19,44 px. U rezonance se při převzetí místního výkladu zachová funkční tlačítko v hlavičce. Označení buzení d/q, složek síly mezi vodiči, referenčního proudu a odporů AC/DC se vykresluje KaTeXem. V BLDC jsou zvětšeny popisky polí a stupnice napětí.
+
+Rychlá změna počtu drážek a kroku vinutí v 03-pohyb mohla mezi dvěma aktualizacemi posuvníků zvolit již neplatný krok. Chybový řádek pak posunul graf na velkém profilu o 68 px. Posuvníky po změně synchronizují nové přípustné hodnoty ihned. Regrese pokrývá změnu mezí dalšího parametru během téže události. Tři opakované prohlížečové průchody na každém profilu bez posunu. V hodinovém čísle transformátoru přes všechny příklady a čtyři kroky naměřen posun 0 px. Ověřeno otevření nabídek Kanály v devíti modulech, všechny jejich ovladače leží uvnitř okna.
+
+## 2. prosince 2026 – střídač a jeho osciloskop
+
+V em08-stridac mají oba popisky poloviny napětí meziobvodu místo vlevo u zdrojů. Sonda vůči O zůstává spojena se středem obou zdrojů. Ve výkladu první větve je výslovně rozlišen povel hradla a označení tranzistoru. Číslice a jednotky na osách mají písmo 13 místo 15 jednotek SVG. Na profilech 1536 × 864 a 2560 × 1440 CSS px byly popisky bez kolize a graf se při otevření Kanálů neposunul. Modelový test střídače prošel.
+
+HF2 při přepnutí z HF1 přebíral starou mapu, profil i periodu až do přijetí výsledku nového výpočtu. Neplatné výsledky nyní zmizí hned. Po prodlevě je vidět průběh, při chybě lze výpočet opakovat. Zastaralá odpověď nemůže ukončit novější úlohu. V Edge na 15,6″ i 4K ověřena kruhová i obdélníková dvojice, dva průřezy v mapě i dva úseky v profilu, při 20 kHz perioda 50 µs, rychlé přepnutí a opakování po chybě. Při opačných proudech lze v hotové mapě sledovat soustředění proudu na přivrácených stranách.
+
+V modulu sm02-schema zní hlavní nadpis „Fázorový diagram“. V katalogu zůstává popisný název pro vyhledávání pokusu. Nadpis je na obou ověřovaných monitorech na jediném řádku.

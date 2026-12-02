@@ -30,6 +30,7 @@ Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických 
 - versions/vyvoj/m_files/Web/build-vehicle.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/vehicle-module.js
+- versions/vyvoj/m_files/Web/winding-window-layout.css
 
 ## Stránka aparatury
 
@@ -41,7 +42,7 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

@@ -115,3 +115,6 @@ body[data-fusion-page="em21-fft"] main select,
 body[data-fusion-page="em21-fft"] main select option{
   font:500 max(20px,var(--lesson-control-size,18px))/1.2 'Segoe UI',Arial,sans-serif;
 }
+
+
+body[data-fusion-page="em21-fft"] #component{inline-size:8em}

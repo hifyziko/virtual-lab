@@ -139,6 +139,10 @@ const heading={querySelector:()=>headerButton},full={before(button){headerButton
 c.ModuleGuide.prepareHeading(heading,full);c.ModuleGuide.prepareHeading(heading,full);
 assert.equal(insertions,1,'exactly one entry immediately before fullscreen');
 assert.equal(headerButton.textContent,'Ovládání a výklad');headerButton.onclick();assert(dialog.open);
+headerButton.style={display:'none',removeProperty(name){delete this[name];}};
+c.ModuleGuide.prepareHeading(heading,full);
+assert(!headerButton.style.display,'reuse the hidden local guide button in the fusion heading');
+assert.equal(insertions,1);
 assert.equal(Lab.route,originalRoute);assert.equal(Lab.dispose,originalDispose);
 // The fullscreen element of a fusion iframe covers the parent's document.
 // Adopt the same dialog into that document, retaining the common stylesheet.

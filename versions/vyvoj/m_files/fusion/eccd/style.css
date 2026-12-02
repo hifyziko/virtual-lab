@@ -115,3 +115,5 @@ dialog p { margin: .55em 0; } dialog .equation { text-align: center; } dialog a 
 #doppler-key {justify-content:space-between;}
 .doppler-scale {display:flex;align-items:center;gap:6px;white-space:nowrap;}
 .doppler-scale i {width:55px;height:9px;border:1px solid #c4d0d7;border-radius:2px;background:linear-gradient(90deg,#edf1f4,#b83f32);}
+
+.controls #angle-value{min-inline-size:4.5em}

@@ -43,7 +43,7 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

@@ -96,3 +96,5 @@ body[data-fusion-page] header[data-fusion-heading] #open-hint{background:#ffce96
 #milestone-feedback{margin:0;padding:6px 8px;background:#f7e1bd;color:#653d12;font-size:13px;font-weight:650}
 #milestone-feedback:empty{padding:0}
 #milestone-feedback.reached{background:#d8eee2;color:#185847}
+
+.range:has(#ownShare){grid-template-columns:minmax(0,1fr) 12em;min-block-size:3.5em}

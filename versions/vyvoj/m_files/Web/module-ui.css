@@ -214,3 +214,8 @@ body[data-fusion-page] main > header[data-fusion-heading]{
  zoom:calc(1 / var(--module-scene-scale,1));
  width:100%;
 }
+
+/* Transport captions have two lengths but the neighbouring tracks share one geometry. */
+.uniform-module-layout :is(#wc-play,#cm-play){min-inline-size:10em}
+.uniform-module-layout :is(#bc-play,#ee-pause),.uniform-module-layout:has(#grade) #play{min-inline-size:8em}
+.uniform-module-layout:has(#grade) #timeValue{min-inline-size:9ch;text-align:end}

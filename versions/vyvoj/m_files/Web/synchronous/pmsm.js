@@ -194,7 +194,7 @@ function plots(a){
  $('machine').innerHTML=SyncMachineArt(st,false,{axes:false,forces:false,currentScale:a.I/s.Imax,driveLabel:''},'').replace(/<g class="drive-marker">[\s\S]*?<\/g>/,'');
  $('machineNote').textContent=s.type==='spm'?'Povrchové magnety: v tomto lineárním modelu jsou indukčnosti shodné, reluktanční moment je nulový.':'Vnořené magnety: rozdílné indukčnosti dovolují využít také reluktanční moment.';
  put('machineParams','L_d='+val(s.Ld*1000,'mH')+String.raw`,\quad L_q=`+val(s.Lq*1000,'mH')+String.raw`\quad p=`+s.p);
- $('lowerLegend').innerHTML=math('M_{\\mathrm{PM}}='+val(a.mag,'N\\,m')+'\\qquad M_{\\mathrm{rel}}='+val(a.rel,'N\\,m'));
+ $('lowerLegend').innerHTML=math('M_{\\mathrm{PM}}='+val(a.mag,'N\\,m'))+math('M_{\\mathrm{rel}}='+val(a.rel,'N\\,m'));
  }else if(step===2){const rows=run.history,xmax=Math.max(12,Math.ceil(run.t/6)*6),xmin=Math.max(0,xmax-30);
  graph('upper',{xmin,xmax,ymax:Math.max(3000,target*1.15,run.n*1.1),xtex:'t\\;[\\mathrm{s}]',ytex:'n\\;[\\mathrm{min}^{-1}]',series:[{color:C.muted,dash:'5 4',points:rows.map(r=>[r.t,r.ref])},{color:C.i,area:true,points:rows.map(r=>[r.t,r.n])}]});
  const forecast=preview?.rows||[],maxTorque=Math.max(100,...curves.map(p=>p.M),...curves.map(p=>F.loadTorque(p.n,load,$('loadKind').value)+.002*p.n*Math.PI/30));

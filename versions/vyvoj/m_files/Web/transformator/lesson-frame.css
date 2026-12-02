@@ -88,7 +88,7 @@ main[data-transformer-lesson="tr03-schema"] #diagram{height:100%;width:100%;min-
 main[data-transformer-lesson="tr03-schema"]>.grid{flex:1;min-height:0;grid-template-columns:1fr 1fr}
 main[data-transformer-lesson="tr03-schema"] .grid .eq{font-size:18px;line-height:1.4;padding:3px 0;margin:4px 0}
 main[data-transformer-lesson="tr06-hodinove-cislo"] .toolbar{margin:0}
-main[data-transformer-lesson="tr06-hodinove-cislo"] .guide{padding:10px 12px;min-height:88px}
+main[data-transformer-lesson="tr06-hodinove-cislo"] .guide{padding:10px 12px;min-height:max(88px,calc(6 * var(--lesson-text)))}
 main[data-transformer-lesson="tr06-hodinove-cislo"] .connection{display:grid;grid-template-rows:24px minmax(0,1fr) 24px minmax(0,1fr);flex:1;min-height:0;padding:0}
 main[data-transformer-lesson="tr06-hodinove-cislo"] .connection svg{height:100%;min-height:0}
 main[data-transformer-lesson="tr06-hodinove-cislo"] #phasors{flex:1;min-height:0;height:0;aspect-ratio:auto}
@@ -360,3 +360,10 @@ main.uniform-module-layout[data-transformer-lesson="tr08-zkratovy-proud"]:has(>d
 
 main[data-transformer-lesson="tr01-matematicky"] .control-panel-grid{align-items:start}
 main[data-transformer-lesson="tr01-matematicky"] .control-panel .actions button{padding-block:4px}
+
+main[data-transformer-lesson="tr02-magnetizacni"] .mini-controls #play{min-inline-size:9em}
+main[data-transformer-lesson="tr02-magnetizacni"] #outPhase{min-inline-size:6ch;text-align:end}
+
+main[data-transformer-lesson="tr05-rozptylova-reaktance"] .circuit-link .link-detail{font-size:var(--lesson-detail)!important}
+
+main[data-transformer-lesson='tr06-hodinove-cislo'] .formula{min-height:max(68px,calc(4 * var(--lesson-text)))}

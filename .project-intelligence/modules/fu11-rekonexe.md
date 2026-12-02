@@ -44,6 +44,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 7.18, s. 171–1
 ## Testy odkazující na ID
 
 - tools/test-fusion-navigation.cjs
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

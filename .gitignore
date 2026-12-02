@@ -205,6 +205,7 @@
 !/tools/test-plasma.cjs
 !/tools/test-pmsm-parameter-scope.cjs
 !/tools/test-progressive.cjs
+!/tools/test-scene-layout-browser.cjs
 !/tools/test-scene-loading.cjs
 !/tools/test-surface-unroll.cjs
 !/tools/test-tokamak-equilibrium.cjs

@@ -72,3 +72,5 @@
 @media(max-height:700px){
  .eqDesk .miniPlot{min-height:180px}
 }
+
+.checks #play{min-inline-size:11.5em}

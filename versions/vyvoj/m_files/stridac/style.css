@@ -91,3 +91,4 @@ button:disabled{opacity:.5;cursor:default}
 
 #conductionDrops{font-size:13px;white-space:nowrap}
 #conductionDrops[aria-pressed=true]{background:#126b60;color:#fff;border-color:#105d54}
+#graph .scopeAxes .math{font-size:13px}
