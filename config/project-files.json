@@ -125,6 +125,7 @@
     "docs/grafika/HIFYZIKO_VIZUALNI_STANDARD_PRO_CODEX.md",
     "docs/grafika/README.md",
     "tools/build-atom-preview.cjs",
+    "tools/build-differential-field.cjs",
     "tools/build-em-wave.cjs",
     "tools/build-io-retry.cjs",
     "tools/build-particle-library.cjs",
