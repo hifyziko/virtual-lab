@@ -1,5 +1,15 @@
 [
   {
+    "id": "mat-derivace",
+    "title": "Derivace a integrál",
+    "group": "obvody"
+  },
+  {
+    "id": "mat-diferencial",
+    "title": "Totální diferenciál",
+    "group": "obvody"
+  },
+  {
     "id": "mag01-magnetizace",
     "title": "Magnetizace feromagnetika",
     "group": "electromagnetism"

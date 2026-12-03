@@ -1,5 +1,7 @@
 (()=>{'use strict';
  const entries=[
+  {id:'mat-derivace',group:'obvody',num:'08',title:'Derivace a integrál',description:'Změřte rychlost vozidla a určete posunutí z plochy pod grafem rychlosti.',page:'teorie/derivace.html',kind:'Interaktivní experiment',directPage:true},
+  {id:'mat-diferencial',group:'obvody',num:'09',title:'Totální diferenciál',description:'Na elektromagnetu prozkoumejte citlivost na proud a vzduchovou mezeru a sečtěte jejich diferenciální příspěvky.',page:'teorie/diferencial.html',kind:'Interaktivní experiment',directPage:true},
   {id:'em18-vykon',group:'obvody',num:'01',title:'Proč je výkon součinem napětí a proudu?',description:'Měňte intenzitu pole a průřez vodiče a sledujte, jak pole předává energii pohybujícím se elektronům.',page:'teorie/vykon.html',kind:'Interaktivní experiment'},
   {id:'em20-stredni',group:'obvody',num:'02',title:'Střední hodnota',description:'Najděte stálý proud, který za zvolenou dobu přenese stejný náboj jako proměnný proud.',page:'teorie/stredni.html',kind:'Interaktivní experiment'},
   {id:'em19-hodnoty',group:'obvody',num:'03',title:'Efektivní hodnota',description:'Od okamžitého výkonu přes energii za periodu ke stejnému ohřevu.',page:'teorie/hodnoty.html',kind:'Interaktivní experiment'},
@@ -19,10 +21,6 @@
   {id:'em15-kmitocet',group:'converters',num:'08',title:'Nepřímý měnič kmitočtu',description:'Od síťového můstku přes meziobvod k výstupu s proměnným kmitočtem.',page:'menice/kmitocet.html',kind:'Interaktivní experiment'},
   {id:'em16-aktivni',group:'converters',num:'09',title:'Pulzní usměrňovač a síť',description:'Síťový proud neřízeného a pulzního usměrňovače při stejné zátěži.',page:'menice/aktivni.html',kind:'Interaktivní experiment'}
  ];
- entries.unshift(
-  {id:'mat-derivace',group:'obvody',num:'08',title:'Derivace a integrál',description:'Změřte rychlost vozidla a určete posunutí z plochy pod grafem rychlosti.',page:'teorie/derivace.html',kind:'Interaktivní experiment',directPage:true},
-  {id:'mat-diferencial',group:'obvody',num:'09',title:'Totální diferenciál',description:'Na elektromagnetu prozkoumejte citlivost na proud a vzduchovou mezeru a sečtěte jejich diferenciální příspěvky.',page:'teorie/diferencial.html',kind:'Interaktivní experiment',directPage:true}
- );
  if(globalThis.location?.protocol==='file:'){
   const previews=[
    ['operace','Geometrie komplexních operací','Sledujte posunutí, otáčení a změny měřítka v komplexní rovině.'],
