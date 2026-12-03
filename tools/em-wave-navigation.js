@@ -29,6 +29,8 @@
   ];
   previews.forEach(([slug,title,description],i)=>entries.push({id:'mat-'+slug,group:'obvody',num:['04a','04b','08','09'][i],title,description,page:'teorie/'+slug+'.html',kind:'Interaktivní experiment',localPreview:true}));
  }
+ const calculusIndex=entries.findIndex(entry=>entry.id==='mat-derivace');
+ if(calculusIndex>=0)entries.unshift(...entries.splice(calculusIndex,2));
  const afterSequences=entries.some(e=>e.id==='mat-slozky')?'mat-slozky':'em23-fazory';
  if(afterSequences==='mat-slozky'){
   const operations=entries.splice(entries.findIndex(e=>e.id==='mat-operace'),2);
@@ -126,6 +128,10 @@
    if(cards&&!cards.querySelector('[href="#'+entry.id+'"]'))cards.insertAdjacentHTML('beforeend','<a class="card ready" href="#'+entry.id+'"><div class="cardfoot"><span class="num">'+entry.num+'</span><span class="badge">'+entry.kind+'</span></div><h3>'+entry.title+'</h3><p>'+entry.description+'</p><div class="cardfoot"><span>Otevřít modul</span><span>↗</span></div></a>');
   }
 
+  const calculusCard=template.content.querySelector('#group-obvody .cards a[href="#mat-derivace"]');
+  if(calculusCard)calculusCard.parentElement.prepend(calculusCard);
+  const differentialCard=template.content.querySelector('#group-obvody .cards a[href="#mat-diferencial"]');
+  if(calculusCard && differentialCard)calculusCard.after(differentialCard);
   const syncCards=template.content.querySelector('#group-sync .cards');
   if(park&&syncCards)syncCards.insertAdjacentHTML('afterend','<p><a href="#sm08-rotor-dq">Parkova transformace statorových proudů →</a></p>');
   for(const [id,names] of Object.entries(related)){
