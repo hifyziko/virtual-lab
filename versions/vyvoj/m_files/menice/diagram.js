@@ -233,15 +233,17 @@ const ConverterDiagram=(()=>{
   }
   function setting(x,y,key,label){
     const w=Math.max(38,label.length*9+12);
-    return '<g data-edit="'+key+'" role="button" tabindex="0" class="component-input" aria-label="Nastavit '+label+'"><rect x="'+(x-w/2)+'" y="'+(y-17)+'" width="'+w+'" height="23" rx="4"/>'+caption(x,y,label)+'</g>';
+    const symbol={boost:'\\Delta U',ceiling:'U_{\\max}',loadPower:'P_{\\mathrm{DC}}'}[key]??label;
+    const centeredLabel=math(x,y-6.5,symbol,w);
+    return '<g data-edit="'+key+'" role="button" tabindex="0" class="component-input" aria-label="Nastavit '+label+'"><rect x="'+(x-w/2)+'" y="'+(y-17)+'" width="'+w+'" height="23" rx="4"/>'+centeredLabel+'</g>';
   }
   function linkSchemes(){
     let body='';
     for(const [k,name] of ['Proudový meziobvod','Napěťový meziobvod','Napěťový meziobvod s tlumivkou'].entries()){
       const y=41+138*k,top=y+12,bottom=y+54;
-      body+=functionalGroup(185,y-3,362,75)+caption(372,y-12,name)+stage(78,y,74,68,true)+'<g data-edit="linkR" class="inverter-load" role="button" tabindex="0" aria-label="Nastavit náhradní odpor střídače">'+stage(594,y,74,68,false)+caption(631,y+92,'R DC')+'</g>'+line('M152 '+bottom+'H594');
+      body+=functionalGroup(185,y-3,362,75)+caption(372,y-12,name)+stage(78,y,74,68,true)+'<g data-edit="linkR" class="inverter-load" role="button" tabindex="0" aria-label="Nastavit náhradní odpor střídače">'+stage(594,y,74,68,false)+math(631,y+85,'R_{\\mathrm{DC}}')+'</g>'+line('M152 '+bottom+'H594');
       if(k===1)body+=line('M152 '+top+'H594');
-      else body+=line('M152 '+top+'H248 M278 '+top+'H594')+part(263,top,0,'L',0)+setting(263,top-8,'linkL','L');
+      else body+=line('M152 '+top+'H248 M278 '+top+'H594')+part(263,top,0,'L',0)+setting(263,top+28,'linkL','L');
       if(k>0)body+=line('M430 '+top+'v6 M430 '+(bottom-6)+'v6')+part(430,(top+bottom)/2,90,'C',0)+setting(470,top+27,'linkC','C')+dot(430,top)+dot(430,bottom);
 
       if(k!==1)body+=arrow(332,top,0,1)+reading(290,y+90,k===0?'5':'7','A');

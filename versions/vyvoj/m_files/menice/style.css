@@ -189,6 +189,9 @@ body[data-lesson=aktivni] #plot,#switchDetail{grid-area:3/1;min-height:0}
 #fastState td,#fastState th{padding:2px 5px;border-bottom:1px solid #d5dfdf}
 body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram path[stroke-width],body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram rect[stroke-width]{stroke-width:1.55}
 body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram .component-input rect{stroke-width:1;fill:#f3faf9}
+#diagram .component-input foreignObject{pointer-events:none}
+#diagram .component-input .eq{height:100%;display:grid;place-items:center;font-size:19px;line-height:1}
+#diagram .component-input .eq .katex{font-size:1em}
 body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram .component-input:focus rect{stroke-width:1.5;stroke-dasharray:3 2}
 body[data-lesson=aktivni] #diagram .regulator-control rect{stroke-width:1;stroke-dasharray:none;fill:#f0f7f8}body[data-lesson=aktivni] #diagram .regulator-control:focus rect{stroke-width:1.5;stroke-dasharray:3 2}
 #diagram .inverter-load{cursor:pointer}#diagram .inverter-load rect{stroke:#08766a}#diagram .inverter-load text{fill:#08766a}
