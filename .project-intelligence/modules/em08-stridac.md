@@ -29,6 +29,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.4, s. 65
 - tools/build-progressive-web.cjs
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/fusion/navigation/style.css
 - versions/vyvoj/m_files/stridac/index.html
 
 ## Stránka aparatury
@@ -47,6 +48,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.4, s. 65
 ## Testy odkazující na ID
 
 - tools/test-inverter.cjs
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -84,6 +86,8 @@ V evidenci nedoloženo.
 - $s_k=0$
 - $u_{kO}=(s_k-1/2)U_d,\qquad u_{NO}=(u_{1O}+u_{2O}+u_{3O})/3,\qquad u_{kN}=u_{kO}-u_{NO}$
 - $u_{12}=u_{1N}-u_{2N}=(s_1-s_2)U_d$
+- $\hat U_{1,\mathrm f}=m U_d/2$
+- $m$
 - $i_k=u_{kN}/R$
 - $L\,\frac{\mathrm di_k}{\mathrm dt}=u_{kN}-Ri_k-u_{ik},\qquad u_{ik}=\hat U_i\sin\!\left(2\pi f t-(k-1)\frac{2\pi}{3}-\varphi_i\right)$
 - $R,L$
@@ -133,8 +137,9 @@ V evidenci nedoloženo.
 - Zaškrtněte proudy všech tří fází. Mají společnou svislou stupnici a stejný časový kurzor. Pro porovnání napětí na témže vývodu zaškrtněte Napětí sond i Druhou referenci napětí. Dolní a horní spínací povel můžete zobrazit společně. V tomto ideálním modelu se povely překlápějí současně. Mrtvý čas, při němž jsou oba tranzistory krátce vypnuté, model neuvažuje.
 - V režimu Střída jedné větve zvolte Dva pulzy a měřte vůči O. Pohybujte střídou. Tam, kde je modrá reference nad šedou trojúhelníkovou nosnou, dostává horní spínač první větve povel. Delší kladný pulz zvýší střední napětí větve podle  $\langle u_{1O}\rangle=(D-1/2)U_d$ .  $D$  je podíl doby sepnutí horního spínače na periodě nosné. V tomto samostatném pokusu jsou ostatní dvě větve připojené k záporné sběrnici.
 - Přepněte na sinusovou PWM a zobrazte celou periodu. Tři sinusové reference mají stejnou amplitudu a jsou vzájemně posunuté o  $120^\circ$ . Změnou hloubky modulace měníte amplitudu reference vůči amplitudě nosné. Sledujte šířku pulzů a amplitudu proudu. Zvyšte pouze spínací frekvenci. Během téže periody přibudou pulzy a u induktivní zátěže se zmenší zvlnění proudu. Změňte pouze výstupní frekvenci a odečtěte novou periodu z časové osy. Pro srovnání se vraťte k obdélníkovému řízení.
-- $U_d=30\,\mathrm V$  je napětí mezi sběrnicemi. Pro fázi  $k$  značí  $s_k=1$  sepnutí horního spínače a  $s_k=0$  sepnutí dolního. Z napětí vývodů vůči středu O dostaneme posunutí uzlu N a napětí zátěží.
+- $U_d=30\,\mathrm V$  je napětí mezi sběrnicemi. Pro fázi  $k$  značí  $s_k=1$  sepnutí horního spínače a  $s_k=0$  sepnutí dolního. O je střed stejnosměrného meziobvodu, N je plovoucí uzel tří shodných fázových zátěží. Následující spínací vztahy platí při vypnutých úbytcích. Posunutí N se při odečtení dvou napětí vyruší.
 - Sdružené napětí mezi prvními dvěma vývody získáte odečtením jejich fázových napětí. Při shodném stavu obou větví je nulové. Při opačném stavu má velikost napětí meziobvodu.
+- Při sinusové PWM v lineární oblasti je amplituda žádané základní harmonické fázového napětí  $\hat U_{1,\mathrm f}=m U_d/2$ . Hloubka  $m$  je údaj v procentech dělený 100. Při 80 % a 30 V tedy vychází 12 V. Okamžitá hodnota sondy může být na jiné hladině podle sepnutí větví. KEV/PVE2, Napěťový střídač, str. 18, 23 a 25–28.
 - Zvolte sinusovou PWM a sondy vůči N. U odporové zátěže sleduje proud každý napěťový skok podle  $i_k=u_{kN}/R$ . Přepněte na odpor a indukčnost. Napěťové pulzy se zachovají, proud je však spojitý. Zvětšete indukčnost a porovnejte zvlnění ve stejném časovém detailu.
 - Vyberte vinutí s vnitřním indukovaným napětím. Nastavte amplitudu nejprve na nulu a potom ji zvyšujte. Čárkovaná křivka v první napěťové stopě ukazuje indukované napětí první fáze. Napětí pro změnu proudu získáte odečtením indukovaného napětí a úbytku na odporu od napětí zátěže.
 - Proud je kladný od vývodu k uzlu N. Napětí zdroje má kladnou svorku směrem k vinutí. Parametry  $R,L$  platí pro jednu fázi,  $\hat U_i$  je špičková hodnota indukovaného napětí a kladné  $\varphi_i$  znamená, že indukované napětí dosáhne maxima později než sinusová reference téže fáze. Při výstupní frekvenci  $50\,\mathrm{Hz}$  odpovídá fázovému posuvu  $20^\circ$  časový posun přibližně  $1{,}11\,\mathrm{ms}$ . U samostatného pokusu s jednou větví se sinusový zdroj řídí frekvencí časové základny. Rychlost a buzení stroje zastupuje předepsané indukované napětí. Model předpokládá ideální spínače bez ochranných prodlev.

@@ -49,6 +49,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 4.2.3–4.2.5, o
 ## Testy odkazující na ID
 
 - tools/test-inverter.cjs
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -71,7 +72,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

@@ -27,7 +27,7 @@
       s+='<rect x="'+(a-58)+'" y="51" width="128" height="203" rx="8" fill="#f3f7f8" stroke="#dae4e6"/>';
     }
     s+='</g>';
-    let foreground='';
+    let foreground='',junctions='';
     const deviceNums=[[1,3,5],[4,6,2]];
     for(let j=0;j<2;j++){
       const y=railY[j],cy=j?211:97;
@@ -44,7 +44,8 @@
         trace('M-5 -6h10m-5 -5v10M-5 8h10')+'</g>');
       s+=math(sourceX-38,cy,'U_d/2',40);
     }
-    s+=dot(sourceX,154)+math(sourceX-21,154,'O',30)+math(sourceX-19,175,'-',20);
+    junctions+=dot(sourceX,154);
+    s+=math(sourceX-21,154,'O',30)+math(sourceX-19,175,'-',20);
     for(let k=0;k<3;k++){
       const a=legX[k],b=a+64;
       for(let j=0;j<2;j++){
@@ -59,7 +60,7 @@
         s+=placement+'<g color="'+off+'">'+transistor+gate+'</g>'+flowGroup('di'+k+j,diode)+'</g>';
         foreground+=placement+flowGroup('tr'+k+j,transistor)+flowGroup('gate'+k+j,gate)+'</g>';
         s+=math(a-36,y-11,'s_{'+(k+1)+(j?'-':'+')+'}',35,colors[k])+math(a-35,y+21,'V_'+n,44)+math(a+49,y+2,'V_{\\mathrm R'+n+'}',44);
-        s+=dot(a,railY[j],2.8);
+        junctions+=dot(a,railY[j],2.8);
       }
       const crossing=k===2?'v20':'v4q10 6 0 12v4';
       let load=trace('M'+a+' 154H'+b+'V260'+crossing+'v32');
@@ -76,7 +77,8 @@
           s+=math(b-34,415,'u_{i'+(k+1)+'}',44)+downVoltageArrow(b-18,397,433,'#315f82');
         }else load+=trace('M'+b+' 393V449');
       }
-      s+=flowGroup('load'+k,load)+dot(a,154,3.6)+math(b+16,152,String(k+1),23,colors[k]);
+      junctions+=dot(a,154,3.6);
+      s+=flowGroup('load'+k,load)+math(b+16,152,String(k+1),23,colors[k]);
       const axis=b+29, voltageColor=colors[k];
       s+=math(b+19,298,'i_'+(k+1),28,voltageColor)+math(b-26,137,'u_{'+(k+1)+'O}',50,voltageColor)+
         math(a+13,145,'+',15,voltageColor)+
@@ -85,7 +87,8 @@
       s+='<g id="direction'+k+'" transform="translate('+b+' 297)"><path d="M-5 -5L0 5L5 -5Z" fill="'+activeWire+'"/></g>';
       if(k<2)s+=flowGroup('star'+k,trace('M'+b+' 449h148'));
     }
-    s+=dot(351,449)+math(351,465,'N');
+    junctions+=dot(351,449);
+    s+=math(351,465,'N');
     for(const [j,pair] of ['12','23','31'].entries()){
       s+=math(legX[j],17,'u_{'+pair+'}=u_{'+pair[0]+'O}-u_{'+pair[1]+'O}',134,colors[j]);
     }
@@ -93,7 +96,7 @@
     if(p.conductionDrops)s+=math(95,356,'R_{\\mathrm{on}}='+num(Inverter.switchResistance,1)+'\\,\\Omega',143);
 
     s+='<circle id="probeRing" r="8" fill="none" stroke="#285984" stroke-width="2"/>';
-    $('circuit').innerHTML=s+'<g class="transistorHighlights" pointer-events="none" aria-hidden="true">'+foreground+'</g>';
+    $('circuit').innerHTML=s+'<g class="transistorHighlights" pointer-events="none" aria-hidden="true">'+foreground+'</g><g class="junction-layer" pointer-events="none">'+junctions+'</g>';
   }
   function showConduction(q,currents){
     const mark=(id,color)=>$(id).setAttribute('color',color);
@@ -175,7 +178,9 @@
     if(e.target.checked)selection().add(key);else selection().delete(key);
     plot(true);show();
   };
+  let cursorChannels=[],fixedScope=false;
   function plot(keepWindow=false){
+    cursorChannels=[];
     if(!keepWindow)start=Math.max(0,Math.min(1-span,x-span/2));
     const end=start+span,segments=model.segments.filter(q=>q.end>start && q.start<end);
     const enabled=(type,k)=>available(type,k) && selection().has(type+k);
@@ -188,14 +193,14 @@
     addRow('Spínací povely',['upper','lower'],phaseIds,0,1,'');
     addRow('Modulační reference a nosná',['carrier','ref'],phaseIds,-1,1,'');
     for(const k of phaseIds)addRow('Napětí · fáze '+(k+1),['primary','other','line','emf'],[k],-1,1,'\\mathrm V');
-    const limit=$('currentScale').value==='fixed'?Math.ceil(35/p.resistance):autoCurrentMax;
+    const limit=fixedScope?Math.ceil(35/p.resistance):autoCurrentMax;
     addRow('Fázové proudy',['current'],phaseIds,-limit,limit,'\\mathrm A');
-    const lineRange=phaseIds.some(k=>enabled('line',k))?Inverter.dc:2*Inverter.dc/3;
+    const lineRange=fixedScope?Inverter.dc:phaseIds.some(k=>enabled('line',k))?Inverter.dc:2*Inverter.dc/3;
     const voltage=(segment,t,k,type)=>{
       if(type==='line')return model.voltage(segment,t,k,'pole')-model.voltage(segment,t,(k+1)%3,'pole');
       return model.voltage(segment,t,k,type==='primary'?probe:(probe==='load'?'pole':'load'));
     };
-    let body='',captions='',axisLabels='';
+    let body='',captions='',axisLabels='',markerPath='',dots='';
     const rowHeight=520/Math.max(rows.length,1);
     function samples(times,value,Y){
       return times.map((t,i)=>(i?'L':'M')+X(t).toFixed(2)+' '+Y(value(t)).toFixed(2)).join('');
@@ -203,10 +208,13 @@
     const styles={other:'6 3',line:'8 3 2 3',emf:'3 3',lower:'5 3'};
     for(const [idx,row] of rows.entries()){
       const {signals,unit}=row;
-      const min=unit==='\\mathrm V'?-lineRange:row.min,max=unit==='\\mathrm V'?lineRange:row.max;
+      let min=unit==='\\mathrm V'?-lineRange:row.min,max=unit==='\\mathrm V'?lineRange:row.max;
       const top=idx*rowHeight+26,bottom=(idx+1)*rowHeight-5;
+      if($('scopeZero').value==='center')min=-max;
+      markerPath+='M0 '+top+'v'+(bottom-top);
+      body+='<clipPath id="rowClip'+idx+'"><rect x="77" y="'+top+'" width="692" height="'+(bottom-top)+'"/></clipPath>';
       const Y=v=>bottom-6-(v-min)/(max-min)*(bottom-top-12);
-      body+='<rect x="77" y="'+top+'" width="692" height="'+(bottom-top)+'" rx="3" fill="#f7fafb" stroke="#e0e8e9"/>';
+      body+='<rect class="graticule" x="77" y="'+top+'" width="692" height="'+(bottom-top)+'" rx="3" fill="#f7fafb" stroke="#e0e8e9"/>';
       for(let j=0;j<=16;j++)body+=line(77+692*j/16,top,77+692*j/16,bottom,j%4?'#e8edef':'#d4dfe0',.8);
       for(let j=0;j<=4;j++){
         const yy=Y(min+(max-min)*j/4);
@@ -252,14 +260,24 @@
             }
           }
         }
-        body+=wrap(d);
+        body+='<g clip-path="url(#rowClip'+idx+')">'+wrap(d)+'</g>';
+        const number=cursorChannels.length;
+        cursorChannels.push((q,t)=>{
+          if(type==='carrier')return Y(Inverter.triangle(t*p.switching/p.frequency));
+          if(type==='ref')return Y(Inverter.reference(t,k,p));
+          if(type==='emf')return Y(model.emf(t,k));
+          if(type==='current')return Y(model.current(q,t,k));
+          if(type==='upper'||type==='lower')return Y(type==='upper'?q.bits[k]:1-q.bits[k]);
+          return Y(voltage(q,t,k,type));
+        });
+        dots+='<circle id="curveMarker'+number+'" class="curve-marker" r="5" fill="'+color+'" stroke="white" stroke-width="1.5" clip-path="url(#rowClip'+idx+')"/>';
       }
     }
     for(let j=0;j<=4;j++)axisLabels+=math(77+j*173,542,num((start+span*j/4)*1000/p.frequency,2),74);
     axisLabels+=math(730,567,'t\\,/\\,\\mathrm{ms}',102);
     captions+='<g class="scopeAxes">'+axisLabels+'</g>';
     if(!rows.length)captions+=label(250,250,'Vyberte měřenou veličinu v nabídce Kanály.');
-    $('graph').innerHTML=body+'<g id="marker"><path d="M0 23V520" stroke="#354e57" stroke-dasharray="4 4"/><path d="M-5 20H5L0 27Z" fill="#354e57"/></g><g class="scopeCaptions" pointer-events="none">'+captions+'</g>';
+    $('graph').innerHTML=body+'<g id="marker"><path d="'+markerPath+'" stroke="#354e57" fill="none" stroke-dasharray="4 4"/></g>'+dots+'<g class="scopeCaptions" pointer-events="none">'+captions+'</g>';
   }
   let previousState='';
   function show(redraw=false) {
@@ -287,6 +305,7 @@
       }
     });
     $('marker').setAttribute('transform','translate('+X(x)+' 0)');
+    cursorChannels.forEach((value,k)=>{const dot=$('curveMarker'+k);dot.setAttribute('cx',X(x));dot.setAttribute('cy',value(q,x));});
     $('time').innerHTML=tex(num(x*1000/p.frequency,2)+'\\,\\mathrm{ms}');
     $('cursor').value=Math.round(x*10000);
   }
@@ -376,7 +395,15 @@
   dropsNote.innerHTML='Přepínač Úbytky polovodičů přidá do vodivé cesty každé fáze ekvivalentní odpor '+tex('R_{\\mathrm{on}}='+num(Inverter.switchResistance,1)+'\\,\\Omega')+'. Úbytek roste s proudem.';
   $('guide').append(dropsNote);
   $('bridgeView').onchange=()=>{$('bridge').dataset.view=$('bridgeView').value;};
-  $('currentScale').onchange=()=>show(true);
+  $('scopeZero').onchange=()=>show(true);
+  function setScopeScale(fixed){
+    fixedScope=fixed;
+    $('scopeFixed').setAttribute('aria-pressed',String(fixed));
+    $('scopeScale').setAttribute('aria-pressed',String(!fixed));
+    show(true);
+  }
+  $('scopeFixed').onclick=()=>setScopeScale(true);
+  $('scopeScale').onclick=()=>setScopeScale(false);
   $('zoomIn').onclick=()=>zoom(span/2);
   $('zoomOut').onclick=()=>zoom(span*2);
   $('whole').onclick=()=>zoom(1);

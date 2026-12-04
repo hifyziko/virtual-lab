@@ -13,7 +13,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Princip a omezení podle výkladu
 
-- Změnou okamžiku zapnutí tyristoru se mění úhel řízení a střední hodnota usměrněného napětí.
+- Kosinový vztah platí pro ideální uzlový usměrňovač s nepřerušovaným proudem. Při přerušovaném vedení se střední napětí určí integrací celé křivky včetně intervalů s nulovým proudem.
 - Při nepřerušovaném kladném proudu a záporném středním napětí se energie předává ze stejnosměrné strany na střídavou.
 
 ## Vztah ve výkladu
@@ -49,6 +49,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 4.3.4–4.4, obr
 ## Testy odkazující na ID
 
 - tools/test-inverter.cjs
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -71,7 +72,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

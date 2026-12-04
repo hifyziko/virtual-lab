@@ -19,7 +19,7 @@
   {id:'em08-stridac',group:'converters',num:'06',title:'Třífázový napěťový střídač',description:'Spínání můstku, měření fázových napětí a proudu při obdélníkovém řízení a sinusové PWM.',page:'stridac/index.html',kind:'Interaktivní experiment'},
   {id:'em14-stridavy',group:'converters',num:'07',title:'Střídavý měnič napětí',description:'Fázové řízení a zánik proudu odporové a induktivní zátěže.',page:'menice/stridavy.html',kind:'Interaktivní experiment'},
   {id:'em15-kmitocet',group:'converters',num:'08',title:'Nepřímý měnič kmitočtu',description:'Od síťového můstku přes meziobvod k výstupu s proměnným kmitočtem.',page:'menice/kmitocet.html',kind:'Interaktivní experiment'},
-  {id:'em16-aktivni',group:'converters',num:'09',title:'Pulzní usměrňovač a síť',description:'Síťový proud neřízeného a pulzního usměrňovače při stejné zátěži.',page:'menice/aktivni.html',kind:'Interaktivní experiment'}
+  {id:'em16-aktivni',group:'converters',num:'09',title:'Pulzní usměrňovač',description:'Regulace proudů v osách d a q a odezva napětí meziobvodu na změnu požadované hodnoty.',page:'menice/aktivni.html',kind:'Interaktivní experiment'}
  ];
  if(globalThis.location?.protocol==='file:'){
   const previews=[

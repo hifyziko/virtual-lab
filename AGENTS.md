@@ -75,3 +75,5 @@
 ## Projektová paměť
 
 Na začátku úkolu přečti .project-intelligence/PROJECT_CONTEXT.md. Při převzetí rozpracovaného úkolu začni jeho předáním v .project-intelligence/tasks/. Vyhledej modul nebo symbol, přečti relevantní část karty, ověř závislosti a konkrétní místo v aktuálním zdroji. Po významné změně zapiš dotčené odborné poznámky, schválená rozhodnutí, skutečné výsledky testů a zbývající práci. Spusť node tools/project_intelligence/lab.cjs update a poté check. Celý index do kontextu nevypisuj.
+
+- Pro skupinu Výkonové měniče je závazným grafickým vzorem první schválený pokus Diodové usměrňovače (em09-diody). Velikosti písma a prvky osciloskopu přebírat přímo ze společných stylů a vykreslování. Při každé úpravě měniče použít postup „Výkonové měniče a referenční osciloskop“ ve versions/PRAVIDLA_LADENI_MODULU.md.

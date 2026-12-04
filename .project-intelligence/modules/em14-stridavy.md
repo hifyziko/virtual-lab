@@ -14,11 +14,11 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 ## Princip a omezení podle výkladu
 
 - Střídavé měniče napětí se používají k řízení napětí, proudu a výkonu střídavé zátěže.
-- Základním zapojením jsou dva antiparalelně spojené tyristory.
+- U čistého R lze integrovat od zapalovacího úhlu do konce půlvlny. Při RL rozhoduje zánik proudu a odečet vychází z celé svorkové křivky.
 
 ## Vztah ve výkladu
 
-Průvodce neuvádí samostatný vztah.
+U_{\mathrm{ef}}=\sqrt{\langle u^2\rangle},\quad P_R=R I_{\mathrm{ef}}^2
 
 ## Odborný podklad
 
@@ -49,6 +49,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 7, obr. 7-1 a 7-
 ## Testy odkazující na ID
 
 - tools/test-inverter.cjs
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -71,7 +72,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

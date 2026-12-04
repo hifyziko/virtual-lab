@@ -8,17 +8,17 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Zvolte konstantní řídicí napětí.
-- Na horním průběhu najděte okamžik rovnosti obou napětí a pod ním změnu výstupního napětí. Prodlužte poměrnou dobu sepnutí a odečtěte střední hodnotu napětí. Přepněte z odporu na odpor a indukčnost. Při stejné poměrné době sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. Nakonec zvolte sinusový řídicí signál a sledujte šířku jednotlivých pulzů.
+- Zvolte sinusovou, trojúhelníkovou nebo konstantní referenci. Sledujte průsečíky s nosnou a změny polarity napětí na stejném můstku.
+- Na horním průběhu najděte okamžik rovnosti obou napětí a pod ním změnu výstupního napětí. Změňte hloubku modulace a sledujte průměr napětí za periodu nosné. Přepněte z odporu na odpor a indukčnost. Při stejné poměrné době sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. 
 
 ## Princip a omezení podle výkladu
 
 - Řídicí sinusový signál má frekvenci odpovídající požadované výstupní frekvenci střídače.
-- V komparátoru se porovnává řídicí napětí s nosným signálem pilovitého charakteru. Podle výsledku porovnání jsou jednotlivé spínače spínány nebo vypínány.
+- V komparátoru se porovnává řídicí napětí s trojúhelníkovou nosnou u můstku. Podle výsledku porovnání jsou jednotlivé spínače spínány nebo vypínány.
 
 ## Vztah ve výkladu
 
-D=T_1/T,\qquad U_{\text{stř}}=D\,U_d
+D=T_1/T_s,\qquad \langle u\rangle_{T_s}=(2D-1)U_d
 
 ## Odborný podklad
 
@@ -72,7 +72,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

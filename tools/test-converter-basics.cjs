@@ -13,7 +13,7 @@ const diagram = vm.runInNewContext(fs.readFileSync(path.join(dir,'diagram.js'),'
 const near = (a,b,tolerance) => assert.ok(Math.abs(a-b)<tolerance, a+' vs '+b);
 for(const [id,lesson] of Object.entries(lessons)){
   const p=Object.fromEntries(lesson.controls.map(c=>[c.key,c.items?c.items[0][0]:c.value]));
-  assert.ok(lesson.theory && lesson.task && lesson.assumptions && lesson.source,id);
+  assert.ok(lesson.theory && lesson.task && lesson.assumptions && (lesson.source || lesson.recording),id);
   if(lesson.formula)katex.renderToString(lesson.formula);
   for(const mode of lesson.controls.find(c=>c.key==='mode')?.items || [[undefined]]){
     const params={...p,mode:mode[0]};
@@ -21,7 +21,10 @@ for(const [id,lesson] of Object.entries(lessons)){
     assert.ok(result.samples.every(s=>s.values.length===lesson.signals.length && s.values.every((v,k)=>
       Number.isFinite(v)||(id==='diody'&&params.mode!=='star'&&s.state[0]===-1&&k===7&&v===null))),id);
     for(const sample of result.samples.filter((_,i)=>i%61===0)){
-      assert.ok(diagram.draw(id,sample.state,params).includes('<path'),id);
+      const svg=diagram.draw(id,sample.state,params);
+      assert.ok(svg.includes('<path'),id);
+      if(id==='kmitocet')assert.match(svg,/Proudový meziobvod/);
+      else if(id!=='aktivni')assert.match(svg,/<g class="junction-layer" pointer-events="none">(?:<circle [^>]+\/>)+<\/g>$/,id);
     }
   }
 }
@@ -108,6 +111,22 @@ const generating=simulate('kmitocet',{mode:'vf',freq:35,supply:'drive',load:'mot
 assert.equal(generating.result,null);
 assert.ok(generating.samples.every(s=>s.state[0]===-1&&s.state[5]===-1));
 near(mean('stridavy',{angle:90,load:'r'}),12,.03);
+{
+  const rms=samples=>Math.sqrt(samples.reduce((sum,{values})=>sum+values[1]**2,0)/samples.length);
+  const p={angle:90,resistance:10,inductance:50};
+  const rl=simulate('stridavy',{...p,load:'rl'});
+  const samples=rl.samples.slice(0,-1);
+  near(rl.result,rms(samples),1e-9);
+  assert(rl.result>12.5);
+  assert(samples.some(({values:[us,u,i]})=>us<0 && u<0 && i>0));
+  const thyristor=simulate('tyristory',{angle:120,load:'r',resistance:10});
+  const period=thyristor.samples.slice(0,-1);
+  assert(period.some(({values})=>values[4]===0));
+  near(thyristor.result,period.reduce((sum,s)=>sum+s.values[3],0)/period.length,1e-10);
+  assert(ud0*Math.cos(120*Math.PI/180)<0 && thyristor.result>=0);
+  console.log('PASS RL RMS from sampled voltage and interrupted thyristor conduction.',rl.result,thyristor.result);
+}
+
 const params={mode:'fixed',load:'motor',duty:30,carrier:500,resistance:10,inductance:25,emf:14};
 const pwm=simulate('pwm',params);
 const toothCount=m=>m.samples.slice(1).filter((sample,n)=>sample.values[1]<m.samples[n].values[1]-.5).length;
@@ -190,3 +209,70 @@ const lossyBridge=simulate('jednofazovy',{...dropSettings,mode:'six',conductionD
 near(lossyBridge.samples[0].values[4],30/10.2,1e-12);
 near(lossyBridge.samples[0].values[3],10*lossyBridge.samples[0].values[4],1e-12);
 console.log('PASS converter lessons, circuit states, PWM, rectifier mean voltages, AC RMS and input power.');
+
+for(const voltageStep of [-40,0,50,80]){
+  const {samples}=simulate('aktivni',{mode:'voltage',voltageStep});
+  near(samples[0].values[1],700,1e-8);
+  near(samples.at(-1).values[1],700+voltageStep,.4);
+  for(const {values} of samples)near(values[2]+values[3]+values[4],0,1e-10);
+}
+for(const qStep of [-12,0,12]){
+  const {samples}=simulate('aktivni',{mode:'dq',qStep});
+  near(samples.at(-1).values[8],qStep,1e-8);
+  near(samples[0].values[6],samples.at(-1).values[6],1e-8);
+}
+for(const dStep of [-2,2]){
+  const slow=simulate('aktivni',{mode:'dq',dStep,qStep:0,loopMs:12}).samples;
+  const fast=simulate('aktivni',{mode:'dq',dStep,qStep:0,loopMs:1}).samples;
+  near(slow.at(-1).values[6]-slow[0].values[6],dStep,1e-8);
+  assert.ok(Math.abs(fast[830].values[6]-fast[830].values[5])<Math.abs(slow[830].values[6]-slow[830].values[5]));
+}
+near(ConverterModel.driveVoltageRatio('vf',25),.5,1e-12);
+near(ConverterModel.driveVoltageRatio('vf',80),1,1e-12);
+assert.ok(ConverterModel.driveVoltageRatio('boosted',2)>ConverterModel.driveVoltageRatio('vf',2));
+console.log('PASS KEV rectifier voltage steps, three-phase current sum, q-axis tracking and scalar voltage limits.');
+
+for(const level of [-80,0,80]){
+  const r=simulate('pwm',{mode:'bridge',wave:'constant',level,carrier:500,load:'r'});
+  near(r.result,30*level/100,.18);
+}
+const triangle=simulate('pwm',{mode:'bridge',wave:'triangle',depth:80,carrier:500,load:'r'});
+near(triangle.samples[(triangle.samples.length-1)/8].values[0],.7,1e-8);
+
+{
+  const filters=overrides=>simulate('kmitocet',{view:'flow',supply:'drive',...overrides}).samples;
+  const ripple=(samples,k)=>{const a=samples.map(s=>s.values[k]);return Math.max(...a)-Math.min(...a);};
+  const base=filters({});
+  assert(ripple(filters({linkC:2200}),1)<ripple(base,1));
+  assert(ripple(filters({linkL:60}),5)<ripple(base,5));
+  const dt=.02/2400;
+  for(let n=1;n<base.length;n++){
+    const [u,,v,,,i,,j]=base[n].values,prev=base[n-1].values;
+    near(.015*(i-prev[5])/dt,u-21*i,1e-8);
+    near(.001*(v-prev[2])/dt,j-v/20,1e-8);
+    if(j>0)near(.015*(j-prev[7])/dt,u-j-v,1e-8);
+  }
+  console.log('PASS DC-link current and voltage balance, ripple response to L and C.');
+}
+
+// Exercise the adjustable rectifier at its supported extremes, including a net DC discharge.
+for(const busC of [2200,8200])for(const gridL of [.5,6])for(const mode of ['voltage','dq']){
+  const c=busC*1e-6,l=gridL/1000,loadPower=3000;
+  const {samples,period}=simulate('aktivni',{busC,gridL,loadPower,mode,loopMs:12,dStep:-2,qStep:-12,voltageStep:80});
+  const dt=period/(samples.length-1),stored=s=>.5*c*s[1]**2+.75*l*(s[6]**2+s[8]**2);
+  for(let i=1;i<samples.length;i++){
+    const a=samples[i-1],b=samples[i];
+    assert(b.values[1]>0);
+    near(stored(b.values)-stored(a.values),((a.metric+b.metric)/2-loadPower)*dt,1e-8);
+  }
+}
+console.log('PASS configurable DC capacitance, reactor energy and constant-power load balance.');
+
+{
+  const r=simulate('aktivni',{mode:'dq',busC:2200,gridL:.5,loadPower:3000,loopMs:1,dStep:-2,qStep:-12});
+  near(r.firstInfeasibleTime,.2815,1e-10);
+  const s=r.samples[4980];
+  near(s.requiredBus/s.values[1],1.61,.01);
+  assert.equal(simulate('aktivni',{mode:'dq'}).firstInfeasibleTime,null);
+  console.log('PASS attainable voltage at default and flagged ideal continuation at 281.5 ms.');
+}

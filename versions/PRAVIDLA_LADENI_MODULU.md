@@ -89,3 +89,17 @@ V sekci Teoretická elektrotechnika jsou pro Geometrii komplexních operací, De
 7. Prohlížeč automaticky nespouštět. Stručně oznámit výsledek, provedené kontroly a případná omezení.
 
 Po úpravě společných hlaviček použít kromě statických snímků samostatný test `node tools/test-header-layout-browser.cjs` nad aktuálním sestavením. Vyžaduje Playwright (případně cesta v `PLAYWRIGHT_MODULE`) a standardně headless Edge; jiný kanál lze zvolit přes `HIFYZIKO_BROWSER_CHANNEL`. Test otevírá každý modul, skutečně přepne celou obrazovku, projde pět stavů velikosti okna a ověří hranice, dosažitelnost tlačítek a návrat. Důkazy ukládá pouze do `tmp/header-audit/`. Volba `--ids=...` slouží k cílenému ladění; závěrečná kontrola společné změny má projít celý katalog.
+
+## Výkonové měniče a referenční osciloskop
+
+- Vzorem je schválený první modul Diodové usměrňovače (em09-diody). Platí při vzniku i při úpravě pokusu. Hlavičky, názvy panelů, legendy, osy, živé odečty, tlačítka a volby mají při stejném okně odpovídat stejné textové roli ve vzoru. Používat společné module-ui.css a menice/style.css. Zavřený seznam má typografii sousedního tlačítka. Položky otevřených nabídek a nabídka kanálů přebírají čitelnou velikost vzoru s korekcí měřítka.
+- Osciloskop sdílí vykreslení z menice/app.js. Čárkovaný kurzor má pro každou kreslicí plochu samostatný svislý úsek. Končí u hrany grafu. Legendám, popiskům os, názvům a mezerám mezi grafy zůstává volný prostor.
+- Každá zobrazená křivka má v čase kurzoru barevný bod shodný s barvou průběhu, se světlým obrysem a před čárou kurzoru. Změna času, přehrávání i přiblížení posouvají body společně. Vypnutí kanálu nebo nedefinovaná hodnota bod skryje. Bod se ořezává na příslušnou kreslicí oblast.
+- Pro stejnou interakci použít společné ovládání kanálů, polohy nuly a pevného či přizpůsobeného měřítka. Jednotky, rozsahy a časovou či úhlovou osu volit podle veličin daného pokusu.
+- V hotovém webu ověřit na notebooku a stolním monitoru velikost písma otevřené i zavřené nabídky proti vzoru, polohu čáry vůči legendám, barvu a pohyb bodů při tažení i přehrávání a vypnutí jednoho kanálu. Společný regresní test je v tools/test-scene-layout-browser.cjs.
+
+Ve výkonové elektronice vykreslit spojovací uzly schématu v poslední vrstvě nad vodiči, proudovými cestami, šipkami i zvýrazněnými ventily. Platí také po přepnutí režimu a při animaci.
+
+Ve všech modulech výkonové elektroniky používat pro otevřené rozbalovací nabídky společný styl s písmem 20 px. Kontrolovat otevřené položky i při zvětšení modulu. Referenční směr napětí vyznačuje šipka se značkou veličiny, bez přidaných znamének plus a minus na jejích koncích.
+
+Při úpravě schématu podle výuky KEV porovnat každý pohled se skutečným snímkem přednášky. Zkontrolovat větvení, připojení akumulačních prvků, pořadí převodů souřadnic a zpětné vazby. V části Ovládání a výklad uvést autory, název a čas v záznamu. Původní měření odlišit od vypočtených průběhů. Při změně parametru, režimu regulace a času zachovat polohu společných bloků.

@@ -8,7 +8,7 @@ const ConverterLessons = (() => {
   const angle = slider('angle','Řídicí úhel',0,150,45,'{}^\\circ');
   const voltage = '\\mathrm V', current = '\\mathrm A';
   const rectSignals = [['u_a',voltage,0],['u_b',voltage,0],['u_c',voltage,0],['u_d',voltage,1],['i_d',current,2]];
-  const pwmSignals = [['u_r^*','1',0],['u_{\\text{pila}}^*','1',0],['g','1',0],['u',voltage,1],['i',current,2]];
+  const pwmSignals = [['u_r^*','1',0],['u_{\\text{nos}}^*','1',0],['g','1',0],['u',voltage,1],['i',current,2]];
   const lessons = {
     diody:{
       title:'Schéma neřízeného usměrňovače',controls:[{...modes(['star','Trojfázové uzlové spojení'],['three','Trojfázové můstkové spojení'],['single','Jednofázové můstkové spojení']),label:'Zapojení'},slider('inputVoltage','Vstupní napětí',.5,230,230,voltage,.5)],signals:rectSignals,
@@ -27,18 +27,18 @@ const ConverterLessons = (() => {
       theory:'Řídicí úhel se měří od okamžiku přirozené komutace do přivedení řídicího impulzu. Při nepřerušovaném proudu převezme nově sepnutý tyristor proud předchozí fáze. Na zátěži je pak napětí nově připojené fáze. U odporové zátěže může proud zaniknout již při průchodu tohoto napětí nulou. Do sepnutí dalšího tyristoru je pak proud nulový. Při nepřerušovaném kladném proudu a záporném středním napětí se energie předává ze stejnosměrné strany na střídavou.',
       meaning:'Referenční střední napětí odpovídá nulovému úhlu řízení. Při nepřerušovaném proudu je střední napětí při pravém úhlu nulové. Při přerušovaném proudu určete střední hodnotu z napěťového průběhu.',
       task:'Zvětšujte úhel řízení. Vyberte zátěž s protinapětím, nastavte jeho zápornou hodnotu a zvětšete indukčnost. Sledujte, zda je proud nepřerušovaný, a porovnejte znaménka středního napětí a proudu.',
-      assumptions:'Trojfázové uzlové spojení s okamžitou komutací. Uvedený vztah pro střední napětí platí při nepřerušovaném proudu a vypnutých úbytcích. Pro střídačový chod se předpokládá zdroj na stejnosměrné straně.',formula:'U_d=U_{d0}\\cos\\alpha',
-      derivation:"U_{d0}=\\frac{3\\sqrt3}{2\\pi}\\hat U_{\\mathrm f},\\qquad \\alpha=\\omega(t_{\\mathrm z}-t_{\\mathrm k})",
-      interpretation:"Špička fázového napětí určuje referenční střední napětí trojfázového uzlového zapojení. Řídicí úhel udává zpoždění mezi přirozenou komutací a zapálením tyristoru. Změna úhlu posouvá úsek sinusovky, který přispívá ke střední hodnotě. Úhlová frekvence převádí časové zpoždění na úhel v radiánech.",
+      assumptions:'Trojfázové uzlové spojení s okamžitou komutací. Uvedený vztah pro střední napětí platí při nepřerušovaném proudu a vypnutých úbytcích. Pro střídačový chod se předpokládá zdroj na stejnosměrné straně.',formula:'U_d=U_{d0}\\cos\\alpha\\quad (i_d>0\\text{ po celou periodu; ideální ventily})',
+      derivation:"U_{d0}=\\frac{3\\sqrt3}{2\\pi}\\hat U_{\\mathrm f},\\qquad \\alpha=\\omega(t_{\\mathrm z}-t_{\\mathrm k}),\\qquad U_d=\\frac1T\\int_0^T u_d(t)\\,\\mathrm dt",
+      interpretation:"Špička fázového napětí určuje referenční střední napětí trojfázového uzlového zapojení. Řídicí úhel udává zpoždění mezi přirozenou komutací a zapálením tyristoru. Změna úhlu posouvá úsek sinusovky, který přispívá ke střední hodnotě. Úhlová frekvence převádí časové zpoždění na radiány. Při přerušovaném vedení proud klesne na nulu a svorkové napětí odpovídá vnitřnímu napětí zátěže (u R a RL nule). Odečet ve voltech je vždy číselný průměr skutečného svorkového napětí za periodu. Model předepisuje pořadí fází podle zpožděné komutace. KEV, Erasmus_PE, str. 19–20.",
       source:'4.3.4–4.4, obr. 4-10, 4-12 a 4-15'},
     pwm:{
-      title:'Komparátor a spínaná větev',controls:[modes(['fixed','Konstantní řídicí napětí'],['sine','Sinusový řídicí signál']),duty,depth,{...carrier,max:100000},load],signals:pwmSignals,reading:['U_{\\text{stř}}',voltage],
-      theory:'Řídicí sinusový signál má frekvenci odpovídající požadované výstupní frekvenci střídače. V komparátoru se porovnává řídicí napětí s nosným signálem pilovitého charakteru. Při konstantním kmitočtu spínání zůstává perioda stejná. Změnou doby sepnutí se mění šířka napěťového pulzu, a tím střední hodnota výstupního napětí.',
-      meaning:'Poměrná doba sepnutí je podíl doby sepnutí a spínací periody. Při sepnutí je na zátěži napětí meziobvodu, ve zbývající části periody je napětí nulové. U konstantního řídicího napětí proto poloviční doba sepnutí dává poloviční střední napětí.',
-      task:'Zvolte konstantní řídicí napětí. Na horním průběhu najděte okamžik rovnosti obou napětí a pod ním změnu výstupního napětí. Prodlužte poměrnou dobu sepnutí a odečtěte střední hodnotu napětí. Přepněte z odporu na odpor a indukčnost. Při stejné poměrné době sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. Nakonec zvolte sinusový řídicí signál a sledujte šířku jednotlivých pulzů.',
-      assumptions:'Řídicí a nosný signál jsou vyjádřeny poměrně. Napětí zátěže se měří vůči zápornému pólu zdroje. Střední hodnota se počítá za celý zobrazený záznam.',
-      formula:"D=\\frac{T_1}{T},\\qquad f_s=\\frac1T,\\qquad U_{\\text{stř}}=D\\,U_d",
-      derivation:"g=\\begin{cases}1 & u_r^*>u_{\\text{pila}}^*\\\\0 & u_r^*\\le u_{\\text{pila}}^*\\end{cases}\\qquad u=gU_d",
+      title:'Střídač s bipolární PWM',axisLimits:[[0,1],[-350,350],[-160,160]],controls:[modes(['bridge','Střídač – bipolární PWM']),{key:'wave',label:'Modulační signál',items:[['sine','Sinusový'],['triangle','Trojúhelníkový'],['constant','Konstantní']]},slider('level','Úroveň reference',-100,100,0,'\\%'),depth,{...carrier,step:50},load],signals:pwmSignals,reading:['U_{\\text{stř}}',voltage],
+      theory:'Zvolený modulační signál určuje požadovaný průběh středního napětí na výstupu můstku. V komparátoru se porovnává řídicí napětí s trojúhelníkovou nosnou. Při konstantním kmitočtu spínání zůstává perioda stejná. Změnou doby sepnutí se mění šířka napěťového pulzu, a tím střední hodnota výstupního napětí.',
+      meaning:'V můstku se střídají obě polarity napětí zdroje. Při stejné délce kladného a záporného pulzu je jejich průměr nulový. Poměrná doba sepnutí udává podíl spínací periody s kladnou polaritou napětí.',
+      task:'Začněte na střídači. Zastavte průběh při průsečíku reference a nosné. Sledujte změnu povelu, sepnutou úhlopříčku a polaritu napětí mezi svorkami zátěže. Zvětšete hloubku modulace a porovnejte šířky kladných a záporných pulzů. Přepněte na trojúhelníkovou referenci a sledujte tvar místního průměru. U konstantní reference projděte od záporné úrovně přes nulu ke kladné. Při nulové úrovni jsou obě polarity stejně dlouhé. Při stejné hloubce modulace zvyšte kmitočet nosné a porovnejte zvlnění proudu v zátěži s indukčností.',
+      assumptions:'Řídicí a nosný signál jsou vyjádřeny poměrně. Napětí se měří mezi středy obou větví. Odečet ukazuje průměr za spínací periodu označenou kurzorem. Rovnice výstupního napětí platí pro ideální spínače.',
+      formula:"D=T_1/T_s,\\qquad f_s=1/T_s,\\qquad \\langle u\\rangle_{T_s}=(2D-1)U_d",
+      derivation:"g=\\begin{cases}1 & u_r^*>u_{\\text{nos}}^*\\\\0 & u_r^*\\le u_{\\text{nos}}^*\\end{cases}\\qquad u=(2g-1)U_d",
       interpretation:"Poměrná řídicí a nosná napětí se porovnávají v každém okamžiku. Když zvýšíte kmitočet nosné při stejné střídě, indukčnost má v každém pulzu méně času na změnu proudu.",
       source:'5.1 a 5.4, obr. 5-2 a 5-5, a 6.4.2, obr. 6-10'},
     pulzni:{
@@ -48,7 +48,7 @@ const ConverterLessons = (() => {
       task:'Vyberte měnič pro snižování napětí. Porovnejte proud v době sepnutí a v době vypnutí spínače. Zvětšete poměrnou dobu sepnutí a odečtěte výstupní napětí. Pokus zopakujte u měniče pro zvyšování napětí.',
       assumptions:'Uvedené vztahy platí při nepřerušovaném proudu a vypnutých úbytcích. Výpočet zahrnuje tlumivku měniče a výstupní kondenzátor. Proud tlumivkou a proud zátěže jsou zobrazeny samostatně.',formula:'U_{2,\\text{sniž}}=D U_1,\\qquad U_{2,\\text{zvyš}}=U_1/(1-D)',
       derivation:"\\begin{aligned}u_L&=L\\frac{\\mathrm di_L}{\\mathrm dt},\\qquad D=\\frac{T_1}{T}\\\\0&=D(U_1-U_2)+(1-D)(-U_2) &&\\text{snižující}\\\\0&=DU_1+(1-D)(U_1-U_2) &&\\text{zvyšující}\\end{aligned}",
-      interpretation:"V ustáleném stavu se proud tlumivkou za periodu vrátí na původní hodnotu. Proto se kladná a záporná plocha pod napětím tlumivky vyrovnají. Ve vztazích se výstupní napětí během jedné periody bere jako přibližně konstantní.",
+      interpretation:"V ustáleném stavu se proud tlumivkou za periodu vrátí na původní hodnotu. Proto se kladná a záporná plocha pod napětím tlumivky vyrovnají. Ve vztazích se výstupní napětí během jedné periody bere jako přibližně konstantní. Pro zvyšující měnič musí D zůstat menší než 1. Výpočet používá tlumivku měniče 50 mH a kondenzátor 2 200 µF. Kondenzátor nabíjí rozdíl přítoku a proudu zátěže. U snižujícího měniče je přítok proud tlumivky, u zvyšujícího je po dobu sepnutí nulový a po vypnutí odpovídá proudu tlumivky. Ovladač indukčnosti mění sériovou indukčnost zátěže. KEV, Erasmus_PE, str. 36–37.",
       source:'5.1–5.2, obr. 5-2 a 5-3'},
     jednofazovy:{
       title:'Jednofázový H-můstek',controls:[modes(['six','Obdélníkové'],['pwm','Bipolární PWM']),depth,carrier,load],signals:[pwmSignals[0],['u_{\\text{nos}}^*','1',0],...pwmSignals.slice(2)],reading:['U_{\\text{stř}}',voltage],
@@ -57,41 +57,47 @@ const ConverterLessons = (() => {
       task:'Při obdélníkovém řízení vyhledejte změnu polarity napětí. Porovnejte průchod proudu nulou při ohmické zátěži a při zatížení do odporu a indukčnosti. Sledujte ve schématu, kdy vedou nulové diody.',
       assumptions:'Ideální spínače a diody, konstantní napětí zdroje.',formula:"u=\\begin{cases}+U_d&\\text{první dvojice spínačů}\\\\-U_d&\\text{druhá dvojice spínačů}\\end{cases}",
       derivation:"\\langle u\\rangle_{T_s}=D U_d-(1-D)U_d=(2D-1)U_d,\\qquad p=ui",
-      interpretation:"Při bipolární PWM je střední napětí za periodu nosné dáno podílem kladného pulzu. Hned po změně polarity může proud ještě téct původním směrem. Záporný okamžitý výkon na svorkách pak ukazuje návrat energie přes diody.",
+      interpretation:"Při bipolární PWM je střední napětí za periodu nosné dáno podílem kladného pulzu. Hned po změně polarity může proud ještě téct původním směrem. Záporný okamžitý výkon na svorkách pak ukazuje návrat energie přes diody. D je podíl kladné polarity během jedné periody nosné. Spodní odečet ve voltech průměruje celou výstupní periodu 20 ms. Při obdélníkovém řízení se obě polarity za periodu vyruší. Při zapnutých úbytcích model od ideálního napětí odečítá proud krát odpor dvou spínačů. KEV/PVE2, Napěťový střídač, str. 6–8.",
       source:'6.2–6.2.2, s. 65, a 6.4.2, obr. 6-10'},
     stridavy:{
       title:'Antiparalelní tyristory',controls:[angle,load],signals:[['u_s',voltage,0],['u',voltage,1],['i',current,2]],reading:['U_{\\mathrm{ef}}',voltage],
       theory:'Střídavé měniče napětí se používají k řízení napětí, proudu a výkonu střídavé zátěže. Základním zapojením jsou dva antiparalelně spojené tyristory.',
       meaning:'Efektivní hodnota se určuje z okamžitého napětí za celou síťovou periodu, včetně intervalů bez vedení. Při odporové zátěži určuje tato hodnota činný výkon. Při zatížení do odporu a indukčnosti určuje konec vedení tyristoru zánik proudu.',
       task:'Zvolte odporovou zátěž. Zvětšujte úhel řízení a odečítejte efektivní hodnotu výstupního napětí. Pak připojte odpor a indukčnost. Porovnejte okamžik průchodu napětí nulou s okamžikem zániku proudu.',
-      assumptions:'Zapalovací povel trvá od nastaveného úhlu do konce příslušné půlperiody.',formula:"U_{\\mathrm{ef}}=\\sqrt{\\frac1T\\int_0^T u^2(t)\\,\\mathrm dt},\\qquad P_R=\\frac{U_{\\mathrm{ef}}^2}{R}",
-      derivation:"U_{\\mathrm{ef}}=U_{s,\\mathrm{ef}}\\sqrt{1-\\frac{\\alpha}{\\pi}+\\frac{\\sin(2\\alpha)}{2\\pi}}\\qquad (0\\le\\alpha\\le\\pi)",
-      interpretation:"S čistým odporem a vypnutými úbytky vede každý tyristor od zapálení do konce příslušné půlvlny. Vztah vznikne integrací druhé mocniny síťového napětí přes tyto úseky. Úhel do vztahu dosaďte v radiánech. S indukčností určete efektivní napětí z celého skutečného průběhu.",
+      assumptions:'Zapalovací povel trvá od nastaveného úhlu do konce příslušné půlperiody.',formula:"U_{\\mathrm{ef}}=\\sqrt{\\frac1T\\int_0^T u^2(t)\\,\\mathrm dt},\\qquad P_R=R I_{\\mathrm{ef}}^2",
+      derivation:"U_{\\mathrm{ef},R}=U_{s,\\mathrm{ef}}\\sqrt{1-\\frac{\\alpha}{\\pi}+\\frac{\\sin(2\\alpha)}{2\\pi}}\\qquad (0\\le\\alpha\\le\\pi)",
+      interpretation:"P_R ve wattech je tepelný výkon odporu, I_ef je efektivní proud v ampérech. Pouze pro samotný odpor lze do P_R dosadit druhou mocninu svorkového efektivního napětí dělenou odporem. Úhlový vztah pro efektivní napětí je odvozen pro čistý odpor. S čistým odporem a vypnutými úbytky vede každý tyristor od zapálení do konce příslušné půlvlny. Vztah vznikne integrací druhé mocniny síťového napětí přes tyto úseky. Úhel do vztahu dosaďte v radiánech. S indukčností určuje konec vedení pokles proudu na nulu. Efektivní napětí vychází z časových vzorků přes celou periodu, včetně vedení přes průchod síťového napětí nulou. KEV, Erasmus_PE, str. 34.",
       source:'7, obr. 7-1 a 7-2, s. 77–79'},
     kmitocet:{
-      title:'Měnič s napěťovým meziobvodem',controls:[modes(['vf','Konstantní poměr U/f'],['fixed','Konstantní napětí']),slider('freq','Výstupní kmitočet',10,50,35,'\\mathrm{Hz}')],signals:[['u_{\\text{usm}}',voltage,0],['U_d',voltage,0],['u_{a1}',voltage,1],['u_{b1}',voltage,1],['u_{c1}',voltage,1],['i_a',current,2]],
+      title:'Nepřímý měnič',controls:[modes(['vf','Skalární řízení U/f'],['boosted','U/f s přídavným napětím'],['fixed','Konstantní napětí']),slider('freq','Výstupní kmitočet',2,80,25,'\\mathrm{Hz}'),slider('boost','Přídavek při nízkém kmitočtu',0,30,12,'\\%'),slider('ceiling','Napěťový strop',40,100,100,'\\%'),slider('linkL','Tlumivka',2,60,15,'\\mathrm{mH}'),slider('linkC','Kapacita',100,2200,1000,'\\mu\\mathrm F',50),slider('linkR','Zátěž DC',10,100,20,'\\Omega')],signals:[['u_{\\text{usm}}',voltage,0],['U_d',voltage,0],['u_{a1}',voltage,1],['u_{b1}',voltage,1],['u_{c1}',voltage,1],['i_a',current,2]],
       theory:'V usměrňovači se usměrní napájecí napětí vstupního kmitočtu. Střídač vytváří střídavé napětí požadovaného výstupního kmitočtu. Oba střídavé obvody odděluje stejnosměrný meziobvod. Výstupní kmitočet lze řídit nezávisle na vstupním.',
-      meaning:'Při řízení s konstantním poměrem napětí a kmitočtu klesá s kmitočtem také napětí základní harmonické.',
-      task:'Snižte výstupní kmitočet. Porovnejte periody napětí před meziobvodem a za střídačem. Přepněte z konstantního napětí na konstantní poměr napětí a kmitočtu. Sledujte amplitudu výstupního napětí.',
-      assumptions:'Konstantní napětí meziobvodu, na výstupu základní harmonické fázových napětí. Při generátorickém chodu přebírá výkon brzdný odpor v meziobvodu. Schéma zobrazuje směr středního výkonu na stejnosměrné straně.',formula:"\\frac{U_{a1}}{f}=\\mathrm{konst.}",
+      meaning:'Pod základním kmitočtem roste napětí základní harmonické úměrně kmitočtu. Po dosažení napěťového stropu další zvýšení kmitočtu zmenšuje poměr napětí ke kmitočtu.',
+      task:'Začněte pohledem Meziobvody. Nahoře najděte sériovou tlumivku proudového meziobvodu. Ve druhém a třetím řádku porovnejte dvě napěťová zapojení: u obou je kondenzátor paralelně k přívodu střídače, ve třetím řádku mu předchází sériová tlumivka. Posuňte časový kurzor a porovnejte odečty u prvků s průběhy. Tlačítko R DC na vstupu střídače nastavuje jeho náhradní odpor pro všechny tři obvody. Zvětšete kapacitu: při stejném odběru se napětí mezi dobíjením méně propadá. Zvětšete indukčnost a sledujte zvlnění proudu. Proudovému meziobvodu odpovídá proudový střídač, napěťovému napěťový střídač. Pro napěťovou variantu přepněte na Skalární řízení. Sledujte dvě větve od výstupu bloku F: jedna zadává kmitočet, druhá přes zesílení, přídavek napětí a omezení zadává velikost napětí. Obě vstupují do modulátoru. Při nízkém kmitočtu porovnejte řízení U/f a U/f s přídavným napětím. Přídavek kompenzuje úbytek na odporu statoru. V pohledu Tok výkonu a U/f postupně zvyšujte kmitočet: po dosažení napěťového stropu už napětí neroste, poměr U/f klesá a motor přechází do oblasti odbuzování.',
+      assumptions:'Přídavek a strop jsou procenta jmenovité amplitudy. Při řízení s přídavkem drží model zadané napětí do 5 Hz a poté je lineárně zvyšuje ke jmenovité hodnotě při 50 Hz. Strop omezuje napětí ve všech třech režimech. V pohledu Meziobvody jsou tři oddělené pokusy se stejnou šestipulzní napájecí křivkou, sériovým odporem zdroje 1 Ω a stejným náhradním odporem na stejnosměrném vstupu střídače. Tlumivku určuje napětí podle L di/dt, kondenzátor rozdíl přítoku a odběru podle C du/dt. Vstupní můstek blokuje zpětný proud. V pohledech řízení a toku výkonu osciloskop počítá samostatný model napěťového měniče s konstantním napětím meziobvodu a základní harmonickou na výstupu. Při generátorickém chodu přebírá výkon brzdný odpor v meziobvodu. Přehled toku výkonu a hodnoty zátěže jsou výukovým rozšířením.',formula:"U_1=U_N\\min(f/f_N,1)\\quad(\\text{bez přídavku})",
       derivation:"T=\\frac1f,\\qquad X_L=2\\pi fL,\\qquad \\overline{I}_a=\\frac{\\overline{U}_{a1}-\\overline{U}_{ia}}{R+\\mathrm jX_L}",
       interpretation:"Periodu výstupu určuje nastavený kmitočet. Fázory popisují základní harmonickou. Proud určuje rozdíl svorkového a indukovaného fázového napětí i impedance vinutí. Při snižování kmitočtu proto sledujte vedle napětí také změnu proudu.",
-      source:'8.2.1, obr. 8-3, a 12.5.5'},
+      recording:'Asynchronní motor napájený z frekvenčního měniče – Teorie (KEV FEL ZČU), Jaroslav Dragoun a Luboš Streit. Meziobvody ve 4:20, vstupní a výstupní měniče ve 4:40, charakteristika U/f v 10:20, oblast konstantního výkonu v 11:20 a blokové schéma skalárního řízení ve 14:20.'},
     aktivni:{
-      title:'Síťový vstup měniče',controls:[modes(['diode','Neřízený usměrňovač'],['active','Pulzní usměrňovač']),slider('amps','Proud za diodovým můstkem',1,5,2,'\\mathrm A')],signals:[['u_a',voltage,0],['i_{a,\\text{d}}',current,1],['i_{a,\\text{PWM}}',current,1],['p_a','\\mathrm W',2]],reading:['P_a','\\mathrm W'],
-      theory:'U pulzního usměrňovače se vhodným spínáním tranzistorů dosahuje přibližně sinusového průběhu odebíraného proudu. Současně se požaduje odběr proudu první harmonické s dobrým účiníkem.',
-      meaning:'Okamžitý výkon fáze je součin jejího napětí a proudu. Jeho střední hodnota za síťovou periodu je činný výkon fáze. U pulzního usměrňovače porovnejte průběh síťového proudu se sinusovým průběhem napětí stejné fáze.',
-      task:'Porovnejte proud téže fáze u neřízeného a pulzního usměrňovače. Přepněte zapojení a odečtěte střední činný výkon fáze. Změňte odpor zátěže a porovnejte oba průběhy znovu.',
-      assumptions:'Obě zapojení mají tutéž zátěž. U pulzního usměrňovače se předpokládá konstantní napětí meziobvodu a sinusový síťový proud ve fázi s napětím. Šipky ukazují proud na svorkách. Model středních hodnot neurčuje okamžité sepnutí tranzistorů.',formula:"p_a(t)=u_a(t)i_a(t),\\qquad P_a=\\frac1T\\int_0^T p_a(t)\\,\\mathrm dt",
-      derivation:"3P_a=U_di_d,\\qquad i_d=\\frac{U_d-u_i}{R},\\qquad P_a=U_a I_a\\cos\\varphi_a",
-      interpretation:"Pro souměrný bezeztrátový model se výkon všech tří fází rovná výkonu meziobvodu. Poslední vztah platí pro sinusový proud pulzního usměrňovače. Efektivní napětí a proud patří téže fázi a jejich posun model v usměrňovacím režimu uvažuje nulový.",
-      source:'4.9, s. 52–53, a 9, s. 86–93'}
+      title:'Regulace napětí meziobvodu',
+      controls:[modes(['dq','Vnitřní regulace proudů d a q'],['voltage','Nadřazená regulace napětí']),slider('busC','Kapacita meziobvodu',2200,8200,4700,'\\mu\\mathrm F',100),slider('gridL','Tlumivka každé fáze',0.5,6,1,'\\mathrm{mH}',0.5),slider('loadPower','Činný příkon DC zátěže',600,3000,1800,'\\mathrm W',100),slider('voltageStep','Změna žádaného napětí',-40,80,50,'\\mathrm V'),slider('dStep','Změna žádaného proudu v ose d',-2,2,0,'\\mathrm A',0.25),slider('qStep','Žádaný proud v ose q',-12,12,6,'\\mathrm A'),slider('loopMs','Čas smyčky při L = 1 mH',1,12,3,'\\mathrm{ms}')],
+      signals:[['U_{dcw}',voltage,0],['U_{dc}',voltage,0],['i_a',current,1],['i_b',current,1],['i_c',current,1],['i_{dw}',current,2],['i_d',current,2],['i_{qw}',current,2],['i_q',current,2]],
+      theory:'Napěťový pulzní usměrňovač je přes vstupní tlumivky připojen k trojfázové síti. Regulace napětí meziobvodu zadává činnou složku proudu. Vnitřní regulace sleduje žádané proudy v souřadnicích d a q.',
+      meaning:'Osa d míří ve směru vektoru síťového napětí. Kladná složka proudu v této ose přivádí ze sítě činný výkon. Složka v ose q mění jalový proud. Index w označuje žádanou hodnotu.',
+      task:'V silovém zapojení sledujte každou fázi od zdroje přes vstupní tlumivku do středu příslušného půlmůstku. Všechny tři půlmůstky jsou připojené na společný kondenzátor. V přednášce následuje měření síťových napětí, převod do souřadnic α, β a určení úhlu síťového napětí. Tento úhel určuje natočení soustavy d, q. Otevřete pohled Regulace d a q. V režimu vnitřních smyček je nadřazený regulátor přeškrtnutý. Klikněte postupně na regulátory d a q, měňte vždy jen jednu žádanou složku a porovnejte ji se skutečným proudem. Výstupy regulátorů se po transformaci zpět do fází přivedou do PWM můstku. Nakonec klikněte na regulátor napětí a zvyšte žádané napětí. Regulátor nyní sám zvýší požadavek na proud d. Sledujte, jak obálka tří síťových proudů nejprve vzroste a s dobitím kondenzátoru opět klesá. Porovnejte průběhy s měřením na snímku 26 níže.',
+      assumptions:'Výukový model používá souměrnou síť, stálý činný příkon zátěže, bezeztrátový můstek a střední hodnoty za spínací periodu. Vnitřní proudová smyčka je aproximována soustavou prvního řádu. Nastavením P DC měníte stálý činný odběr a výchozí proud d. Změna L upravuje potřebné napětí můstku a energii uloženou v tlumivkách. Zisk proudového regulátoru se nastavuje časovou konstantou při 1 mH. Při stejném zisku je skutečná časová konstanta přímo úměrná indukčnosti. Změna C ovlivňuje napětí dosažené při stejném přebytku energie. Z hodnot požadovaných fázových napětí se počítá rozdíl nejvyššího a nejnižšího napětí. Překročí-li napětí meziobvodu, dvouúrovňový můstek požadavek nedokáže splnit. Od prvního překročení graf ukazuje jen matematické pokračování ideální smyčky bez napěťové saturace. Hodnoty součástí ani parametry regulátoru nebyly určeny z laboratorního měření KEV. Při samostatné regulaci proudů zadáváte složky d a q přímo. Časová konstanta a hodnoty součástí jsou výukové parametry; spínací zvlnění záznamu KEV tento model nerozlišuje.',
+      formula:'W_C=\\tfrac12 C U_{dc}^2,\\qquad P_s=\\tfrac32\\hat U_s i_d',
+      derivation:'\\mathrm dW_C/\\mathrm dt=P_s-P_{\\text{zát}}-\\mathrm dW_L/\\mathrm dt',
+      interpretation:'Energie kondenzátoru roste o výkon přivedený ze sítě po odečtení výkonu zátěže a změny energie vstupních tlumivek. Síťové napětí ve vztahu pro výkon je amplituda fáze.',
+      recording:'Tomáš Komrska a Štěpán Janouš, KEV FEL ZČU, Napěťový pulzní usměrňovač. Silové zapojení je na snímku 2 v čase 0:40. Snímek 16 v čase 10:50 ukazuje regulaci proudů d a q. Snímek 26 v čase 17:20 ukazuje napětí meziobvodu a všechny tři síťové proudy při zvýšení žádaného napětí.'}
   };
   for(const [id,lesson] of Object.entries(lessons)){
     // Rectifiers and inverters share some initial channel definitions; each
     // lesson needs its own list before adding measurements at different ports.
+    if(id==='aktivni')continue;
     lesson.signals=[...lesson.signals,['u_i',voltage,id==='aktivni'?0:1,'emf'],
       [id==='aktivni'?'i_{a\\,|\\,u_i=0}':'i_{\\,|\\,u_i=0}',current,id==='aktivni'?1:2,'comparison']];
+    if(id==='kmitocet')lesson.signals.push(['u_{a,\\text{síť}}',voltage,0]);
+    if(id==='pwm')lesson.signals.push(['\\langle u\\rangle_{T_s}',voltage,1,'average']);
     if(id==='diody')lesson.signals.push(['u_{\\mathrm D}',voltage,1,'diode'],['i_{\\mathrm D}',current,2,'diode']);
     lesson.controls=lesson.controls.filter(c=>c.key!=='load'&&c.key!=='amps');
     lesson.controls.push(load,slider('resistance','Odpor',5,40,10,'\\Omega'),
@@ -100,5 +106,113 @@ const ConverterLessons = (() => {
     if(['pwm','jednofazovy','stridavy','kmitocet'].includes(id))
       lesson.controls.push(slider('lag','Fázový posuv',-180,180,0,'{}^\\circ'));
   }
+  lessons.kmitocet.theorySections = [
+    [
+      "Meziobvody L, C a LC",
+      "Přednáška Frekvenční měniče (KEV/PVE2, str. 10–12, 23, 26 a 33) rozlišuje napěťový meziobvod a proudový měnič s řízeným vstupem a proudovou smyčkou. Zde porovnáváte pouze účinek filtrů L, C a LC: všem třem dáváme shodný šestipulzní zdroj a odporový odběr. Regulaci skutečného proudového měniče tento pokus vynechává. Pro prvkové rovnice viz Úvod, modely a transformace, str. 23–24, pro fázory str. 29–31 a integraci str. 34. Všechny tři větve mají stejnou třífázovou síť 230 V efektivních na fázi a 50 Hz. Napětí jsou ve voltech, proudy v ampérech a čas v sekundách. Kladný proud míří ze sítě do meziobvodu. Odpor zdroje Rₛ je 1 Ω. R DC zastupuje odběr střídače v ohmech. L a C zadáváte v mH a µF, výpočet používá H a F.",
+      {
+        "equation": "u_s=\\max(u_a,u_b,u_c)-\\min(u_a,u_b,u_c)-2U_D"
+      },
+      "Každá fáze je sinusovka s amplitudou √2 · 230 V a posunem 120°. Uᴅ je úbytek jedné vedoucí diody při zapnuté volbě úbytků, jinak nula."
+    ],
+    [
+      "Proudový meziobvod",
+      "V prvním zapojení protéká stejný proud tlumivkou i zátěží. Graf i údaj pod L ukazují tento proud. Větší L zpomaluje jeho změnu.",
+      {
+        "equation": "L\\,\\dot i_L=u_s-(R_s+R)i_L"
+      }
+    ],
+    [
+      "Napěťové meziobvody",
+      "Ve druhé větvi se můstek otevře, když zdrojové napětí převýší napětí kondenzátoru. Při blokování je přítok nulový. Kladný proud kondenzátor nabíjí. Zvlnění se počítá jako maximum minus minimum přes celou vykreslenou periodu.",
+      {
+        "equation": "i_s=\\max(0,(u_s-u_C)/R_s),\\quad C\\dot u_C=i_s-u_C/R"
+      },
+      "Ve třetí větvi proud do kondenzátoru a zátěže přivádí tlumivka. Integrátor nepovolí záporný proud můstkem. Když proud dosáhne nuly a napětí zdroje nestačí k vedení, zátěž vybíjí kondenzátor.",
+      {
+        "equation": "L\\dot i_L=u_s-R_s i_L-u_C,\\quad C\\dot u_C=i_L-u_C/R"
+      },
+      "Výpočet používá zpětný Eulerův krok 20 ms / 2400 po 0,4 s předběhu. Značka u prvku a marker křivky odečítají stejný časový vzorek."
+    ],
+    [
+      "Samostatný pokus se skalárním řízením",
+      "Podklad Řízení pohonu s ASM, část 1 (KEV/PVE2, str. 17–22) vysvětluje U/f, kompenzaci odporového úbytku, omezení napětí a odbuzování. Blok F v našem statickém pokusu předává nastavený kmitočet ihned; náběhová rampa se nepočítá. Pohledy Skalární řízení a Tok výkonu používají vlastní konstantní napětí meziobvodu U𝒹. Vstupní můstek je zde nahrazen středním šestipulzním napětím. Změny L, C a R DC z porovnání filtrů se sem nepřenášejí.",
+      {
+        "equation": "U_d=3\\sqrt3\\,\\hat U_s/\\pi-2U_D,\\quad \\hat U_1=(U_d/2)\\min(h,g)"
+      },
+      "Napěťový strop h a přídavek b jsou podíly jmenovité amplitudy, v ovladačích uvedené v procentech. Pro f v Hz dává základní U/f poměr g=f/50 a konstantní napětí g=1. Režim s přídavkem drží b do 5 Hz, pak lineárně roste. Omezení h působí ve všech režimech.",
+      {
+        "equation": "g_b=b+(1-b)\\max(0,(f-5)/45)"
+      },
+      "Fázory níže mají amplitudovou konvenci a sinusovou časovou referenci. E je amplituda indukovaného fázového napětí motoru, φ jeho zpoždění vůči povelu. Pro R a RL je E nulové. Rₒ zahrnuje odpor zátěže a případný modelový odpor spínače Rₜ. Pro odporovou zátěž je Lₒ nulové.",
+      {
+        "equation": "\\underline I_a=\\frac{\\hat U_1-\\hat E\\,e^{-\\mathrm j\\varphi}}{R_o+\\mathrm j\\,2\\pi f L_o}"
+      },
+      {
+        "equation": "u_{a1}=\\hat U_1\\sin(2\\pi f t)-R_T i_a"
+      },
+      "Graf ukazuje základní harmonickou a modelový proud. Spínání nosné ani dynamika motoru se v tomto pokusu nepočítají."
+    ]
+  ];
+  lessons.aktivni.theorySections = [
+    [
+      "Energie a výkon",
+      "Přednáška Napěťové pulzní usměrňovače a jejich řízení (KEV/PVE2) uvádí topologii na str. 23, model s odporem na str. 25, vazby d/q a dopřednou kompenzaci na str. 27–30 a nadřazenou regulaci na str. 33. V simulaci nahrazujeme PI regulátory energetickou zpětnou vazbou a proudovou smyčkou prvního řádu. Pro amplitudově invariantní transformaci a výkon viz Úvod, modely a transformace, str. 39–41, pro rotaci souřadnic str. 43–45. Kladné proudy tečou ze sítě do můstku. Osa d leží ve směru síťového napětí. Používáme amplitudově invariantní souřadnice d/q v ampérech. Síť má 230 V efektivních na fázi, amplitudu Ûₛ = √2 · 230 V a kmitočet 50 Hz.",
+      {
+        "equation": "P_s=\\tfrac32\\hat U_s i_d,\\quad W_C=\\tfrac12 C U_{dc}^2"
+      },
+      {
+        "equation": "W_L=\\tfrac34 L(i_d^2+i_q^2),\\quad \\dot W_C=P_s-P_{\\rm DC}-\\dot W_L"
+      },
+      "W je energie v joulech, P výkon ve wattech, čas v sekundách. Wʟ zahrnuje všechny tři stejné tlumivky. P DC je konstantní příkon. Změna C mění napětí pro tutéž uloženou energii. Energie tlumivek se odečítá i při změně q. Ztráty v nakreslených vstupních odporech jsou v bilanci zanedbány.",
+      {
+        "equation": "U_{dc}=\\sqrt{2W_C/C}"
+      }
+    ],
+    [
+      "Žádané hodnoty a proudová smyčka",
+      "Na začátku je Udc = 700 V, q = 0 a i₀ zásobuje zátěž. V čase 80 ms se změní zvolený požadavek. Při přímém zadání d/q je i_dw = i₀ + Δi_d a i_qw určuje ovladač q. Při regulaci napětí je i_qw nulový a energetická odchylka mění proudový požadavek podle následujícího vztahu.",
+      {
+        "equation": "i_0=P_{\\rm DC}/(\\tfrac32\\hat U_s),\\quad W_w=\\tfrac12 C U_{dcw}^2"
+      },
+      {
+        "equation": "i_{dw}=i_0+\\frac{W_w-W_C}{0{,}075\\,\\mathrm s\\;\\tfrac32\\hat U_s}"
+      },
+      "Písmeno w označuje požadavek, x je d nebo q. Ovladač času udává nominální čas při L = 1 mH. Při stejném zisku prodlouží větší L skutečnou časovou konstantu τ. S krokem 0,1 ms se proud aktualizuje přesným exponenciálním krokem pro požadavek držený po dobu kroku. Bilance energie používá střední činný výkon mezi oběma konci kroku.",
+      {
+        "equation": "\\tau=\\tau_{\\rm nom}L/(1\\,\\mathrm{mH}),\\qquad \\dot i_x=(i_{xw}-i_x)/\\tau"
+      }
+    ],
+    [
+      "Převod do fází a dosažitelnost napětí",
+      "Pro fáze a, b, c je k = 0, 1, 2. Úhel θₖ je v radiánech a ω = 2π · 50 rad/s. Znaménko q odpovídá zápornému sinusovému členu. Tyto proudy v grafu určují šipky a odečty silového zapojení.",
+      {
+        "equation": "\\theta_k=\\omega t-2\\pi k/3,\\quad i_k=i_d\\cos\\theta_k-i_q\\sin\\theta_k"
+      },
+      {
+        "equation": "v_d=\\hat U_s-L(\\dot i_d-\\omega i_q),\\quad v_q=-L(\\dot i_q+\\omega i_d)"
+      },
+      "Požadovaná napětí můstku v osách d a q se zobrazují v regulačním schématu. Po převodu na fáze stejným vztahem jako u proudu se jejich rozpětí ve voltech porovná s okamžitým napětím kondenzátoru.",
+      {
+        "equation": "\\max_k v_k-\\min_k v_k\\le U_{dc}"
+      },
+      "Při prvním porušení ukáže osciloskop čas překročení. Od tohoto okamžiku jsou proudy a napětí pouze pokračováním ideální nesaturované smyčky. Jedná se o model středních hodnot bez spínacího zvlnění. Parametry součástí, smyčky i energetického regulátoru jsou výukové volby a nebyly identifikovány z oscilogramu KEV."
+    ]
+  ];
+  lessons.kmitocet.relatedReading=[
+    ['Zeman a Cibulka, Elektrické pohony, § 3.3.1','https://courseware.zcu.cz/CoursewarePortlets2/DownloadDokumentu?id=182364#page=16'],
+    ['Příklad skalárního řízení MathWorks','https://www.mathworks.com/help/simscape-electrical/ug/asynchronous-machine-scalar-control.html'],
+    ['Vztahy V/f v bloku MathWorks','https://www.mathworks.com/help/simscape-electrical/ref/inductionmachinescalarcontrol.html']
+  ];
+  lessons.aktivni.theorySections.push(['Spínání PWM v jednom vzorku regulace',
+    'Blok PWM následuje po transformaci do fází (KEV/PVE2, Napěťové pulzní usměrňovače, str. 27–30). Pro detail držíme tři požadovaná napětí, proudy a Udc v čase hlavního kurzoru. Vlastní volbou modelu je centrování společné složky z. Posune všechny reference stejně, takže se sdružená napětí nezmění.',
+    {equation:'z=-(\\max_k v_k+\\min_k v_k)/2,\\quad r_k=2(v_k+z)/U_{dc}'},
+    'V okně 1 ms začíná trojúhelníková nosná na −1 a kmitá mezi −1 a +1. Horní tranzistor dostane povel při referenci nad nosnou, dolní má doplněk. O je střed DC meziobvodu. Proud je kladný ze sítě do můstku. Podle jeho znaménka lze určit, zda ve zvolené větvi vede tranzistor nebo jeho antiparalelní dioda.',
+    {equation:'g_k=[r_k>c],\\quad g_{kL}=1-g_k,\\quad u_{kO}=(g_k-1/2)U_{dc}'},
+    'Překročí-li absolutní reference jedničku, komparátor nemůže vytvořit požadovaný průměr. Detail počítá ideální povely a pulzní napětí. Rychlé zvlnění proudu, mrtvou dobu a spínací přechody neřeší.']);
+  lessons.aktivni.relatedReading=[
+    ['Příklad kaskádní PI regulace MathWorks','https://www.mathworks.com/help/simscape-electrical/ug/grid-connected-rectifier.html'],
+    ['Popis regulátoru PFC MathWorks','https://www.mathworks.com/help/simscape-electrical/ref/pfcrectifiercontrollerthreephase.html']
+  ];
   return lessons;
 })();

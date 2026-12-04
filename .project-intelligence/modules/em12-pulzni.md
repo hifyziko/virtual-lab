@@ -13,8 +13,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Princip a omezení podle výkladu
 
-- Při sepnutí spínače přechází energie ze zdroje do zátěže a část se akumuluje v indukčnosti.
-- Po vypnutí se energie nahromaděná v indukčnosti uvolní. Proud se uzavírá přes nulovou diodu.
+- U snižujícího měniče při sepnutí napájí zátěž zdroj. U zvyšujícího měniče se při sepnutí nabíjí tlumivka ze zdroje a zátěž napájí kondenzátor.
+- Po vypnutí vede dioda. Přenosové vztahy platí při ustáleném spojitém proudu tlumivky a ideálních součástkách, u zvyšujícího měniče pro D < 1.
 
 ## Vztah ve výkladu
 
@@ -49,6 +49,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1–5.2, obr. 
 ## Testy odkazující na ID
 
 - tools/test-inverter.cjs
+- tools/test-scene-layout-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -71,7 +72,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

@@ -8,8 +8,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Snižte výstupní kmitočet. Porovnejte periody napětí před meziobvodem a za střídačem.
-- Přepněte z konstantního napětí na konstantní poměr napětí a kmitočtu. Sledujte amplitudu výstupního napětí.
+- Porovnejte fázové napětí sítě se základní harmonickou fázového napětí na výstupu. Zvyšte výstupní kmitočet a sledujte obě periody.
+- Přepněte z konstantního napětí na konstantní poměr napětí a kmitočtu. Nad jmenovitým kmitočtem sledujte napěťový strop a zmenšování poměru napětí ke kmitočtu.
 
 ## Princip a omezení podle výkladu
 
@@ -71,7 +71,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

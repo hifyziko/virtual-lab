@@ -1,6 +1,6 @@
-# Pulzní usměrňovač a síť
+# Pulzní usměrňovač
 
-Síťový proud neřízeného a pulzního usměrňovače při stejné zátěži.
+Regulace proudů v osách d a q a odezva napětí meziobvodu na změnu požadované hodnoty.
 
 ID `em16-aktivni` · skupina `converters`
 
@@ -8,17 +8,17 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Porovnejte proud téže fáze u neřízeného a pulzního usměrňovače.
-- Přepněte zapojení a odečtěte střední činný výkon fáze. Změňte odpor zátěže a porovnejte oba průběhy znovu.
+- Zvyšte požadované napětí meziobvodu a sledujte všechny tři síťové proudy.
+- Přepněte na vnitřní regulaci a změňte žádaný proud v ose q.
 
 ## Princip a omezení podle výkladu
 
-- U pulzního usměrňovače se vhodným spínáním tranzistorů dosahuje přibližně sinusového průběhu odebíraného proudu.
-- Současně se požaduje odběr proudu první harmonické s dobrým účiníkem.
+- Regulátor napětí zadává činnou složku proudu. Při nabíjení kondenzátoru přechodně vzroste amplituda síťových proudů.
+- Pokus používá průměrovaný model můstku.
 
 ## Vztah ve výkladu
 
-p_a=u_a i_a
+W_C=C U_{dc}^2/2
 
 ## Odborný podklad
 
@@ -62,6 +62,7 @@ V evidenci nedoloženo.
 
 ## Statická nastavení vstupů
 
+- `id="showSwitching" type="checkbox"`
 - `id="cursor" type="range" min="0" max="2400" value="310"`
 - `id="slow" type="range" min="1" max="10" value="3"`
 
@@ -71,7 +72,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, voltageScale, solve, fastPwm, squareBridge, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

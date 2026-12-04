@@ -207,3 +207,22 @@ body[data-fusion-page="fu16-eccd"] .controls input[type="range"]{width:108px}
 body[data-fusion-page="fu16-eccd"] .controls :is(#tune,#doppler-help){width:auto;min-width:0}
 body[data-fusion-page="fu16-eccd"] .controls #reset{margin-inline-start:0}
 body[data-fusion-page] main > .tools{flex-basis:auto}
+
+body[data-fusion-page]:is([data-fusion-page="em08-stridac"],[data-lesson="diody"],[data-lesson="tyristory"],[data-lesson="pwm"],[data-lesson="pulzni"],[data-lesson="jednofazovy"],[data-lesson="stridavy"],[data-lesson="kmitocet"],[data-lesson="aktivni"]) {
+/* The picker lives in the top layer; its text needs its own screen font. */
+& select option{font-size:20px}
+@supports (appearance:base-select){
+  & select,
+  & select::picker(select){appearance:base-select}
+  & select::picker(select){
+    font:normal 20px/1.35 system-ui,sans-serif;
+    color:#203c46;background:white;border:1px solid #afc4c6;border-radius:6px;padding:3px;
+  }
+  & select option{font:inherit;min-height:34px;padding:4px 10px}
+  & select option:checked{background:#e2f2ef}
+}
+@supports (appearance:base-select){
+  & header select::picker(select){zoom:var(--fusion-fit,1)}
+}
+
+}

@@ -92,3 +92,8 @@ button:disabled{opacity:.5;cursor:default}
 #conductionDrops{font-size:13px;white-space:nowrap}
 #conductionDrops[aria-pressed=true]{background:#126b60;color:#fff;border-color:#105d54}
 #graph .scopeAxes .math{font-size:13px}
+
+body[data-fusion-page] select option{font-size:calc(18px / var(--lesson-ui-scale,1))}
+#channels .channelPanel{--lesson-text:calc(18px / var(--lesson-ui-scale,1))}
+
+.scopeScale{display:inline-flex}.scopeScale button[aria-pressed=true]{background:#126b60;color:white;border-color:#105d54}.scopeHead #scopeZero{margin-left:auto}.scopeHead{gap:5px}#windows{margin-left:auto}.channelRow{font-size:var(--lesson-text,18px)}
