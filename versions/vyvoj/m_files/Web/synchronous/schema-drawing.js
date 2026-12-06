@@ -55,7 +55,7 @@ function combinedCircuit(a,{loadMode}){
  h+='<path d="M65 85V129M65 181V225H620M620 85H565M505 85H400M328 85H178M130 85H65" fill="none" stroke="#6d8981" stroke-width="2.2"/>';
  h+='<circle cx="65" cy="155" r="26" fill="#fffaf0" stroke="'+colors.e+'" stroke-width="2.6"/><path d="M48 155q8 -18 17 0t17 0" fill="none" stroke="'+colors.e+'" stroke-width="2"/>'+label(8,155,'\\overline U_{ib}','e',80);
  if(salient)h+='<path d="M130 85L154 64L178 85L154 106Z" fill="#f3eaf9" stroke="'+colors.d+'" stroke-width="2.2"/>'+arrow([167,85],[142,85],'d',pre,1.5)+label(154,43,'\\text{Vyniklost}','d',120);else h+=line([130,85],[178,85],'axis',2.2);
- h+='<path d="M328 85c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0" fill="none" stroke="'+colors.x+'" stroke-width="3"/>'+label(364,43,salient?'jX_q':'jX_s','x',110)+label(360,155,salient?'X_q=X_{aq}+X_{a\\sigma}':'X_s=X_a+X_{a\\sigma}','x',300);
+ h+='<path d="M328 85c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0" fill="none" stroke="'+colors.x+'" stroke-width="3"/>'+label(364,43,salient?'jX_q':'jX_d','x',110)+label(360,155,salient?'X_q=X_{aq}+X_{a\\sigma}':'X_d=X_a+X_{a\\sigma}','x',300);
  h+=a.r>0?'<rect x="505" y="74" width="60" height="22" rx="3" fill="#faeae3" stroke="'+colors.r+'" stroke-width="2.2"/>'+label(535,43,'R_a','r',65):line([505,85],[565,85],'axis',2.2);
  for(const y of [85,225])h+='<circle data-terminal="true" cx="620" cy="'+y+'" r="5" fill="white" stroke="'+colors.u+'" stroke-width="2"/>';
  h+=arrow([654,98],[654,213],'u',pre,2.4)+label(654,160,a.xsigma===0?'\\overline U_a=\\overline U_i':'\\overline U_a','u',110)+arrow([616,62],[570,62],'i',pre,2.4)+label(665,62,'\\overline I_a','i',65);

@@ -12,7 +12,7 @@ function build(a,{merged=false,twoReaction=false}={}){
  {name:'reaction',term:v.XaqI,tex:a.type==='smooth'?'jX_a\\overline I_a':'jX_{aq}\\overline I_a',color:'x'},
  {name:'leakage',term:v.XsigmaI,tex:'jX_{a\\sigma}\\overline I_a',color:'leak'},
  {name:'resistance',term:v.RI,tex:'R_a\\overline I_a',color:'r'}];
- if(merged&&a.r===0){chain[1]={name:'synchronous',term:add(v.XaqI,v.XsigmaI),tex:a.type==='smooth'?'jX_s\\overline I_a':'jX_q\\overline I_a',color:'x'};chain[2]={...chain[2],term:[0,0]};}
+ if(merged&&a.r===0){chain[1]={name:'synchronous',term:add(v.XaqI,v.XsigmaI),tex:a.type==='smooth'?'jX_d\\overline I_a':'jX_q\\overline I_a',color:'x'};chain[2]={...chain[2],term:[0,0]};}
  if(twoReaction&&a.type==='salient'){
   chain[0]={name:'direct',term:scale(j(v.Id),merged?a.xd:a.xd-a.xsigma),tex:merged?'jX_d\\overline I_d':'jX_{ad}\\overline I_d',color:'d'};
   chain[1]={name:'quadrature',term:scale(j(v.Iq),merged?a.xq:a.xq-a.xsigma),tex:merged?'jX_q\\overline I_q':'jX_{aq}\\overline I_q',color:'x'};
