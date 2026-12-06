@@ -41,3 +41,8 @@ main[data-teaching-step]:is([data-teaching-step="1"],[data-teaching-step="2"],[d
 .toolbar label:has(>#speed){flex:1 1 240px;min-width:0}
 .toolbar #speed{flex:1 1 0;width:auto;margin:0}
 .toolbar #speedOut{flex:0 0 7ch;min-width:0;text-align:left}
+
+/* Keep the live readouts in fixed columns as the signs and values change. */
+.analysis-card .branch{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);column-gap:5px}
+.analysis-card .branch > :is(:nth-child(2),:last-child){white-space:nowrap;font-variant-numeric:tabular-nums}
+.analysis-card .branch > :last-child{text-align:right}

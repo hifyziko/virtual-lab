@@ -63,27 +63,27 @@
   $('vectors').innerHTML=h;
  }
  // Reuse the original vector pole contour, rotated as a clean pole-face cutout.
- function developedIron(width=440){
-  if(state.type==='smooth')return '<rect x="58" y="478" width="440" height="34" fill="#f3eee3" stroke="#b9781c" stroke-width="1.2"/>';
+ function developedIron(left,width){
+  if(state.type==='smooth')return `<rect x="${left}" y="478" width="${width}" height="34" fill="#f3eee3" stroke="#b9781c" stroke-width="1.2"/>`;
   const source=$('machine').querySelector('clipPath path');if(!source)return '';
   const contour=source.getAttribute('d'),scale=440*SyncFieldBasis.poleCoverage/(4*147*Math.sin(SyncFieldBasis.poleCoverage*Math.PI/2)),base=478+147*scale;let h='<g class="original-pole-cutouts" clip-path="url(#pole-strip-clip)">';
-  for(const deg of [0,180,360]){const x=58+width*deg/360;h+='<g transform="translate('+x+' '+base+') scale('+scale+') rotate(-90)"><path d="'+contour+'" fill="#f3eee3" stroke="#b9781c" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g>';}
+  for(const deg of [0,180,360]){const x=left+width*deg/360;h+='<g transform="translate('+x+' '+base+') scale('+scale+') rotate(-90)"><path d="'+contour+'" fill="#f3eee3" stroke="#b9781c" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g>';}
   return h+'</g>';
  }
  function drawWaves(a){
-  const svg=$('waves'),chartWidth=svg.clientHeight>0?Math.max(520,svg.clientWidth*560/svg.clientHeight):520,left=58,width=chartWidth-80,centers=[115,305],height=82,max=Math.max(1.15,state.amp*1.22);
+  const svg=$('waves'),chartWidth=svg.clientHeight>0?Math.max(520,svg.clientWidth*560/svg.clientHeight):520,left=76,width=chartWidth-left-22,centers=[115,305],height=82,max=Math.max(1.15,state.amp*1.22);
   $('waves').setAttribute('viewBox','0 0 '+chartWidth+' 560');let h='';
   if(state.type==='salient')for(let k=0;k<360;k++){if(Math.abs(Math.cos(k*rad))>Math.cos(SyncFieldBasis.poleCoverage*Math.PI/2))h+=`<rect x="${left+width*k/360}" y="28" width="${width/360+.1}" height="385" fill="#f3ead7"/>`;}
-  for(let j=0;j<2;j++){const y=centers[j];const tick=max>1.7?2:1;for(const v of [-tick,0,tick]){const yy=y-v*height/max;h+=`<path d="M${left} ${yy}H${left+width}" stroke="${v===0?'#b8c8c1':'#e2e9e5'}"/>`+text(left-9,yy+4,String(v),'#60747b',12,'end');}h+=label(15,y,j===0?'F/F_0':'B/B_0',j===0?colors.f:colors.ink,13);}
+  for(let j=0;j<2;j++){const y=centers[j];const tick=max>1.7?2:1;for(const v of [-tick,0,tick]){const yy=y-v*height/max;h+=`<path d="M${left} ${yy}H${left+width}" stroke="${v===0?'#b8c8c1':'#e2e9e5'}"/>`+text(left-9,yy+4,String(v),'#60747b',12,'end');}h+=label(26,y,j===0?'F/F_0':'B/B_0',j===0?colors.f:colors.ink,13);}
   for(const v of [0,90,180,270,360]){const x=left+width*v/360;h+=`<path d="M${x} 28V413" stroke="#cfdbd5" stroke-dasharray="3 4"/>`+text(x,437,v+'°','#60747b',12);}
   const curve=(w,y,color,dash='')=>{const N=w.length,pt=k=>[left+width*k/N,y-height*w[(k%N+N)%N]/max],p0=pt(0);let d='M'+p0.join(' ');for(let k=0;k<N;k++){const p=pt(k),q=pt(k+1),before=pt(k-1),after=pt(k+2);d+='C'+[p[0]+(q[0]-before[0])/6,p[1]+(q[1]-before[1])/6,q[0]-(after[0]-p[0])/6,q[1]-(after[1]-p[1])/6,q[0],q[1]].join(' ');}return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;};
   h+=curve(a.mmf,centers[0],colors.f)+curve(a.teachingWave,centers[1],colors.ink);
   if($('fundamental').checked)h+=curve(a.fundamental,centers[1],colors.b);
   // A small developed cross-section ties the shaded columns to real pole shoes.
-  h+='<defs><clipPath id="pole-strip-clip"><rect x="58" y="466" width="'+width+'" height="72"/></clipPath></defs>';
-  h+=text(58,552,'Pólové nástavce rotoru','#946013',12,'start');
-  h+='<rect x="58" y="450" width="'+width+'" height="16" fill="#e7eeec"/><path d="M58 466H'+(left+width)+'" stroke="#819b96" stroke-width="2"/>';h+=text(left+width/2,461,'Povrch statoru','#60747b',10);
-  h+=developedIron(width);
+  h+='<defs><clipPath id="pole-strip-clip"><rect x="'+left+'" y="466" width="'+width+'" height="72"/></clipPath></defs>';
+  h+=text(left,552,'Pólové nástavce rotoru','#946013',12,'start');
+  h+='<rect x="'+left+'" y="450" width="'+width+'" height="16" fill="#e7eeec"/><path d="M'+left+' 466H'+(left+width)+'" stroke="#819b96" stroke-width="2"/>';h+=text(left+width/2,461,'Povrch statoru','#60747b',10);
+  h+=developedIron(left,width);
   h+=text(left+width,448,'Poloha po obvodu θ','#60747b',11,'end');$('waves').innerHTML=h;
  }
  function render(){
@@ -96,22 +96,11 @@
   $('waveCard').hidden=state.step!==2;$('sourceControls').hidden=state.step<3;$('reactanceCard').hidden=state.step<4;
   $('mechanism').hidden=state.step!==1;$('vectors').style.display=state.step<3?'none':'';$('singleFailure').hidden=state.step!==3;$('branchFlow').hidden=state.step<3;
   if(state.step<3)drawMechanism(full);
-  $('singleFailure').innerHTML='<b>Šedě: předpověď s jediným přepočtem z osy d.</b><p>'+(state.type==='smooth'?'Obě odezvy jsou stejné. Šedá a fialová šipka se překrývají.':Math.abs(full.fq)<.025?'V ose d předpověď sedí. Teď táhněte k ose q: stejný přepočet začne selhávat.':'Stejný přepočet by v obou směrech dal stejně silné pole. Příčný příspěvek ale nadhodnotí '+fmt(a.ld/a.lq,1)+'×. '+(Math.abs(full.fd)<.025?'V ose q má skutečná šipka stejný směr, ale menší délku.':'U šikmého buzení se změní i směr výsledného pole.'))+'</p>';
   $('branchFlow').innerHTML='<div class="branch d"><b>Podélně d</b><span>'+tex('F_d/F_0='+fmt(full.fd).replace(',','{,}'))+'</span><span>→ menší reluktance →</span><b>'+tex('B_{1d}/B_0='+fmt(a.ld*full.fd).replace(',','{,}'))+'</b></div><div class="branch q"><b>Příčně q</b><span>'+tex('F_q/F_0='+fmt(full.fq).replace(',','{,}'))+'</span><span>→ '+(state.type==='smooth'?'stejná':'větší')+' reluktance →</span><b>'+tex('B_{1q}/B_0='+fmt(a.lq*full.fq).replace(',','{,}'))+'</b></div>';
   if(state.type==='smooth')$('branchFlow').innerHTML=$('branchFlow').innerHTML.replace('menší reluktance','stejná reluktance');
   document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.step===state.step));document.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.source===state.source));
   const titles=['Dvě polohy stejného buzení','Jak pólové nástavce tvarují pole','Dva příspěvky vytvoří celé pole','Od pole k reaktancím'];
   $('panelTitle').textContent=state.type==='smooth'&&state.step>=3?'Hladký rotor: jeden přepočet stačí':titles[state.step-1];$('panelSubtitle').textContent=state.step>=3?'d: osa pólu · q: mezi póly · prostorové šipky':'Při stejném proudu porovnejte oba směry.';
-  let title,explanation,equation='';
-  if(state.amp<.005){title='Bez proudu není reakční pole.';explanation='Buzení rotoru je vypnuté. Zvětšete proud posuvníkem nebo vytáhněte zelený bod ze středu diagramu.';}
-  else if(state.source!=='total'){title=state.source==='d'?'Jen podélný příspěvek':'Jen příčný příspěvek';explanation='Proudové buzení zůstává stejné. Siločáry, graf a fialová šipka nyní ukazují pouze vybraný příspěvek; tlačítkem Součet d + q je znovu složíte.';}
-  else if(state.type==='smooth'){title='Hladký rotor: všechny směry jsou rovnocenné.';explanation='Při stejném proudu zůstává amplituda základní harmonické téměř stejná. Osy d–q můžeme dál používat; v ideálním modelu však mají stejnou magnetickou odezvu.';}
-  else if(state.step===1){title='Stejný proud nemusí vytvořit stejně silné pole.';explanation='Podél pólu vede tok snazší magnetická cesta. Mezi póly je magnetický odpor větší. Zkuste 0° a 90° bez změny proudu.';}
-  else if(state.step===2){title='Sinusové magnetické napětí, deformovaná indukce.';explanation='Proměnlivá vzduchová mezera mění prostorový průběh B. Fialová křivka vybírá jeho základní harmonickou pro další popis stroje.';}
-  else if(state.step===3){title='Proto volíme právě osy d a q.';explanation='Jsou to osy symetrie magnetického obvodu: buzení v každé z nich vytvoří základní harmonickou pole ve stejném směru. Šikmé buzení rozložíme, každou složku přepočteme její vlastní odezvou a pole vektorově sečteme.';}
-  else{title='Dvě magnetické odezvy → dvě reaktance.';explanation='U tohoto vyniklého rotoru má podélná složka silnější magnetizační účinek. K reaktanci reakce kotvy v každé ose přidáme společný rozptyl.';}
-  if(state.step>=3)equation=tex('B_{1d}=k_d F_d,\\quad B_{1q}=k_q F_q');
-  $('explanationTitle').textContent=title;$('explanation').textContent=explanation;$('equation').innerHTML=equation;
   $('hint').textContent=state.step===1?'Neměňte proud. Natočte magnetické napětí z osy pólu do směru mezi póly.':state.step===2?'Spusťte animaci a sledujte, jak se při stálém proudu mění tvar B i jeho základní harmonická.':state.step===3?'Nastavte 45°. Přepínejte Jen d → Jen q → Součet. V pravém diagramu lze tažením měnit i velikost proudu.':'Přepněte na hladký rotor. Dvě magnetické odezvy splynou a stačí jediná reaktance.';
   drawMachine(full);drawVectors(a);if(state.step>=2)drawWaves(a);
  }
