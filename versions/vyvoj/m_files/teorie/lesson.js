@@ -504,13 +504,14 @@
     }
     el('signalTitle').textContent=thy?'Proud tyristorem':rms?'Napětí na rezistoru':'Proud procházející průřezem';
     el('signalKey').textContent=thy?'Tečkovaně sinus před řízením':'';
-    const signalScale=thy?quantities.thy:quantities.sin;
-    plot('signal',{curve:wavePoints(signal),scale:signalScale,min:-signalScale,label:v,units:unit,fill:!rms&&stage>0&&!numeric,fn:signal,rects:!rms&&numeric,reference:!rms&&stage>=2?(stage===2?meanHeight*m.A:mean):undefined,dcBox:!rms&&stage===2,pin:m.value(t)});
+    const signalScale=rms?m.A:quantities.sin;
+    const signalMin=rms&&mode==='pulse'?0:-signalScale;
+    plot('signal',{curve:wavePoints(signal),scale:signalScale,min:signalMin,label:v,units:unit,fill:!rms&&stage>0&&!numeric,fn:signal,rects:!rms&&numeric,reference:!rms&&stage>=2?(stage===2?meanHeight*m.A:mean):undefined,dcBox:!rms&&stage===2,pin:m.value(t)});
     if(rms){
       const squared=stage>=3,fn=squared?square:power;
       el('lowerTitle').textContent=squared?'Druhá mocnina průběhu':'Okamžitý výkon v rezistoru';
       el('lowerKey').textContent=compare?'Okrově přesná plocha · modře součet do kurzoru':stage===2?'Šrafovaně stejnosměrný výkon':numeric?'Zvýrazněný obdélník obsahuje vybraný vzorek':squared?'Čárkovaně kvadratický průměr':'';
-      plot('power',{curve:wavePoints(fn),scale:squared?signalScale**2:Math.max(quantities.sin**2/R,quantities.thy**2*R),label:squared?v+'^2':'p',units:squared?sqUnit:'W',fn,fill:stage>0&&!numeric,rects:numeric,reference:stage===2?dc*dc*factor:squared?ms:undefined,dcBox:stage===2,pin:fn(m.value(t))});
+      plot('power',{curve:wavePoints(fn),scale:fn(m.A),label:squared?v+'^2':'p',units:squared?sqUnit:'W',fn,fill:stage>0&&!numeric,rects:numeric,reference:stage===2?dc*dc*factor:squared?ms:undefined,dcBox:stage===2,pin:fn(m.value(t))});
     }else{
       el('lowerTitle').textContent='Výsledný přenesený náboj';
       el('lowerKey').textContent=stage===2?'Čárkovaně náboj přenesený stálým proudem':'';

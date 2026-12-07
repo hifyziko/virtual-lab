@@ -1,5 +1,11 @@
 # Aktuální stav předání
 
+## Efektivní hodnota – 7. prosince 2026
+
+V pokusu em19 se rozsah svislých os odvozuje od amplitudy zvoleného průběhu. Obdélníkový impulz má stupnici 0–15 V a spodní graf 0–22,5 W pro okamžitý výkon nebo 0–225 V² pro druhou mocninu napětí. Stupnice se při posunu časového kurzoru nemění. Kontrola generovaného SVG prošla pro čtyři průběhy, šest kroků a čtyři polohy kurzoru. Volba Nastavit stejný ohřev dala pro impulz 5 V. Regrese fázorů prošla pro 64 250 časových vzorků.
+
+Při následné kontrole se stejný problém potvrdil v em20 Střední hodnota. Ve všech pěti krocích má impulz 15 A proudovou osu ±28,3 A a nábojový graf do 566 mC, ačkoli na konci periody dosáhne 33,33 mC. Ověřeno na SVG z aktuálního webu. Oprava em20 je otevřená.
+
 U hodinového čísla mají nápověda a vzorec rezervu pro zalomení. Všech pět příkladů prošlo přepnutím kroků 1–2–3–4 a zpět bez změny polohy obou diagramů na obou profilech. U zapínacího proudu prošla kontrola KaTeXu pro normalizované napětí a tok v legendě a na ose grafu.
 
 ## Kontrola celých obrazovek – 1. prosince 2026
