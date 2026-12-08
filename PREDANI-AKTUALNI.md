@@ -1,5 +1,11 @@
 # Aktuální stav předání
 
+## Proč potřebujeme složky d a q – 8. prosince 2026
+
+Karty Rozklad d–q a Dvě reaktance jsou sloučené. Vztahy a odkaz na náhradní schéma jsou v Ovládání a výklad. První karta porovnává velikost základní harmonické při stejném proudu u obou rotorů, druhá dává volnou výšku průběhům v mezeře. Značka F je vycentrovaná v úchytu. V Edge u hotového místního webu prošlo přepínání tří karet bez posunu rámu a panelů, bez vnitřních posuvníků a s funkčním odkazem z výkladu na rozlišeních 1536 × 864 a 2560 × 1440 v běžném i celoobrazovkovém režimu. Prošly také testy modelu d–q, výkladu a progresivního načtení.
+
+V pravém panelu první karty jsou popisky mezery a reluktance na jednom řádku, pruhy mají výšku 6 místo 14 jednotek SVG a graf odezvy dostal 40 px výšky navíc před přepočtem měřítka. Odečet pod každým řezem se sází jako jeden nedělitelný výraz KaTeXu. Levý hlavní řez má původní rozměry ověřené v Edge na obou rozlišeních.
+
 ## Efektivní hodnota – 7. prosince 2026
 
 V pokusu em19 se rozsah svislých os odvozuje od amplitudy zvoleného průběhu. Obdélníkový impulz má stupnici 0–15 V a spodní graf 0–22,5 W pro okamžitý výkon nebo 0–225 V² pro druhou mocninu napětí. Stupnice se při posunu časového kurzoru nemění. Kontrola generovaného SVG prošla pro čtyři průběhy, šest kroků a čtyři polohy kurzoru. Volba Nastavit stejný ohřev dala pro impulz 5 V. Regrese fázorů prošla pro 64 250 časových vzorků.

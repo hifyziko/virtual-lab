@@ -56,6 +56,10 @@ for(const id of [...Object.keys(entries),...Object.keys(aliases)]){
  assert.equal(dialog.querySelector('#module-guide-title').textContent,Lab.catalog.find(m=>m.id===(aliases[id]||id)).title);
  const content=dialog.querySelector('#module-guide-content').innerHTML;
  assert(content.includes('Ovládání a pokusy')&&content.includes('Co si odnést')&&content.includes('Podklad:'));
+ if(id==='sm07-dq'){
+  assert(content.includes('Rozklad d–q')&&content.includes('Šikmo'));
+  assert(content.includes('href="#sm02-schema"'),'d–q guide must link to the equivalent circuit');
+ }
  let stopped=false;docEvents.keydown({key:'Escape',preventDefault(){},stopImmediatePropagation(){stopped=true;}});
  assert(stopped&&!dialog.open,'Escape closes guide before fullscreen handler');
  launch.events.click();dialog.querySelector('[data-guide-close]').events.click();assert(!dialog.open);
