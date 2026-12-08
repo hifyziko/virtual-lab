@@ -1,8 +1,8 @@
 # PMSM: proud, tok a moment
 
-Natočte proud, najděte maximum momentu a objevte odbuzování. Povrchové a vnořené magnety, napěťový polygon a MTPA.
+Proud v příčné ose přímo spolupracuje s tokem magnetů; podélná složka mění tokovou a napěťovou bilanci.
 
-ID `sm09-pmsm-phasor` · skupina `sync`
+ID `sm09-pmsm-phasor` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

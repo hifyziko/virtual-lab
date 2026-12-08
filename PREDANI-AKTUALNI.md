@@ -1,5 +1,15 @@
 # Aktuální stav předání
 
+## Místní rozcestník a malé notebookové okno – 8. prosince 2026
+
+Souměrné složky a Geometrie komplexních operací mají místní karty při otevření ze souboru i přes loopback HTTP. Veřejný výběr se řídí dosavadním nastavením. Ovladače Totálního diferenciálu přebírají velikost a váhu písma ze společného stylu matematických pokusů.
+
+V Principu synchronního stroje jsou tři akce Zastavit pole, Ustálený chod a Točit rychle. Pokus se zátěží používá Ustálený chod a posuvník momentu na hřídeli. Po přepnutí se zachová zvolená zátěž a rotor se při přípustné zátěži ustálí po přechodovém ději.
+
+Tlačítka Skok pod mez a Skok nad mez jsou pod sebou v pravém panelu. Z aktuálního stavu mění moment na hřídeli podle vypočtené synchronní meze, se zachováním geometrie, rychlostí, času a historie. Zátěž je v časovém grafu čárkovaná. Modelový test ověřil všechny čtyři rotory a obě znaménka zátěže, návrat k synchronismu po skoku pod mez a prokluz po skoku nad mez.
+
+V Principu synchronního stroje se pravý panel přizpůsobuje velikosti písma. Doprovodné věty ke scéně, grafům a provoznímu stavu i poznámka k jednotkám momentu jsou v Ovládání a výklad. Odečet celkového momentu má vlastní velikost KaTeXu a volba veličiny časového grafu se vejde do panelu. Kratší legendy a nadpisy, úspornější sloupce a odstranění redundantní stupnice pod posuvníkem uvolňují šířku i výšku pro grafy. Výška sloupce grafů je rozdělená v poměru 55 : 45 ve prospěch momentové charakteristiky. V Edge prošlo uspořádání bez vodorovného nebo svislého přetečení při 1536 × 864, 1366 × 768, 1280 × 720 a 1366 × 620, včetně nastavení hladkého a čtyřpólového IPM rotoru. Při výšce 620 px se vykreslí oba grafy.
+
 ## Proč potřebujeme složky d a q – 8. prosince 2026
 
 Karty Rozklad d–q a Dvě reaktance jsou sloučené. Vztahy a odkaz na náhradní schéma jsou v Ovládání a výklad. První karta porovnává velikost základní harmonické při stejném proudu u obou rotorů, druhá dává volnou výšku průběhům v mezeře. Značka F je vycentrovaná v úchytu. V Edge u hotového místního webu prošlo přepínání tří karet bez posunu rámu a panelů, bez vnitřních posuvníků a s funkčním odkazem z výkladu na rozlišeních 1536 × 864 a 2560 × 1440 v běžném i celoobrazovkovém režimu. Prošly také testy modelu d–q, výkladu a progresivního načtení.
@@ -4372,3 +4382,4 @@ V em08-stridac mají oba popisky poloviny napětí meziobvodu místo vlevo u zdr
 HF2 při přepnutí z HF1 přebíral starou mapu, profil i periodu až do přijetí výsledku nového výpočtu. Neplatné výsledky nyní zmizí hned. Po prodlevě je vidět průběh, při chybě lze výpočet opakovat. Zastaralá odpověď nemůže ukončit novější úlohu. V Edge na 15,6″ i 4K ověřena kruhová i obdélníková dvojice, dva průřezy v mapě i dva úseky v profilu, při 20 kHz perioda 50 µs, rychlé přepnutí a opakování po chybě. Při opačných proudech lze v hotové mapě sledovat soustředění proudu na přivrácených stranách.
 
 V modulu sm02-schema zní hlavní nadpis „Fázorový diagram“. V katalogu zůstává popisný název pro vyhledávání pokusu. Nadpis je na obou ověřovaných monitorech na jediném řádku.
+SM01: Skok pod mez hledá od statické meze dolů po 0,01 ustálení bez prokluzu z aktuální polohy a rychlosti. Ověřeno pro výchozí rotor z ustálené zátěže ±0,20: při ±1,47 ustálení, při ±1,48 prokluz.

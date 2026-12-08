@@ -1,6 +1,6 @@
 # Komutace pod kartáčem
 
-Cívka musí během krátkého zkratování kartáčem obrátit proud, nikoli pouze přerušit jeho přívod.
+Kontaktní plocha, proud cívky a lamelové proudy v jednom komutačním diagramu.
 
 ID `dc06-komutace` · skupina `dc`
 

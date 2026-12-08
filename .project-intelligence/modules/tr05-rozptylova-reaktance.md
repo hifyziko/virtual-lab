@@ -1,8 +1,8 @@
 # Rozptylová reaktance
 
-Společný a rozptylový tok obou vinutí, sériové úbytky napětí a zatížení transformátoru. Animované pole a provázané náhradní schéma.
+Rozptyl představuje energii pole, která se neúčastní ideální společné vazby obou vinutí.
 
-ID `tr05-rozptylova-reaktance` · skupina `transformer`
+ID `tr05-rozptylova-reaktance` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

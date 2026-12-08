@@ -1,8 +1,8 @@
 # Od drážek k MMF
 
-Proudy ve vodičích, skládání schodovité MMF a vznik základní prostorové vlny.
+Skok magnetického napětí odpovídá proudovému obložení v dané drážce.
 
-ID `01-drazky` · skupina `common`
+ID `01-drazky` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

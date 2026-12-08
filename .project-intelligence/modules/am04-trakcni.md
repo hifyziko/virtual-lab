@@ -1,8 +1,8 @@
 # Trakční charakteristika AM
 
-Změna frekvence měniče, okamžitý moment, brzdění a oblasti plného toku, výkonu a omezení zvratem.
+Pod základní rychlostí lze vhodným řízením napětí a frekvence přibližně udržovat tok a dostupný moment.
 
-ID `am04-trakcni` · skupina `induction`
+ID `am04-trakcni` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

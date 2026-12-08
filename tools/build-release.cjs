@@ -20,6 +20,11 @@ if(fs.existsSync(path.join(activeSource,'m_files','Web','mmf-module.js'))){
  if(working)execFileSync(process.execPath,['tools/build-particle-library.cjs'],{cwd:root,stdio:'inherit'});
  if(working)execFileSync(process.execPath,['tools/build-progressive-web.cjs'],{cwd:root,stdio:'inherit'});
  if(working)execFileSync(process.execPath,['tools/build-visual-proposal.cjs'],{cwd:root,stdio:'inherit'});
+ if(working){
+  release.verify(dest);
+  execFileSync(process.execPath,['tools/test-progressive.cjs',web],{cwd:root,stdio:'inherit'});
+  for(const action of ['update','check'])execFileSync(process.execPath,['tools/project_intelligence/lab.cjs',action],{cwd:root,stdio:'inherit'});
+ }
  if(working)release.publish();
  require('./update-version-index.cjs');
  console.log('Updated stable application: '+path.join(release.current(version),'web/index.html'));

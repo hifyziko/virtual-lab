@@ -1,8 +1,8 @@
 # Samostatně pracující generátor
 
-Buzení, rychlost a zátěž: napětí a frekvence generátoru mimo tvrdou síť.
+Samostatný generátor nemá napětí a frekvenci předepsané nekonečnou sítí.
 
-ID `sm05-isolated` · skupina `sync`
+ID `sm05-isolated` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

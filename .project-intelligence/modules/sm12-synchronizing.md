@@ -1,8 +1,8 @@
 # Fázování generátoru k síti
 
-Napětí, frekvence, sled fází a okamžik sepnutí. Fázory, třípólový spínač a zpomalený proudový i mechanický přechod.
+Malé rozdílové napětí v jediném okamžiku nenahrazuje kontrolu sledu fází a rozdílu frekvencí.
 
-ID `sm12-synchronizing` · skupina `sync`
+ID `sm12-synchronizing` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

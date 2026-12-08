@@ -1,8 +1,8 @@
 # Náhradní schéma transformátoru
 
-Samostatná kapitola: přesun ideálního transformátoru a přepočet impedancí.
+Příčná větev reprezentuje magnetování a ztráty v železe; podélné prvky odpor vinutí a rozptyl.
 
-ID `tr03-schema` · skupina `transformer`
+ID `tr03-schema` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

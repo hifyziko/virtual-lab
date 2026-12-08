@@ -1,8 +1,8 @@
 # Časové a prostorové harmonické
 
-Dva časové proudy, dva stromy polí. Součty a dvojice se shodnou rychlostí.
+Časový řád určuje časový kmitočet, prostorový řád počet pólových dvojic.
 
-ID `06-casoprostor` · skupina `common`
+ID `06-casoprostor` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

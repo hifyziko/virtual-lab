@@ -1,8 +1,8 @@
 # Princip asynchronního motoru
 
-Porovnejte stejnou klec ze statoru i z rotoru. Měňte skluz a odpor, sledujte magnetická napětí, spřažené toky a rozběh.
+Proud v rotoru vzniká díky relativnímu pohybu vůči poli.
 
-ID `am01-princip` · skupina `induction`
+ID `am01-princip` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

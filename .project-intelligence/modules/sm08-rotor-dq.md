@@ -2,7 +2,7 @@
 
 Fázor v předchozím pokusu popisuje jediný harmonický časový průběh. Prostorový vektor statorového proudu skládáme ze tří okamžitých fázových proudů.
 
-ID `sm08-rotor-dq` · skupina `obvody`
+ID `sm08-rotor-dq` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

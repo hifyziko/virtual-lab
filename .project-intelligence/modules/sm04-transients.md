@@ -1,8 +1,8 @@
 # Přechodové a rázové reaktance
 
-Změnové pole vyniklého stroje, budicí obvod a tlumicí klec. Rázový, přechodný a ustálený stav v osách d a q.
+Konečné napětí nedovoluje okamžitý skok tokové vazby uzavřeného rotorového obvodu. To není zákaz lokální změny indukce v každém bodě.
 
-ID `sm04-transients` · skupina `sync`
+ID `sm04-transients` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

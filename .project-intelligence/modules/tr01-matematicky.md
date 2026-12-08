@@ -1,8 +1,8 @@
 # Matematický transformátor
 
-Společný tok, převod napětí, proudy a ampérzávity při přenosu výkonu.
+Tok a toková vazba nejsou stejné veličiny: vazba zahrnuje i počet závitů.
 
-ID `tr01-matematicky` · skupina `transformer`
+ID `tr01-matematicky` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

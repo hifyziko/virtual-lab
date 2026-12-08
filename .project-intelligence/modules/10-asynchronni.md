@@ -1,8 +1,8 @@
 # Asynchronní motor pod lupou
 
-Rozběh, skluz, momentová charakteristika a proudy. Od běžné klece k hluboké drážce.
+Frekvence rotorového proudu je určena relativním pohybem pole vůči rotoru.
 
-ID `10-asynchronni` · skupina `induction`
+ID `10-asynchronni` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

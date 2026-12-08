@@ -1,6 +1,6 @@
 # Elektromechanická přeměna energie
 
-Přivedená energie se může rozdělit na energii pole, mechanickou práci a ztráty.
+Vodič na kolejnicích: napětí naprázdno, proud zátěží, brzdná síla a přeměna pohybové energie na teplo.
 
 ID `em04-premena` · skupina `electromagnetism`
 

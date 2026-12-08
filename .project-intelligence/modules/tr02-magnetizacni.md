@@ -1,8 +1,8 @@
 # Magnetizační proud
 
-Od napětí a magnetické indukce přes B–H charakteristiku k proudu. Vliv vzduchové mezery.
+Při téměř sinusovém napětí může být magnetizační proud výrazně nesinusový.
 
-ID `tr02-magnetizacni` · skupina `transformer`
+ID `tr02-magnetizacni` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

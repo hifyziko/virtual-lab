@@ -1,6 +1,6 @@
 # Náhradní schéma a řízení otáček
 
-Zatížení nezvyšuje proud přímo bez vazby na pohyb: pokles rychlosti sníží indukované napětí a změní napěťovou bilanci.
+Od napěťové bilance k otáčkové charakteristice, řízení napětím a odbuzováním. Ztráty, účinnost a meze řízení.
 
 ID `dc03-schema` · skupina `dc`
 

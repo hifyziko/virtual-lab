@@ -1,8 +1,8 @@
 # Točivé pole
 
-Od jedné pulzující fáze k točivému poli. Volitelný počet fází, harmonické a protiběžné složky.
+Kruhové pole vyžaduje odpovídající souměrné vinutí a vyvážené napájení. Nesymetrie může vytvořit eliptické pole.
 
-ID `tocive-pole` · skupina `common`
+ID `tocive-pole` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

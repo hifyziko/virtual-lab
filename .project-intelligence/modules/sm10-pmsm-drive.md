@@ -1,8 +1,8 @@
 # PMSM: limity měniče a rozjezd
 
-Proudová kružnice, napěťové meze, moment a výkon. MTPA, odbuzování, MTPV a rozjezd zatíženého pohonu.
+Proudový limit omezuje moment, rostoucí indukované napětí postupně spotřebovává napěťovou rezervu měniče.
 
-ID `sm10-pmsm-drive` · skupina `sync`
+ID `sm10-pmsm-drive` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

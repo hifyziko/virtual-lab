@@ -1,8 +1,8 @@
 # Hysterezní ztráty
 
-Plocha smyčky jako energie přeměněná na teplo. Magnetická tvrdost, rozkmit indukce a ztráty v jádře transformátoru.
+Plocha smyčky představuje energii rozptýlenou za cyklus a jednotku objemu.
 
-ID `mag03-hysterezni-ztraty` · skupina `electromagnetism`
+ID `mag03-hysterezni-ztraty` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

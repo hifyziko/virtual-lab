@@ -1,8 +1,8 @@
 # Prostorové a časové harmonické magnetického napětí
 
-Prostorové vlny po obvodu stroje a časové harmonické v pevné sondě.
+Prostorový řád určuje počet opakování vlny na pólový pár. Časový řád určuje počet kmitů v sondě za základní periodu.
 
-ID `03-pohyb` · skupina `common`
+ID `03-pohyb` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

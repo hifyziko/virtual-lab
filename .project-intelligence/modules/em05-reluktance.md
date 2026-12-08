@@ -1,6 +1,6 @@
 # Reluktanční síla a moment
 
-Reluktanční moment je úměrný druhé mocnině proudu a závisí na natočení kotvičky.
+Železná kotvička v pevném poli jediné cívky. Proud, vratný moment, setrvačnost a tlumení.
 
 ID `em05-reluktance` · skupina `electromagnetism`
 

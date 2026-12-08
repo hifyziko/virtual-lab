@@ -1,6 +1,6 @@
 # Princip řízení BLDC
 
-Snímač polohy může poskytovat informaci i při stání. Odhad z pohybového indukovaného napětí potřebuje dostatečnou rychlost.
+Jak poloha rotoru určuje spínání můstku a proudy vinutí?
 
 ID `dc16-bldc-poloha` · skupina `dc`
 

@@ -1,8 +1,8 @@
 # Hystereze a pohyb doménové stěny
 
-Remanence, koercivita a ztráty za cyklus. Pružná doménová stěna zachytávaná poruchami materiálu.
+Stav závisí také na předchozím magnetování. Remanence a koercitivní pole popisují různé průsečíky hysterezní smyčky.
 
-ID `mag02-hystereze` · skupina `electromagnetism`
+ID `mag02-hystereze` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

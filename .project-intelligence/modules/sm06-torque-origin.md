@@ -1,8 +1,8 @@
 # Vznik momentu z fázorového diagramu
 
-Činná složka proudu vůči vnitřnímu napětí Ui a její vztah k elektromagnetickému momentu.
+Výkon elektromagnetické přeměny souvisí se vzájemnou orientací vnitřního napětí a proudu.
 
-ID `sm06-torque-origin` · skupina `sync`
+ID `sm06-torque-origin` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

@@ -1,8 +1,8 @@
 # Skin a proximity efekt
 
-Proudová hustota, pole uvnitř i vně vodičů, hloubka vniku a AC ztráty. Kruh i obdélník, jeden vodič, dvojice i číselně zadaná matice vodičů.
+Skin efekt souvisí s vlastním proměnným polem, proximity efekt s polem okolních vodičů.
 
-ID `hf-skin-proximity` · skupina `electromagnetism`
+ID `hf-skin-proximity` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

@@ -40,6 +40,7 @@
 !/.project-intelligence/modules/em01-pohybove-napeti.md
 !/.project-intelligence/modules/em02-vzajemna-indukcnost.md
 !/.project-intelligence/modules/em03-silove-ucinky.md
+!/.project-intelligence/modules/em04-pohybove-napeti.md
 !/.project-intelligence/modules/em04-premena.md
 !/.project-intelligence/modules/em05-reluktance.md
 !/.project-intelligence/modules/em06-vlna.md
@@ -58,12 +59,19 @@
 !/.project-intelligence/modules/em19-hodnoty.md
 !/.project-intelligence/modules/em20-stredni.md
 !/.project-intelligence/modules/em21-fft.md
+!/.project-intelligence/modules/em22-tok.md
+!/.project-intelligence/modules/em23-fazory.md
 !/.project-intelligence/modules/fu01-reakce.md
 !/.project-intelligence/modules/fu02-galerie.md
+!/.project-intelligence/modules/fu02-jadra.md
+!/.project-intelligence/modules/fu03-atomy.md
 !/.project-intelligence/modules/fu03-drift.md
+!/.project-intelligence/modules/fu04-castice.md
 !/.project-intelligence/modules/fu04-udrzeni.md
+!/.project-intelligence/modules/fu05-rovnovaha.md
 !/.project-intelligence/modules/fu06-divertor.md
 !/.project-intelligence/modules/fu07-plazma.md
+!/.project-intelligence/modules/fu08-ostrovy.md
 !/.project-intelligence/modules/fu09-princip.md
 !/.project-intelligence/modules/fu10-compass.md
 !/.project-intelligence/modules/fu11-rekonexe.md
@@ -85,6 +93,8 @@
 !/.project-intelligence/modules/mag04-virive-proudy.md
 !/.project-intelligence/modules/mat-derivace.md
 !/.project-intelligence/modules/mat-diferencial.md
+!/.project-intelligence/modules/mat-operace.md
+!/.project-intelligence/modules/mat-slozky.md
 !/.project-intelligence/modules/sm01-princip.md
 !/.project-intelligence/modules/sm02-schema.md
 !/.project-intelligence/modules/sm03-torque.md

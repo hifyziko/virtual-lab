@@ -1,8 +1,8 @@
 # Činitel rozlohy
 
-Od sousedních drážek přes fázorový součet k potlačení prostorových harmonických.
+Rozložením se napětí jednotlivých cívek nesčítají vždy aritmeticky, ale jako fázory.
 
-ID `02-rozloha` · skupina `common`
+ID `02-rozloha` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

@@ -1,8 +1,8 @@
 # Proč rotor potřebuje odpor?
 
-Natočte pole vůči jednomu závitu. Sledujte tok, napětí a proud a porovnejte okamžitý a střední moment při změně odporu.
+Odpor rotoru umožňuje činný přenos výkonu, ale současně způsobuje ztráty.
 
-ID `am05-odpor-rotoru` · skupina `induction`
+ID `am05-odpor-rotoru` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

@@ -1,8 +1,8 @@
 # Třífázové vinutí a MMF
 
-Skutečné zapojení cívek, proudy v drážkách, harmonické napájení a FFT.
+Časový průběh proudu a prostorové rozložení vodičů jsou dvě různé příčiny harmonických.
 
-ID `07-vinuti` · skupina `common`
+ID `07-vinuti` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

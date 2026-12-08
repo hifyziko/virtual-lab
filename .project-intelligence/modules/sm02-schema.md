@@ -1,8 +1,8 @@
 # Náhradní schéma a fázory synchronního stroje
 
-Buzení, zátěžný úhel β a reakce kotvy. Propojené schéma a fázory, hladký rotor i vyniklé póly, činný a jalový výkon.
+Svorkové napětí, vnitřní napětí výsledného toku a budicí napětí jsou různé veličiny.
 
-ID `sm02-schema` · skupina `sync`
+ID `sm02-schema` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
@@ -32,8 +32,6 @@ Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model st
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
 - versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
-- versions/vyvoj/m_files/Web/synchronous/dq.html
-- versions/vyvoj/m_files/Web/synchronous/dq.js
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 
 ## Stránka aparatury

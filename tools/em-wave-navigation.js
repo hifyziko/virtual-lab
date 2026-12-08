@@ -21,7 +21,8 @@
   {id:'em15-kmitocet',group:'converters',num:'08',title:'Nepřímý měnič kmitočtu',description:'Od síťového můstku přes meziobvod k výstupu s proměnným kmitočtem.',page:'menice/kmitocet.html',kind:'Interaktivní experiment'},
   {id:'em16-aktivni',group:'converters',num:'09',title:'Pulzní usměrňovač',description:'Regulace proudů v osách d a q a odezva napětí meziobvodu na změnu požadované hodnoty.',page:'menice/aktivni.html',kind:'Interaktivní experiment'}
  ];
- if(globalThis.location?.protocol==='file:'){
+ const {protocol,hostname}=globalThis.location||{};
+ if(protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(hostname)){
   const previews=[
    ['operace','Geometrie komplexních operací','Sledujte posunutí, otáčení a změny měřítka v komplexní rovině.'],
    ['slozky','Souměrné složky','Rozložte trojici fázorů a sestavte ji zpět z jejích složek.']

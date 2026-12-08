@@ -1,8 +1,8 @@
 # Transformační indukované napětí
 
-Dvě stojící cívky. Měňte budicí proud a sledujte napětí druhé cívky.
+Obě cívky stojí. Proud první cívky mění tokovou vazbu druhé. Největší velikost napětí nastává při nejrychlejší změně vazby.
 
-ID `em01-indukovane-napeti` · skupina `electromagnetism`
+ID `em01-indukovane-napeti` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

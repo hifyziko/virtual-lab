@@ -1,8 +1,8 @@
 # Činitel vinutí
 
-Činitel kroku × činitel rozlohy. Přípustné didaktické kroky a barevné spektrum.
+Činitel vinutí spojuje účinek kroku a rozlohy pro daný řád harmonické.
 
-ID `04-cinitel` · skupina `common`
+ID `04-cinitel` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

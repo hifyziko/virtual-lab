@@ -42,6 +42,7 @@
   'em04-premena':'.energy-grid .energy-caption:not([id]),.energy-section-note',
   'em04-pohybove-napeti':'.sp-rod-demo p,.sp-cause p',
   'em05-reluktance':'.energy-grid .energy-caption:not([id]),.energy-bottom > p',
+  'sm01-princip':'.scene-head .view-tag,.charts>.card>p,.inspector .explanation,.torques>small',
   'fu12-lawson':'.hero > #heroIntro'
  };
  let active=null;

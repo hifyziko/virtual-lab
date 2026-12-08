@@ -1,8 +1,8 @@
 # Zapínací proud transformátoru
 
-Okamžik sepnutí, integrace napětí na tok, saturace a převod B–H na proud.
+Zapínací proud je především důsledkem přechodného nárůstu toku a nasycení jádra.
 
-ID `11-transformator` · skupina `transformer`
+ID `11-transformator` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

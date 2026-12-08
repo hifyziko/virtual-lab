@@ -1,8 +1,8 @@
 # Činitel vinutí drážkových harmonických
 
-Dvě odlišné vlny, stejné hodnoty ve vodičích. Porovnejte také jiný řád.
+Diskrétní uložení vodičů do drážek vytváří specifické skupiny prostorových harmonických.
 
-ID `05-drazkove` · skupina `common`
+ID `05-drazkove` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

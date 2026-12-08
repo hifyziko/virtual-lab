@@ -1,15 +1,15 @@
 # Princip synchronního stroje
 
-Veďte setrvačný rotor polem. Úhel β, zachycení a utržení, buzení, reluktanční moment a tlumicí klec. Vyniklé póly i hladký rotor.
+V synchronním ustáleném stavu se rotor a základní pole otáčejí stejnou rychlostí, ale mezi jejich osami zůstává zátěžný úhel.
 
-ID `sm01-princip` · skupina `sync`
+ID `sm01-princip` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Měňte vzájemné natočení polí a porovnávejte směr momentu.
-- Spusťte Běh se zátěží a porovnejte oba směry momentu na hřídeli. Kladná hodnota stroj zatěžuje, záporná jej pohání jako generátor. Sledujte, jak se při změně zatížení mění úhel mezi rotorem a polem.
+- Zvolte Ustálený chod a nechte rotor ustálit. Pak zvolte Skok pod mez. Model z aktuální polohy a rychlosti rotoru vyhledá největší zvýšení zátěže s krokem 0,01 poměrné jednotky, po kterém se rotor ustálí bez prokluzu. Sledujte čárkovaný moment zátěže, kmitání elektromagnetického momentu a ustálení rotoru v novém úhlu.
+- Z téhož pokusu zvolte Skok nad mez. Model vypočítá zátěž větší než synchronní maximum. Sledujte, jak pole rotoru utíká. Kladný moment na hřídeli stroj zatěžuje, záporný jej pohání jako generátor.
 
 ## Princip a omezení podle výkladu
 
@@ -28,6 +28,7 @@ Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model st
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/module-guide.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css

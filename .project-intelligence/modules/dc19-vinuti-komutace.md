@@ -1,6 +1,6 @@
 # Smyčkové vinutí a princip komutace
 
-Celkový proud kotvy se dělí do paralelních větví; proud jedné cívky není obecně celý svorkový proud.
+Sestavte šestnáct cívek a sledujte čtyři proudové větve i přechod cívek pod kartáči.
 
 ID `dc19-vinuti-komutace` · skupina `dc`
 

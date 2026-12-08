@@ -1,6 +1,6 @@
 # Rozvinutý stroj a skládání polí
 
-Kompenzační vinutí omezuje reakci kotvy pod pólovými nástavci; pomocné póly pomáhají komutaci. Tyto funkce nejsou zaměnitelné.
+Póly a vodiče nad rozvinutým průběhem indukce. Samostatná pole vinutí a jejich součet.
 
 ID `dc17-rozvinuti` · skupina `dc`
 

@@ -1,4 +1,4 @@
-(()=>{'use strict';const $=id=>document.getElementById(id),M=window.SyncPrinciple,D=180/Math.PI;let s=M.create(),paused=false,last=null,lastDraw=0,drag=null,slipAt=-100,oldSlips=0;const fmt=(x,n=1)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n});
+(()=>{'use strict';const $=id=>document.getElementById(id),M=window.SyncPrinciple,D=180/Math.PI;const s=M.create();let last=null,lastDraw=0,drag=null,slipAt=-100,oldSlips=0;const fmt=(x,n=1)=>x.toLocaleString('cs-CZ',{minimumFractionDigits:n,maximumFractionDigits:n});
 
 // An illustrative blade-like whoosh at crossings of the relative electrical angle.
 function createFieldPassingSound(host){
@@ -55,8 +55,8 @@ function createFieldPassingSound(host){
 }
 const fieldPassingSound=createFieldPassingSound(window);
 function syncSoundButton(){const button=$('fieldSound');button.setAttribute('aria-pressed',String(fieldPassingSound.enabled));button.setAttribute('aria-label',(fieldPassingSound.enabled?'Vypnout':'Zapnout')+' zvuk míjení polí');button.disabled=fieldPassingSound.unavailable&&!window.AudioContext&&!window.webkitAudioContext;button.title=fieldPassingSound.unavailable?'Zvuk se nepodařilo spustit. Zkuste jej znovu zapnout.':'Zvuk ručního mávnutí a rychlého míjení polí';}
-function activateFieldSound(){fieldPassingSound.activate(s.drive==='auto'&&s.autoSpeed===7&&!paused).then(syncSoundButton);}
-$('fieldSound').onclick=async()=>{const on=!fieldPassingSound.enabled;await fieldPassingSound.setEnabled(on,on&&s.drive==='auto'&&s.autoSpeed===7&&!paused);syncSoundButton();};
+function activateFieldSound(){fieldPassingSound.activate(s.drive==='auto'&&s.autoSpeed===7).then(syncSoundButton);}
+$('fieldSound').onclick=async()=>{const on=!fieldPassingSound.enabled;await fieldPassingSound.setEnabled(on,on&&s.drive==='auto'&&s.autoSpeed===7);syncSoundButton();};
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden)fieldPassingSound.silence();last=null;});
 addEventListener('pagehide',event=>{if(event.persisted)fieldPassingSound.silence();else fieldPassingSound.dispose();});
@@ -70,9 +70,9 @@ const tail=following.reduce((sum,row)=>{if(!row.getClientRects().length)return s
 const available=Math.max(340,Math.floor(height-top-tail));if(Math.abs(parseFloat(box.style.getPropertyValue('--workspace-height'))-available)>1||!box.style.getPropertyValue('--workspace-height'))box.style.setProperty('--workspace-height',available+'px');}
 window.fitSyncPrincip=fitWorkspace;
 addEventListener('resize',fitWorkspace);new ResizeObserver(fitWorkspace).observe(document.querySelector('.controls'));document.fonts.ready.then(fitWorkspace);requestAnimationFrame(fitWorkspace);
-function syncControls(){$('pause').setAttribute('aria-pressed',String(paused));for(const id of ['type','inertia','excitationLevel','load'])$(id).value=s[id];for(const id of ['excitation','damper'])$(id).checked=s[id];$('inertiaOut').textContent=fmt(s.inertia);$('excitationOut').textContent=fmt(s.excitationLevel,2);$('loadOut').textContent=fmt(s.load,2);$('slow').setAttribute('aria-pressed',String(s.drive==='auto'&&s.autoSpeed===.65));$('fast').setAttribute('aria-pressed',String(s.drive==='auto'&&s.autoSpeed===7));const pm=s.type.startsWith('ipm');$('excitation').disabled=pm;$('excitation').checked=pm||s.excitation;$('excitationLevel').disabled=pm;$('damper').disabled=pm;$('damper').checked=!pm&&s.damper;$('excitationName').textContent=pm?'Permanentní magnety':'Buzení rotoru';document.querySelector('.chart-legend .gold').textContent=pm?'━ Magnety':'━ Buzení';document.querySelector('.torque-row.gold > span').textContent=pm?'Magnety':'Buzení';$('fieldSource').options[0].textContent=pm?'Výsledné: stator + magnety':'Výsledné: stator + buzení';$('fieldSource').options[2].textContent=pm?'Jen příspěvek magnetů':'Jen příspěvek buzení';$('excitationCaption').textContent=pm?'Tok magnetů (pevný)':'Buzení Iᶠ / Iᶠ₀';$('excitationOut').textContent=pm?'pevný':fmt(s.excitationLevel,2);if(window.SyncMath)SyncMath.controls(s);}
+function syncControls(){$('loadStepBelow').disabled=Math.ceil(M.loadLimits(s).capacity*100)-1<=100*Math.abs(s.drive==='auto'?s.load:0);for(const id of ['type','inertia','excitationLevel','load'])$(id).value=s[id];for(const id of ['excitation','damper'])$(id).checked=s[id];$('inertiaOut').textContent=fmt(s.inertia);$('excitationOut').textContent=fmt(s.excitationLevel,2);$('loadOut').textContent=fmt(s.load,2);$('slow').setAttribute('aria-pressed',String(s.drive==='auto'&&s.autoSpeed===.65));$('fast').setAttribute('aria-pressed',String(s.drive==='auto'&&s.autoSpeed===7));const pm=s.type.startsWith('ipm');$('excitation').disabled=pm;$('excitation').checked=pm||s.excitation;$('excitationLevel').disabled=pm;$('damper').disabled=pm;$('damper').checked=!pm&&s.damper;$('excitationName').textContent=pm?'Permanentní magnety':'Buzení rotoru';document.querySelector('.chart-legend .gold').textContent=pm?'━ Magnety':'━ Buzení';document.querySelector('.torque-row.gold > span').textContent=pm?'Magnety':'Buzení';$('fieldSource').options[0].textContent=pm?'Výsledné: stator + magnety':'Výsledné: stator + buzení';$('fieldSource').options[2].textContent=pm?'Jen příspěvek magnetů':'Jen příspěvek buzení';$('excitationCaption').textContent=pm?'Tok magnetů (pevný)':'Buzení Iᶠ / Iᶠ₀';$('excitationOut').textContent=pm?'pevný':fmt(s.excitationLevel,2);if(window.SyncMath)SyncMath.controls(s);}
 function slider(){const deg=s.target*D,min=Number($('angle').min),max=Number($('angle').max);if(deg<min||deg>max){const center=Math.round(deg/360)*360;$('angle').min=center-360;$('angle').max=center+360;}$('angle').value=deg;SyncMath.slider(s);}
-function setTarget(angle){if(s.drive!=="hand")fieldPassingSound.silence();if(!fieldPassingSound.unavailable)fieldPassingSound.activate(true,false);paused=false;s.drive='hand';s.target=angle;syncControls();slider();drawMachine(performance.now());}
+function setTarget(angle){if(s.drive!=="hand")fieldPassingSound.silence();if(!fieldPassingSound.unavailable)fieldPassingSound.activate(true,false);s.drive='hand';s.target=angle;syncControls();slider();drawMachine(performance.now());}
 function describe(a){const noSync=(!s.excitation||s.excitationLevel===0)&&s.type==='smooth',still=Math.abs(s.fieldOmega)<.03,settled=Math.abs(a.slip)<.06&&Math.abs(a.acceleration)<.07;
 const bounds=M.loadLimits(s),overload=s.drive==='auto'&&(s.load<bounds.min-1e-6||s.load>bounds.max+1e-6);let state,text,slip=false;if(overload){state=Math.abs(a.slip)>1?'Ztráta synchronismu':'Přetížení · rotor vypadává';text='Požadovaný moment překročil synchronní mez. Ustálený synchronní chod není možný. Snižte zatížení nebo zvyšte buzení; klec může dočasně přispívat momentem.';slip=true;}else if(noSync&&!s.damper){state='Bez elektromagnetického momentu';text=s.type==='smooth'?'Hladký rotor bez buzení a bez klece nemá v tomto ideálním modelu co táhnout. Pole může rotorem procházet, aniž jej roztočí.':'Buzení i reluktanční moment jsou vypnuté. Pole rotorem prochází, ale model nevytváří hnací moment.';}
 else if(noSync&&s.damper){state='Asynchronní účinek klece';text='Klec reaguje na rozdíl rychlostí. Při mechanickém odporu se rotor ustálí pod rychlostí pole. Zkuste teď zapnout buzení.';}
@@ -135,15 +135,21 @@ function drawReadings(){
  SyncMath.live(s,a);
 }
 function draw(){drawMachine(performance.now(),true);drawReadings();}
-function auto(speed){paused=false;s.drive='auto';s.autoSpeed=speed;if(speed===7)activateFieldSound();else fieldPassingSound.silence();syncControls();}
-$('angle').oninput=()=>setTarget(Number($('angle').value)/D);$('slow').onclick=()=>auto(.65);$('fast').onclick=()=>auto(7);$('stop').onclick=()=>{fieldPassingSound.silence();paused=false;s.target=s.field;s.drive='hand';s.fieldOmega=0;syncControls();draw();};$('pause').onclick=()=>{paused=!paused;if(paused)fieldPassingSound.silence();else activateFieldSound();syncControls();draw();};
+function auto(speed){s.drive='auto';s.autoSpeed=speed;if(speed===7)activateFieldSound();else fieldPassingSound.silence();syncControls();}
+$('angle').oninput=()=>setTarget(Number($('angle').value)/D);$('slow').onclick=()=>auto(.65);$('fast').onclick=()=>auto(7);$('stop').onclick=()=>{fieldPassingSound.silence();s.target=s.field;s.drive='hand';s.fieldOmega=0;syncControls();draw();};
+function jumpLoad(above){
+ if(!M.applyLoadStep(s,above))return;
+ syncControls();draw();
+}
+$('loadStepBelow').onclick=()=>jumpLoad(false);
+$('loadStepAbove').onclick=()=>jumpLoad(true);
 for(const id of ['type','inertia','excitationLevel','excitation','damper','load'])$(id).oninput=()=>{s[id]=$(id).type==='checkbox'?$(id).checked:id==='type'?$(id).value:Number($(id).value);if(id==='excitationLevel')s.excitation=s.excitationLevel>0;if(s.type.startsWith('ipm'))s.damper=false;const period=(s.type.startsWith('ipm')||s.excitation?2*Math.PI:Math.PI)/M.polePairs(s);s.lastWell=Math.floor((s.field-s.rotor+period/2)/period);syncControls();draw();};
 for(const id of ['fieldSource','axes','forces'])$(id).oninput=draw;
-$('loadedRun').onclick=()=>{fieldPassingSound.silence();const settings={type:s.type,excitation:s.excitation,excitationLevel:s.excitationLevel,inertia:s.inertia,friction:s.friction};s=Object.assign(M.create(),settings);s.drive='auto';s.autoSpeed=.65;s.fieldOmega=.65;s.omega=.65;s.load=.55;s.damper=!s.type.startsWith('ipm');let lo=0,hi=0;const co=M.coefficients(s),required=s.load;for(let k=1;k<=1000;k++){hi=k*Math.PI/1000;if(co.A*Math.sin(hi)+co.B*Math.sin(2*hi)>=required)break;lo=hi;}for(let i=0;i<50;i++){let b=(lo+hi)/2;if(co.A*Math.sin(b)+co.B*Math.sin(2*b)<s.load)lo=b;else hi=b;}s.rotor=s.field-(lo+hi)/(2*M.polePairs(s));paused=false;slipAt=-100;oldSlips=0;syncControls();draw();};$('traceType').onchange=draw;
+$('traceType').onchange=draw;
 function pointerAngle(e){const p=$('machine').createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform($('machine').getScreenCTM().inverse());return Math.atan2(267-q.y,q.x-280);}
 $('machine').onpointerdown=e=>{if(e.button!==0)return;const angle=pointerAngle(e);drag={id:e.pointerId,last:angle};$('machine').setPointerCapture(e.pointerId);$('machine').classList.add('dragging');setTarget(s.field+M.wrap(angle-s.field));e.preventDefault();};$('machine').onpointermove=e=>{if(!drag||e.pointerId!==drag.id)return;const a=pointerAngle(e),delta=M.wrap(a-drag.last);drag.last=a;setTarget(s.target+delta);};function endDrag(){drag=null;$('machine').classList.remove('dragging');}$('machine').onpointerup=endDrag;$('machine').onpointercancel=endDrag;$('machine').onlostpointercapture=endDrag;
 function frame(t){
- if(last!==null&&!paused&&!document.hidden){
+ if(last!==null&&!document.hidden){
   // Catch up after a missed frame using the model's existing integration steps.
   const dt=Math.min((t-last)/1000,.12);
   M.step(s,Math.min(dt,.06));
@@ -155,10 +161,10 @@ function frame(t){
    drawReadings();lastDraw=t;
   }
  }
- fieldPassingSound.update(s,!paused&&!document.hidden);
+ fieldPassingSound.update(s,!document.hidden);
  last=document.hidden?null:t;requestAnimationFrame(frame);
 }
 new ResizeObserver(()=>SyncCharts(s,M.values(s))).observe(document.querySelector('.charts'));
 syncControls();slider();draw();requestAnimationFrame(frame);
-window.syncPrincipState=()=>({...s,...M.values(s),paused,history:undefined});
+window.syncPrincipState=()=>({...s,...M.values(s),history:undefined});
 })();

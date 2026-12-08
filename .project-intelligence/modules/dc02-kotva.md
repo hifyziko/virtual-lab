@@ -1,6 +1,6 @@
 # Od jedné cívky ke skutečné kotvě
 
-Napětí jedné otáčející se cívky mění polaritu; komutátor mění její připojení k vnějším svorkám.
+Jak se z momentů jednotlivých cívek skládá moment celé kotvy?
 
 ID `dc02-kotva` · skupina `dc`
 

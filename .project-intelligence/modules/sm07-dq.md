@@ -1,24 +1,24 @@
 # Proč potřebujeme složky d a q?
 
-Vyniklé póly dávají v různých směrech rozdílnou magnetickou vodivost.
+U vyniklých pólů má příčná magnetická cesta větší reluktanci. Stejná velikost proudu proto vytváří v příčném směru menší tokovou vazbu. U ideálního hladkého rotoru se odezvy v obou směrech shodují.
 
-ID `sm07-dq` · skupina `sync`
+ID `sm07-dq` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Táhněte směrem magnetického napětí a porovnávejte podélný a příčný příspěvek.
-- Sledujte základní harmonickou i deformovaný průběh v mezeře.
+- Při stejném proudu táhněte úchyt od osy pólu mezi póly. V grafu na první kartě sledujte, jak u vyniklých pólů základní harmonická zeslábne a u hladkého rotoru zůstane stejně velká. Na druhé kartě porovnejte průběhy v mezeře.
+- V kartě Rozklad d–q zvolte Šikmo a přepínejte Jen d, Jen q a Součet. Sledujte, jak se obě složky skládají do výsledného pole. Pak při stejném proudu přepněte na hladký rotor a porovnejte fialovou odezvu s šedým odhadem podle odezvy v ose pólu.
 
 ## Princip a omezení podle výkladu
 
-- Vyniklé póly dávají v různých směrech rozdílnou magnetickou vodivost.
-- Rozklad do os není rozdělení na dva stroje: složky popisují tentýž fyzikální stav. Výukový průběh v mezeře není detailní měření skutečného stroje.
+- U vyniklých pólů má příčná magnetická cesta větší reluktanci. Stejná velikost proudu proto vytváří v příčném směru menší tokovou vazbu. U ideálního hladkého rotoru se odezvy v obou směrech shodují.
+- V ustáleném sinusovém chodu popisují podélná a příčná synchronní reaktance obě tokové vazby. Každá se skládá z příslušné reaktance reakce kotvy a společné rozptylové reaktance.
 
 ## Vztah ve výkladu
 
-Průvodce neuvádí samostatný vztah.
+X_d=X_{ad}+X_{a\sigma},\qquad X_q=X_{aq}+X_{a\sigma}
 
 ## Odborný podklad
 
@@ -44,12 +44,14 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
+- tools/test-module-guide.cjs
 - versions/vyvoj/m_files/Web/test-sync-window-fit.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Návaznosti
 
+- sm02-schema
 - sm08-rotor-dq
 - sm03-torque
 

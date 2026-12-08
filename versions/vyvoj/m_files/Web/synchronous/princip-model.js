@@ -8,9 +8,40 @@
  for(let i=0;i<n;i++){const a=values(s);s.omega+=a.acceleration*h;s.rotor+=s.omega*h;s.field+=advance/n;s.t+=h;}
  if(s.drive==='auto')s.target=s.field;
  const period=(s.type.startsWith('ipm')||s.excitation?TAU:Math.PI)/polePairs(s),well=Math.floor((s.field-s.rotor+period/2)/period);if(well!==s.lastWell){s.slips+=Math.abs(well-s.lastWell);s.lastWell=well;}
- const a=values(s);s.history.push({t:s.t,beta:a.beta,omega:s.omega,fieldOmega:s.fieldOmega,total:a.total,exc:a.exc,rel:a.rel,cage:a.cage,force:a.force});while(s.history.length&&s.history[0].t<s.t-12)s.history.shift();return s;}
+ s.history.push(sample(s));while(s.history.length&&s.history[0].t<s.t-12)s.history.shift();return s;}
+ function sample(s){const a=values(s);return {t:s.t,beta:a.beta,omega:s.omega,fieldOmega:s.fieldOmega,total:a.total,exc:a.exc,rel:a.rel,cage:a.cage,force:a.force,load:a.shaftLoad};}
  function energy(s){const p=polePairs(s),beta=p*(s.field-s.rotor);return .5*s.inertia*s.omega*s.omega-coefficients(s).A/p*Math.cos(beta)-coefficients(s).B/(2*p)*Math.cos(2*beta);}
  function loadLimits(s){const {A,B}=coefficients(s),c=B?(-A+Math.sqrt(A*A+32*B*B))/(8*B):0,capacity=B?(A+2*B*c)*Math.sqrt(1-c*c):A,loss=0;return {capacity,min:-capacity,max:capacity,required:s.load};}
- const api={create,step,values,energy,wrap,loadLimits,coefficients,polePairs};if(typeof module!=='undefined')module.exports=api;root.SyncPrinciple=api;
+ function largestStableLoad(s){
+  const limit=Math.ceil(loadLimits(s).capacity*100)-1;
+  const initial=s.drive==='auto'?Math.abs(s.load):0;
+  const speed=s.drive==='auto'?s.autoSpeed:.65;
+  const period=(s.type.startsWith('ipm')||s.excitation?TAU:Math.PI)/polePairs(s);
+  const well=Math.floor((s.field-s.rotor)/period+.5);
+  for(let cents=limit;cents>initial*100+1e-8;cents--){
+   const trial={...s,drive:'auto',autoSpeed:speed,load:(s.load<0?-1:1)*cents/100,lastWell:well,slips:0,history:[]};
+   let settled=0;
+   for(let frame=0;frame<6000;frame++){
+    step(trial,.03);
+    if(trial.slips)break;
+    const v=values(trial);
+    settled=Math.abs(v.slip)<.0005&&Math.abs(v.acceleration)<.0002?settled+1:0;
+    if(settled>=100)return cents/100;
+   }
+  }
+  return 0;
+ }
+ function loadStepTargets(s){const {capacity}=loadLimits(s);return {below:largestStableLoad(s),above:Math.ceil((1.25*capacity+.15)*100)/100};}
+ function applyLoadStep(s,above){
+  const before=sample(s);
+  const target=above?Math.ceil((1.25*loadLimits(s).capacity+.15)*100)/100:largestStableLoad(s);
+  if(!target)return false;
+  const magnitude=above&&Math.abs(s.load)===target?target+.25:target;
+  if(s.drive!=='auto'){s.drive='auto';s.autoSpeed=.65;}
+  s.load=(s.load<0?-1:1)*magnitude;
+  s.history.push(before,sample(s));
+  return true;
+ }
+ const api={create,step,values,energy,wrap,loadLimits,loadStepTargets,applyLoadStep,coefficients,polePairs};if(typeof module!=='undefined')module.exports=api;root.SyncPrinciple=api;
 })(typeof window==='undefined'?globalThis:window);
 

@@ -1,8 +1,8 @@
 # Silové účinky mezi vodiči
 
-Tři přesouvatelné vodiče, nezávislé proudy, společné magnetické pole a výsledné síly. Přitahování, odpuzování a rovnováha.
+U rovnoběžných vodičů se stejně orientované proudy přitahují a opačně orientované odpuzují.
 
-ID `em03-silove-ucinky` · skupina `electromagnetism`
+ID `em03-silove-ucinky` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

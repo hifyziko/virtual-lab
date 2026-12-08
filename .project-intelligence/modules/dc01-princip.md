@@ -1,6 +1,6 @@
 # Princip stejnosměrného stroje
 
-Moment určuje součin toku a proudu kotvy; indukované napětí součin toku a rychlosti.
+Proč se rotor otáčí stále stejným směrem?
 
 ID `dc01-princip` · skupina `dc`
 

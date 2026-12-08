@@ -1,8 +1,8 @@
 # Hodinové číslo transformátoru
 
-Od napětí jednotlivých vinutí přes sdružená napětí k hodinovému číslu. Zapojení Y/D/Z a postupná konstrukce fázorů.
+Hodinové číslo vyjadřuje posun sekundárního sdruženého napětí vůči primárnímu ve standardním hodinovém zobrazení.
 
-ID `tr06-hodinove-cislo` · skupina `transformer`
+ID `tr06-hodinove-cislo` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

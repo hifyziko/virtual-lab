@@ -1,0 +1,78 @@
+# Galerie částic, jader a atomů
+
+Částice, složení jader a elektronové obaly na jednom místě. Vyberte model a otáčejte jím.
+
+ID `fu04-castice` · skupina `fusion`
+
+Odborná kontrola implementace v samostatné poznámce zatím neevidována.
+
+## Výukový pokus
+
+- Přepínejte skupiny Vše, částice, jádra a atomy.
+- Tažením prohlížejte prostorové modely a porovnávejte jejich druhy a popisky.
+
+## Princip a omezení podle výkladu
+
+- Povrchy jsou názornou reprezentací, nikoli fotografií částic nebo ostrou hranicí elektronového obalu.
+- Porovnání barev a kreslených velikostí slouží orientaci; z náhledu nelze odečítat skutečné poměry rozměrů částic a atomů.
+
+## Vztah ve výkladu
+
+Průvodce neuvádí samostatný vztah.
+
+## Odborný podklad
+
+Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických strojů toto téma nepokrývají.
+
+## Místa s odkazem na ID
+
+- tools/module-guide-data.js
+- tools/particle-library-navigation.js
+
+## Stránka aparatury
+
+V evidenci nedoloženo.
+
+## Lokální závislosti přidružených stránek
+
+V evidenci nedoloženo.
+
+## Testy odkazující na ID
+
+- tools/test-fusion-navigation.cjs
+
+Přítomnost testu nedokládá výsledek jeho posledního běhu.
+
+## Návaznosti
+
+- fu01-reakce
+
+## Sazba ve zdrojové stránce
+
+V evidenci nedoloženo.
+
+## Statická nastavení vstupů
+
+V evidenci nedoloženo.
+
+## Odkazy stránky
+
+V evidenci nedoloženo.
+
+## Implementační symboly připojených modelů
+
+V evidenci nedoloženo.
+
+## Registrace a integrace nativního pokusu
+
+V evidenci nedoloženo.
+
+## Výuková videa
+
+V evidenci nedoloženo.
+
+## Podrobný výklad ze společného dialogu stránky
+
+V evidenci nedoloženo.
+
+Další zásady a stav odborného ověření viz docs/LITERATURA-MODULY.md.

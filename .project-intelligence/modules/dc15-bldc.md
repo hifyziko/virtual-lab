@@ -1,6 +1,6 @@
 # BLDC a elektronická komutace
 
-Elektronika nahrazuje mechanické přepojování cívek podle polohy rotoru.
+Šest komutačních stavů: tranzistory, proudové cesty, rotor a komutační diagram.
 
 ID `dc15-bldc` · skupina `dc`
 

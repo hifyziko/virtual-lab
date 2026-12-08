@@ -1,8 +1,8 @@
 # Dynamická stabilita synchronního generátoru
 
-Skok mechanického výkonu, kývání rotoru, setrvačnost a tlumení. Propojený pokus, časové průběhy a metoda stejných ploch.
+Po poruše rotor nezmění úhel skokem: nejprve zrychluje či zpomaluje podle nerovnováhy momentů.
 
-ID `09-synchronni` · skupina `sync`
+ID `09-synchronni` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

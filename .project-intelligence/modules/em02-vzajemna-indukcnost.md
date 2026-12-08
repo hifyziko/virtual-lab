@@ -1,8 +1,8 @@
 # Vlastní a vzájemná indukčnost
 
-Dvě cívky, jejich vlastní a vzájemná toková vazba. Vliv natočení, proudu a počtu závitů.
+Vzájemná indukčnost popisuje tokovou vazbu jedné cívky způsobenou proudem druhé.
 
-ID `em02-vzajemna-indukcnost` · skupina `electromagnetism`
+ID `em02-vzajemna-indukcnost` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

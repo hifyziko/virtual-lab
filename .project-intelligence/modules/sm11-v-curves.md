@@ -1,8 +1,8 @@
 # V-křivky a PQ diagram
 
-Výkon a buzení přepočtené na kotvu. Proudový trojúhelník, V-křivky, PQ diagram, proudové meze a statická stabilita.
+V-křivka porovnává buzení při stálém činném výkonu a svorkovém napětí.
 
-ID `sm11-v-curves` · skupina `sync`
+ID `sm11-v-curves` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

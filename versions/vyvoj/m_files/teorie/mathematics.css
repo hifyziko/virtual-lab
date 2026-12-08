@@ -66,7 +66,7 @@ body[data-fusion-page="mat-operace"] .side :is(summary,.value){font-size:calc(cl
  body[data-fusion-page="mat-operace"] #complexForms .equation .katex{font-size:calc(clamp(16px,calc(12px + .35vw),24px) / var(--lesson-ui-scale))!important}
 }
 #operatorResult{padding:.35em 0;color:#216662;font-size:calc(clamp(21px,calc(16px + .5vw),35px) / var(--lesson-ui-scale))}#help #lesson p:has(>.katex){max-width:100%;overflow-x:auto;padding-block:.15em}
-body[data-fusion-page^="mat-"] #controls{--lesson-control-size:16px;--lesson-text:calc(clamp(16px,16px * var(--lesson-screen-growth,1),20px) / var(--module-scene-scale,1))}
+body[data-fusion-page^="mat-"] :is(#controls,#knobs){--lesson-control-size:16px;--lesson-text:calc(clamp(16px,16px * var(--lesson-screen-growth,1),20px) / var(--module-scene-scale,1))}
 body[data-fusion-page^="mat-"] :is(.stage,.side) svg :is(line,polyline,path:not(.katex *)){stroke-linejoin:round;stroke-linecap:round}
 body[data-fusion-page^="mat-"] .chart-tick{fill:#52696e;font-family:var(--lesson-control-font)}
 body[data-fusion-page^="mat-"] .side :is(.value,summary,output){font-size:calc(clamp(16px,calc(12px + .35vw),24px) / var(--lesson-ui-scale))}
@@ -135,7 +135,7 @@ body[data-fusion-page="mat-slozky"] #reconstruction-mode{min-inline-size:10em;wh
 /* The seven sequence cards share one control grid, including their two row heights. */
 body[data-fusion-page^="mat-"] #controls{display:grid;grid-template-rows:repeat(2,2.4em);gap:.38em .6em;font-size:var(--lesson-text)}
 body[data-fusion-page="mat-slozky"] #controls{grid-template-columns:min(23%,15em) repeat(3,minmax(0,1fr)) min(17%,10.5em);align-items:center}
-body[data-fusion-page^="mat-"] #controls :is(button,select,label,output){
+body[data-fusion-page^="mat-"] :is(#controls,#knobs) :is(button,select,label,output){
  font-family:var(--lesson-control-font);font-size:var(--lesson-text)!important;line-height:1.15
 }
 body[data-fusion-page^="mat-"] #controls :is(select,button){

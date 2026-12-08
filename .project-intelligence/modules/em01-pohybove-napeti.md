@@ -1,8 +1,8 @@
 # Pohybové indukované napětí
 
-Pohyb tyče, posuv pole a otáčení cívky. Sledujte velikost a polaritu napětí.
+V homogenním poli závisí napětí tyče na indukci, aktivní délce vodiče a rychlosti kolmé k poli i vodiči.
 
-ID `em01-pohybove-napeti` · skupina `electromagnetism`
+ID `em01-pohybove-napeti` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

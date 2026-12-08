@@ -1,8 +1,8 @@
 # Magnetizace feromagnetika
 
-Magnetické domény, jejich růst a rotace, nasycení a vratná B–H charakteristika. Vliv polarity a natočení budicího pole.
+Nasycení znamená malý další přírůstek indukce při dalším zesilování pole; neznamená konec magnetického pole.
 
-ID `mag01-magnetizace` · skupina `electromagnetism`
+ID `mag01-magnetizace` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

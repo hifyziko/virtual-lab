@@ -1,8 +1,8 @@
 # Příčná magnetizační větev
 
-Od ideálního jádra ke konečné permeabilitě: vznik magnetizační reaktance a rozdělení primárního proudu.
+Magnetizační proud vytváří tok. Činná složka proudu naprázdno kryje zejména ztráty v železe.
 
-ID `tr04-pricna-vetev` · skupina `transformer`
+ID `tr04-pricna-vetev` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

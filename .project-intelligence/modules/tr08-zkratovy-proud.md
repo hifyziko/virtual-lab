@@ -1,8 +1,8 @@
 # Zkratový proud transformátoru
 
-Vznik zkratu, střídavá a stejnosměrná složka proudu, proudové obálky a první špička. Vliv okamžiku zkratu, napětí nakrátko a poměru X/R.
+Proud po zapnutí tvoří ustálená střídavá složka a doznívající stejnosměrná složka.
 
-ID `tr08-zkratovy-proud` · skupina `transformer`
+ID `tr08-zkratovy-proud` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

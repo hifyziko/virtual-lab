@@ -1,8 +1,8 @@
 # Ztráty vířivými proudy
 
-Indukované proudy v jádře a jejich tepelné ztráty. Vliv frekvence, indukce a dělení na izolované plechy.
+Proměnný tok indukuje uzavřené proudy i v samotném vodivém železe.
 
-ID `mag04-virive-proudy` · skupina `electromagnetism`
+ID `mag04-virive-proudy` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

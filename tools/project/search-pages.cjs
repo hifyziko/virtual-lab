@@ -18,7 +18,7 @@ const link = (href, label) => '<a href="' + escape(href) + '">' + escape(label) 
 
 // Evaluate the built hub through synchronous registration, before DOMContentLoaded.
 // The adapter never runs event callbacks, timers, simulation mounts or requests.
-function readCatalog(html) {
+function readCatalog(html, address = site) {
   const noop = () => {};
   const empty = () => [];
   const element = () => ({
@@ -43,7 +43,7 @@ function readCatalog(html) {
   };
   class Observer { observe() {} }
   const context = vm.createContext({
-    document, console, URL, URLSearchParams, location: new URL(site),
+    document, console, URL, URLSearchParams, location: new URL(address),
     addEventListener: noop, setTimeout: noop, setInterval: noop, requestAnimationFrame: noop,
     matchMedia: () => ({matches: false, addEventListener: noop}),
     MutationObserver: Observer, ResizeObserver: Observer

@@ -1,6 +1,6 @@
 # Činitel zešikmení drážek
 
-Vlny jednotlivých řezů zůstávají. Při rozpětí fáze \(360^\circ\) jsou příspěvky ze začátku a poloviny délky opačné. Spodní zelená křivka je průměr příspěvků všech řezů po celé délce.
+Axiální posun drážek, skládání fázorů a potlačení drážkových harmonických. Co se stane se základní vlnou?
 
 ID `08-zesikmeni` · skupina `common`
 

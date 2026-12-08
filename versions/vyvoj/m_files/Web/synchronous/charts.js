@@ -51,7 +51,9 @@ window.SyncCharts=function(s,a){
  characteristic.series.innerHTML=`<path d="M${xc} 30V${characteristic.y(226)}" stroke="#b4c7c0"/><circle cx="${xc}" cy="${yc}" r="5" fill="white" stroke="#007e6c" stroke-width="2"/><path d="M${xc} ${yc}V${yt}" stroke="#346fc0" stroke-width="3"/><circle cx="${xc}" cy="${yt}" r="3.5" fill="#346fc0"/>`;
  const force=$('traceType').value==='force',lim=force?3:6,scale=force?.5:1;
  const trace=preparePlot('timeTrace',force,()=>frame(lim,[0,3,6,9,12].map(t=>[48+t/12*572,t+' s']),force?'Fₜ':'M')
-  .replace('Motorický · +M','Kladný moment / síla').replace('Generátorický · −M','Záporný moment / síla'));
+  .replace('Motorický · +M','Kladný moment / síla').replace('Generátorický · −M','Záporný moment / síla')+
+  (force?'':'<line x1="430" x2="457" y1="12" y2="12" stroke="#9c6143" stroke-width="2" stroke-dasharray="6 4"/><text x="464" y="16" font-size="13" style="fill:#9c6143">Moment zátěže</text>'));
  const start=Math.max(0,s.t-12);
- trace.series.innerHTML=['exc','rel','cage','total'].map(k=>path(s.history.map(p=>[48+(p.t-start)/12*572,trace.y(130-p[k]*scale/lim*96)]),colors[k],k==='total'?2.6:1.3,k==='total'?'':'4 3')).join('');
+ const series=force?['exc','rel','cage','total']:['exc','rel','cage','total','load'];
+ trace.series.innerHTML=series.map(k=>path(s.history.map(p=>[48+(p.t-start)/12*572,trace.y(130-p[k]*scale/lim*96)]),k==='load'?'#9c6143':colors[k],k==='total'?2.6:k==='load'?2:1.3,k==='total'?'':k==='load'?'6 4':'4 3')).join('');
 };})();

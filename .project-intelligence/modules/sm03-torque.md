@@ -1,8 +1,8 @@
 # Momentová charakteristika
 
-Moment od buzení, reluktanční moment a jejich součet. Vnější β a vnitřní β′, parametry a propojený fázorový diagram.
+Reluktanční moment může existovat i bez buzení díky rozdílu podélné a příčné reaktance.
 
-ID `sm03-torque` · skupina `sync`
+ID `sm03-torque` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

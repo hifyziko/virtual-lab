@@ -1,6 +1,6 @@
 # Dvě pole a princip komutace
 
-Komutátor udržuje vhodnou orientaci pole kotvy vůči budicímu poli, i když se cívky otáčejí.
+Pole statoru, pole jedné rotorové cívky a jejich výsledné působení.
 
 ID `dc18-dve-pole` · skupina `dc`
 

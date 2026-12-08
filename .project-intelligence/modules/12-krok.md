@@ -1,8 +1,8 @@
 # Činitel kroku
 
-Jedna cívka a její harmonické. Proč se napětí cívkových stran vyruší?
+Zkrácení kroku může potlačit určitou harmonickou, zároveň obvykle sníží i základní složku.
 
-ID `12-krok` · skupina `common`
+ID `12-krok` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

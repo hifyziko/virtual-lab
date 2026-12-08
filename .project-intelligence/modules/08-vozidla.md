@@ -1,8 +1,8 @@
 # Jízdní odpory vozidel
 
-Valení, vzduch a svah. Kam jde výkon při jízdě Tesly, Enyaqu a dalších aut?
+Odpor vzduchu roste přibližně s druhou mocninou rychlosti; jeho výkonový příspěvek při bezvětří s třetí.
 
-ID `08-vozidla` · skupina `drive`
+ID `08-vozidla` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 

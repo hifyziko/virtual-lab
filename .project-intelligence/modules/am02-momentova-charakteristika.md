@@ -1,8 +1,8 @@
 # Momentová charakteristika AM
 
-Vinutá kotva a klec, vrstvený model tyče, odpor rotoru a časové i prostorové harmonické.
+Rovnost momentů určuje kandidáta ustáleného bodu; jeho stabilita závisí na odezvě při malé změně rychlosti.
 
-ID `am02-momentova-charakteristika` · skupina `induction`
+ID `am02-momentova-charakteristika` · skupina `neurčeno`
 
 Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
