@@ -1,4 +1,10 @@
 # Aktuální stav předání
+## Předání pro domácí počítač – 9. prosince 2026
+
+- Veřejné zdroje jsou na GitHubu ve větvi `main` od commitu `287342e`. GitHub Pages stále podávají starší web. Tři pokusy skončily časovým limitem po úspěšném sestavení a testech. Poslední běh je https://github.com/hifyziko/virtual-lab/actions/runs/48331053692
+- Místní `main` má navíc commit `935b131`, který aktualizuje oficiální akce Pages. Tento commit čeká na výslovný pokyn k pushi. Po pushi vytvoří Pages nový pokus pod novým identifikátorem commitu.
+- Pracovní větev `prace/kompaktni-pages` uchovává bezeztrátové balení vzorků pro Pages. Výstup má 514 MiB místo 727 MiB, komprimovaný archiv přibližně 326 místo 447 MiB. Všech 67 dotčených sad se po rozbalení shodovalo bajt po bajtu. Sestavení, testy a načtení obou dotčených pohledů v Edge prošly. Větev zůstává místní.
+- Rozbalte do nové složky a spusťte `node tools/project/restore.cjs`. Pokyny pro obnovení místní větve `main` jsou v `ZACNETE-ZDE.txt`. Učebnice a další soukromé podklady jsou určené jen k přenosu mezi počítači.
 
 ## Revize podle připomínek z galerie – 9. prosince 2026
 

@@ -28,3 +28,25 @@ fs.writeFileSync(path.join(source,'web/index.html'),hub.replace("id:'"+routes[0]
 fs.writeFileSync(path.join(source,'web/index.html'),hub.replace('<script id="physics-visual"></script>','')+'<script id="physics-visual"></script>');assert.throws(()=>release.verify(source),/replaces the fusion home/);
 fs.writeFileSync(path.join(source,'web/index.html'),hub);fs.writeFileSync(path.join(source,'web',records[0].path),'corrupt asset');assert.throws(()=>release.verify(source),/asset mismatch/);
 console.log('PASS: complete fusion publication gate, assets before atomic entry swap, preserved live hub on failure, retained old lazy payloads and corrupt asset rejection.');
+
+
+async function checkCompactSamples(){
+ const vm=require('node:vm');
+ const {compactPagesSamples}=require('./pages-samples.cjs');
+ const bytes=Buffer.from(Array.from({length:512},(_,i)=>(i*221+i*i)&255));
+ for(const [folder,global] of [
+  ['atlases','HiFyzikoBendAtlases'],['helicity-chunks','HiFyzikoHelicityData']
+ ]){
+  const window={},target='window.'+global+'["fixture"]';
+  const original=Buffer.from('window.'+global+'=window.'+global+'||{};'+target+'='+
+    JSON.stringify({schema:1,offsets:[0,12],data:bytes.toString('base64')})+';');
+  const compact=compactPagesSamples('fuze-udrzeni/'+folder+'/fixture.js',original);
+  vm.runInNewContext(compact.toString('utf8'),{window,atob,Blob,Response,DecompressionStream});
+  const fixture=window[global].fixture;
+  assert.equal(fixture.schema,1);
+  assert.deepEqual(Array.from(fixture.offsets),[0,12]);
+  assert.deepEqual(Buffer.from(await fixture.decode()),bytes);
+ }
+ console.log('PASS: compact Pages samples preserve metadata and restore the exact original bytes.');
+}
+checkCompactSamples().catch(error=>{console.error(error);process.exitCode=1;});

@@ -173,6 +173,7 @@
 !/tools/project/common.cjs
 !/tools/project/files.cjs
 !/tools/project/handoff.cjs
+!/tools/project/pages-samples.cjs
 !/tools/project/prepare-web.cjs
 !/tools/project/release-output.cjs
 !/tools/project/restore.cjs

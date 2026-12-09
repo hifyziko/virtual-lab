@@ -68,12 +68,16 @@ window.createHelicityLesson=({$,tex,label,ctx,gc,gpu})=>{
    while(queue.length&&requests.size<2){
     const key=queue.shift(),el=document.createElement('script'),timer=setTimeout(fail,60000);requests.set(key,{el,timer});
     el.src=new URL('helicity-chunks/'+key+'.js',base).href;
-    el.onload=()=>{if(disposed||generation!==loadGeneration)return;try{
-     const raw=window.HiFyzikoHelicityData?.[key];if(!raw||!raw.states?.length||!raw.data)throw Error('Missing helicity samples');
-     const binary=atob(raw.data),bytes=new Uint8Array(binary.length);for(let j=0;j<binary.length;j++)bytes[j]=binary.charCodeAt(j);
-     buffers.set(key,new Int16Array(bytes.buffer));
+    el.onload=async()=>{if(disposed||generation!==loadGeneration)return;try{
+     const raw=window.HiFyzikoHelicityData?.[key];if(!raw?.states?.length||(!raw.data&&!raw.decode))throw Error('Missing helicity samples');
+     delete window.HiFyzikoHelicityData[key];
+     let buffer;
+     if(raw.decode)buffer=await raw.decode();
+     else{const binary=atob(raw.data),bytes=new Uint8Array(binary.length);for(let j=0;j<binary.length;j++)bytes[j]=binary.charCodeAt(j);buffer=bytes.buffer;}
+     if(disposed||generation!==loadGeneration)return;
+     buffers.set(key,new Int16Array(buffer));
      for(const meta of raw.states){if(meta.banana)bananaRows.set([meta.electricZ,meta.i,meta.pitchDeg].join(':'),meta);else{const map=meta.electricZ?electricRows:rows;if(!map.has(meta.i))map.set(meta.i,[]);map.get(meta.i).push(meta);}}
-     delete window.HiFyzikoHelicityData[key];clearTimeout(timer);el.remove();requests.delete(key);partCount++;pump();
+     clearTimeout(timer);el.remove();requests.delete(key);partCount++;pump();
     }catch(error){fail();}};
     el.onerror=fail;document.head.append(el);
    }

@@ -1,6 +1,7 @@
 'use strict';
 const C=require('./common.cjs'),{fs,path,root}=C;
 const {createSearchPages}=require('./search-pages.cjs');
+const {compactPagesSamples}=require('./pages-samples.cjs');
 const dest=path.resolve(root,process.argv[2]||'dist/pages');
 if(!dest.startsWith(root+path.sep))throw Error('Publication must stay inside workspace');
 if(fs.existsSync(dest))throw Error('Output already exists; choose a new empty directory: '+dest);
@@ -26,7 +27,7 @@ function write(rel,bytes){
 }
 for(const rel of selected){
  if(/\.(pdf|zip|npz|dat|tif)$/i.test(rel)||/TEs knizka|CTETE|README/.test(rel))throw Error('Non-presentation file in web list: '+rel);
- if(rel!=='index.html')write(rel,verified(rel));
+ if(rel!=='index.html')write(rel,compactPagesSamples(rel,verified(rel)));
 }
 for(const [rel,contents] of searchPages)write(rel,Buffer.from(contents));
 fs.writeFileSync(path.join(dest,'.nojekyll'),'');
