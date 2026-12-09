@@ -1,4 +1,4 @@
-# Dvě pole a princip komutace
+# Princip stejnosměrného stroje
 
 Pole statoru, pole jedné rotorové cívky a jejich výsledné působení.
 

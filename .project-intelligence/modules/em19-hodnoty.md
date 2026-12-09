@@ -28,6 +28,7 @@ Hi! Fyziko, autorský scénář o tepelném účinku střídavého proudu (RLC_v
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/fusion/confinement/layout.js
 - versions/vyvoj/m_files/teorie/hodnoty.html
 - versions/vyvoj/m_files/teorie/lesson.js
 - versions/vyvoj/m_files/teorie/style.css

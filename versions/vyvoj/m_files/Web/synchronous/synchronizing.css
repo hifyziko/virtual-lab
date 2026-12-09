@@ -20,3 +20,10 @@ main>:is(.toolbar,.experiment,.chart-card){margin:0;min-height:0}
 @media(max-width:700px){main{height:auto;display:block;padding:10px 12px}.toolbar,.chart-card{margin-top:10px!important}.experiment{grid-template-columns:1fr;height:auto}.experiment>.card{min-height:370px}#machine,#phasors{height:300px;flex:none}.chart-card{height:410px}.chart-head{height:auto}.timebar{gap:6px}.rotor-controls{gap:12px}}
 
 .chart-head .chart-tabs{margin-left:auto}
+
+/* Space for full phase-order text and a usable damping track. */
+html[data-compact-lesson] .controls{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(9.5em,max-content);gap:4px 12px}
+html[data-compact-lesson] .controls .phase-sequence-control{display:grid;grid-template-rows:auto auto;align-content:space-between;white-space:nowrap;min-width:9.5em}
+html[data-compact-lesson] .controls .phase-sequence-control select{min-width:9.5em;padding-inline:5px}
+html[data-compact-lesson] .controls .rotor-controls .damping-control{display:grid;grid-template-columns:max-content minmax(8em,1fr) max-content;flex:1 1 19em;align-items:center;margin-left:0}
+html[data-compact-lesson] .controls .rotor-controls #damping{min-width:8em;width:100%;margin:0}

@@ -8,8 +8,8 @@ const host={get clientWidth(){return width},querySelector:()=>heading};
 const stage={style:style(),classList:{contains:n=>n==='machine-frame-stage'},parentElement:host};
 const frame={style:style(),classList:cls,parentElement:stage,getBoundingClientRect:()=>({top:156})};
 const main={style:style(),classList:cls,dataset:{machineViewport:'sm01-princip'},offsetLeft:0,scrollWidth:1600,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:0})};
-const doc={querySelector:()=>main,querySelectorAll:()=>[],documentElement:{style:style()}};
-const ctx={console,innerHeight:1800,document:{addEventListener(){},body:{},getElementById:id=>id==='app'?{}:{getBoundingClientRect:()=>({top:height})}},matchMedia:()=>({matches:true}),getComputedStyle:()=>({paddingLeft:'22',paddingRight:'22',marginTop:'0',marginBottom:'12'}),ResizeObserver:class{observe(){}disconnect(){}},MutationObserver:class{observe(){}},requestAnimationFrame(){},addEventListener(){}};
+const doc={querySelector:()=>main,querySelectorAll:()=>[],documentElement:{style:style(),dataset:{},toggleAttribute(){}}};
+const ctx={console,innerWidth:1920,innerHeight:1800,document:{addEventListener(){},body:{},getElementById:id=>id==='app'?{}:{getBoundingClientRect:()=>({top:height})}},matchMedia:()=>({matches:true}),getComputedStyle:()=>({paddingLeft:'22',paddingRight:'22',marginTop:'0',marginBottom:'12'}),ResizeObserver:class{observe(){}disconnect(){}},MutationObserver:class{observe(){}},requestAnimationFrame(){},addEventListener(){}};
 ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/module-window-fit.js','utf8'),ctx);
 let count=0,enlarged=false;
 for(const id of ['am01-princip','sm01-princip','sm02-schema','sm03-torque','sm04-transients','sm05-isolated','sm06-torque-origin','sm07-dq','sm08-rotor-dq','sm09-pmsm-phasor','sm10-pmsm-drive','sm11-v-curves','sm12-synchronizing']){
@@ -55,6 +55,21 @@ for(const [w,h] of [[900,650],[1366,768],[1366,1600],[768,1024]]){
   previous=logicalHeight;
  }
 }
+
+// An overflowing child, unlike a bare iframe stub, has a measured scroll viewport.
+width=1280;height=620;
+const childDoc={...doc,body:{offsetHeight:1050},defaultView:{scrollY:0},
+ documentElement:{...doc.documentElement,clientHeight:1000,scrollHeight:1080}};
+frame.contentDocument=childDoc;frame.clientHeight=1015;
+main.getBoundingClientRect=()=>({top:0,bottom:1050});main.scrollHeight=1050;
+ctx.prepareImportedViewport(frame,childDoc,height);
+
+ctx.fitImportedModule(frame,main,1050);
+const displayedScale=Number(frame.style.transform.match(/scale\(([^)]+)/)[1]);
+assert(Math.abs(displayedScale/Number(main.style.getPropertyValue('--module-scene-scale'))-1)<.02,'remeasured controls preserve their on-screen font size');
+assert.equal(frame.style.height,'1095px','child scroll extent plus scrollbar clearance');
+assert(parseFloat(stage.style.height)+heading.offsetHeight+12<=height-80,'entire frame fits below its heading');
+delete frame.contentDocument;
 
 // Verify real embedded payloads, including the two independently registered lessons.
 const page=fs.readFileSync(__dirname+'/interaktivni-elektricke-stroje.html','utf8');

@@ -146,7 +146,7 @@ function build(a,{merged=false,twoReaction=false}={}){
  {name:'reaction',term:v.XaqI,tex:a.type==='smooth'?'jX_a\\overline I_a':'jX_{aq}\\overline I_a',color:'x'},
  {name:'leakage',term:v.XsigmaI,tex:'jX_{a\\sigma}\\overline I_a',color:'leak'},
  {name:'resistance',term:v.RI,tex:'R_a\\overline I_a',color:'r'}];
- if(merged&&a.r===0){chain[1]={name:'synchronous',term:add(v.XaqI,v.XsigmaI),tex:a.type==='smooth'?'jX_s\\overline I_a':'jX_q\\overline I_a',color:'x'};chain[2]={...chain[2],term:[0,0]};}
+ if(merged&&a.r===0){chain[1]={name:'synchronous',term:add(v.XaqI,v.XsigmaI),tex:a.type==='smooth'?'jX_d\\overline I_a':'jX_q\\overline I_a',color:'x'};chain[2]={...chain[2],term:[0,0]};}
  if(twoReaction&&a.type==='salient'){
   chain[0]={name:'direct',term:scale(j(v.Id),merged?a.xd:a.xd-a.xsigma),tex:merged?'jX_d\\overline I_d':'jX_{ad}\\overline I_d',color:'d'};
   chain[1]={name:'quadrature',term:scale(j(v.Iq),merged?a.xq:a.xq-a.xsigma),tex:merged?'jX_q\\overline I_q':'jX_{aq}\\overline I_q',color:'x'};
@@ -168,10 +168,41 @@ const api={build};if(typeof module==='object')module.exports=api;else root.SyncS
  for(let i=0;i<n;i++){const a=values(s);s.omega+=a.acceleration*h;s.rotor+=s.omega*h;s.field+=advance/n;s.t+=h;}
  if(s.drive==='auto')s.target=s.field;
  const period=(s.type.startsWith('ipm')||s.excitation?TAU:Math.PI)/polePairs(s),well=Math.floor((s.field-s.rotor+period/2)/period);if(well!==s.lastWell){s.slips+=Math.abs(well-s.lastWell);s.lastWell=well;}
- const a=values(s);s.history.push({t:s.t,beta:a.beta,omega:s.omega,fieldOmega:s.fieldOmega,total:a.total,exc:a.exc,rel:a.rel,cage:a.cage,force:a.force});while(s.history.length&&s.history[0].t<s.t-12)s.history.shift();return s;}
+ s.history.push(sample(s));while(s.history.length&&s.history[0].t<s.t-12)s.history.shift();return s;}
+ function sample(s){const a=values(s);return {t:s.t,beta:a.beta,omega:s.omega,fieldOmega:s.fieldOmega,total:a.total,exc:a.exc,rel:a.rel,cage:a.cage,force:a.force,load:a.shaftLoad};}
  function energy(s){const p=polePairs(s),beta=p*(s.field-s.rotor);return .5*s.inertia*s.omega*s.omega-coefficients(s).A/p*Math.cos(beta)-coefficients(s).B/(2*p)*Math.cos(2*beta);}
  function loadLimits(s){const {A,B}=coefficients(s),c=B?(-A+Math.sqrt(A*A+32*B*B))/(8*B):0,capacity=B?(A+2*B*c)*Math.sqrt(1-c*c):A,loss=0;return {capacity,min:-capacity,max:capacity,required:s.load};}
- const api={create,step,values,energy,wrap,loadLimits,coefficients,polePairs};if(typeof module!=='undefined')module.exports=api;root.SyncPrinciple=api;
+ function largestStableLoad(s){
+  const limit=Math.ceil(loadLimits(s).capacity*100)-1;
+  const initial=s.drive==='auto'?Math.abs(s.load):0;
+  const speed=s.drive==='auto'?s.autoSpeed:.65;
+  const period=(s.type.startsWith('ipm')||s.excitation?TAU:Math.PI)/polePairs(s);
+  const well=Math.floor((s.field-s.rotor)/period+.5);
+  for(let cents=limit;cents>initial*100+1e-8;cents--){
+   const trial={...s,drive:'auto',autoSpeed:speed,load:(s.load<0?-1:1)*cents/100,lastWell:well,slips:0,history:[]};
+   let settled=0;
+   for(let frame=0;frame<6000;frame++){
+    step(trial,.03);
+    if(trial.slips)break;
+    const v=values(trial);
+    settled=Math.abs(v.slip)<.0005&&Math.abs(v.acceleration)<.0002?settled+1:0;
+    if(settled>=100)return cents/100;
+   }
+  }
+  return 0;
+ }
+ function loadStepTargets(s){const {capacity}=loadLimits(s);return {below:largestStableLoad(s),above:Math.ceil((1.25*capacity+.15)*100)/100};}
+ function applyLoadStep(s,above){
+  const before=sample(s);
+  const target=above?Math.ceil((1.25*loadLimits(s).capacity+.15)*100)/100:largestStableLoad(s);
+  if(!target)return false;
+  const magnitude=above&&Math.abs(s.load)===target?target+.25:target;
+  if(s.drive!=='auto'){s.drive='auto';s.autoSpeed=.65;}
+  s.load=(s.load<0?-1:1)*magnitude;
+  s.history.push(before,sample(s));
+  return true;
+ }
+ const api={create,step,values,energy,wrap,loadLimits,loadStepTargets,applyLoadStep,coefficients,polePairs};if(typeof module!=='undefined')module.exports=api;root.SyncPrinciple=api;
 })(typeof window==='undefined'?globalThis:window);
 
 </script><script>(()=>{'use strict';const C=280,Y=267,radToDeg=180/Math.PI,pt=(r,a)=>[C+r*Math.cos(a),Y-r*Math.sin(a)];
@@ -219,7 +250,9 @@ window.SlottedWindingArt=function(W,d,colors,field){
  h+='<circle r="147" fill="#f3eee3" stroke="#b9781c" stroke-width="1.6"/>'+field;
  W.sides.forEach((row,k)=>row.forEach(c=>{const radius=W.layers===2?(c.layer===0?176:166):171.5,a=W.theta[k],x=radius*Math.cos(a),y=-radius*Math.sin(a),val=c.sign*c.weight*d.curr[c.phase],color=colors[c.phase],rad=Math.min(4,body*.65);h+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#fffdf7" stroke="'+color+'" stroke-width=".6"/>'+current(x,y,val,color,rad); }));
  h+='<circle r="24" fill="#d6dedb" stroke="#8caaa3"/><circle r="8" fill="#fff"/>';
- if(W.Q<=96)W.theta.forEach((a,k)=>{h+='<text x="'+(226*Math.cos(a))+'" y="'+(-226*Math.sin(a)+3)+'" text-anchor="middle" font-size="8" fill="#62747a">'+(k+1)+'</text>';});
+ const labelRadius=232, labelSize=16, labelGap=String(W.Q).length*labelSize*.64+5;
+ const stride=Math.ceil(labelGap*W.Q/(2*Math.PI*labelRadius));
+ W.theta.forEach((a,k)=>{if(k%stride===0&&k+stride<=W.Q)h+='<text class="winding-slot-number" x="'+(labelRadius*Math.cos(a))+'" y="'+(-labelRadius*Math.sin(a))+'" text-anchor="middle" dominant-baseline="central" font-size="'+labelSize+'" fill="#435a63">'+(k+1)+'</text>';});
  return h;
 };
 })();
@@ -411,7 +444,7 @@ window.DCMachineArt={
  };
 })();
 </script><script>(()=>{'use strict';
-const colors={u:'#007e6c',ui:'#243b91',e:'#ad701b',i:'#346fc0',x:'#50898a',d:'#8661b1',leak:'#687cad',r:'#b35e44',mu:'#bd4c6c',load:'#ba497d',axis:'#6b7f7d',machineAxis:'#8b9697'};
+const colors={u:'#007e6c',ui:'#243b91',e:'#ad701b',i:'#346fc0',x:'#245e61',d:'#603d89',leak:'#465b8c',r:'#b35e44',mu:'#bd4c6c',load:'#ba497d',axis:'#6b7f7d',machineAxis:'#8b9697'};
 const labelMotion=new Map(),labelMetrics=new Map(),labelHeights=new Map();
 function measuredWidth(t,fallback){if(labelMetrics.has(t))return labelMetrics.get(t);if(typeof document!=="object"||!document.createElement||!document.body)return fallback;const span=document.createElement("span");span.style.cssText="position:fixed;left:-10000px;top:0;visibility:hidden;white-space:nowrap;font-size:12px";span.innerHTML=katex.renderToString(t,{throwOnError:false});document.body.appendChild(span);const width=Math.ceil(span.getBoundingClientRect().width);const glyphs=[...span.querySelectorAll(".katex-html, .katex-html *")].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);if(glyphs.length)labelHeights.set(t,Math.ceil(Math.max(...glyphs.map(r=>r.bottom))-Math.min(...glyphs.map(r=>r.top))));span.remove();if(width>0)labelMetrics.set(t,width);return width||fallback;}
 const tex=t=>katex.renderToString(t,{throwOnError:false}),mag=a=>Math.hypot(...a);
@@ -420,9 +453,10 @@ const line=(a,b,k,width=1.4,dash='')=>`<path d="M${a.join(' ')}L${b.join(' ')}" 
 function defs(prefix){return '<defs>'+Object.entries(colors).map(([k,c])=>`<marker id="${prefix}-${k}" viewBox="0 0 8 6" refX="7.5" refY="3" markerWidth="8" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 3L0 6Z" fill="${c}"/></marker>`).join('')+'</defs>';}
 function arrow(a,b,k,prefix,width=2.4,dash='',name=''){
  const length=Math.hypot(b[0]-a[0],b[1]-a[1]);if(length<.05)return '';
- const ux=(b[0]-a[0])/length,uy=(b[1]-a[1])/length,head=Math.min(prefix==='phasor'?5.5:8,length*.35),wing=head*.36;
+ const reaction=prefix==='phasor'&&['x','d','leak'].includes(k)&&!!name;
+ const ux=(b[0]-a[0])/length,uy=(b[1]-a[1])/length,head=Math.min(prefix==='phasor'?(reaction?8:5.5):8,length*.35),wing=head*.36;
  const p=[b[0]-ux*head-uy*wing,b[1]-uy*head+ux*wing],q=[b[0]-ux*head+uy*wing,b[1]-uy*head-ux*wing];
- return line(a,b,k,Math.min(width,2.2)*(prefix==='phasor'?.6:1),dash).replace('/>', ' stroke-linecap="round" data-vector="'+name+'" data-start="'+a.join(',')+'" data-end="'+b.join(',')+'"/>')+'<path d="M'+p.join(' ')+'L'+b.join(' ')+'L'+q.join(' ')+'" fill="none" stroke="'+(colors[k]||k)+'" stroke-width="'+(prefix==='phasor'?.9:1.5)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ return line(a,b,k,Math.min(width,2.2)*(prefix==='phasor'?(reaction?1.05:.6):1),dash).replace('/>', ' stroke-linecap="round" data-vector="'+name+'" data-start="'+a.join(',')+'" data-end="'+b.join(',')+'"/>')+'<path d="M'+p.join(' ')+'L'+b.join(' ')+'L'+q.join(' ')+'" fill="none" stroke="'+(colors[k]||k)+'" stroke-width="'+(prefix==='phasor'?(reaction?1.7:.9):1.5)+'" stroke-linecap="round" stroke-linejoin="round"/>';
 }
 function circuit(a,{step=4,loadMode=false,merged=false,twoReaction=false}={}){
  if(twoReaction&&a.type==='salient')return twoReactionCircuit(a,{step,loadMode,merged});
@@ -467,7 +501,7 @@ function combinedCircuit(a,{loadMode}){
  h+='<path d="M65 85V129M65 181V225H620M620 85H565M505 85H400M328 85H178M130 85H65" fill="none" stroke="#6d8981" stroke-width="2.2"/>';
  h+='<circle cx="65" cy="155" r="26" fill="#fffaf0" stroke="'+colors.e+'" stroke-width="2.6"/><path d="M48 155q8 -18 17 0t17 0" fill="none" stroke="'+colors.e+'" stroke-width="2"/>'+label(8,155,'\\overline U_{ib}','e',80);
  if(salient)h+='<path d="M130 85L154 64L178 85L154 106Z" fill="#f3eaf9" stroke="'+colors.d+'" stroke-width="2.2"/>'+arrow([167,85],[142,85],'d',pre,1.5)+label(154,43,'\\text{Vyniklost}','d',120);else h+=line([130,85],[178,85],'axis',2.2);
- h+='<path d="M328 85c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0" fill="none" stroke="'+colors.x+'" stroke-width="3"/>'+label(364,43,salient?'jX_q':'jX_s','x',110)+label(360,155,salient?'X_q=X_{aq}+X_{a\\sigma}':'X_s=X_a+X_{a\\sigma}','x',300);
+ h+='<path d="M328 85c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0c0 -24 18 -24 18 0" fill="none" stroke="'+colors.x+'" stroke-width="3"/>'+label(364,43,salient?'jX_q':'jX_d','x',110)+label(360,155,salient?'X_q=X_{aq}+X_{a\\sigma}':'X_d=X_a+X_{a\\sigma}','x',300);
  h+=a.r>0?'<rect x="505" y="74" width="60" height="22" rx="3" fill="#faeae3" stroke="'+colors.r+'" stroke-width="2.2"/>'+label(535,43,'R_a','r',65):line([505,85],[565,85],'axis',2.2);
  for(const y of [85,225])h+='<circle data-terminal="true" cx="620" cy="'+y+'" r="5" fill="white" stroke="'+colors.u+'" stroke-width="2"/>';
  h+=arrow([654,98],[654,213],'u',pre,2.4)+label(654,160,a.xsigma===0?'\\overline U_a=\\overline U_i':'\\overline U_a','u',110)+arrow([616,62],[570,62],'i',pre,2.4)+label(665,62,'\\overline I_a','i',65);
@@ -529,7 +563,7 @@ function phasor(a,{merged=false,twoReaction=false,step=4,showDQ=false,showMMF=tr
  const ambiguous=leader=>segments.some(([a,b])=>(crossing(...leader,a,b)||Math.min(distanceTo(leader[0],a,b),distanceTo(leader[1],a,b),distanceTo(a,...leader),distanceTo(b,...leader))<10)&&shallow(...leader,a,b));
  const inTriangle=p=>{const turn=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),vertices=[o,pos(v.E),pos(v.Ui)],area=turn(...vertices);if(Math.abs(area)<30)return true;return vertices.every((a,i)=>turn(a,vertices[(i+1)%3],p)*Math.sign(area)>=0);};
  for(const l of labels){l.w=measuredWidth(l.t,l.w)*labelFontSize/12;l.h=(labelHeights.get(l.t)||22)*labelFontSize/12;}
- const active=labels.filter(l=>!(l.dropLabel&&window.syncLabelsMoving));
+ const active=labels;
  let textScale=1;
  const options=(l,expanded,allowLine=false)=>{
   const primary=!l.dropLabel&&!l.angleLabel,own=primary?segments.filter(([a,b])=>!axisSegments.some(ax=>ax[0]===a&&ax[1]===b)&&Math.hypot(b[0]-l.anchor[0],b[1]-l.anchor[1])<.01):[],shaft=own.find(([start])=>l.t.endsWith('I_k')?Math.hypot(start[0]-o[0],start[1]-o[1])>.01:Math.hypot(start[0]-o[0],start[1]-o[1])<.01)||own[0],direction=shaft?Math.atan2(shaft[1][1]-shaft[0][1],shaft[1][0]-shaft[0][0]):null;
@@ -604,7 +638,7 @@ function phasor(a,{merged=false,twoReaction=false,step=4,showDQ=false,showMMF=tr
   if(ambiguous([a,b])||leaderSegments.some(([c,d])=>cross(a,b,c,d)))continue;
   leaderSegments.push([a,b]);
   const old=[b[0]+item.from[0]-item.center[0],b[1]+item.from[1]-item.center[1]];
-  let leader=line(a,b,item.label.k,.75,'2 3').replace('/>',' opacity=".5" stroke-linecap="round"/>');
+  let leader=line(a,b,item.label.k,1.05,'3 2').replace('/>',' opacity=".8" stroke-linecap="round"/>');
   if(Math.hypot(old[0]-b[0],old[1]-b[1])>1)leader=leader.replace('/>','><animate attributeName="d" from="M'+a.join(' ')+'L'+old.join(' ')+'" to="M'+a.join(' ')+'L'+b.join(' ')+'" dur=".22s"/></path>');
   leaders+=leader;
  }

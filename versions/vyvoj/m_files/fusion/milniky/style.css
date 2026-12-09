@@ -98,3 +98,31 @@ body[data-fusion-page] header[data-fusion-heading] #open-hint{background:#ffce96
 #milestone-feedback.reached{background:#d8eee2;color:#185847}
 
 .range:has(#ownShare){grid-template-columns:minmax(0,1fr) 12em;min-block-size:3.5em}
+
+/* Measure the scientific readouts first, then fit the plant to the remaining track. */
+html[data-compact-frame] body[data-fusion-page="fu14-milniky"]{
+ .experiment{padding-bottom:0}
+ #controls .range:has(#ownShare){grid-template-columns:minmax(0,1fr);align-content:start;min-block-size:0;row-gap:0}
+ #controls .range:has(#ownShare) output{justify-self:end}
+ .main-scene{gap:4px}
+ .main-scene figure{display:flex;flex-direction:column;flex:1 1 0;min-height:155px}
+ #plant{width:100%;height:0;flex:1 1 auto;min-height:0;aspect-ratio:auto}
+ #plant text{font-size:21px}
+ #plant text.note{font-size:16px}
+ #power-reading{gap:3px 6px}
+ #power-reading dl>div{padding:3px 5px}
+ #power-reading dt{font-size:var(--lesson-detail,16px);line-height:1.16}
+ #power-reading dd{font-size:var(--lesson-text,18px);line-height:1.2}
+ #status{min-height:1lh;line-height:1.14}
+ .milestones div{padding:4px 6px;column-gap:5px;row-gap:1px}
+ .milestones dl{margin:0;gap:2px 4px;line-height:1.18}
+ .milestones dd{gap:5px}
+ .milestone-source{margin:0;line-height:1.16}
+}
+
+html[data-compact-frame] body[data-fusion-page="fu14-milniky"]{
+ #power-reading{grid-template-columns:112px minmax(0,1fr)}
+ #power-reading h3{line-height:1.16}
+ .milestones :is(strong,small,dl){font-size:var(--lesson-detail,15px)}
+ .milestones dl{grid-template-columns:4em minmax(0,1fr)}
+}

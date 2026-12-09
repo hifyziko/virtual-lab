@@ -57,3 +57,14 @@ body[data-fusion-page="fu07-plazma"] .scene > canvas {
  min-height: 0;
  height: 100%;
 }
+html[data-compact-lesson]:not([data-portrait]) body[data-fusion-page="fu07-plazma"] .controls .statePresets{
+ grid-template-columns:minmax(0,.64fr) minmax(0,1.22fr) minmax(0,1fr);
+}
+html[data-compact-lesson]:not([data-portrait]) body[data-fusion-page="fu07-plazma"] .controls .statePresets button{
+ min-width:0;padding-inline:3px;text-wrap:balance;
+}
+html[data-compact-lesson]:not([data-portrait]) body[data-fusion-page="fu07-plazma"]{
+ .desk{grid-template-columns:335px minmax(0,1fr)}
+ .controls .control-group{gap:4px}
+ .controls .control-group + .control-group{padding-top:4px}
+}

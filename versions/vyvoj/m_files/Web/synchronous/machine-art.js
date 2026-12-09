@@ -43,7 +43,9 @@ window.SlottedWindingArt=function(W,d,colors,field){
  h+='<circle r="147" fill="#f3eee3" stroke="#b9781c" stroke-width="1.6"/>'+field;
  W.sides.forEach((row,k)=>row.forEach(c=>{const radius=W.layers===2?(c.layer===0?176:166):171.5,a=W.theta[k],x=radius*Math.cos(a),y=-radius*Math.sin(a),val=c.sign*c.weight*d.curr[c.phase],color=colors[c.phase],rad=Math.min(4,body*.65);h+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#fffdf7" stroke="'+color+'" stroke-width=".6"/>'+current(x,y,val,color,rad); }));
  h+='<circle r="24" fill="#d6dedb" stroke="#8caaa3"/><circle r="8" fill="#fff"/>';
- if(W.Q<=96)W.theta.forEach((a,k)=>{h+='<text x="'+(226*Math.cos(a))+'" y="'+(-226*Math.sin(a)+3)+'" text-anchor="middle" font-size="8" fill="#62747a">'+(k+1)+'</text>';});
+ const labelRadius=232, labelSize=16, labelGap=String(W.Q).length*labelSize*.64+5;
+ const stride=Math.ceil(labelGap*W.Q/(2*Math.PI*labelRadius));
+ W.theta.forEach((a,k)=>{if(k%stride===0&&k+stride<=W.Q)h+='<text class="winding-slot-number" x="'+(labelRadius*Math.cos(a))+'" y="'+(-labelRadius*Math.sin(a))+'" text-anchor="middle" dominant-baseline="central" font-size="'+labelSize+'" fill="#435a63">'+(k+1)+'</text>';});
  return h;
 };
 })();

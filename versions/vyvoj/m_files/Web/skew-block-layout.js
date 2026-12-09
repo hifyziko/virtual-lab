@@ -11,6 +11,12 @@ window.SkewCompactLayout=app=>{
  const settings=document.createElement('details');settings.className='sk-settings';settings.innerHTML='<summary>Parametry stroje a harmonické</summary>';
  const controls=root.querySelector('.learning-controls');settings.append(controls);grid.before(settings);
  const pitch=app.querySelector('#sk-pitch').closest('label');pitch.className='sk-live-pitch';
+ const shorten=(node,short)=>{const full=node.textContent;const a=document.createElement('span'),b=document.createElement('span');a.className='sk-label-full';a.textContent=full;b.className='sk-label-compact';b.textContent=short;node.setAttribute('aria-label',full);node.title=full;node.replaceChildren(a,b)};
+ for(const [key,name]of [['slot','1 drážková rozteč'],['lower','Dolní harmonická'],['upper','Horní harmonická']]){
+   const control=app.querySelector('[data-sk-preset="'+key+'"]');if(control)shorten(control,name);
+ }
+ shorten(settings.querySelector('summary'),'Parametry');
+
  root.querySelector('.learning-presets').append(pitch,settings);
  settings.append(...main.querySelectorAll(':scope>.learning-stats,:scope>.learning-equation'));
  const footer=document.createElement('div');footer.className='sk-scene-footer';

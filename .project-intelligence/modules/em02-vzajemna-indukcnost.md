@@ -8,8 +8,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Měňte proudy a vazbu cívek a sledujte jejich společný a rozptylový tok.
-- Porovnejte změnu proudu v první cívce s odezvou druhé.
+- Ponechte budicí proud a oba počty závitů stejné. Postupně zvolte 0°, 90° a 180° a porovnejte modrou levou osu vlastní indukčnosti a červenou pravou osu vzájemné indukčnosti.
+- Ve scéně porovnejte modrý vektor pole s oranžovou kolmou složkou k ploše druhé cívky. Druhá cívka je rozpojená; mění se její toková vazba, ale neteče jí proud.
 
 ## Princip a omezení podle výkladu
 
@@ -30,6 +30,8 @@ Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové v
 - tools/module-guide.js
 - versions/vyvoj/m_files/Web/foundation-window-layout.css
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Stránka aparatury
 

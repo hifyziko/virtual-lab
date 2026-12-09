@@ -155,3 +155,138 @@ main.uniform-module-layout:has(#zoomWall){grid-template-rows:100px minmax(0,1fr)
 
 #app :is(.modulehead,.module-window-heading)>.actions :is(button,summary){flex-shrink:0;white-space:nowrap}
 #app :is(.modulehead,.module-window-heading)>.actions :is(label,output){font-size:var(--lesson-control-size)!important}
+/* The host fits the complete experiment, including the contents of its cards. */
+body.em-lesson:not(.rod-view-active) main.uniform-module-layout .layout>.card{max-height:none;overflow:visible}
+
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>h1{
+ flex:1 1 16em;
+ font-size:clamp(18px,1.4vw,20px)!important;
+ white-space:normal!important;
+}
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>.actions{gap:3px}
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>.actions :is(button,select,summary){padding:3px 6px;min-height:28px}
+
+/* Do not draw the field status over the numbered stator circumference. */
+html[data-compact-lesson] #app>.workspace.uniform-module-layout[data-native-viewport]{
+ width:var(--native-compact-width,1600px)!important;
+ min-width:var(--native-compact-width,1600px)!important;
+ max-width:var(--native-compact-width,1600px)!important;
+}
+html[data-compact-lesson] .native-refresh:is([data-module="01-drazky"],[data-module="06-casoprostor"],[data-module="10-asynchronni"]){
+ --module-compact-fill-width:1;
+}
+html[data-compact-lesson] .winding-overview #winding-field-view{
+ height:calc(100% - var(--lesson-detail)*1.3)!important;
+}
+html[data-compact-lesson] .winding-overview #winding-field-status{
+ font-size:var(--lesson-detail)!important;bottom:1px!important;line-height:1.15;
+}
+
+/* Allocate horizontal room for live control text instead of clipping it. */
+html[data-compact-lesson] .native-refresh:is([data-module="03-pohyb"],[data-module="04-cinitel"],[data-module="08-vozidla"]){
+ --module-compact-fill-width:1;
+}
+html[data-compact-lesson] .native-refresh[data-module="08-vozidla"] .controls :is(#car,#metric){
+ inline-size:auto;min-inline-size:12em;max-inline-size:min(22em,100%);
+}
+html[data-compact-lesson] .native-refresh[data-module="08-vozidla"] .controls input[type="number"]{
+ width:auto;inline-size:8ch;min-inline-size:7ch;font-variant-numeric:tabular-nums;
+}
+html[data-compact-lesson] .native-refresh[data-module="04-cinitel"] .controls #preset{
+ inline-size:auto;min-inline-size:16em;max-inline-size:100%;
+}
+html[data-compact-lesson] .native-refresh[data-module="03-pohyb"] .controls select{
+ inline-size:auto;min-inline-size:9em;max-inline-size:100%;
+}
+
+html[data-compact-lesson] .native-refresh:is([data-module="02-rozloha"],[data-module="05-drazkove"]){
+ --module-compact-fill-width:1;
+}
+/* Transformer drawing + circuit comparisons on a short display: reserve
+   natural space for headings, formulae and live results before drawing. */
+html[data-laptop-frame] main[data-transformer-lesson]:has(.circuit-links,#rmsOverview){
+ .duo:has(>.panel .circuit-links):has(#rmsOverview){
+  grid-template-rows:minmax(0,1fr) max-content!important;
+  >.panel:has(>.figurebox){grid-row:1!important;display:flex!important;flex-direction:column;min-height:0;gap:4px}
+  >:is(#rmsOverview,#magneticCause){grid-row:2!important}
+  >.panel:has(#fluxSplit){grid-row:1/-1!important}
+ }
+ .duo>.panel>:is(.paneltitle,#sceneInstantValues,.mmf){flex:0 0 auto;min-height:max-content}
+ .duo>.panel>.figurebox{height:0!important;min-height:0!important;max-height:none!important;flex:1 1 0!important}
+ #magneticCause :is(.note,p){line-height:1.24}
+ .duo>.panel>.circuit-links{height:auto!important;min-height:0!important;grid-auto-rows:max-content;grid-template-rows:auto!important;flex:0 0 auto!important;gap:4px 8px}
+ .duo>.panel>.circuit-links>.circuit-link{height:auto;min-height:0!important;grid-template-rows:auto auto auto!important;row-gap:3px;align-content:start}
+ .circuit-link>.link-heading{line-height:1.2;white-space:normal}
+ .circuit-link>.linked-equation{height:auto!important;min-height:1.9em!important;padding:0!important;margin:0!important}
+ .circuit-link>.link-detail{line-height:1.24;font-size:var(--lesson-detail)!important;white-space:normal}
+ #rmsOverview{align-self:stretch}
+ #rmsOverview :is(td,th){font-size:var(--lesson-detail)!important;line-height:1.25;padding-block:2px!important}
+ #rmsOverview .katex{font-size:1em}
+ #modelReadouts > div{line-height:1.24}
+ #modelReadouts :is(small,.meter-label){font-size:var(--lesson-detail)!important;line-height:1.22}
+ #fluxSplit text{font-size:17px}
+}
+
+
+/* Compact desktop headings: no second row caused by the title or tools. */
+#app :is(.workspace>.modulehead,.module-window-heading.modulehead)[data-laptop-header-row=true]{
+ display:flex!important;flex-wrap:nowrap!important;align-items:center;column-gap:8px!important;
+}
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>h1{
+ flex:1 1 0;min-width:0;white-space:nowrap!important;overflow-wrap:normal;
+ font-size:var(--laptop-header-title,clamp(16px,1.24vw,17px))!important;
+}
+#app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>.actions{
+ flex:0 0 auto;flex-wrap:nowrap;white-space:nowrap;max-width:none;gap:4px;
+}
+#app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>.actions>*{flex-shrink:0}
+
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>a.back{
+ width:72px;height:29px;gap:6px;border-radius:6px;
+}
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>a.back::before{
+ width:16px;height:16px;flex-basis:16px;
+}
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>a.back::after{font-size:13px}
+#app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>.num{font-size:12px}
+#app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>:is(.actions,.inrush-switches){
+ align-items:center;gap:4px;white-space:nowrap;flex:0 0 auto;flex-wrap:nowrap;max-width:none;
+}
+#app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>:is(.actions,.inrush-switches) :is(button,select,summary,label,output){
+ font-size:13px!important;white-space:nowrap;
+}
+#app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>:is(.actions,.inrush-switches) :is(button,select,summary){
+ padding:3px 6px;min-height:28px;line-height:1.15;
+}
+
+/* Keep the compact style even when an exceptionally dense instrument needs a tool strip.
+   Never hide a title or a control just to match the row count. */
+#app :is(.workspace>.modulehead,.module-window-heading.modulehead)[data-laptop-header-row=flow]{
+  display:flex!important;flex-wrap:wrap;gap:3px 8px;align-items:center;
+}
+html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)[data-laptop-header-row=flow]>h1{
+  flex:1 1 16em;font-size:16px!important;line-height:1.16;
+}
+#app :is(.modulehead,.module-window-heading)[data-laptop-header-row=flow]>.actions :is(button,select,summary){
+  font-size:13px!important;min-height:28px;padding:3px 6px;
+}
+
+input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-bottom:4px}
+
+/* Compact control strips use intrinsic row heights. Hidden detail never reserves a row. */
+#app .lesson-control-strip:has(>#inrushAngleValue),
+#app .lesson-control-strip:has(#inrushAngleValue){min-block-size:0}
+#app>.workspace[data-compact-frame]:has(>.gridplots.transformer){
+ grid-template-rows:auto minmax(0,1fr) 40px;
+}
+#app>.workspace[data-compact-frame]>.lesson-control-strip:has(#inrushAngleValue){
+ grid-template-columns:max-content max-content minmax(0,1fr)!important;
+ grid-template-rows:auto auto;gap:4px 8px;padding:4px 8px;
+}
+#app>.workspace[data-compact-frame]>.lesson-control-strip>button{
+ white-space:nowrap;min-block-size:30px;font-size:var(--lesson-control-size);line-height:1.15;padding:4px 8px;
+}
+#app .lesson-control-strip .control:has(#inrushAngleValue){
+ display:grid;grid-template-columns:max-content minmax(3em,1fr) 4ch;align-items:center;gap:8px;
+}
+#inrushAngleValue{font-variant-numeric:tabular-nums;text-align:right}

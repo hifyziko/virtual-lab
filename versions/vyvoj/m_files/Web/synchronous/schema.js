@@ -38,12 +38,21 @@ function fitDiagram(a,detail=false){
  $('phasorScale').value='1';
 }
 function lockedScales(a){if(!diagramFit)fitDiagram(a,true);const zoom=+($('phasorScale')?.value||1);return {...diagramFit,voltage:diagramFit.voltage*zoom,current:diagramFit.current*zoom};}
+let lastLabelSize=0;
+function phasorLabelSize(){
+ const rect=$('phasor').getBoundingClientRect?.(),frame=window.frameElement;
+ if(!rect?.width||!rect.height)return 16;
+ const outer=frame?.offsetWidth?frame.getBoundingClientRect().width/frame.offsetWidth:1;
+ const screenScale=outer*Math.min(rect.width/640,rect.height/560);
+ return Math.max(10,Math.min(31,Math.round(15/Math.max(.1,screenScale))));
+}
 function phasor(a){
+ lastLabelSize=phasorLabelSize();
  $('directLegend').hidden=a.type!=='salient';$('leakageLegend').hidden=a.r===0;
  const combined=a.r===0;
  $('directLegend').innerHTML='● '+tex(combined?'jX_d\\overline I_d':'jX_{ad}\\overline I_d');
  $('reactionLegend').innerHTML='● '+tex(a.type==='salient'?(combined?'jX_q\\overline I_q':'jX_{aq}\\overline I_q'):(combined?'jX_d\\overline I_a':'jX_a\\overline I_a'));
- const out=SyncSchemaDrawing.phasor(a,{merged:a.r===0,twoReaction:a.type==='salient',step,showDQ:$('axes').checked&&a.type==='salient',showMMF:$('mmf').checked,loadMode:$('loadMode').checked,phi:+$('loadPhi').value,fixedScales:lockedScales(a)});
+ const out=SyncSchemaDrawing.phasor(a,{merged:a.r===0,twoReaction:a.type==='salient',step,showDQ:$('axes').checked&&a.type==='salient',showMMF:$('mmf').checked,loadMode:$('loadMode').checked,phi:+$('loadPhi').value,fixedScales:lockedScales(a),labelFontSize:lastLabelSize,labelSearchWidth:window.syncLabelsMoving?20:96,labelAngleSteps:window.syncLabelsMoving?36:180,axisLabelsInside:true});
  $('phasor').innerHTML=out.html;window.syncSchemaScales=()=>({voltage:out.voltageScale,current:out.currentScale,origin:diagramFit.origin.slice(),detail:diagramFit.detail});window.syncSchemaGeometry=()=>out.geometry;
  $('triangleNote').innerHTML=$('mmf').checked?tex('\\overline I_\\mu=\\overline I_a+\\overline I_k')+'<span>'+(a.type==='smooth'?'Budicí proud přepočtený na kotvu a proud kotvy vytvářejí výslednou magnetomotorickou sílu.':'Součet proudů vyjadřuje výslednou magnetomotorickou sílu. Při vyniklých pólech její směr obecně není směrem výsledného toku.')+'</span>':'<span>Osy d a q se otáčejí s rotorem. Svorkové napětí Ua leží na reálné ose.</span>';
  $('scaleNote').textContent='Měřítka i počátek zůstávají pevné. Pokud fázory přesáhnou plochu, použijte Přeškálovat osy.';
@@ -51,7 +60,8 @@ function phasor(a){
 
 function power(a){
  const chart=$('power'),W=chart.clientWidth||420,H=chart.clientHeight||260;
- const top=24,bottom=H-8,zero=(top+bottom)/2;
+ const compact=document.documentElement?.hasAttribute('data-compact-lesson');
+ const top=24,bottom=H-(compact?34:8),zero=(top+bottom)/2;
  chart.setAttribute('viewBox',`0 0 ${W} ${H}`);
  const points=[];for(let beta=-180;beta<=180;beta+=2){const sample=M.solve({...a,beta}),unexcited=M.solve({...a,beta,e:0});points.push({beta:window.torqueInternal?sample.internalBeta:sample.beta,value:sample.Pem,excitation:sample.Pem-unexcited.Pem,reluctance:unexcited.Pem});}
  const limit=Math.max(.6,Math.abs(a.Pem),...points.flatMap(p=>[Math.abs(p.value),Math.abs(p.excitation),Math.abs(p.reluctance)]))*1.12;
@@ -64,7 +74,7 @@ function power(a){
   h+=line([left,zero],[right,zero],C.gray,1)+line([x(0),top],[x(0),bottom],C.gray,1,'3 4')+label(x(0),11,title,color,40,22);
   h+='<g font-family="system-ui" fill="#657b82"><text x="'+(left+7)+'" y="'+(top+14)+'">Motor</text><text x="'+(right-7)+'" y="'+(top+14)+'" text-anchor="end">Generátor</text></g>';
   for(const tick of [-180,-90,0,90,180]){
-   h+=line([x(tick),zero-3],[x(tick),zero+4],C.gray,1)+'<g class="torque-tick">'+label(x(tick),zero+17,tick+'^\\circ',C.gray,50,22)+'</g>';
+   h+=line([x(tick),zero-3],[x(tick),zero+4],C.gray,1)+'<g class="torque-tick">'+label(x(tick),compact?bottom+17:zero+17,tick+'^\\circ',C.gray,50,22)+'</g>';
   }
   h+=line([x(0)-3,top+7],[x(0),top],C.gray,1)+line([x(0),top],[x(0)+3,top+7],C.gray,1)+line([right-7,zero-3],[right,zero],C.gray,1)+line([right,zero],[right-7,zero+3],C.gray,1)+label(right+18,zero,String.fromCharCode(92)+(window.torqueInternal?'beta'+String.fromCharCode(92)+'prime':'beta'),C.gray,24,24);
   if(key==='torque')for(const [component,stroke,dash] of [['excitation',C.e,'5 3'],['reluctance',C.x,'2 3']]){
@@ -96,7 +106,7 @@ function update(){
  for(const [id,v] of [['pValue',a.P],['qValue',a.Q],['iValue',a.amp]])$(id).textContent=fmt(v);$('pfValue').textContent=a.pf===null?'—':fmt(a.pf,3);$('pfNote').textContent=a.pf===null?'Proud je nulový':Math.abs(a.Q)<.005?'Bez jalové složky':a.Q>0?'Odběr jalového výkonu':'Dodávka jalového výkonu';
  if(loadMode){const phi=+$('loadPhi').value;$('stateNote').textContent=Math.abs(phi)<.5?'Generátor napájí odporovou zátěž. Výstupní proud Iᵍ je ve fázi se svorkovým napětím.':phi>0?'Generátor napájí induktivní zátěž. Výstupní proud Iᵍ zaostává za svorkovým napětím.':'Generátor napájí kapacitní zátěž. Výstupní proud Iᵍ předbíhá svorkové napětí.';$('pfNote').textContent=Math.abs(phi)<.5?'Odporová zátěž':phi>0?'Induktivní zátěž':'Kapacitní zátěž';}
  math('lossNote',`P_{\\mathrm{Cu}}=${fmt(a.loss)}\\quad P_{\\mathrm{em}}=${fmt(a.Pem)}\\;\\mathrm{p.j.}`);
- const notes={1:'Buzení vytváří vnitřní napětí Uᵢᵦ. Síť drží U; vnější úhel β vede od Ua k Uib, vnitřní β′ od Ui k Uib. Kladný směr je proti směru hodinových ručiček.',2:a.type==='salient'?'Proud rozložte na I_d a I_q. Každé složce odpovídá vlastní reaktance a napěťový úbytek.':'Od budicího napětí přičtěte reakci kotvy jXₐIₐ. Dostanete vnitřní napětí Uᵢ.',3:a.r!==0?'Od Uᵢᵦ přičtěte reakci kotvy: dostanete vnitřní Uᵢ. Rozptylový a odporový úbytek uzavřou řetězec na Uₐ.':'Reakce kotvy a rozptyl jsou sdružené v synchronních reaktancích; napěťový řetězec končí na Uₐ.',4:a.type==='salient'?'Vyniklost je rozdíl podélné a příčné reaktance. Při přepnutí na hladký rotor zmizí a dvě reaktance se sjednotí. Zkuste také vypnout buzení: reluktanční výkon může zůstat.':'U hladkého rotoru platí jediná reaktance X_d. Po vypnutí buzení nezůstává reluktanční přeměna výkonu; proud naprázdno může být přesto značný.'};$('focusNote').innerHTML=(a.e<1e-10?'Buzení je vypnuté: β se vztahuje k rotorové ose q. Nulové budicí napětí nemá definovaný argument. ':notes[step]);
+ const notes={1:'Buzení vytváří vnitřní napětí Uᵢᵦ. Síť drží U; vnější úhel β vede od Ua k Uib, vnitřní β′ od Ui k Uib. Kladný směr je proti směru hodinových ručiček.',2:a.type==='salient'?'Proud rozložte na I_d a I_q. Každé složce odpovídá vlastní reaktance a napěťový úbytek.':'Od budicího napětí přičtěte reakci kotvy jXₐIₐ. Dostanete vnitřní napětí Uᵢ.',3:a.r!==0?'Od Uᵢᵦ přičtěte reakci kotvy: dostanete vnitřní Uᵢ. Rozptylový a odporový úbytek uzavřou řetězec na Uₐ.':'Reakce kotvy a rozptyl jsou sdružené v synchronních reaktancích; napěťový řetězec končí na Uₐ.',4:''};$('focusNote').innerHTML=(a.e<1e-10?'Buzení je vypnuté: β se vztahuje k rotorové ose q. Nulové budicí napětí nemá definovaný argument. ':notes[step]);
  document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.step===step));
  if(typeof window.dispatchEvent==='function')window.dispatchEvent(new Event('sync-schema-heading-update'));
 }
@@ -121,9 +131,14 @@ $('loadMode').addEventListener('change',()=>{
 $('lock').addEventListener('change',()=>{target=last.P;update()});
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{step=+b.dataset.step;update()});
 document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const kind=b.dataset.preset;$('loadMode').checked=kind==='generator';$('lock').checked=false;const s=params();let beta=-25,e=1.15;
- if(kind==='generator')beta=25;if(kind==='compensator'){beta=0;e=1.4}if(kind==='reluctance'){e=0;beta=-35}
+ if(kind==='generator')beta=25;if(kind==='compensator'){beta=0;e=1.4}
  if(['under','unity','over'].includes(kind)){target=.5;const unity=M.fromLoad(s,-target,0);beta=unity.beta;e=kind==='unity'?unity.e:kind==='under'?unity.e*.8:unity.e*1.35;$('lock').checked=true;}
  $('beta').value=beta;$('e').value=e;step=4;update();});
 update();
-if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(last)power(last)}).observe($("power"));
+if(typeof ResizeObserver!=="undefined"){
+ new ResizeObserver(()=>{if(last)power(last)}).observe($("power"));
+ const refreshPhasor=()=>{if(last&&lastLabelSize!==phasorLabelSize())phasor(last)};
+ new ResizeObserver(refreshPhasor).observe($("phasor"));
+ window.addEventListener('resize',refreshPhasor);
+}
 })();

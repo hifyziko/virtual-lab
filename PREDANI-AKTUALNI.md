@@ -1,5 +1,28 @@
 # Aktuální stav předání
 
+## Revize podle připomínek z galerie – 9. prosince 2026
+
+- Společná notebooková hlavička má tlačítko Zpět 72 × 29 CSS px; volby režimu měničů, Modulační signál u PWM a Brzdné záření u rozptylu patří nahoru. Rozměr celého panelu u třífázového střídače byl v Edge porovnán mezi všemi režimy řízení, typy zátěže, frekvencemi a pohledy na obou malých profilech i 1920 × 1080; graf a schéma nemění výšku ani svislou polohu.
+- Stejnosměrné stroje: všech devět pokusů vykresleno na třech profilech. U řízení otáček je Start/Brzdit v hlavičce, tři didaktické vstupy zůstávají přímo nad grafy. Pokročilé volby a grafické nástroje jsou v Dalším nastavení. Při 1280 × 600 se panel zmenšil ze 164 na 35 px. U skládání polí je dostupná celá volba veličiny a kompaktní ovládání proudu. Vyzkoušeno spuštění, pauza, reset, přepínání režimů, původní ovladače v nabídce a přechod celé obrazovky. Nastavení fyzikálních modelů se neměnilo.
+- Lawson: ve třech postupně odemykaných kartách víc místa pro grafy, oddělené měřicí hodnoty a čitelnější osy. Ručně posouzené snímky měření hustoty a teplotní křivky při 1280 × 600; průchod ovladači, A/B a všech šest teplot na obou malých profilech. U ECCD odebrány dvě rychlé volby, úhel i frekvence stále nastavitelné; ověřeno modelovým testem. ECCD: na obou malých profilech byly v přesném místním sestavení použity krajní hodnoty úhlu a frekvence v Edge.
+- Od drážek k MMF: v hlavičce Tempo i Reset, uzavřené nabídky změřeny při 1280 × 600 a 1366 × 620. U PMSM fázorů potvrzena shodná poloha a výška měřených grafů při přechodu mezi třemi kartami.
+
+Stálý místní web byl sestaven (SHA-256 `6b3850000fbb9bf731ff931eed548114d72e91d64130142acae4692e726266f4`); automatická mapa po sestavení hlásila 105 pokusů a nulové rozdíly. [Kontrolní galerie malých oken](http://127.0.0.1:8771/male-snimky.html) je ověřena proti tomuto sestavení. Zahrnuje 105 pokusů × 2 malé rozměry a 440 snímků (220 pro každý rozměr). Karty Lawsonova kritéria byly odemčeny a pořízeny samostatným průchodem. Automatické klikání na přepínač pole v indukovaném napětí a obnovované ovládání souměrných složek bylo ověřeno cíleným testem v Edge na obou rozměrech. Ověřeno: Další, Dobře, Špatně, zachování hodnocení po obnově, filtr a přechod do živého pokusu. Projektové testy i následná 18modulová regresní sada prošly. Fyzický malý notebook zatím nebyl použit. Změny mají být pouze místní, bez odesílání na GitHub.
+
+## Notebookový vzor a ověření na zařízení – 9. prosince 2026
+
+Schválený vizuální vzor vychází z pokusu Skin a proximity efekt. Vnější rám je společný; uvnitř mají přednost grafy a čitelné výsledky. Notebooková hlavička má soustředěné ovládání a důležité záchytné body mají značky na stupnici; jemný krok je stále dostupný klávesnicí.
+
+Na kandidátu v Edge prošlo 105 pokusů při 1366 × 620 i 1280 × 600 CSS px. Funkční průchod obsahuje 426 vykreslených stavů a 2 001 pokusů o ovládání ze skriptu; přepínač siločar a obnovovaná volba souměrných složek byly dodatečně potvrzeny samostatným kliknutím. Samostatný test doplnil tři postupně odemykané karty Lawsonova kritéria. Přesné místní sestavení 75f0c408d426 má 210 ověřených kombinací rozměrů a [galerii 440 snímků](http://127.0.0.1:8771/male-snimky.html). V Edge bylo ověřeno přepínání snímků, ukládání hodnocení, filtr záznamů označených Špatně a otevření živého pokusu.
+
+**Fyzická zkouška dosud neproběhla.** Až bude k dispozici menší notebook, otevřít aktuální místní sestavení v běžném maximalizovaném Edge. Poznamenat skutečný dostupný rozměr stránky v CSS px, fyzické rozlišení, měřítko Windows a zoom. Vyzkoušet Matice vodičů (přichycení, jemný krok, poslední odečet), PMSM (Proud, Moment, Tok), EM02 (0°, 90°, 180°, obě osy) a návrat z celé obrazovky. Nesnažit se velikost měnit jen kvůli tomu, aby odpovídala simulaci.
+
+## Kontrola všech pokusů v okně 1366 × 620 – 8. prosince 2026
+
+Soukromá [galerie pro malé okno](tmp/kontrola-cele-plochy/Vysledek/Male-okno.html) obsahuje 99 výchozích pohledů z místního katalogu a 26 dalších snímků rozpoznaných záložek. Odkaz „Otevřít živý pokus“ otevře stejnou cestu ve versions/aktualni/web, kde lze projít také další karty a nastavení. V Edge bylo ověřeno 125 rozměrů obrázků a otevření živé karty Obdélníky. Galerie zachycuje konkrétní sestavení.
+
+Společné kompaktní styly používají základ 14 px pro ovládání a 16 px pro nadpisy panelů. Dlouhé názvy se mohou zalomit a samostatné stránky aktivují kompaktní režim také při přímém otevření. V režimu celé obrazovky se od výšky vložené scény odečítá prostor pro horní navigaci. Kontrola Principu synchronního stroje, Plazmatu, Efektivní hodnoty a Diodových usměrňovačů ve 20 stavech okna prošla bez hlášeného přesahu nebo překrytí hlavičky. Stupnice obou grafů Principu synchronního stroje zohledňují vnější měřítko vložené stránky. Rozsah kontroly nezahrnuje ruční posouzení všech popisků a kombinací ovladačů.
+
 ## Místní rozcestník a malé notebookové okno – 8. prosince 2026
 
 Souměrné složky a Geometrie komplexních operací mají místní karty při otevření ze souboru i přes loopback HTTP. Veřejný výběr se řídí dosavadním nastavením. Ovladače Totálního diferenciálu přebírají velikost a váhu písma ze společného stylu matematických pokusů.
@@ -4383,3 +4406,242 @@ HF2 při přepnutí z HF1 přebíral starou mapu, profil i periodu až do přije
 
 V modulu sm02-schema zní hlavní nadpis „Fázorový diagram“. V katalogu zůstává popisný název pro vyhledávání pokusu. Nadpis je na obou ověřovaných monitorech na jediném řádku.
 SM01: Skok pod mez hledá od statické meze dolů po 0,01 ustálení bez prokluzu z aktuální polohy a rychlosti. Ověřeno pro výchozí rotor z ustálené zátěže ±0,20: při ±1,47 ustálení, při ±1,48 prokluz.
+
+## Grafická revize oken 8. prosince 2026
+
+Místní report v revize-oken/index.html porovnává všech 105 položek rozcestníku. Kontrola ověřila rozměry a úplnost 1 554 snímků při 1280 × 620 a 1 555 při 1920 × 1080. Při zkoušených interakcích byl nalezen svislý přesah 34 px na kartě Podíl v Geometrii komplexních operací na notebooku. Změna rotoru ve Fázorovém diagramu posunula plochu grafu o 16 px. Na velkém monitoru se svislý přesah v měřených stavech neobjevil. Automatické nálezy zahrnují i záměrné změny zobrazení. Uživatelský výběr a poznámky ukládá místní server na portu 8771 do revize-oken/poznamky.json.
+
+## Převzetí rozpracované opravy malých oken – 8. prosince
+
+1. Rozbal celý soukromý ZIP do nové složky. Pro samotnou výuku otevři versions/aktualni/web/index.html. Pro další vývoj použij Node.js 24, Git a Git LFS a v kořeni spusť node tools/project/restore.cjs. Pokračuj na obnovené pracovní větvi. Větev je místní, nepřepínej na main a před pokračováním ji nepřepisuj stažením z GitHubu.
+2. Původní revizi otevři pomocí revize-oken/SPUSTIT.cmd a adresy http://127.0.0.1:8771/. Filtr Moje označené snímky čte poznámky z poznamky.json. Původní snímky slouží ke srovnání. Nové měření ukládej do oddělené složky. K dispozici je i offline revize-oken/index.html.
+3. Zadání pro další chat: „Pokračuj podle tohoto předání. Všech 105 modulů prověř podle typických chyb z poznámek. Opravuj jen kompaktní zobrazení. Kontroluj nadpis a jeho kolize s ovladači, čitelnost čísel, umístění popisků a šipek, svislé přesahy a posuny panelů při přepínání karet a změně pracovního bodu. Ověř v oknech 1280 × 620 a 1366 × 768, velké 1920 × 1080 použij jako regresní kontrolu. Zachovej poznámky a připrav srovnávací snímky před a po.“
+4. Rozpracované změny jsou zejména ve Web/module-window-fit.js, module-ui.css, uniform-module-layout.css, motor-controls-layout.css, machine-window-layout.css a Web/synchronous/schema.css. Přepnutí vychází ze skutečné šířky okna ≤1440 nebo výšky ≤800 CSS px. Zkontroluj také vložené dokumenty a změnu velikosti za běhu. Ve fúzních hlavičkách ověř, že se při jednorádkovém názvu nedostávají tlačítka přes konec textu.
+5. Poslední úplná kontrola 1920 × 1080 prošla všech 105 výchozích stavů bez aktivace kompaktního režimu a bez naměřeného svislého posuvu. Finální audit po poslední změně hlaviček byl na žádost uživatele zastaven. Starší report s 3 109 snímky dokumentuje výchozí stav. Dosud zvlášť překontroluj Fázorový diagram, AM pod lupou, fázování generátoru, fúzní hlavičky, výběr pokusu v driftu a kartu Podíl. Uživatelské značky jsou vzorky, nikoli celý rozsah.
+6. Z kořene sestav node tools/build-release.cjs a spusť node tools/project/check.cjs. Pro obrazové porovnání spusť místní HTTP server nad versions/aktualni/web na portu 8765. Přiložené diagnostické skripty v tmp/ jsou podklady pro opakování na Windows s Edge; review-capture, review-extra a review-type před použitím přesměruj do nové výstupní složky, aby původní snímky zůstaly k porovnání. Push pouze na výslovný pokyn.
+
+## Domácí dokončení malého okna — 8. prosince 2026, průběžný stav
+
+Pracujeme na stávající větvi `codex/predani-male-okno-20261208` v `D:\CODEX\interaktivni_vyuka_TES`, bez push a bez dalšího stromu. Místní změny z převzetí (včetně vagónu) zůstávají. Hlavní režim je 1366 × 620 CSS px, nižší 1280 × 600, velký 1920 × 1080 pouze regrese. Jeden živý výstup: `versions/aktualni/web/index.html`.
+
+- Obnoveno `revize-oken` ze soukromé předávky: historických 3 109 snímků a Poznámky beze změny. Galerie `http://127.0.0.1:8771/` vede do `/web/index.html#ID` aktuálního webu, offline používá relativní soubor. Spuštění na domácím PC: `revize-oken/SPUSTIT.cmd`.
+- **Opraveno a ověřeno v Edge:** `em02-vzajemna-indukcnost` (0°, 90°, 180°, krajní hodnoty posuvníků; nadpis, obě osy, odečty a stabilní geometrie grafu), `em03-silove-ucinky` (všechny čtyři předvolby, jednotlivé vodiče vypnout/zapnout, krajní hodnoty, všechny tři dvojice a celý odečet). Test ve všech třech rozměrech a přechod do/z celé obrazovky. Snímky a přesné výsledky: `tmp/revize-1366-overeno`, opakování `node tmp/revize-oken-priorita.cjs` při běžící galerii.
+- **Průchod katalogem, nikoli schválení všech obrazovek:** na průběžném sestavení vykresleno 105 registrovaných cest (= 99 položek + 6 dalších cest), 315 kombinací se třemi rozměry, 475 snímků; 15 případů nepřepnuté karty, zejména původně oříznuté PMSM. Výchozí nálezy a snímky `tmp/revize-1366-aktualni/results.json`. Ten průchod přesáhl okamžik jednoho průběžného sestavení, takže je pouze diagnostický.
+- **Druhá dávka:** v PMSM opticky doložené schované ovladače byly uvolněny skutečnou výškou řádků; po opravě vykresleny všechny tři karty obou PMSM v každé velikosti. V HF1/HF2/matici jsou po přerozdělení plochy dostupné všechny tři režimy, ale při rychlém snímku mohou ještě počítat; kontrolu ustálených výsledků všech režimů a maticových vstupů nepovažovat za hotovou. Výsledky `tmp/revize-1366-druha-davka`.
+- Sdílené nativní osy: změna fontů pouze v kompaktním režimu, zachovat rezervu na jednotky a značky. Na `01-drazky` zkontrolovat změny pole a přepnutí z proudů, na `10-asynchronni` přepínání křivek, krajní hodnoty a popisy obou os.
+- **Zbývá:** nový průchod a optické vyhodnocení všech karet po poslední dávce, dynamické stavy zbývajících skupin včetně těch, které mají ovládací prvky mimo obecný detektor; staré snímky nenahrazují kontrolu. Opakování: `$env:VL_INTERACTIVE='1'; node tmp/revize-oken-prohlizec.cjs`; výsledky jsou označeny otiskem aktuálního indexu. Samostatně zkontrolovat i karty `mat-operace` včetně Podílu, vagón ve všech kartách `mat-derivace`, fázování, fúzní hlavičky, výběr pokusu v driftu, oba velké referenční pohledy a viditelnost nápisů během přepínání, nejen po něm.
+
+### Doplňková optická kontrola výchozího stavu (1366 × 620)
+
+Toto jsou posouzení jednotlivých skutečných obrazovek, nikoli odvození z geometrického testu. Platí jen pro uvedený stav, nikoli pro celý modul.
+
+| Pokus / obrazovka | Posouzení |
+|---|---|
+| Fázorový diagram / vyniklé póly | Ovladače jsou dosažitelné, ale písmo ve schématu a momentovém náhledu je příliš drobné. Samostatně ověřit změnu rotoru a postupné kroky. |
+| Od drážek k MMF / pole | Popisek režimu kolidoval s čísly drážek. Ve zkušebním vykreslení širšího kompaktního rámu jsou oddělené; ověřit po sestavení, včetně opačného pohledu a mezí. |
+| Činitel rozlohy / výchozí | Hlavní osy a odečty jsou čitelné. Číslice uvnitř rozložení fází zůstávají drobné. |
+| Prostorové a časové harmonické / výchozí | Oříznutá zvolená hodnota režimu a drobné značky v řezu. Zkušební širší kompaktní rám ukázal celý výběr; značky u sondy jsou stále k doladění. |
+| Činitel vinutí / výchozí | Popisek rychlé předvolby oříznutý; ve zkušebním vykreslení už je celý. |
+| Činitel vinutí drážkových harmonických / výchozí | Osy čitelné, čísla drážek příliš drobná. |
+| Časové a prostorové harmonické / součty | Společné osy jsou po úpravě čitelné, prověřit dlouhé popisky a ostatní režimy. |
+| Třífázové vinutí a MMF / výchozí | Svislá osa FFT oříznutá u krátkého grafu; společný vykreslovač nyní pro dlouhou osu připravuje místo nahoře. |
+| Jízdní odpory vozidel / výchozí | Oříznutý název vozidla a čísla hmotnosti i koeficientů. Ve zkušebním vykreslení jsou pole celá; ověřit všechny předvolby a vlastní hodnoty po sestavení. |
+| Dynamická stabilita synchronního generátoru / výchozí | Řádek odečtů pod plochami zasahuje do dalšího grafu. Zůstává k opravě. |
+| Derivace a integrál / Rychlost | Vagón a oba grafy skutečně viditelné; výchozí stav čitelný. Ponechat. |
+| Geometrie komplexních operací / Podíl | Výchozí hodnoty čitelné bez posuvu. Prověřit dlouhé hodnoty při společné změně obou vektorů. |
+| Souměrné složky / Transformace | Výběrová matice se dotýká vzorce, názvy řádků jsou místy oříznuté. Zůstává k opravě. |
+| Magnetizační proud / výchozí | Režim a transport překryté grafem. Úprava ve zdroji, čeká kontrolu po sestavení. |
+| Princip tokamaku / výchozí | Dolní volby pole mimo levý panel. Úprava ve zdroji, čeká kontrolu po sestavení. |
+| Měniče em08, em11, em15 a em16 / výchozí | Kolize názvu schématu s přepínači, malé osy nebo zalomená hlavička. Společná úprava ve zdroji, po sestavení prověřit i změnu režimů, grafů a návrat z celé obrazovky. |
+
+Plná integrační kontrola po třetím sestavení skončila kódem 0 (navigace, modely, mapa, audit veřejných souborů; nevykresluje obrazovky). Po novější dávce opakovat. Úplná interaktivní kontrola běží nad otiskem z `tmp/revize-1366-karty/build.json`. Další sestavení počká na dokončení tohoto průchodu, aby se nesmíchaly různé verze.
+
+### První úplný prohlížečový průchod s ovladači
+
+V sestavení identifikovaném v `tmp/revize-1366-karty/build.json` vzniklo **315 záznamů pro 105 cest a tři rozměry okna**, 492 snímků a 965 pokusů o obsluhu ovladačů. Z toho 23 ovládacích operací nedoběhlo v limitu; nejsou započtené jako ověřené. Osm pokusů o kartu se nepodařilo běžným automatickým přepnutím. Záznam neobsahuje chybu JavaScriptu stránky. Toto není optické schválení všech 492 snímků.
+
+- **Lawsonovo kritérium:** postup bez obcházení prošel oběma měřeními chladnutí a otevřel kartu „Proč součin?“. Tam se na 1366 × 620 tlačítko „Zaznamenat mezní stav“ skutečně překrývá s globální patičkou. Karta teplotní závislosti se proto tímto testem ještě neověřila. Závada je reprodukovatelná z reálného měření, nikoli odhad ze screenshotu; postup je v `tmp/revize-lawson-pokus.cjs`, důkaz v `tmp/revize-1366-lawson`.
+- **Další k opakování:** zbylé ovládací pokusy zahrnují zejména zkratový proud transformátoru a Momentovou charakteristiku AM. Jednotlivé příčiny rozlišit: dynamicky změněný seznam ovladačů, zakrytí, záměrně nedostupná volba nebo reálná chyba. Proporce a stav po vrácení z celé obrazovky znovu ověřit na měničích, fúzi a matematice po další dávce.
+
+### Druhý prohlížečový průchod, domácí PC, 8. 12. 2026
+
+- Místní páté sestavení `7c4f31efdf4b7cd7207ec906d2bb3d065994975028cdb02b54943f30af928bbd`. `node tools/build-release.cjs` prošel; závěrečná kontrola mapy 105 modulů, 675 souborů, `reindexed=0,differences=0`. Galerie běží na `http://127.0.0.1:8771/`, na GitHub se nic neposílalo.
+- **Lawsonovo kritérium:** fyzickým klikáním ve 1366 × 620, 1280 × 600 i 1920 × 1080 spuštěny oba pokusy s chladnutím, vyhodnocení, oba mikrovýřezy, mezní stavy A/B, všech šest teplot a spojitá křivka. Původně přikryté tlačítko je dostupné. Zvětšené osy skutečně viditelné. U finální křivky při 1280 × 600 se však dotýkaly horní vzorec, poznámky a počítadlo: další úprava ve zdroji, před schválením znovu vykreslit. Doklady v `tmp/revize-1366-lawson`.
+- **PMSM: limity měniče a rozjezd / Proudová mapa (1366 × 620)**, **HF2 / Proximity efekt (1366 × 620)**, **em11 PWM** a **em16 Pulsní usměrňovač** (výchozí 1366 × 620) skutečně vizuálně zkontrolovány. Drobné živé odečty pod schématy měničů, další úprava ve zdroji. V `tmp/revize-1366-prepinani` jsou skutečné volby PWM, střídače a měničů; počty otevřených stavů nejsou optickým schválením. Vždy vyhodnotit i klasická měřítka, zkratky, jednotky a délky hodnot.
+- **TR08:** kompaktní zobrazení se při přepočtu iframe opakovaně zmenšovalo až k měřítku 0,1006. Ovladač fáze byl skutečně překrytý. Stejná verze při 1920 × 1080 funguje. V kompaktním režimu ve zdroji nově ohraničené řádky grafů a pravý panel, rovnice ve výkladu; před schválením musí fungovat všechny fáze A/B/C, rozklad složek, předvolby, frekvence, časové okno a krajní hodnoty.
+- Další místa s chybným rozměrem v starším celoplošném průchodu: **HF Matice / 1280 × 600**, **V-křivky a PQ diagram / oba malé rozměry**, **Samostatně pracující generátor / 1280 × 600**, **Trakční charakteristika AM / 1366 × 620**. Potvrzeno na snímcích jako nečitelné. Matice má samostatnou úpravu ve zdroji, ostatní tři čekají. Optická revize zbývajících individuálních obrazovek pokračuje.
+
+### Sedmé sestavení a zkouška ve skutečném Edge
+
+Otisk lokálního výstupu: `27dabbcd4e212078a21c0cb5605bdd929e5acb0d231cc6058a17bea23c1e0da3`. Závěrečný stav mapy: 105 modulů, 675 souborů, bez rozdílu. Výchozí HTML je stále `versions/aktualni/web/index.html`.
+
+| Pokus | Co bylo skutečně vyzkoušeno | Stav optické kontroly |
+| --- | --- | --- |
+| EM02 Vlastní a vzájemná indukčnost | 0°, 90°, 180°, rozsahy a celá obrazovka s návratem ve všech třech rozměrech | Osobně zkontrolovány cílové záběry a osy. |
+| EM03 Silové účinky | Čtyři předvolby, jednotlivé vodiče, rozsahy a celá obrazovka ve všech třech rozměrech | Osobně zkontrolovány tři dvojice a popisky. |
+| Lawson | Ve všech třech rozměrech obě chladnutí, dva mikrovýřezy, vyhodnocení, dvě hustoty, šest teplot a spojitá křivka | Zkontrolována i hustá výsledná karta v 1280 × 600. |
+| TR08 Zkratový proud | Všechny fáze i rozklady, pět tlačítek, pět oken, 60 Hz, šest posuvníků, návrat z celé obrazovky. Test uspěl ve všech třech rozměrech. | Osy zvětšeny. V 1280 × 600 se dolní část schématu a jeho poslední vztah dotýkaly dalšího panelu; další reflow ve zdroji, znovu vykreslit. |
+| HF Matice vodičů | Ve třech rozměrech skutečně doběhl výpočet 9 vodičů, střídavá předvolba, okamžitá hodnota a oba konce posuvníku řezu | Velké zmenšení odstraněno, frekvence 1000 Hz viditelná. Jednotlivé odečty vodičů byly drobné; další úprava ve zdroji. |
+| EM15 Frekvenční měnič | Všechny tři pohledy Meziobvody / Skalární řízení / Tok výkonu a U/f a volby režimu ve všech třech rozměrech; předchozí vypršení hromadného testu se nepotvrdilo | Dopracovat kontrolu krajních hodnot, grafik os a schémat. |
+| V-křivky a PQ diagram / Samostatný generátor / Trakční charakteristika AM | Po kompaktní opravě se znovu vykreslily ve třech rozměrech | Hlavní plochy jsou viditelné. Tlačítko generátoru a drobné hodnoty u strojů upravené dále ve zdroji; kontrola po dalším sestavení čeká. |
+
+Dokladové snímky v `tmp/revize-1366-sedme`, `tmp/revize-1366-lawson`, `tmp/revize-1366-tr08`, `tmp/revize-1366-hf-matice`, `tmp/revize-1366-kmitocet`. Celému katalogu nebylo uděleno optické schválení. Veřejný web a GitHub zůstaly nedotčené.
+
+### Deváté sestavení a další kontroly
+
+Otisk sestavení `ce21b88f5a863e6ae97dcdac61ce33d2eeab71a8db9251ccbdbfed21a73570d3`; závěrečná mapa 105 modulů, 675 souborů, bez rozdílu. Plná integrační kontrola sedmého sestavení skončila kódem 0. Deváté má samostatnou prohlížečovou evidenci v `tmp/revize-1366-devate`. Osmý celokatalogový běh byl vědomě ukončen před nasazením opravy alternativního odkazu; není vydáván za aktuální.
+
+- **COMPASS-U:** obě animace opravdu načteny, přes kapitoly skutečně přetočeny dovnitř klipu, obě etapy ohřevu prokliknuty ve všech třech rozměrech. Snímek 1280 × 600 obsahuje skutečný snímek 0:33, všechny údaje i zdroj. Galerie na stejném portu teď podporuje přesný časový skok ve videu.
+- **Tokamak: pole a plazma:** kanonická i starší přímá cesta načteny, obě ve všech třech rozměrech. Ověřené krajní hodnoty čtyř režimů, vrstvy cívek a konstrukce, řez/prostor a profil. V obrazu 1280 × 600 viditelný celý nadpis, nezakryté ovladače, skutečný řez a model. U profilu ještě oddělit jednotku od čísel na spodní ose. Nový regresní test zajišťuje, že přesměrování přepíše identifikátor ve skutečném těle stránky, ne v CSS.
+- **TR01 Matematický transformátor:** oba režimy, krajní hodnoty šesti posuvníků a tlačítko měřítka ve všech třech rozměrech; skutečný snímek ukazuje velké schéma a dvě vykreslené osy. Nejdelší hodnoty byly u svislých jednotek těsné, dodatečné odsazení čeká na sestavení.
+- **TR03 Náhradní schéma:** ve všech třech rozměrech prošly čtyři kroky a krajní hodnoty. Opticky ověřen konečný krok 1280 × 600: viditelná schémata, odvození a čísla v tabulce.
+- **Samostatný generátor / V-křivky:** ověřeno všech pět druhů zátěže, šest posuvníků, přepočet a obnovení generátoru; u V-křivek motor/generátor, typ rotoru, rozšířený graf, účiník a obnovení. Vše ve třech rozměrech. Ještě vyzkoušet mez příčné reaktance ve stavu Vyniklý; u trakce má další oprava zastavit přerůstání vnitřního plátna.
+- **Magnetismus:** optická revize potvrdila u hystereze příliš malé značky B–H a u vířivých proudů téměř nulovou výšku grafu ztrát. Úpravy jsou ve zdroji, před schválením vyžadují sestavení a kontrolu cyklu i krajních hodnot.
+
+Přímé odkazy galerie stále vedou na živý lokální index. Bez změny veřejného nasazení nebo větve.
+
+### Kontrolní přehled ve živé galerii
+
+Na domácím PC: `http://127.0.0.1:8771/aktualni-kontrola.html` (také tlačítko „Stav aktuální kontroly“ na hlavní stránce galerie). Přehled v Edge ověřen: 105 řádků, vyhledání modulu a přímé otevření živého schématu. Protokol rozlišuje dřívější proklikávání a aktuální snímky; historické poznámky zůstaly nedotčené.
+
+Zkompletovaný devátý plošný průchod: **105 cest, 315 kombinací při 1366 × 620, 1280 × 600 a 1920 × 1080; 598 vykreslených stavů, bez chyby načítání ani výjimky stránky**. Hromadný test nedosáhl dvou zamčených karet Lawsona (přezkoušeny skutečným měřením), alternativního pohledu EM15 (přezkoušen samostatně) a mylně označil tlačítko Pozastavit jako kartu EM01. Optické schválení všech stavů není uzavřené.
+
+Desátá dávka: v Edge ověřeno všech šest karet Efektivní hodnoty, všech pět FFT průběhů, tři režimy × tři grafy komutace, viditelné ovladače principu stejnosměrného motoru, krajní hodnoty hystereze a vířivých proudů. Zkontrolovány skutečné malé snímky smyčky B–H, čitelného grafu ztrát, rozkladu FFT a ovládání DC stroje. Trakce: potvrzena stabilní pracovní plocha, čtyři předvolby, ukládání charakteristiky, pohyb a oba v režimu dostupné posuvníky. V-křivky: ověřena i krajní příčná reaktance ve stavu Vyniklý. Prioritní EM02/EM03 znovu uspěly ve všech třech oknech, včetně celé obrazovky a návratu.
+
+Jedenácté sestavení `fab1f7574302d661379ad5f9c4adeb82ef8c98fd6e9eea6ea9a95a72a958f6f4`: mapa 105 modulů, 675 souborů, bez rozdílu. Upraven výchozí odečet dlouhých dílků u efektivní hodnoty, velikost hodnot trakce a kompaktní zobrazení BLDC a vinutí. Znovu běží integrační sada a měření těchto stavů. Žádné zveřejnění na GitHubu.
+
+### Dvanácté sestavení a optická revize synchronních strojů
+
+- Jedenácté sestavení `fab1f7574302d661379ad5f9c4adeb82ef8c98fd6e9eea6ea9a95a72a958f6f4`: plná kontrola `node tools/project/check.cjs` prošla. Samostatný skutečný Edge vykreslil 105 cest ve třech rozměrech, 315 kombinací, 597 stavů (adresář `tmp/revize-1366-jedenact`). Hromadný běh nedosáhl dvou zamčených karet Lawsona a alternativního pohledu U/f, které byly dříve otevřeny samostatnou cílenou zkouškou.
+- Ovládání DC19 (obě karty, krok vpřed/zpět, dva rozsahy), DC15 (šest sektorů, krok vpřed/zpět, tři rozsahy) a DC16 (podržení fáze, spuštění, reset, rozsah) vyzkoušeno ve všech třech oknech, viz `tmp/revize-1366-posledni`. Podrobná optická kontrola 1366 × 620 odhalila drobná měřítka animace BLDC a grafu komutace, na rozdíl od čitelných ovladačů.
+- Dvanácté sestavení `769e8c8d66b6ec56129ed84ae4c439170f5d7ea589cc6e4e1fe147e8ddd80d69`: sestavení a mapa 105 modulů, 675 souborů bez rozdílu. SM02 ověřeno 15 kliknutí, 6 posuvníků a 7 voleb; SM03 9 kliknutí a 6 posuvníků, vše v každém ze tří rozměrů. SM03 v 1280 × 600 ukázal čitelnou stupnici přibližně 11,8 px; krajní číslování mělo ještě těsný roh. SM02 záběry startu a nastavení generátorové zátěže jsou čitelné, vodorovné značky malé charakteristiky se místy dotýkaly vlastních křivek. Změny právé osy nejsou prozatím opticky uzavřeny. Galerie ověřena: všech 105 řádků, vyhledávací pole a skutečné otevření pokusu.
+- Nově potvrzené vady z vykreslení: SM08 Parkova transformace: okamžité hodnoty vpravo přelézaly pod nadpis další karty; SM04 a SM06: velmi drobná čísla os. Úprava pouze malého režimu zahrnuje oddělené řádky živých hodnot a zvětšení popisů os. U SM07 zůstávají drobné štítky dílčích scén. FU07 první náhled: předvolba „Částečná ionizace“ se dotýká hran; FU17 při výchozím snímku čitelné hlavní odečty, drobná legenda a popisy porovnání. Tyto konkrétní nedostatky jsou další k ověření, nejde o pouhý výsledek měření přetečení.
+
+### Třinácté až patnácté sestavení: kontrola skutečného obrazu
+
+- Sestavení `43cec5de786d445c22727136a9177e1beed639f7715fe88b19b31d40029a9059`: opakované prokliknutí SM02, SM03, SM04, SM06, SM07 a SM08 ve všech třech oknech, viz `tmp/revize-1366-synchronni-navaznost`. V SM03 opticky potvrzeny popisky mimo těsný roh v 1280 × 600, čitelné rovnice a stupnice; v SM02 jsou značky stupňů pod grafem mimo křivky. V 1920 × 1080 zkontrolovány SM03 a SM08. V SM04 výchozí osa v 1280 × 600 přibližně 11,1 px. U SM07 fyzicky otevřeny tři karty, oba rotory, předvolby, animace i tři rozsahy. SM06 ještě zkontrolovat ovladače přemístěné do hlavní hlavičky.
+- Sestavení `5a00e40708d1d150a77eabb34715588e5396eeca6f12a270c00d40ad98d932f7`: FU07 tři předvolby a pět rozsahů, FU17 přepnutí zobrazení a dva rozsahy v každém okně. FU17 1280 × 600 má čitelné hodnoty obou porovnávaných elektronů, bez nežádoucího zalomení; samostatně ještě zkontrolovat grafy záření. FU07 v 1280 × 600 po otevření Částečné ionizace zasahoval za okraj legendy a konec ovladačů. V samostatném testovacím okně rozšíření panelu a redukce mezer vrátily legendu i všechna tlačítka do plochy: jejich dolní okraj je přibližně 495 px, legenda 565 px, viditelná plocha končí v 566 px. Toto byl pouze ověřený prototyp stylu, ve stálém sestavení ještě nezahrnutý.
+- SM08 nejprve prošel jen kontrolou oddělení obou karet, podrobný snímek však odhalil druhý překryv uvnitř pravé dolní karty. Přidán samostatný test obou mezer i kontroly spodní hrany. V 1280 × 600 před opravou grafy vypadaly správně, stupnice byly malé (8,2–8,7 px). V 1366 byly proudové časové průběhy v animaci skutečně zobrazeny.
+- Patnácté sestavení `3e914ca61f8a86af6aff7af3f9bed3dcea0807dcd48c45a90c352a08abcfebfc`: mapa 105 modulů, 675 souborů a bez rozdílu. Opravené pořadí živého výsledku SM08, velikost odečtů měničů, prostor grafů a ovladačů AM05, rezerva pro podrovnice u AM02. Nová prohlížečová revize probíhá.
+- Zkontrolované další obrazy 1366 × 620: Derivace a integrál / Rychlost, vagón a oba grafy včetně odečtů viditelné; Totální diferenciál / výchozí zachovává všechny grafy, drobné číslování os; Souměrné složky / Transformace, matice a odečty čitelné, pomocná číslice 0,5 může kolidovat s vektorem B; Geometrie komplexních operací / Rozdíl, odečty a rovnice čitelné, při zvolené konstrukci se označení obráceného vektoru blíží stupnici. To jsou optické nálezy z konkrétních stavů, ne schválení všech karet.
+- Opravy z domova, beze změny větve, bez odeslání na GitHub. Veřejný web nesrovnávat s právě zkoušeným lokálním výstupem.
+
+### Doplňková optická kontrola a ověřování aktuálního sestavení
+
+Šestnácté sestavení `e8f2e6d9bd25e804c8686bbdea73376195c09a80517a944643f20aaa428c5570` je v `versions/aktualni/web`. Automatická mapa 105 modulů, 675 souborů, bez rozdílu. Prohlížečové zkoušky tohoto otisku jsou v `tmp/revize-1366-overene-rozlozeni`; starší plošná evidence se uchovává odděleně.
+
+| Pokus a stav zobrazený ve 1366 × 620 | Pozorování ve vykresleném obrazu |
+| --- | --- |
+| Derivace a integrál: Sečna a tečna, Rychlost, Obdélníky, Rekonstrukce, Dráha a posunutí | Všechny obrazovky ručně prohlédnuty; grafy, odečty a vagón viditelné, v Rekonstrukci se dlouhý název zalomí bez ořezu. |
+| AM05: Výsledné pole a Tok statoru smyčkou | Oba výběry znovu čitelné na jedné lince; grafy už nemají 6px osy (nově zhruba 11,2 px). Zbývá rozdělit krajní značky 0°/−1 a 360°/β v grafu sil. |
+| MAG01: magnetizace, MAG03: ztráty | Ovladače a živé hodnoty jsou viditelné, ale značky os B–H v obou případech příliš drobné. Magnetizace má v dolní kartě dlouhé stavové označení těsně u okraje; u ztrát je text uvnitř detailu mřížky malý. |
+| TR04: Příčná magnetizační větev, TR05: Rozptylová reaktance | V obou se barevné rovnice dotýkají nadpisů malých vysvětlujících karet. U TR04 jsou obě scény velmi malé, u TR05 je drobná výsledková tabulka a spodní poznámky. Oprava obou potvrzených vad zbývá. |
+| TR06: Hodinové číslo, krok 1 / Yd5 | Popisek „NN · trojúhelník“ je vertikálně oříznutý, užitná geometrie obou výkresů zůstala zachována. Další kroky a vlastní zapojení prověřit nezávisle. |
+| Zapínací proud transformátoru, karta Napětí a tok | Dobře čitelný hlavní graf, dvě karty i přímé volby okamžiku sepnutí. Druhá karta ještě čeká na podrobné zhodnocení. |
+| AM01: Princip indukčního motoru, výchozí | Čitelné odečty a tlačítka. Dvě scény se kvůli delšímu souvislému textu nedostatečně využívají. Pro kompaktní zobrazení zkrať plochu textu, plný text zachovej ve výkladu. |
+| EM23: Komplexní čísla a fázory, Součet sinusovek | Gesta, rozsahy a graf čitelné; nejnižší hodnota svislé stupnice a nula vodorovné jsou příliš u sebe. |
+
+- EDGE na šestnáctém: FU07 dvanáct operací a pět posuvníků v každém rozměru; skutečně zkontrolovaná Částečná ionizace 1280 × 600 s viditelnými posledními tlačítky, scénou i legendou. SM08 pět operací a čtyři rozsahy v každém rozměru; obraz 1280 × 600 po spuštění s čitelnými křivkami a samostatnými výsledky, osy 11,3 px. AM05 šest voleb a oba posuvníky ve všech velikostech; AM02 tři schémata a tři rozsahy. Na snímku AM02 / 1280 × 600 už se rovnice nedotýkají nadpisu výsledků, ale spodní hodnoty vybíhají z karty. U AM05 dotáhnout krajní popisky. SM04 všechny tři časové předvolby, obě osy, tlumicí klec, spuštění, krajní hodnoty obou posuvníků.
+- Plná `node tools/project/check.cjs` patnáctého sestavení skončila kódem 0. Šestnácté má vlastní druh průchodu: nový běh prohlížeče v celém katalogu s interakcemi, i plná integrační sada, právě probíhají; nezačínat další sestavení, dokud neskončí.
+
+### Malá okna: společný rám a další vlastní revize
+
+- Stálý uživatelský web zůstává na otisku `e8f2e6d9bd25e804c8686bbdea73376195c09a80517a944643f20aaa428c5570`. Nové změny se ověřují v jednorázovém sestavovacím prostoru pod `tmp`, nikoli v další verzi. Větev ani veřejný web se nemění.
+- Pro malé notebooky určuje šířku, měřítko a zbývající výšku jediný rám ve `Web/module-window-fit.js`. Na tentýž rám jsou napojeny vestavěné scény, vložené pokusy i společný host fúze, matematiky a měničů. Malé okno 1366 × 620 má rám 961,2 CSS px a okno 1280 × 600 rám 925,2 CSS px. Výstup `tmp/revize-ram-zdroje-55088e2238e6/frame-gate.json` potvrzuje stejnou šířku a zarovnání hlavičky u všech 105 výchozích pokusů v obou velikostech. Pět různých pokusů má při 1920 × 1080 stejnou geometrii před a po změně. To neověřuje vzhled vnitřních prvků.
+- Další pracovní sestavení zachovává jednotný rám a vyhrazuje skutečnou výšku pro odečty pohonu a ovladač periody. Na obraze 1366 × 620 jsou u pohonu vidět všechna čtyři čísla, v 1280 × 600 je u HF1 celý spodní ovladač i řádek s periodou. Grafy a mapa HF jsou zatím menší, než je žádoucí. U Antény přesahují ovladače levou kartu; u fázorového diagramu SM02 ve 1280 × 600 přesahuje spodní ovládání os. Zůstává ověření ostatních stavů, skutečných velikostí a překryvů.
+- Podrobný průchod všemi kartami a ovládáním aktualizované zkoušky probíhá. Galerie snímků je připravena technicky, ale data jsou z dřívějšího vydání; před uživatelským předáním je třeba po vlastních opravách znovu pořídit a ověřit snímky obou malých formátů.
+
+### Doplňková kontrola ovládání a měření
+
+- V obou malých velikostech jsem u Vlastní a vzájemné indukčnosti ověřil všechny úhly a krajní nastavení. U Sil mezi vodiči všechny předvolby, jednotlivé vodiče a jejich párové výsledky. U obou pokusů byl ověřen návrat z celé obrazovky. U HF a fázorového diagramu SM02 jsem ověřil dříve oříznuté ovladače skutečným kliknutím bez posunu stránky i vloženého dokumentu.
+- První souvislý průchod zaznamenal 210 kombinací pokusu a okna, 332 stavů bez selhání načtení. Dvě zamčené Lawsonovy karty v každé velikosti jsem navštívil samostatně přes měření chladnutí a výběr správné odpovědi. V obou rozměrech bylo zaznamenáno všech šest teplotních bodů. Měření odhalilo překryv v dokončené prostřední kartě a těsné dolní okraje; následuje nový obrazový průchod opraveného rozložení.
+- První průchod z místního souboru naměřil u čtyř matematických pokusů v 1366 × 620 odchylku 2,6 CSS px, nikoli chybějící modul. Kvůli oddělení místních dokumentů teď společný host posílá pouze výslednou šířku, bez vypínání zabezpečení prohlížeče. Ověření nového sestavení probíhá.
+- U transformátorů bylo odděleno umístění kresby, nadpisů a rovnic; v menším okně se ale musí ještě ověřit čitelnost nepřímých odečtů i nové využití spodní plochy. U magnetizace a hysterezních ztrát je nutné znovu opticky zkontrolovat větší osy a popisky. Stálý web ani uživatelská galerie zatím nejsou přepsané.
+
+#### Stav vlastní revize k 8. 12., 23:03 (60 %)
+
+- V předchozím soukromém sestavení Edge načetl všech 105 pokusů v obou malých velikostech: 210/210 adres, 402 stavů snímků, bez chyb adres. Karty, kterým automatický postup neotevřel správnou variantu (Lawson a EM15), byly otevřeny a ovládány samostatně. Všechny snímky však ještě neprošly vlastním zhodnocením čitelnosti.
+- V poslední sadě 52 cílených snímků bylo ve 1280 × 600 ručně potvrzeno: Síly na náboj mají v rámu všechny tři řádky měření, Parkova transformace oddělené živé hodnoty. U Točivého pole a matematického transformátoru odhalila kontrola další konkrétní nedostatky; opravy jsou ve zdrojích, čekají na nové vykreslení a proklik.
+- Stálý index a uživatelská galerie zatím neobsahují tento rozpracovaný výsledek; nic se neposílalo na GitHub.
+
+- Další ověření: prohlížeč znovu potvrdil jednotný rám a nadpis u 210/210 kombinací. V obou malých velikostech prošlo osm cílených prokliků a změn rozsahů bez automatického posouvání (Matematický transformátor, Točivé pole, Tokamak: pole a plazma, Parkova transformace). Na menším tokamaku jsou vidět hodnoty všech šesti PF cívek a posuvník profilu je skutečně ovladatelný. Při krajním nastavení Točivého pole zjištěn ještě ořez dlouhé stavové věty; oprava čeká na vykreslení. Nejde o výsledek optické kontroly všech karet.
+
+#### Další vlastní kontrola, 8. 12. večer
+
+- Vlastní a vzájemná indukčnost a Síly mezi vodiči znovu prošly proklikem ve třech velikostech včetně návratu z celé obrazovky. U indukčnosti nyní měření potvrzuje, že všech 14 matematických popisků zůstává uvnitř os při 0°, 90° a 180° v obou malých velikostech. U sil mezi vodiči jsou v malém režimu jména vodičů kontrastnější.
+- V novém soukromém sestavení byl skutečně vyzkoušen tok výkonu i řízení U/f a ve dvou malých oknech dokončeny tři Lawsonovy karty včetně všech šesti teplotních bodů. Výchozí obrázky osciloskopů tří měničů při 1920 × 1080 jsou po notebookové úpravě bitově stejné jako ve stálém výstupu.
+- U fázorového diagramu je na menším snímku vidět celá legenda momentu, u PMSM se hodnoty rotoru nepřekrývají s výsledky. U asynchronního motoru jsou opravené sloupce ovladačů; nový průchod ještě prověří centrovaný popisek scény. Odlišit prověřené stavy od zbývající vlastní optické revize. Stálý výstup a galerie zůstaly beze změny.
+
+#### Malá okna: vlastní revize 9. 12. v 00:58 SEČ
+
+- Nový průchod zaznamenal v Edge všech 105 pokusů v obou malých velikostech: 210 adres, 402 stavových snímků, bez chyb adres ani skriptů. Lawson a Nepřímý měnič kmitočtu mají složitější přechody, jejichž automatický průchod byl doplněn samostatným proklikem. Zachoval se jediný stálý výstup, beze změny otisku.
+- Optická kontrola odhalila, že se v hysterezi dotýkají popisky různých os, u hysterezních ztrát je poslední řádek částečně pod kartou, u vířivých proudů je časový graf příliš drobný a živá čísla přesahují. Parkova transformace potřebuje pružnější šířku pro krajní hodnoty. Změny jsou v pracovním sestavení; účinek se teď ověřuje v obou malých oknech i na velkém monitoru.
+- Kontrolní systém nyní před snímkem matice čeká na vypočtený výsledek; starší snímky matice z doby výpočtu se nepoužijí. Další k optické revizi: skutečná velikost grafů Skin/Proximity, stupnice a schémata transformátorů, popisky a husté ovladače u asynchronních a synchronních strojů. Pokračuje vlastní kontrola, nikoli uživatelské předání.
+
+
+#### Malá okna: vlastní revize 9. 12. po 02:00 SEČ
+
+- V menším okně jsem na skutečném snímku ověřil oddělené stupnice hystereze a celé živé odečty vířivých proudů, včetně jednotek. Výstup Parkovy transformace už nepřesahuje při obou malých velikostech v ověřeném stavu.
+- Skin/Proximity má větší průběh řezu a matice zobrazuje v malém režimu výsledky po jednom vodiči bez ořezu. V 1280 × 600 a 1366 × 620 prošlo všech devět stran výsledků, v 1920 × 1080 zůstalo pět stran. Vyzkoušel jsem přepočet střídavých proudů a změnu řezu i okamžitého zobrazení.
+- U fázování generátoru prošlo 30 kombinací v Edge: pět předvoleb, dva grafy a tři velikosti. Na malém snímku po sepnutí jsou popisky os výrazně čitelnější. Horní fázorové a obvodové schéma má stále drobné popisky; měření zaznamenalo u okrajů grafu rezervu k dalšímu prověření.
+- U činitele zešikmení a pohybového napětí běží znovu optická kontrola po přeskupení panelů. Přehled skutečné velikosti textu ukazuje, že ověřit zbývají zejména schémata a doplňkové grafy strojů, některé osy DC modulů a transformátorů. Stálý index a galerie zůstaly beze změny.
+
+
+#### Malá okna: 70 % k 9. 12., 02:59 SEČ
+
+- V Edge znovu prošel společný rám u 210/210 kombinací (všech 105 pokusů, 1366 × 620 i 1280 × 600). Neznamená to automatické schválení každého popisku. U činitele zešikmení a pohybového napětí vyšlo v součtu 27 cílených prokliků ve třech rozměrech. Ověřené výsledky, tabulka a legenda zůstaly ve svých panelech; ověřené stavy zahrnují prohlédnutí samostatného řezu a pohyb rotoru.
+- Ve stejnosměrných pokusech přešly používané grafy na společnou čitelnější stupnici. Na skutečných snímcích při 1280 × 600 jsou čísla a jednotky dobře odlišitelné u kotvy a smyčkového vinutí. V běhu je opakovaný souvislý průchod všemi kartami.
+- U driftu částic proběhlo vykreslení všech šesti režimů v obou malých i velkém okně. Kombinovaný režim už nezakrývá odečet druhé částice. U energetických milníků je v malém okně vidět všech 12 hlavních hodnot i tři srovnání; schéma se přizpůsobí zbylému prostoru. Před finálním převzetím ověřit také nestandardní kombinace ovladačů, schémata a skutečnou čitelnost drobných popisků ve zbytku katalogu.
+- Stálý index a uživatelská galerie zůstaly beze změny. Nic se neodesílalo na GitHub.
+
+
+#### Malá okna: vlastní revize 9. 12. po 04:00 SEČ
+
+- Opakovaný průchod v Edge proti jednomu stavu zdrojů: 210 adres, 402 stavových snímků, bez chyb adres ani skriptů. Samostatný proklik celé obrazovky proběhl ve 42 kombinacích (14 pokusů, 1366 × 620, 1280 × 600 a kontrolních 1920 × 1080), bez selhání vstupu, návratu nebo posunu vnějšího rámu. Nejnovější změny numerických popisků a fúzních panelů čerstvý prúchod musí ještě potvrdit.
+- Samostatně pracující generátor teď překreslí stupnici po nastavení notebookového režimu; v menším okně vzrostly skutečné popisky stupnice z 5,5 na 12,6 px. Oprava nezměnila fyzikální model. Obě schémata asynchronního motoru dostávají čitelnější popisy po stejné změně režimu.
+- Na skutečných snímcích zůstaly vidět všechny čtyři prohlédnuté karty Derivace a integrál, včetně vagónu. Obrazová kontrola našla popisek rekonekce částečně pod okrajem panelu, graf změny proudů PF těsně u nadpisu a spodní odečty překryté u vybraných karet P = U · I a Střední hodnoty. Jsou v příštích cílených kontrolách; žádná z těchto karet se zatím nepovažuje za schválenou.
+- Stálý index a uživatelská galerie zůstaly původní. Bez odeslání na GitHub. Dosud 70 %; další milník až po uzavření zbývající vizuální a funkční kontroly.
+
+#### Malá okna: vlastní revize 9. 12. po 05:00 SEČ
+
+- Na malém skutečném snímku je čitelný i šestý odečet na kartě Jeden elektron. Střední a efektivní hodnota mají v kartě Obdélníky vedle sebe obě výsledné hodnoty bez ořezu. Odečty zůstaly v rámu ve všech 54 kombinacích průběhů a krajních nastavení ve třech rozměrech. Poznámka k výpočtu ze vzorků zůstala v Ovládání a výkladu.
+- U Souměrných složek měly dráhy posuvníků původně v menším okně jen 9 px. Po úpravě mají 58–77 px; při 1366 × 620 mají 66–85 px. Na velkém monitoru zůstaly na původních 256 px. Všechny pozice šesti ovladačů prošly krajními hodnotami.
+- U přepojení magnetického pole prošlo všech sedm kroků v obou malých oknech, závěrečný popisek má potřebné místo. V Lawsonově pokusu se podařilo projít tři navazující části a změřit všech šest teplotních bodů v obou velikostech. Samostatná kontrola 19 pokusů na 1920 × 1080 neodhalila změnu porovnávaných rámů, panelů ani ploch grafů vůči stálému webu.
+- U antény a magnetického udržení se zpřehlednily dolní grafy a legenda. Stále ověřit čerstvé krajní stavy, drobné osové popisky a zbývající obrazové listy. Kontrolní galerie je připravena přijmout pouze snímky stejného sestavení; uživatelská galerie ani stálý index se nezměnily. Bez push.
+
+#### Malá okna: vlastní revize 9. 12. po 06:00 SEČ
+
+- Druhý souvislý průchod Edge: 105 pokusů × obě malé plochy, 432 stavových snímků, 2046 záznamů ovládání a žádná chyba načtení. Dvě uzamčené karty Lawsonova pokusu v obou velikostech vyžadují zvláštní postup; samostatnou kontrolou jsme jimi už prošli, pro finální galerii znovu z přesného vydání.
+- Zkontrolovány obrázky z fázování, V-křivek, PMSM, asynchronních strojů, vlnového ohřevu a ECCD. Ve V-křivkách se překrývaly ovladače a podnadpis s grafem. Po opravě je skutečný obraz při 1280 × 600 odděluje. V BLDC jsou v komutačním grafu lépe čitelné úhly a značky větví, v driftu se jednotky nepletou do stupnice. Nové rozložení obou trakčních grafů a profilů magnetického udržení musí ještě potvrdit snímky a ovládání.
+- Stálý web ani galerie se nezměnily. Bez push. Aktivní prohlídka a ověření oprav pokračují.
+
+#### Malá okna: milník 80 %, 9. 12. v 06:54 SEČ
+
+- Trakční charakteristika AM dostala větší plochu pro oba grafy a zachovala deset odečtů, souvislé vysvětlení je ve výkladu. Na nejmenším obrazu Magnetického udržení se zobrazuje celá předvolba COMPASS-U i čitelný profil. Kontrola 42 přepnutí celé obrazovky a 19 porovnaných rozvržení na 1920 × 1080 prošla.
+- Proběhlo sestavení do stálého vstupu. Automatická mapa přepočítala 105 modulů a 676 souborů; bezprostřední kontrola měla 0 rozdílů. Otisk indexu: 5a698713135bb33682d867711aa53af8639077f44a3e618f56656e3a5a3f1f64. V tomto sestavení byly zvlášť proklikány Vlastní a vzájemná indukčnost a Silové účinky mezi vodiči v obou malých i velkém kontrolním okně. Všech šest kombinací bez chyb v cíleném testu, rám se po celé obrazovce obnovil.
+- Při úplné projektové kontrole se doplnily chybějící makety prohlížečových prvků do testu antény; její test výpočtů a ovládání znovu prošel. Vydaný web se tím nezměnil. Úplná kontrola projektu a pořízení přesně odpovídajících snímků pokračují. Galerie ještě nepřepla na nové snímky. Bez GitHubu.
+
+#### Malá okna: milník 90 %, 9. 12. v 07:37 SEČ
+
+- Kontrolní galerie: http://127.0.0.1:8771/male-snimky.html (na domácím PC). Při vypnuté službě spustit revize-oken/SPUSTIT.cmd a stejnou adresu vložit do Edge. Živý web zůstává na versions/aktualni/web/index.html. Galerie obsahuje 220 snímků při 1366 × 620 a 220 při 1280 × 600, celkem všech 105 pokusů. Přesný seznam skutečně vykreslených stavů je v revize-oken/male-snimky-index.json; obsahuje 426 snímků z průchodu a 14 samostatně vykreslených stavů Lawsonova pokusu. Rozměr je velikost stránky v CSS px, nikoli rozlišení monitoru.
+- Navigace Další, Špatně, Dobře, filtr závad, přímý odkaz na konkrétní snímek, otevření originálu ve skutečném rozlišení a odkaz do živého pokusu prošly v Edge v obou velikostech. Hodnocení se ukládá ke konkrétnímu snímku a otisku vydání. Zkušební označení bylo čitelné i z jiného profilu; poté byla původní hodnocení obnovena.
+- Ovládání: průchod zaznamenal výběry, přepínače, krajní hodnoty posuvníků a tlačítka. Přímý test na vydaném webu potvrdil 0°, 90°, 180° a krajní nastavení u indukčnosti, předvolby, jednotlivé vodiče a dvojice výsledků u sil mezi vodiči, šest posuvníků a karty u Souměrných složek a skutečné kliknutí na volbu zobrazení pole u indukovaného napětí. Poslední dva přímé testy nahrazují neúspěšné automatické nalezení ovladače v obecném průchodu. Obrázky nafocených stavů nejsou důkazem všech možných souběhů nastavení. Na velkém monitoru šlo o porovnání vzorku, nikoli o vyčerpávající optickou revizi.
+- Závěrečné automatické kontroly projektu pokračují. Změny nejsou na GitHubu.
+
+#### Malá okna: závěrečné měření vydaného webu
+
+- Měření v Edge proti otisku 5a698713135bb33682d867711aa53af8639077f44a3e618f56656e3a5a3f1f64: 210 z 210 kombinací, žádný rozdíl zarovnání nebo šířky větší než 1 CSS px. Otisk se shoduje s indexem používaným galerií a se seznamem 440 snímků.
+- Ve vydaném webu zůstal vagón v pokusu Derivace a integrál. Podrobné kontroly zobrazení a ovládání včetně hranic testu jsou výše. Změny na GitHubu nebyly provedeny.
+
+- Dokončeno: úplná projektová kontrola příkazem node tools/project/check.cjs prošla. Opravy testovacích maket neměnily vydaný index ani výpočetní modely. Automatická mapa byla po dopsání předání aktualizována a ověřena. Předáno k vlastnímu procházení malých obrazovek v místní galerii.
+
+### Následná revize namítaných modulů (9. 12.)
+
+- Místní sestavení: SHA-256 indexu začíná `dc0b7772e91e`. `node tools/build-release.cjs` prošel včetně kontroly mapy: 105 modulů, 676 souborů, druhý průchod bez rozdílů. GitHub beze změn.
+- Přehled pouze namítaných modulů: `http://127.0.0.1:8771/aktualni-kontrola.html?namitane=1`. Edge vykreslil 17 pohledů v každém malém okně 1366 × 620 a 1280 × 600, doplňkové zkoušky proběhly i při 1920 × 1080. Ověřeno: Další, obě velikosti, Dobře/Špatně, filtr, obnova hodnocení a živý odkaz. Původní celokatalogová galerie je zachovaný snímek před úpravami.
+- Proklikané: PMSM (obě lekce včetně tří karet a funkce Použít MTPA), matice vodičů (frekvence), stabilita (předvolby, krok, pauza, reset), Točivé pole (příklad a harmonická), magnetizace a indukované napětí (tlačítka v hlavičce), přechodové reaktance (čas, úhel, klec), trakce (frekvence a referenční křivka), zkratový proud (fáze, frekvence, Bez DC, osy, reset), pohybové napětí (pohyby, pauza, zastavení), komutace (otevření/zavření Vysvětlit), odpor (zahřátí), magnetické udržení (helikální režim), fázorový diagram (společný graf generátoru) a P = UI (karta Proud). U devítifázového Točivého pole zůstává prověřit čitelnost hustého shluku fázorů u počátku; tato revize upravila zejména editor a záhlaví. Nejde o nový vyčerpávající ruční průchod všemi kartami katalogu. Skutečný fyzický notebook zůstává k ověření.
+
+### Druhé a třetí kolo připomínek k malým oknům (9. 12.)
+
+- Druhé kolo: galerie `http://127.0.0.1:8771/aktualni-kontrola.html?druhe=1` (snímky sestavení `42ba8cb01771`). Opravené rozvržení Točivého pole, využití lišt v magnetizaci a transformační indukci, vyčkání na výsledky v matici vodičů a zkrácené popisy v pohybovém napětí. Šest pohledů při 1280 × 600 a 1366 × 620.
+- Třetí kolo: jediný namítaný modul, magnetizace, v galerii `http://127.0.0.1:8771/aktualni-kontrola.html?treti=1`. Stabilní místní sestavení `a3ed16ebf5f9`, sestavení i závěrečná kontrola mapy prošly (105 modulů, 676 souborů). Řádky rozkladu indukce a dlaždice odečtů při obou malých velikostech zkompaktněny, bez změny modelu. Edge: krajní kladné pole, přepnutí zvýraznění × 1000 a reset ve 1280 × 600, 1366 × 620 i 1920 × 1080; samostatná galerie a živá cesta ověřeny. Skutečný fyzický notebook stále nebyl ověřován. GitHub beze změn.

@@ -367,3 +367,67 @@ main[data-transformer-lesson="tr02-magnetizacni"] #outPhase{min-inline-size:6ch;
 main[data-transformer-lesson="tr05-rozptylova-reaktance"] .circuit-link .link-detail{font-size:var(--lesson-detail)!important}
 
 main[data-transformer-lesson='tr06-hodinove-cislo'] .formula{min-height:max(68px,calc(4 * var(--lesson-text)))}
+main[data-transformer-lesson="tr06-hodinove-cislo"] .guide{grid-template-columns:auto minmax(0,1fr) max-content}
+main[data-transformer-lesson="tr06-hodinove-cislo"] .guide .nav{width:auto;grid-template-columns:max-content max-content}
+main[data-transformer-lesson="tr08-zkratovy-proud"]>.layout{grid-template-columns:minmax(0,1.8fr) minmax(550px,1fr)}
+
+/* TR08 compact layout: remove minimum-track feedback into the iframe fit. */
+html[data-compact-lesson] main[data-transformer-lesson="tr08-zkratovy-proud"]{
+ --module-compact-fill-width:1;
+ >section.card{padding:7px 10px}
+ .controls{gap:4px 8px;padding:0}
+ .controls>.control,.phase-row>.control{min-width:0;padding:2px 3px}
+ .controls label,.phase-row label{white-space:normal;line-height:1.2}
+ .phase-row{margin-top:4px;padding-top:4px;gap:8px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+ .presets{display:flex;flex-wrap:wrap;gap:4px}
+ .scales{margin-top:4px;padding:3px 6px}
+ >.layout{min-height:0;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch}
+ .graph-card{min-height:0;padding:8px;gap:4px;grid-template-rows:auto auto minmax(0,1.65fr) auto minmax(0,1fr) auto}
+ .graph-head{min-height:0;gap:8px}
+ .graph-head #phaseView{width:13.8em!important;max-width:48%}
+ .legend{min-height:1.6em;gap:5px 12px;flex-wrap:wrap}
+ .voltage-label{line-height:1.3}
+ .transport{padding-top:2px;min-height:0}
+ .side{min-height:0;display:flex;flex-direction:column;gap:5px}
+ .side>.card{padding:6px 8px}
+ .side>.card:not([hidden]):has(.schema-body){display:flex;flex-direction:column;flex:1;min-height:0}
+ .schema-body{min-height:0;flex:1;grid-template-columns:minmax(0,1fr) max-content;gap:6px;align-items:center}
+ .approved-schema-wrap{display:flex;align-items:center;min-height:0;height:100%}
+ #sc-approved-schema{height:100%!important;min-height:0!important;max-height:100%!important}
+ .schema-parameters{line-height:1.22;font-size:var(--lesson-detail);white-space:nowrap}
+ .schema-parameters>*{margin-block:2px}
+ #phaseSummary :is(td,th){padding:2px!important}
+ .side>.equations{display:none}
+}
+html[data-compact-lesson] main[data-transformer-lesson="tr08-zkratovy-proud"] .reading-card .reading{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr) max-content);
+ column-gap:6px;row-gap:2px;align-items:baseline;
+}
+html[data-compact-lesson] main[data-transformer-lesson="tr08-zkratovy-proud"] .reading-card .reading b{white-space:nowrap}
+html[data-compact-lesson] main[data-transformer-lesson="tr08-zkratovy-proud"] .reading-card .reading b:nth-child(4n+2){margin-inline-end:6px}
+html[data-compact-lesson] main[data-transformer-lesson="tr01-matematicky"]{
+ --module-compact-fill-width:1;
+ >.compact-lab{grid-template-columns:minmax(0,.95fr) minmax(0,1.12fr);gap:5px}
+ .control-panel-grid{grid-template-columns:minmax(290px,1.2fr) minmax(0,5fr) minmax(245px,1.3fr)!important}
+ .select-mode .modes{display:flex;gap:4px}
+ .select-mode .mode{flex:1 1 0;min-width:0;padding:5px 4px;line-height:1.2;white-space:normal}
+ :is(.stage-panel,.plots-panel){padding:7px!important;gap:4px}
+ .stage-panel :is(.chapter,.mini-insight){min-height:0;padding:4px 6px;line-height:1.24}
+ .stage-panel .stage{flex:1 1 0;min-height:110px}
+ .stage-panel .metrics{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:0}
+ .stage-panel .metric{padding:4px 5px}
+ .plots-panel .combined-plots{gap:4px}
+ .plots-panel .plot{padding:4px;gap:2px;min-height:0}
+ .plots-panel .plot>:not(svg){flex:none;margin-block:0;line-height:1.22}
+}
+html[data-compact-lesson] main[data-transformer-lesson="tr03-schema"]{
+ --module-compact-fill-width:1;
+ >.controls{height:auto;min-height:0;padding:5px 8px}
+ >.grid{height:auto;min-height:0;flex:0 0 max-content;grid-template-rows:auto}
+ >.grid>.card{height:auto;min-height:0;padding:6px 8px}
+ .schema-summary :is(th,td),.schema-summary #values td{font-size:var(--lesson-detail);padding:3px 4px;line-height:1.26}
+ .schema-summary tr>th:first-child{width:7.6em;font-size:var(--lesson-detail)}
+ >section.card:not(.controls){min-height:0;flex:1 1 0;padding:7px}
+}
+html[data-header-transport] .select-time>.actions:has(>#play[hidden]):has(>#reset[hidden]){display:none}
+html[data-compact-lesson][data-header-transport] .select-time .control{margin-top:0!important}

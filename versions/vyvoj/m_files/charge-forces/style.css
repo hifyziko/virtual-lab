@@ -63,3 +63,9 @@ button:disabled{opacity:.55;cursor:default}
 .flux-map .marker.axis{color:#f4f8ff}
 .flux-map .energy-key{color:#8a670b}
 #ramp.flux{background:linear-gradient(90deg,#222761,#2c5ca0,#1ea0ae,#66c571,#f9dc48)}
+
+/* More room for the four measurement columns on a short laptop. */
+html[data-compact-frame] .desk{grid-template-columns:minmax(310px,.29fr) minmax(0,1fr)}
+html[data-compact-frame] .controlRail{gap:4px}
+html[data-compact-frame] .measurement thead{white-space:normal;line-height:1.16}
+html[data-compact-frame] .measurement :is(th,td){padding-inline:3px}

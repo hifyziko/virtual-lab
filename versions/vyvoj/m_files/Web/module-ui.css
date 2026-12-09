@@ -232,3 +232,51 @@ body dialog:is(#help,#explanation,#guide,#theory,#compass-help,#lawson-guide,[ar
 }
 body dialog:is(#help,#explanation,#guide,#theory,#compass-help,#lawson-guide,[aria-labelledby="helpTitle"],[data-guide-fusion-theory]) :is(h2,h3){font-size:1.18em!important}
 body dialog:is(#help,#explanation,#guide,#theory,#compass-help,#lawson-guide,[aria-labelledby="helpTitle"],[data-guide-fusion-theory]) .katex:not(svg *){font-size:1.06em!important}
+
+/* Embedded lessons use a virtual drawing surface. The host chooses this mode
+   from the real browser viewport before measuring the surface. */
+html[data-compact-lesson] :is(.uniform-module-layout,body[data-fusion-page]){
+ --lesson-control-size:14px;
+ --lesson-panel-title-size:16px;
+ --lesson-control-padding:2px 5px;
+}
+html[data-compact-lesson] :is(.tabs,.schema-tabs,[role="tablist"],.toolbar,.switches,.presets){
+ column-gap:3px;
+ row-gap:2px;
+}
+html[data-compact-lesson] :is(.tabs,.schema-tabs,[role="tablist"],.toolbar,.switches,.presets) button{
+ padding-inline:5px!important;
+ white-space:nowrap;
+ min-width:max-content;
+}
+html[data-compact-lesson] :is(.uniform-module-layout,body[data-fusion-page]) :is(select,output){
+ line-height:1.2;
+ font-variant-numeric:tabular-nums;
+}
+html[data-compact-lesson] :is(.uniform-module-layout,body[data-fusion-page]) select{
+ min-height:1.6em;
+ padding-block:1px;
+}
+html[data-compact-lesson] body[data-fusion-page] header[data-fusion-heading] h1{
+ white-space:normal!important;overflow-wrap:break-word;font-size:clamp(18px,1.4vw,20px)!important;line-height:1.15;
+}
+html[data-compact-lesson] body[data-fusion-page] header[data-fusion-heading]{
+ display:flex!important;flex-wrap:wrap!important;align-items:center;gap:3px 6px;
+}
+html[data-compact-lesson] body[data-fusion-page] header[data-fusion-heading]>:is(h1,div:has(>h1)){
+ flex:1 1 16em!important;min-width:0!important;
+}
+
+/* Fusion/PowerLab renders a standalone header. Use the same typography, but
+   leave its own compact tool strip free to wrap without removing controls. */
+html[data-compact-frame] body[data-fusion-page] main > header[data-fusion-heading]{
+  column-gap:8px;row-gap:3px;
+}
+html[data-compact-frame] body[data-fusion-page] main > header[data-fusion-heading] h1{
+  font-size:16px!important;line-height:1.16;
+}
+html[data-compact-frame] body[data-fusion-page] main > header[data-fusion-heading] :is(button,select,summary){
+  font-size:13px!important;min-height:28px;padding:3px 6px;
+}
+
+input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-bottom:4px}

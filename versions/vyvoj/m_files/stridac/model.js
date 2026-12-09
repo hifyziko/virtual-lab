@@ -11,7 +11,7 @@ const Inverter = (() => {
     const ratio = p.switching / p.frequency;
     const edges = [first, last];
     if (p.mode === 'six') {
-      for (let i = 1; i < 6; i++) edges.push(i / 6);
+      for (let i = Math.floor(first*6)+1; i < last*6; i++) edges.push(i / 6);
     } else {
       // Each half-carrier is monotone and steeper than every reference.
       for (let half = Math.floor(2*ratio*first); half < 2*ratio*last; half++) {
@@ -46,7 +46,7 @@ const Inverter = (() => {
     const deviceR=p.conductionDrops?switchResistance:0;
     const resistance=(p.resistance??10)+deviceR;
     const inductance = p.inductance ?? 0.04;
-    const segments = intervals(p, 0, 1);
+    const segments = intervals(p, 0, p.periods ?? 1);
     const rate = resistance / (inductance * p.frequency);
     const reactance = 2*Math.PI*p.frequency*inductance;
     const amplitude = p.loadType==='motor' ? p.emf : 0;
@@ -61,12 +61,8 @@ const Inverter = (() => {
     }
     const resistive = p.loadType==='r';
     if (!resistive) {
-      const repeating=p.mode==='six' || Number.isInteger(p.switching/p.frequency);
-      const history=repeating?segments:intervals(p,-23/rate,0);
       for(let k=0;k<3;k++){
-        let value=0;
-        for(const s of history)value=advance(s,s.end,value,k);
-        if(repeating)value/=-Math.expm1(-rate);
+        let value=-inducedCurrent(0,k);
         for(const s of segments){
           (s.switchCurrent ??= [0,0,0])[k]=value;
           value=advance(s,s.end,value,k);

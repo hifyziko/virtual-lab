@@ -29,6 +29,7 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/tocive-pole.js
 
 ## Stránka aparatury
@@ -69,6 +70,7 @@ V evidenci nedoloženo.
 ## Registrace a integrace nativního pokusu
 
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/tocive-pole.js
 
 ## Výuková videa

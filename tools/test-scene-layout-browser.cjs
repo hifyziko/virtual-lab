@@ -191,8 +191,9 @@ async function verifyConverterTheory(page){
 async function verifyTeachingControls(page){
   let reference;
   for(const [id,name] of [['em09','diody'],['em15','kmitocet'],['em16','aktivni']]){
-    await page.goto(entry+'#'+id+'-'+name);
-    const f=page.frameLocator('iframe').last(), svg=f.locator('#diagram');
+    const embedded=name==='diody';
+    await page.goto(embedded?entry+'#'+id+'-'+name:new URL('menice/'+name+'.html',entry).href);
+    const f=embedded?page.frameLocator('iframe').last():page, svg=f.locator('#diagram');
     await f.locator('.curve-marker').first().waitFor();
     const measure=()=>svg.evaluate(el=>{
       const d=el.ownerDocument;

@@ -30,6 +30,7 @@
  }
  function sync(){close();launch.hidden=true;}
  const roots=new WeakMap();
+ const compactNotes={'tr02-magnetizacni':'main .note-line,main .insight','mag02-hystereze':'main .layout .card>.blurb,main .layout .card>.desc','mag04-virive-proudy':'main .right-equations>.formula-block,main .right-equations .emphasis-formula>.formula-note','fu12-lawson':'#factorHint','tr08-zkratovy-proud':'main .side .equations','sm11-v-curves':'main .controls small,#plotNote,#phasorNote,#pqNote','sm05-isolated':'main .pictures section>p.small:not(#reaction)','fu09-princip':'#actionHint','fu05-rovnovaha':'main .eqScene .sceneTitle p','fu06-divertor':'main .eqScene .sceneTitle p','hf-skin-proximity':'main .maxwellLoop,main .embeddedEquations,main #decompositionNote'};
  const experimentNotes={
   'mag01-magnetizace':'main > .heading .hint,main > .foot,.controls > .status',
   'mag02-hystereze':'.controls > .referenceNotice',
@@ -65,6 +66,8 @@
   }
   for(const row of scope.querySelectorAll('.statusline')){if(!row.querySelector('button,input,select,canvas,svg'))row.style.setProperty('display','none','important');}
   const lessonNotes=experimentNotes[location.hash.slice(1)];
+  const compactSelector=compactNotes[location.hash.slice(1)];
+  if(compactSelector)for(const item of scope.querySelectorAll(compactSelector))if(!nodes.includes(item))nodes.push(item);
   const candidates=scope.querySelectorAll('main > p:not([id]),main > .hero p:not([id]),.dc-workspace .op-note,.dc-workspace #op-insight,.dc-workspace #cm-insight,.dc-workspace .cm-story,.dc-workspace #wc-insight,.dc-workspace #wc-text,.dc-workspace #wc-caption,.dc-workspace .dc-simple-caption,.dc-workspace .dc-intro,.dc-workspace .dc-controls-note,.dc-workspace #dc-step-title,.dc-workspace #dc-step-text,.dc-workspace #dc-model-note,.dc-workspace .arm-foot>span,.dc-workspace #arm-insight,.dc-workspace #compose-explanation,.dc-workspace .compose-note,main > .footer,main > .footnote,main > .footerbar,main > .mathnote,.sceneFoot,details,dialog#theory,dialog#explanation,dialog#guide,dialog.arm-explanation,dialog.energy-help,section.explain#help,#dd-theory-panel,#eddy-model-notes,[data-guide-fusion-theory]'+(lessonNotes?','+lessonNotes:''));
   for(const node of candidates){
    if(nodes.includes(node)||node.closest('[data-guide-source]'))continue;

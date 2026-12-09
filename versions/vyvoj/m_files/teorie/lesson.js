@@ -102,6 +102,7 @@
         face([cone[k],cone[j],tip],50+15*light);
       }
       faces.sort((a,b)=>a.depth-b.depth).forEach(f=>path(f.points,f.color,f.color,.32));
+      return {points:faces.flatMap(f=>f.points),anchor:project(center,y,z)};
     }
     const frac=x=>x-Math.floor(x);
     function knot(i,k){return [0,1,2].map(j=>2*frac(Math.sin(i*71.7+k*19.3+j*41.1)*4783.13)-1);}
@@ -295,11 +296,17 @@
           moveLabel(id,[mark[0]+direction*tx*13,mark[1]+direction*ty*13]);
         }
         if(step!==4)path([offset(a,margin),offset(b,margin)],null,'#487673',1.6);
+        let fieldLabel=offset(center,-margin-30);
         if(m.E){
           const y=-margin*(nx*basis[1][0]-ny*basis[1][1]),z=-margin*(nx*basis[2][0]-ny*basis[2][1]);
-          fieldArrow(0,2*L,m.E,y,z);
+          const {points,anchor}=fieldArrow(0,2*L,m.E,y,z), tr=ctx.getTransform();
+          const tag=el('fieldMark'), sx=Math.abs(tr.a)*(canvas.clientWidth||W)/W, sy=Math.abs(tr.d)*(canvas.clientHeight||H)/H;
+          const extent=Math.max(...points.map(p=>(anchor[0]-p[0])*nx+(anchor[1]-p[1])*ny));
+          const halfLabel=(Math.abs(nx)*tag.offsetWidth/Math.max(.01,sx)+Math.abs(ny)*tag.offsetHeight/Math.max(.01,sy))/2;
+          const gap=8/Math.max(.01,Math.min(sx,sy));
+          fieldLabel=offset(anchor,-extent-halfLabel-gap);
         }
-        moveLabel('fieldMark',offset(center,-margin-16));
+        moveLabel('fieldMark',fieldLabel);
         moveLabel('voltageMark',offset(center,margin+23));
       }else if(m.E){fieldArrow(-L*.45,L*.7,m.E,R+40,0);}
     }
@@ -386,7 +393,7 @@
 <h3>Odkud se vzaly tři operace?</h3><p>Z rovnosti energií $TU^2/R=\int_0^T u^2/R\,\mathrm dt$ se odpor vykrátí. Druhá mocnina pochází z výkonu, dělení periodou rozpočítává energii na jednotku času. Kladná odmocnina převádí kvadratický průměr zpět na napětí. Stejně pro proud z rovnosti $TRI^2=\int_0^T Ri^2\,\mathrm dt$.</p>
 <h3>Ověřte definici na vzorcích</h3><p>Každý dílek má šířku $\Delta t=T/N$. Uprostřed dílku odečtěte okamžitou hodnotu a umocněte ji. Vynásobte ji šířkou, příspěvky sečtěte, vydělte periodou a odmocněte. Změňte počet obdélníků. U úzkého impulzu nebo poblíž zapálení tyristoru může hrubé dělení část průběhu minout. Jemnější dělení se blíží integrálu, chyba nemusí klesat v každém kroku.</p>
 <h3>Sinus, impulz a tyristor</h3><p>Střední hodnota $\sin^2$ za periodu je $\tfrac12$, proto $325\,\mathrm V$ v amplitudě znamená přibližně $230\,\mathrm V$ efektivně. Impulz $15\,\mathrm V$ trvá devítinu periody a dává $5\,\mathrm V$. U jednocestného usměrnění zůstává polovina energie celé sinusovky. Při zapálení v $90^\circ$ zbude z celého sinusového proudu čtvrtina kvadratické plochy a polovina efektivní hodnoty. Pro jiný úhel určete plochu znovu.</p>`:
-  String.raw`<h3>Který stálý proud přenese stejný náboj?</h3><p>Zvolte kladnou půlperiodu sinusového proudu. Za krátkou dobu $\mathrm dt$ projde průřezem náboj $\mathrm dQ=i(t)\,\mathrm dt$. Projděte prvních $10\,\mathrm{ms}$ a sledujte náboj v dolním grafu. Stálý proud za tutéž dobu přenese $I_{\text{stř}}\,\Delta t$. Nastavte ho tak, aby oba náboje byly stejné. Odtud plyne $I_{\text{stř}}=\Delta Q/\Delta t$.</p><h3>Co změní délka intervalu?</h3><p>Za kladnou půlperiodu vychází $2I_{\mathrm m}/\pi$. Přepněte na celou periodu: během druhé půlvlny projde stejný náboj opačným směrem. Výsledný přenesený náboj i střední proud za celou periodu jsou nulové. U jednocestně usměrněného proudu je druhá půlvlna nulová. Náboj z první půlvlny tedy dělíme celou periodou a dostáváme $I_{\mathrm m}/\pi$.</p><h3>Jak zjistíme náboj ze vzorků?</h3><p>Rozdělte zvolenou dobu na dílky. Proud uprostřed každého dílku vynásobte jeho délkou. Plochy nad časovou osou přičtěte, plochy pod ní odečtěte. Součet udává výsledný náboj v coulombech. Zvětšujte počet obdélníků a porovnávejte výsledek s integrálem proudu.</p>`);
+  String.raw`<h3>Který stálý proud přenese stejný náboj?</h3><p>Zvolte kladnou půlperiodu sinusového proudu. Za krátkou dobu $\mathrm dt$ projde průřezem náboj $\mathrm dQ=i(t)\,\mathrm dt$. Projděte prvních $10\,\mathrm{ms}$ a sledujte náboj v dolním grafu. Stálý proud za tutéž dobu přenese $I_{\text{stř}}\,\Delta t$. Nastavte ho tak, aby oba náboje byly stejné. Odtud plyne $I_{\text{stř}}=\Delta Q/\Delta t$.</p><h3>Co změní délka intervalu?</h3><p>Za kladnou půlperiodu vychází $2I_{\mathrm m}/\pi$. Přepněte na celou periodu: během druhé půlvlny projde stejný náboj opačným směrem. Výsledný přenesený náboj i střední proud za celou periodu jsou nulové. U jednocestně usměrněného proudu je druhá půlvlna nulová. Náboj z první půlvlny tedy dělíme celou periodou a dostáváme $I_{\mathrm m}/\pi$.</p><h3>Jak zjistíme náboj ze vzorků?</h3><p>Výška obdélníku je proud, šířka je doba. Jejich součin udává náboj přenesený během dílku. Rozdělte zvolenou dobu na dílky. Proud uprostřed každého dílku vynásobte jeho délkou. Plochy nad časovou osou přičtěte, plochy pod ní odečtěte. Součet udává výsledný náboj v coulombech. Zvětšujte počet obdélníků a porovnávejte výsledek s integrálem proudu.</p>`);
   el('story').insertAdjacentHTML('beforeend','<p>Tyristor napájí ideální odporovou zátěž. V kladné půlvlně začne vést při úhlu řízení '+math('\\alpha')+' a proud zanikne při průchodu nulou na jejím konci. Perioda je '+math(quantity(20,'ms'))+'.</p>');
   el('story').insertAdjacentHTML('beforeend','<p>Po změně proměnné na '+math('\\theta=2\\pi t/T')+' vede tyristor v intervalu '+math('\\alpha\\leq\\theta\\leq\\pi')+'. Pro '+(rms?'kvadratický průměr se počítá '+math('I^2=\\frac{I_{\\mathrm m}^2}{2\\pi}\\int_\\alpha^\\pi\\sin^2\\theta\\,\\mathrm d\\theta')+' a využije se '+math('\\sin^2\\theta=(1-\\cos 2\\theta)/2'):'střední proud se počítá '+math('I_{\\text{stř}}=\\frac{I_{\\mathrm m}}{2\\pi}\\int_\\alpha^\\pi\\sin\\theta\\,\\mathrm d\\theta')+' s primitivní funkcí '+math('-\\cos\\theta'))+'. Úhel do těchto vztahů dosazujte v radiánech.</p>');
   function model(mode,angle){
@@ -470,20 +477,20 @@
     const signal=y=>y,power=y=>y*y*factor,square=y=>y*y;
     function plot(id,settings){
       const {curve,scale,min=0,label,units,fill=false,rects=false,reference,dcBox=false,pin}=settings;
-      const bottom=180;
-      el(id).setAttribute?.('viewBox','0 0 900 '+(bottom+45));
-      const x=t=>82+778*t*span,y=v=>bottom-(v-min)*(bottom-34)/(scale-min);
+      const bottom=180,tight=document.documentElement.hasAttribute('data-compact-lesson'),compact=rms&&(document.documentElement.hasAttribute('data-compact-lesson')||(Number.isFinite(globalThis.innerWidth)&&(globalThis.innerWidth<=1440||globalThis.innerHeight<=800))),left=compact?136:82,plotWidth=860-left;
+      el(id).setAttribute?.('viewBox','0 0 900 '+(bottom+(tight?51:45)));
+      const x=t=>left+plotWidth*t*span,y=v=>bottom-(v-min)*(bottom-34)/(scale-min);
       const pts=arr=>arr.map(([t,v])=>`${x(t).toFixed(2)},${y(v).toFixed(2)}`).join(' ');
-      const text=(px,py,tex,width=88)=>`<foreignObject x="${px}" y="${py}" width="${width}" height="29"><div xmlns="http://www.w3.org/1999/xhtml" class="axis-label">${math(tex)}</div></foreignObject>`;
+      const text=(px,py,tex,width=88,tick=false)=>`<foreignObject x="${px}" y="${py}" width="${width}" height="29"><div xmlns="http://www.w3.org/1999/xhtml" class="axis-label${tick&&compact?' rms-y-tick':''}">${math(tex)}</div></foreignObject>`;
       const c=id==='signal'?'#116d86':'#a05b1c';
       const grid=Array.from({length:21},(_,k)=>`<path d="M${x(k/20/span)} 23V${bottom+1}" stroke="${k%5?'#e4ebe7':'#c9d5cf'}"/>`).join('');
-      const ticks=[min,(min+scale)/2,scale].map(z=>`<path d="M80 ${y(z)}H860" stroke="#c9d5cf"/>${text(0,y(z)-10,fmt(z,3),70)}`).join('');
+      const ticks=[min,(min+scale)/2,scale].map(z=>`<path d="M${left-2} ${y(z)}H860" stroke="#c9d5cf"/>${text(0,y(z)-10,fmt(z,3),compact?left-13:70,true)}`).join('');
       const baseArea=rms?shadeWaveTrace('rms-'+id,c,pts(curve),x(0),x(1),y(0),bottom-21):'<polygon points="'+pts([[0,0],...curve,[1,0]])+'" fill="url(#wash-'+id+')"/>';
       let shapes='';
       if(fill){const until=wavePoints(settings.fn,t),parts=mode==='positive'?[until]:[until.filter(p=>p[0]<=.5),until.filter(p=>p[0]>.5)];if(mode!=='positive'&&t>.5&&m.b>=.5){parts[0].push([.5,0]);parts[1].unshift([.5,0]);}
         for(const [i,part] of parts.entries())if(part.length)shapes+=`<polygon points="${pts([[part[0][0],0],...part,[part.at(-1)[0],0]])}" fill="${id==='signal'&&i?'#a478d0':id==='signal'?'#389bb7':'#bf803c'}" opacity="${rms?.20:.68}"/>`;
       }
-      if(dcBox&&reference!==undefined)shapes+=`<rect x="82" y="${Math.min(y(0),y(reference))}" width="${778*span*(rms?t:1)}" height="${Math.abs(y(0)-y(reference))}" fill="url(#hatch-${id})"/>`;
+      if(dcBox&&reference!==undefined)shapes+=`<rect x="${left}" y="${Math.min(y(0),y(reference))}" width="${plotWidth*span*(rms?t:1)}" height="${Math.abs(y(0)-y(reference))}" fill="url(#hatch-${id})"/>`;
       let selectedSample='';
       if(rects){
         const width=x(1/N)-x(0),edge=Math.min(1.35,width*.28);
@@ -499,8 +506,8 @@
       }
       const ghost=thy&&id==='signal'?`<polyline points="${pts(Array.from({length:161},(_,k)=>[k/160,m.A*Math.sin(2*pi*k/160)]))}" fill="none" stroke="#929caa" stroke-dasharray="3 5"/>`:'';
       const trigger=thy?`<path d="M${x(m.a)} 23V${bottom+2}" stroke="#906633" stroke-dasharray="4 4"/>${text(Math.max(144,x(m.a)-33),0,'\\alpha='+angle+'^\\circ',80)}`:'';
-      const guide=reference===undefined?'':`<path d="M82 ${y(reference)}H${x(1)}" stroke="#20735c" stroke-width="2" stroke-dasharray="7 4"/>`;
-      el(id).innerHTML=`<defs><linearGradient id="wash-${id}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".30"/><stop offset="1" stop-color="${c}" stop-opacity=".035"/></linearGradient><pattern id="hatch-${id}" width="8" height="8" patternTransform="rotate(38)" patternUnits="userSpaceOnUse"><path d="M0 0v8" stroke="#7ccab4" stroke-width="2"/></pattern></defs><rect x="82" y="22" width="778" height="${bottom-21}" fill="#fcfdf9"/>${grid}${ticks}${baseArea}${shapes}${ghost}${trigger}<path d="M82 22V${bottom+1}M82 ${y(0)}H867" fill="none" stroke="#7999ac"/><polyline points="${pts(curve)}" fill="none" stroke="${c}" stroke-width="9" opacity=".12" stroke-linejoin="round"/><polyline points="${pts(curve)}" fill="none" stroke="${c}" stroke-width="3"/>${guide}<path d="M${x(t)} 23V${bottom+2}" stroke="#abc2cc" stroke-dasharray="3 4"/><circle cx="${x(t)}" cy="${y(pin)}" r="4" fill="${c}"/>${selectedSample}${text(10,1,label+'\\,/\\,\\mathrm{'+units+'}',130)}${[0,5,10,15,20].map(ms=>text(x(ms/20/span)-24,bottom+6,fmt(ms),48)).join('')}${text(822,bottom+22,'t\\,/\\,\\mathrm{ms}',76)}`;
+      const guide=reference===undefined?'':`<path d="M${left} ${y(reference)}H${x(1)}" stroke="#20735c" stroke-width="2" stroke-dasharray="7 4"/>`;
+      el(id).innerHTML=`<defs><linearGradient id="wash-${id}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".30"/><stop offset="1" stop-color="${c}" stop-opacity=".035"/></linearGradient><pattern id="hatch-${id}" width="8" height="8" patternTransform="rotate(38)" patternUnits="userSpaceOnUse"><path d="M0 0v8" stroke="#7ccab4" stroke-width="2"/></pattern></defs><rect x="${left}" y="22" width="${plotWidth}" height="${bottom-21}" fill="#fcfdf9"/>${grid}${ticks}${baseArea}${shapes}${ghost}${trigger}<path d="M${left} 22V${bottom+1}M${left} ${y(0)}H867" fill="none" stroke="#7999ac"/><polyline points="${pts(curve)}" fill="none" stroke="${c}" stroke-width="9" opacity=".12" stroke-linejoin="round"/><polyline points="${pts(curve)}" fill="none" stroke="${c}" stroke-width="3"/>${guide}<path d="M${x(t)} 23V${bottom+2}" stroke="#abc2cc" stroke-dasharray="3 4"/><circle cx="${x(t)}" cy="${y(pin)}" r="4" fill="${c}"/>${selectedSample}${text(10,1,label+'\\,/\\,\\mathrm{'+units+'}',130)}${[0,5,10,15,20].map(ms=>text(x(ms/20/span)-24,bottom+6,fmt(ms),48)).join('')}${text(822,bottom+(tight?29:22),'t\\,/\\,\\mathrm{ms}',76)}`;
     }
     el('signalTitle').textContent=thy?'Proud tyristorem':rms?'Napětí na rezistoru':'Proud procházející průřezem';
     el('signalKey').textContent=thy?'Tečkovaně sinus před řízením':'';
@@ -566,6 +573,7 @@
         add(thy?'Úhel ve vztahu v radiánech':'Z průběhu za periodu',formula[mode]);if(thy&&angle===90)add('Čtvrtina kvadratické plochy','I=I_{\\mathrm m}/\\sqrt8');
       }
     }
+    el('readouts').toggleAttribute('data-sampled',numeric);
     el('readouts').innerHTML=lines.join('');
     for(const id of ['alpha','cursor','dc','samples','bin'])markRange(el(id),targets(id));
   }

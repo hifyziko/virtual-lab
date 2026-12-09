@@ -24,17 +24,22 @@ function fieldVectors(a,angle){
  }
  return h;
 }
-function drawScene(relative){const a=state(),fv=field-(relative?rotor:0),rv=relative?0:rotor;let h=window.InductionMachineArt.svg(rv,relative?-rotor:0);
+function drawScene(relative){const compact=document.documentElement.hasAttribute('data-laptop-frame'),captionInk=compact?32:14;const a=state(),fv=field-(relative?rotor:0),rv=relative?0:rotor;let h=window.InductionMachineArt.svg(rv,relative?-rotor:0);
 for(let k=0;k<20;k++){const t=rv+k*Math.PI/10,[x,y]=point(129,t),i=a.current*Math.cos(t-fv+a.phase),force=i*Math.cos(t-fv);h+=`<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#b9781c" stroke-width="2"/>`;if($('currents').checked&&Math.abs(i)>.002){const r=2+4*Math.sqrt(Math.abs(i));h+=i>0?`<circle cx="${x}" cy="${y}" r="${r*.65}" fill="#2367c4"/>`:`<path d="M${x-r},${y-r} l${2*r},${2*r} m${-2*r},0 l${2*r},${-2*r}" stroke="#2367c4" stroke-width="2"/>`;}if(k===0&&$("trackBar").checked){h+=`<circle class="tracked-bar" cx="${x}" cy="${y}" r="17" fill="none" stroke="#d34c19" stroke-width="3"/><foreignObject x="180" y="475" width="280" height="34"><div xmlns="http://www.w3.org/1999/xhtml" style="text-align:center;background:white;font-size:17px">${katex.renderToString(String.raw`i_{\mathrm{tyč}}/I_{\mathrm{ref}}=`+num(i),{throwOnError:false})}</div></foreignObject>`;}if($('forces').checked)h+=line(x,y,-85*force*Math.sin(t),-85*force*Math.cos(t),'#ad365d',2.5)}
 const [rx,ry]=point(100,rv);h+=line(320,260,rx-320,ry-260,'#b9781c',4);h+='<circle cx="320" cy="260" r="25" fill="#d6dedb" stroke="#8caaa3"/><circle cx="320" cy="260" r="8" fill="#fff"/>';
 const [fx,fy]=point(229,fv);h+=`<circle cx="${fx}" cy="${fy}" r="15" fill="#007e6c"/><text x="${fx}" y="${fy+5}" text-anchor="middle" style="fill:white;font-size:13px">S</text>`;const [sx,sy]=point(229,fv+Math.PI);h+=`<circle cx="${sx}" cy="${sy}" r="15" fill="#007e6c"/><text x="${sx}" y="${sy+5}" text-anchor="middle" style="fill:white;font-size:13px">J</text>`;
-h+=`<text x="320" y="-12" text-anchor="middle" font-size="14">${relative?(a.omega2===0?'Pole vůči rotoru stojí':a.s>0?'Pole vůči rotoru ↺':'Pole vůči rotoru ↻'):(a.f===0?'Stojaté pole vůči statoru':'Pole vůči statoru ↺')}</text>`+'<text x="320" y="518" text-anchor="middle" font-size="14">Stator · vzduchová mezera · rotorová klec</text>';if(relative)h+='<circle cx="449" cy="260" r="14" fill="none" stroke="#b9781c" stroke-width="2" stroke-dasharray="3 3"/>';h+=fieldVectors(a,fv);return h}
+h+=`<text x="320" y="-6" text-anchor="middle" font-size="${captionInk}" transform="${compact?'':'translate(0 -6)'}">${relative?(a.omega2===0?'Pole vůči rotoru stojí':a.s>0?'Pole vůči rotoru ↺':'Pole vůči rotoru ↻'):(a.f===0?'Stojaté pole vůči statoru':'Pole vůči statoru ↺')}</text>`+`<text x="320" y="518" text-anchor="middle" font-size="${captionInk}">Stator · vzduchová mezera · rotorová klec</text>`;if(relative)h+='<circle cx="449" cy="260" r="14" fill="none" stroke="#b9781c" stroke-width="2" stroke-dasharray="3 3"/>';h+=fieldVectors(a,fv);return h}
 function draw(){
  const a=state(),source=$('numericalSource').value;
  for(const [relative,el] of [[false,svg],[true,$('relativeMachine')]]){
   el.innerHTML=window.AMRealisticScene(drawScene(relative),a,field,rotor,relative,source);
  }
 }
+let lastCompact;
+new MutationObserver(()=>{
+ const compact=document.documentElement.hasAttribute('data-laptop-frame');
+ if(compact!==lastCompact){lastCompact=compact;requestAnimationFrame(draw);}
+}).observe(document.documentElement,{attributes:true,attributeFilter:['data-laptop-frame']});
 window.amPrincipView=()=>({mode:'numerical',source:$('numericalSource').value});
 const support=document.querySelector('.layout>aside');support.hidden=false;$('supportContent').append(support);
 // Embedded lessons use the flexible host canvas; standalone pages fit remaining height.

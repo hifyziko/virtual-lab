@@ -1,7 +1,7 @@
 @import "../../Web/module-ui.css";
 /* Project framing only; scientific colours and renderers remain shared. */
 #app.fusion-module-host{width:100%;max-width:none;margin:0;padding:0}
-.fusion-module-shell{position:relative;box-sizing:border-box;width:100%;height:calc(100dvh - var(--project-credit-space,30px));min-height:360px;margin:0 auto;background:#f7f3fa}
+.fusion-module-shell{position:relative;box-sizing:border-box;width:100%;height:calc(100dvh - var(--project-credit-space,30px) - var(--lesson-nav-height,0px));min-height:360px;margin:0 auto;background:#f7f3fa}
 .fusion-module-frame{display:block;border:0;width:100%;height:100%;visibility:hidden}
 .fusion-module-frame.is-ready{visibility:visible}
 .fusion-module-loading{position:absolute;inset:24px 0 auto;z-index:1}
@@ -226,3 +226,20 @@ body[data-fusion-page]:is([data-fusion-page="em08-stridac"],[data-lesson="diody"
 }
 
 }
+/* Keep navigation and fixed actions together. Experiment settings, when
+   present, get their own line instead of ejecting fullscreen to the left. */
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading]:has(> :not(.back,h1,[data-module-guide],[data-fusion-full],#guide,#theory,#import-guide,#help,[data-header-control],[hidden])){
+ justify-content:flex-start;
+}
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading]:has(> :not(.back,h1,[data-module-guide],[data-fusion-full],#guide,#theory,#import-guide,#help,[data-header-control],[hidden]))::after{
+ content:'';flex:0 0 100%;height:0;order:1;
+}
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading] > :is(.back,h1,[data-module-guide],[data-fusion-full],#guide,#theory,#import-guide,#help,[data-header-control]){order:0}
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading] > :not(.back,h1,[data-module-guide],[data-fusion-full],#guide,#theory,#import-guide,#help,[data-header-control]){order:2}
+
+/* View/mode controls marked by the lesson belong on the navigation line. */
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading]{min-height:29px;column-gap:5px}
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading]>.back{width:72px;height:29px;min-height:29px;gap:6px;font-size:13px}
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading]>.back span{font-size:16px}
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading] > [data-header-control]{flex:0 0 auto;white-space:nowrap;margin-inline:0}
+html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading] > :is(button,[data-header-control] select){min-height:28px;padding-block:3px}

@@ -36,11 +36,14 @@ function gapCurve(coeff){const {N,R,fields}=DCFieldBasis,h=2*R/(N-1),r=132;
  return a=>{let sum=0;for(let n=-2;n<=2;n++){const t=a+n*.018;sum+=(sample(t+.035)-sample(t-.035))/(r*.07);}return 35*sum/5;};}
 let plotId=0;
 function plot({curves,x=[0,1],y=[-1.3,1.3],xt='t',yt='i',cursor,point,pointColor=C.pink,yTicks,ticks=true,height=234}){
- const l=64,r=476,t=height===234?43:32,b=height-53,X=v=>l+(v-x[0])/(x[1]-x[0])*(r-l),Y=v=>b-(v-y[0])/(y[1]-y[0])*(b-t);let out='';
- for(const v of (yTicks||Array.from({length:5},(_,k)=>y[0]+(y[1]-y[0])*k/4))){out+=line(l,Y(v),r,Y(v),'#e4ebe7',.8);if(ticks)out+=math(28,Y(v)+3,f(v).toString().replace('.','{,}'),C.muted,11,50);}
+ const compact=globalThis.document?.documentElement?.hasAttribute('data-compact-lesson'),tickInk=compact?19:11,axisInk=compact?21:13,axisColor=compact?'#415761':C.muted;
+ const l=compact?82:64,r=compact?465:476,t=height===234?43:32,b=height-53,X=v=>l+(v-x[0])/(x[1]-x[0])*(r-l),Y=v=>b-(v-y[0])/(y[1]-y[0])*(b-t);let out='';
+ const tickY=yTicks||Array.from({length:5},(_,k)=>y[0]+(y[1]-y[0])*k/4);
+ const separated=compact&&Math.abs(b-t)<(tickY.length-1)*23?tickY.filter((_,k)=>k===0||k===tickY.length-1||k%2===0):tickY;
+ for(const v of tickY){out+=line(l,Y(v),r,Y(v),'#e4ebe7',.8);if(ticks&&separated.includes(v))out+=math(compact?39:28,Y(v)+(compact?6:3),f(v).toString().replace('.','{,}'),axisColor,tickInk,compact?72:50);}
  out+=arrow(l,b,0,t-b-5,C.muted,1)+arrow(l,b,r-l+7,0,C.muted,1);if(y[0]<0&&y[1]>0)out+=line(l,Y(0),r,Y(0),'#b5c7bd',1);
- out+=math(64,17,yt,C.muted,13,90)+math(518,b+29,xt,C.muted,13,40);
- for(let k=0;k<5;k++){const v=x[0]+(x[1]-x[0])*k/4;out+=math(X(v),b+27,f(v).toString().replace('.','{,}'),C.muted,11,65);}
+ out+=math(compact?82:64,compact?20:17,yt,axisColor,axisInk,compact?130:90)+math(compact?506:518,b+29,xt,axisColor,axisInk,compact?67:40);
+ for(let k=0;k<5;k++){const v=x[0]+(x[1]-x[0])*k/4;out+=math(X(v),b+27,f(v).toString().replace('.','{,}'),axisColor,tickInk,compact?85:65);}
  const clip='dc-plot-'+(++plotId);out+=`<defs><clipPath id="${clip}"><rect x="${l}" y="${t}" width="${r-l}" height="${b-t}"/></clipPath></defs><g clip-path="url(#${clip})">`;
  for(const c of curves){let d='';const arr=c.points||Array.from({length:201},(_,i)=>{const a=x[0]+(x[1]-x[0])*i/200;return[a,c.fn(a)];});for(const [i,p]of arr.entries()){d+=(i?'L':'M')+f(X(p[0]))+' '+f(Y(p[1]));}out+=`<path d="${d}" fill="none" stroke="${c.color||C.green}" stroke-width="${c.width??2.2}" opacity="${c.opacity??1}" stroke-linejoin="round"${c.dash?' stroke-dasharray="5 4"':''}/>`;}out+='</g>';
  if(cursor!==undefined){out+=line(X(cursor),t,X(cursor),b,C.gold,1,'3 4');for(const c of curves.filter(c=>c.fn)){const v=c.fn(cursor);if(v>=y[0]&&v<=y[1])out+=dot(X(cursor),Y(v),c.color||C.green,3.6);}}

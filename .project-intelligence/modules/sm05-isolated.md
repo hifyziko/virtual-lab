@@ -28,8 +28,11 @@ Chapman: Instructor’s Manual, příklad 5-4(b–e), tištěné str. 115–116.
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/module-guide.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/machine-window-layout.css
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 

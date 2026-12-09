@@ -16,7 +16,7 @@
 #app>.workspace[data-winding-viewport]>.gridplots.winding-overview{grid-template-rows:minmax(0,1.65fr) minmax(0,1fr)}
 #app>.rf-workspace[data-winding-viewport]>.gridplots{grid-template-rows:repeat(2,minmax(0,1fr))}
 #app>.workspace[data-winding-viewport] .plotcard{min-width:0;min-height:0;height:auto}
-#app>.workspace[data-module="01-drazky"] .plotlegend:has(.phase-legend){height:34px;min-height:34px;flex-wrap:nowrap;white-space:nowrap;overflow-x:auto;scrollbar-width:thin}
+#app>.workspace[data-module="01-drazky"] .plotlegend:has(.phase-legend){height:auto;min-height:34px;flex-wrap:wrap;overflow:visible}
 #app>.workspace[data-module="01-drazky"] .phase-legend{display:inline-flex;flex:none;gap:7px}
 #app>.workspace[data-winding-viewport] .canvaswrap{position:relative;min-width:0;min-height:0}
 #app>.workspace[data-winding-viewport] .canvaswrap>canvas{position:absolute;inset:0;width:100%;height:100%;min-height:0}
@@ -66,7 +66,7 @@
 #app>.workspace[data-module="10-asynchronni"]>.gridplots{grid-template-columns:minmax(0,.75fr) minmax(0,1.7fr);grid-template-rows:minmax(0,1.3fr) minmax(0,.7fr)}
 #app>.workspace[data-module="09-synchronni"]>.gridplots{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr)}
 /* Main explanatory action in the pitch-factor lesson. */
-#app>.workspace[data-module="12-krok"] #viewPitch{width:270px;min-width:270px;flex:0 0 270px;font-size:14px;background:#007e6c;color:#fff;border:2px solid #006655;border-radius:8px;padding:9px 14px;font-weight:700;min-height:42px;white-space:nowrap;box-shadow:0 2px 5px #19313b20}
+#app>.workspace[data-module="12-krok"] #viewPitch{width:max-content;min-width:max-content;flex:0 0 auto;font-size:14px;background:#007e6c;color:#fff;border:2px solid #006655;border-radius:8px;padding:9px 14px;font-weight:700;min-height:42px;white-space:nowrap;box-shadow:0 2px 5px #19313b20}
 #app>.workspace[data-module="12-krok"] #viewPitch:hover{background:#006655}
 #app>.workspace[data-module="12-krok"] #viewPitch:focus-visible{outline:3px solid #d9b854;outline-offset:3px}
 /* Compare harmonic pitch factors beside the coil geometry, within four panels. */
@@ -75,7 +75,7 @@
 #app>.workspace[data-module="12-krok"] .pitch:not(.pitch-explanation) [data-plot="plot2"]{grid-column:2;grid-row:1}
 #app>.workspace[data-module="12-krok"] .pitch:not(.pitch-explanation) [data-plot="plot1"]{grid-column:1;grid-row:2}
 #app>.workspace[data-module="12-krok"] #pitchLegend2{flex:1 1 auto;min-width:0}
-#app>.workspace[data-module="12-krok"] #pitchSigned{flex:0 0 160px;width:160px;padding:4px 7px;font-size:13px;white-space:nowrap}
+#app>.workspace[data-module="12-krok"] #pitchSigned{flex:0 0 auto;width:max-content;padding:4px 7px;font-size:13px;white-space:nowrap}
 #app>.workspace[data-module="12-krok"] .pitch-explanation #pitchSigned{display:none}
 #app>.workspace[data-module="12-krok"] .plotlegend:has(#pitchReadout){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center}
 #app>.workspace[data-module="12-krok"] #pitchLegend2{grid-column:1;grid-row:1}
@@ -99,3 +99,153 @@
 #app>.workspace[data-winding-viewport] #play{min-inline-size:7.5em}
 #app>.workspace[data-module="01-drazky"] #pitchValue{min-inline-size:18ch}
 #app>.workspace[data-module="08-vozidla"] #timeValue{min-inline-size:8ch}
+
+
+/* Laptop view puts ordinary inputs ahead of the four plots. Advanced
+   phase/harmonic lists have their own bounded editors. */
+#app>.rf-workspace[data-winding-viewport][data-compact-frame]:not(:has(>.modulehead)){
+ grid-template-columns:minmax(320px,.25fr) minmax(0,1fr);
+ grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px 10px;
+ >.controls{display:contents}
+ .rf-transport,.rf-primary,.rf-editors{border:1px solid #d6e2de;border-radius:8px;background:#fff;padding:6px 9px}
+ .rf-transport{grid-row:1;grid-column:1/-1}
+ .rf-transport .time{order:0;flex:1 1 240px;min-width:145px}
+ .rf-primary{grid-row:2;grid-column:1/-1;flex-direction:row;align-items:center;gap:4px 12px}
+ .rf-primary .control{flex-direction:row;align-items:center}
+ .rf-primary .control select{width:auto}
+ .rf-editors{grid-row:3;grid-column:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);gap:8px;min-height:0}
+ .rf-editors>section{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+ :is(#phase-amplitudes,#harmonic-editor){min-height:0;max-height:100%;overflow:auto;align-content:start}
+ .rf-phase{grid-template-columns:55px 17px minmax(0,1fr) minmax(60px,max-content)}
+ >.gridplots{grid-row:3}
+ >#pole-info{grid-row:4}
+}
+
+/* Read ordinary phase rows without scrolling; larger models keep a bounded list. */
+#app>.rf-workspace[data-winding-viewport][data-compact-frame]:not(:has(>.modulehead)){
+ grid-template-columns:minmax(384px,.32fr) minmax(0,1fr);
+ .rf-editors{grid-template-rows:minmax(0,1.18fr) minmax(0,1fr)}
+ .rf-editors h2{line-height:1.2}
+ .rf-phase{grid-template-columns:6ch 17px minmax(0,1fr) 6ch;line-height:1.1}
+ .rf-phase strong{white-space:nowrap;align-self:center}
+ .rf-editor-buttons{gap:4px}
+ #harmonic-editor th{font-size:var(--lesson-text);line-height:1.1}
+ #harmonic-editor th:first-child{width:26px;font-size:0}
+ #harmonic-editor td{padding:3px}
+ .plotlegend:has(#rotation-legend){min-height:0}
+ #rotation-legend{display:flex;flex-wrap:wrap;column-gap:12px;width:100%}
+ .rf-rotation-captions{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;text-align:center;padding-top:5px;color:#415c65}
+}
+
+#app>.rf-workspace[data-winding-viewport][data-compact-frame]>#pole-info{height:auto;min-height:1.25em;max-height:4em;line-height:1.24!important;overflow:auto}
+
+/* Compact scientific panels use available regions instead of a second stack
+   beneath already full panels. Existing full-size arrangements are unchanged. */
+#app>.sk-blocks[data-compact-frame][data-winding-viewport]{
+ .sk-phasor-panel{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:auto auto minmax(min-content,1fr) minmax(min-content,1fr);align-content:stretch;gap:4px 10px}
+ .sk-phasor-panel>p{margin:0;line-height:1.24}
+ #sk-phasors{width:100%;height:auto;max-height:240px;min-height:110px}
+ .sk-vector-results .learning-stat{padding:3px 6px;line-height:1.22}
+ .sk-vector-results #sk-result{min-height:0;margin:3px 0 0;padding:4px 6px;line-height:1.2}
+ .sk-phasor-panel>.sk-wave-panel{grid-column:1;grid-row:4;min-height:min-content}
+ .sk-phasor-panel>.sk-spectrum-panel{grid-column:2;grid-row:4;margin:0;padding:4px 0 0}
+ .sk-wave-panel #sk-wave{height:115px;min-height:95px;flex:0 0 115px}
+ .sk-spectrum-panel .learning-table{font-size:var(--lesson-detail);margin:2px 0}
+ .sk-spectrum-panel .learning-table :is(td,th){padding:2px 3px;line-height:1.16}
+ .sk-spectrum-panel>p{font-size:var(--lesson-detail);margin:2px 0 0;line-height:1.16}
+}
+#app>.sp-transition[data-compact-frame]{
+ .learning-controls label{flex:0 1 auto;min-width:0;white-space:normal;line-height:1.18}
+ .sp-layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1.14fr) minmax(0,.95fr)}
+ .sp-layout>.learning-panel{gap:4px;padding-block:6px}
+ .sp-layout #sp-note{min-height:0;line-height:1.22}
+ .sp-values{gap:4px}
+ .sp-value{padding:3px 6px}
+ .sp-cause{display:grid;grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr);align-items:center;gap:4px 8px;min-height:max-content}
+ .sp-cause svg{height:52px}
+ .sp-cause-label{gap:8px;line-height:1.17}
+ .sp-cause>div:last-child{line-height:1.15}
+ .sp-cause>div:last-child p{line-height:1.18;margin:2px 0}
+}
+
+#app>.sk-blocks[data-compact-frame][data-winding-viewport]{
+ /* Normalization and model scope are explained in the guide. */
+ .sk-wave-caption,.sk-spectrum-panel>p{display:none}
+ .sk-phasor-panel>.sk-wave-panel .learning-legend{line-height:1.16;margin:0}
+ .sk-phasor-panel>.sk-wave-panel .learning-legend>span{display:inline-flex}
+}
+#app>.sp-transition[data-compact-frame]{
+ .sp-values{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .sp-value{display:flex;flex-direction:column;justify-content:space-between}
+ #sp-note{flex:none}
+}
+
+/* Skew: compact, aligned labels and one natural row for presets, slider and settings. */
+.sk-label-compact{display:none}
+#app>.sk-blocks[data-compact-frame][data-winding-viewport]{
+ .sk-label-full{display:none}
+ .sk-label-compact{display:inline}
+ >.learning-presets{
+   display:grid;grid-template-columns:repeat(5,max-content) minmax(12em,1fr) max-content;gap:4px;
+   align-items:center;margin:3px 0 5px;
+ }
+ >.learning-presets button,.sk-settings>summary{
+   padding:4px 7px;font-size:var(--lesson-text)!important;min-height:1.7em;line-height:1.16;white-space:nowrap;
+ }
+ >.learning-presets>.sk-live-pitch{min-width:0;margin-inline:2px;line-height:1.18}
+ .sk-live-pitch input{margin:0}
+ .sk-settings{position:relative}
+ .sk-settings[open]>.learning-controls{
+   position:absolute;z-index:4;right:0;top:100%;width:min(52em,84vw);margin:3px 0 0;background:white;box-shadow:0 6px 20px #163c3022;
+ }
+}
+
+/* Keep each field with its value, and group related inputs before wrapping. */
+#app>.workspace>.grouped-lesson-controls{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding-block:4px}
+.grouped-lesson-controls>.lesson-control-group{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;row-gap:3px;min-width:0}
+.grouped-lesson-controls>.lesson-control-group+.lesson-control-group{border-top:1px solid #e1ebe7;padding-top:3px}
+.lesson-control-group>.control{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;white-space:nowrap;margin:0}
+.lesson-control-group .control.time{flex:1 1 200px;min-width:140px}
+.lesson-control-group output{font-variant-numeric:tabular-nums;min-width:4ch}
+.modulehead .actions #play{min-width:7.7em;white-space:nowrap}
+#winding-field-view .winding-slot-number{font-variant-numeric:tabular-nums;paint-order:stroke;stroke:white;stroke-width:2px;stroke-linejoin:round}
+
+.lesson-control-group>.control:has(#layers) select{max-inline-size:none;min-inline-size:12ch}
+.lesson-control-group>.control:has(#harmonicShift) output{min-inline-size:4.7ch}
+
+#app .lesson-control-group select{inline-size:max-content;max-inline-size:none;min-inline-size:max-content;padding-inline-end:1.75em}
+#app .modulehead .lesson-header-control{display:flex;align-items:center;gap:4px;white-space:nowrap;margin:0;font-size:var(--lesson-control-size)}
+#app .modulehead .lesson-header-control select{inline-size:max-content;max-inline-size:none;min-inline-size:8em}
+
+#app>.rf-workspace[data-winding-viewport][data-compact-frame] .rf-primary{gap:4px 10px}
+#app>.rf-workspace[data-winding-viewport][data-compact-frame] .rf-primary :is(.control,label){white-space:nowrap;min-width:0}
+#app>.rf-workspace[data-winding-viewport][data-compact-frame] .rf-primary .control{gap:4px}
+
+#harmonic-editor table{table-layout:fixed;border-collapse:separate;border-spacing:4px 2px}
+#harmonic-editor :is(td,th){box-sizing:border-box;padding:2px!important;vertical-align:top}
+#harmonic-editor th:first-child{width:24px}
+#harmonic-editor :is(input[type=number],input[type=range]){box-sizing:border-box;min-width:0;max-width:100%!important;margin-inline:0}
+#harmonic-editor td input[type=range]{display:block}
+
+/* Small Točivé pole: show complete rows, with all further entries reachable by group. */
+#app>.rf-workspace .rf-page{display:none}
+#app>.rf-workspace[data-winding-viewport][data-compact-frame]:not(:has(>.modulehead)){
+ grid-template-rows:auto auto minmax(0,1fr);
+ >#pole-info{display:none}
+ .rf-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:1.75em}
+ .rf-editor-heading h2{margin:0}
+ .rf-page:not([hidden]){display:inline-block;width:auto;min-width:4.2em;margin:0;padding:2px 3px}
+ .rf-editors{grid-template-rows:minmax(0,.98fr) minmax(0,1.02fr);gap:5px}
+ .rf-editors>section{gap:3px}
+ .rf-phase{row-gap:0}
+ .rf-editor-buttons{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+ .rf-editor-buttons button{padding-inline:6px}
+ [data-rf-offpage]{display:none!important}
+ #harmonic-editor table{border-spacing:3px 1px}
+ #harmonic-editor td{padding:1px!important}
+ #harmonic-editor th{white-space:nowrap}
+ #rf-vector-key{display:inline-flex;flex-wrap:wrap;gap:2px 6px}
+}
+
+#app>.rf-workspace[data-winding-viewport][data-compact-frame] #rotation-legend .rf-pole-order{margin-inline-start:auto;white-space:nowrap}
+#app>.rf-workspace[data-winding-viewport][data-compact-frame] #pole-legend{display:inline-flex;flex-wrap:wrap;gap:2px 6px}

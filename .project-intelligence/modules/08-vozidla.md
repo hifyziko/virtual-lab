@@ -29,6 +29,7 @@ Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických 
 - tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/build-vehicle.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/uniform-module-layout.css
 - versions/vyvoj/m_files/Web/vehicle-module.js
 - versions/vyvoj/m_files/Web/winding-window-layout.css
 

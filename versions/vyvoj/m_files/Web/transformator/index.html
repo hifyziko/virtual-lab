@@ -304,8 +304,11 @@ const fmt=(x,places=2)=>Number.isFinite(x)?(Math.abs(x)<0.5*Math.pow(10,-places)
 function S(tag,attrs={},parent=null){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(parent)parent.append(e);return e;}
 function chart(id,series,axes){
  const svg=$(id);svg.replaceChildren();
- const width=Math.max(300,Math.min(900,svg.getBoundingClientRect().width||620));
- const height=270,L=76,R=width-76,T=24,B=220;
+ const compact=document.documentElement.hasAttribute('data-compact-lesson')&&svg.clientWidth>0;
+ const width=compact?Math.max(300,svg.clientWidth):Math.max(300,Math.min(900,svg.getBoundingClientRect().width||620));
+ const height=compact?Math.max(155,svg.clientHeight):270;
+ const scale=compact?(parseFloat(getComputedStyle(svg.closest('main')).getPropertyValue('--module-scene-scale'))||1):1;
+ const font=compact?Math.min(29,Math.max(17,11.5/scale)):12,L=compact?104:76,R=width-(compact?104:76),T=compact?20:24,B=height-50;
  svg.setAttribute('viewBox','0 0 '+width+' '+height);
  svg.dataset.leftRange=axes[0].max;svg.dataset.rightRange=axes[1].max;
  const X=t=>L+t/TAU*(R-L),Y=(v,axis)=>(T+B)/2-v/axes[axis].max*(B-T)/2;
@@ -313,16 +316,16 @@ function chart(id,series,axes){
  const curves=S('g',{'clip-path':'url(#'+id+'Clip)'},svg);
  axes.forEach((axis,index)=>{
   const titleX=index?width-13:13,titleY=(T+B)/2;
-  S('text',{x:titleX,y:titleY,'text-anchor':'middle','dominant-baseline':'middle',transform:'rotate('+(index?90:-90)+' '+titleX+' '+titleY+')','font-size':12,'font-weight':650,fill:axis.color||COLORS.ink},svg).textContent=axis.label;
+  S('text',{x:titleX,y:titleY,'text-anchor':'middle','dominant-baseline':'middle',transform:'rotate('+(index?90:-90)+' '+titleX+' '+titleY+')','font-size':font,'font-weight':650,fill:axis.color||COLORS.ink},svg).textContent=axis.label;
   for(let j=-2;j<=2;j++){
    const value=axis.max*j/2,y=Y(value,index);
    if(!index)S('line',{x1:L,x2:R,y1:y,y2:y,stroke:j===0?'#a5b5b2':'#e0e7e4'},svg);
    const label=Math.abs(value)>=10000?(value/1000).toLocaleString('cs-CZ',{maximumFractionDigits:1})+'k':value.toLocaleString('cs-CZ',{maximumSignificantDigits:3});
-   S('text',{x:index?R+8:L-8,y:y+4,'text-anchor':index?'start':'end','font-size':12,fill:axis.color||'#526b73'},svg).textContent=label;
+   S('text',{x:index?R+8:L-8,y:y+4,'text-anchor':index?'start':'end','font-size':font,fill:axis.color||'#526b73'},svg).textContent=label;
   }
  });
- for(let j=0;j<=4;j++){const x=X(j*TAU/4);S('line',{x1:x,x2:x,y1:T,y2:B,stroke:'#e0e7e4','stroke-dasharray':'3 4'},svg);S('text',{x,y:242,'text-anchor':'middle','font-size':12,fill:'#526b73'},svg).textContent=j*90+'°';}
- S('text',{x:(L+R)/2,y:263,'text-anchor':'middle','font-size':12,fill:'#526b73'},svg).textContent='Časový úhel ωt';
+ for(let j=0;j<=4;j++){const x=X(j*TAU/4);S('line',{x1:x,x2:x,y1:T,y2:B,stroke:'#e0e7e4','stroke-dasharray':'3 4'},svg);S('text',{x,y:B+22,'text-anchor':'middle','font-size':font,fill:'#526b73'},svg).textContent=j*90+'°';}
+ S('text',{x:(L+R)/2,y:B+43,'text-anchor':'middle','font-size':font,fill:'#526b73'},svg).textContent='Časový úhel ωt';
  const clipped=[];
  const dots=series.map((item,k)=>{
   const samples=Array.from({length:361},(_,i)=>item.fn(TAU*i/360));

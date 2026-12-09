@@ -48,7 +48,7 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   }
  }
  await stylePage.close();
- for(const [size,width,height] of [['desktop',1366,820],['full-hd',1920,1080]]){
+ for(const [size,width,height] of [['compact-notebook',1366,620],['desktop',1366,820],['full-hd',1920,1080]]){
  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',err=>errors.push(err.message));
  for(const name of ['hodnoty','fazor','operace','slozky','derivace','diferencial']){
@@ -147,6 +147,17 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.getByRole('button',{name:'Reset',exact:true}).click();
  }
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow '+size+' '+name);
+ if(name==='derivace'&&size==='compact-notebook'){
+  const bounds=await page.evaluate(()=>{
+   const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};
+   return {side:rect('.stage>.side'),auxiliary:rect('#auxiliary'),road:rect('.motion-road'),speed:rect('.motion-speed')}
+  });
+  const [left,top,right,bottom]=bounds.side,[auxLeft,auxTop,auxRight,auxBottom]=bounds.auxiliary;
+  const [roadLeft,roadTop,roadRight,roadBottom]=bounds.road,[speedLeft,speedTop,speedRight,speedBottom]=bounds.speed;
+  assert.ok(roadLeft>=left-1&&roadRight<=right+1&&roadTop>=auxTop-1&&roadBottom<=auxBottom+1,'Rail scene stays inside the readout panel at compact notebook size');
+  assert.ok(speedLeft>=auxLeft-1&&speedRight<=auxRight+1&&speedTop>=roadBottom-1&&speedBottom<=auxBottom+1,'Speed graph stays below the rail scene at compact notebook size');
+  assert.equal(await page.locator('.motion-road[aria-label="Poloha vagónu"] path[fill="#994e40"]').count(),1,'Vagón is present in the rail scene');
+ }
  if(name==='slozky'&&i===1){
  assert.equal(await page.locator('.side .math-readout').count(),1);
  assert.equal(await page.locator('#plot .centroid').count(),1);

@@ -32,6 +32,7 @@ Chmelík: kap. 22, tištěná str. 81 (princip elektronické komutace); vlastní
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Stránka aparatury
 
@@ -73,6 +74,7 @@ V evidenci nedoloženo.
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Výuková videa
 

@@ -80,3 +80,11 @@ Rozbalené možnosti v matematických modulech mají společnou velikost 18 až 
 Přizpůsobit osy sdílí typografii se záložkami a tlačítkem přehrávání. Prohlížečový test pokrývá i variantu v Transformaci Souměrných složek a na kartě Oba přírůstky.
 Na kartě Oba přírůstky zůstává nad animovaným lineárním odhadem přímo viditelný totální diferenciál dB s oběma parciálními derivacemi. Oba členy používají barvy proudu a mezery. Rozměr panelu zůstává stálý při animaci i přechodu mezi kartami; při šířkách 1024, 1366 a 3840 px bez přetečení.
 Karta Oba přírůstky má pod animovaným zápisem čtyři podepsané pruhy na společné stupnici. Zobrazuje příspěvek proudu, mezery, lineární odhad, skutečnou změnu a pod nimi absolutní chybu. Tlačítko zmenší oba účinné přírůstky na polovinu přes měřítko, včetně původních přírůstků omezených mezemi modelu. Ověřeno na šířkách 1024, 1366 a 3840 px bez překryvu pruhů a tlačítka.
+
+## Vagón v pokusu Derivace a integrál — 8. 12. 2026
+
+Převzatý handoff zůstává jediným aktivním základem. Ve `mathematics-instruments.js` je nyní na přímé dráze nákladní vagón místo starého automobilu; jeho poloha sdílí modelový čas s grafem rychlosti. Popisky navigace, odečtu a výkladu používají „vagón“. Pět karet, matematický model a společné styly handoff verze zůstávají zachované. Předchozí místní změny jsou bezpečně ve stash `preserve pre-handoff main edits 2026-12-08`.
+
+Inventura ID předchozího místního indexu vůči handoffu: 97 proti 105. V handoffu nechybí žádné ID z místní verze; handoff obsahuje navíc `em04-pohybove-napeti`, `fu02-jadra`, `fu03-atomy`, `fu04-castice`, `fu05-rovnovaha`, `fu08-ostrovy`, `mat-operace` a `mat-slozky`.
+
+Rozvržení bylo ověřeno v Edge při 1280 × 600 a 1366 × 620. Všech pět karet Derivace a integrálu, všech šest karet Geometrie komplexních operací a všech sedm karet Souměrných složek při 1280 × 600: dokument bez přetékání, viditelné panely bez vnitřních posuvníků, nejmenší běžný ovládací text 14 px. Totální diferenciál se v obou rozlišeních vejde bez přetečení; vizuální snímky potvrdily čitelné odečty, grafy a scénu. Všechny čtyři samostatné moduly byly vizuálně zkontrolovány při 1366 × 620. Nevyžadovaly další změnu rozložení. Místní web je sestaven a projektová mapa i její kontrola jsou aktualizovány.

@@ -52,8 +52,6 @@
 !/.project-intelligence/modules/em12-pulzni.md
 !/.project-intelligence/modules/em13-jednofazovy.md
 !/.project-intelligence/modules/em14-stridavy.md
-!/.project-intelligence/modules/em15-kmitocet.md
-!/.project-intelligence/modules/em16-aktivni.md
 !/.project-intelligence/modules/em17-naboje.md
 !/.project-intelligence/modules/em18-vykon.md
 !/.project-intelligence/modules/em19-hodnoty.md
@@ -120,6 +118,7 @@
 !/.project-intelligence/notes/fu16-eccd.md
 !/.project-intelligence/tasks/SABLONA.md
 !/.project-intelligence/tasks/matematicke-pokusy.md
+!/.project-intelligence/tasks/menice-a-dc-motor.md
 !/.project-intelligence/tasks/odborna-revize.md
 !/.project-intelligence/tasks/sm01-plynulost.md
 !/AGENTS.md
@@ -187,6 +186,7 @@
 !/tools/test-am-coil.cjs
 !/tools/test-charge-forces.cjs
 !/tools/test-commutation.cjs
+!/tools/test-compact-frame-browser.cjs
 !/tools/test-compass-u.cjs
 !/tools/test-conductivity.cjs
 !/tools/test-confinement-atlas.cjs
@@ -266,6 +266,7 @@
 !/versions/vyvoj/m_files/Web/direct-current/brush-field-basis.js
 !/versions/vyvoj/m_files/Web/direct-current/coil-field-basis.js
 !/versions/vyvoj/m_files/Web/direct-current/commutation.js
+!/versions/vyvoj/m_files/Web/direct-current/compact-controls.js
 !/versions/vyvoj/m_files/Web/direct-current/compensation.json
 !/versions/vyvoj/m_files/Web/direct-current/composition.js
 !/versions/vyvoj/m_files/Web/direct-current/drive.js

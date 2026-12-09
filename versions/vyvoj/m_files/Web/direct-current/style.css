@@ -65,7 +65,7 @@
 .dc-compose input[type=range]{width:100%;grid-column:1/-1;accent-color:var(--field-color,#007e6c);margin:0}
 .dc-compose .compose-parameters{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.2fr;gap:24px;padding:8px 12px;margin-bottom:10px;background:#f1f5f6;border:1px solid #d7e1e4;border-radius:8px}
 .dc-compose .compose-parameters>label{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:14px;align-items:center}
-.dc-compose .compose-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+:is(.dc-compose,.dc-compose-header) .compose-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
 .dc-compose .compose-panel{height:650px;padding:4px;display:flex}
 .dc-compose #compose-scene{width:100%;height:100%;display:block}
 .dc-compose .compose-note{font-size:12px;color:#657a80;margin:8px 0;line-height:1.4}
@@ -101,7 +101,7 @@
 .dc-compose .compose-detail-panel>div{display:flex;justify-content:space-between;align-items:center;font-size:15px}
 .dc-compose .compose-detail-panel>svg{display:block;width:100%;height:286px}
 .dc-compose .compose-detail-panel>p{font-size:12px;margin:0;color:#536972;line-height:1.4}
-.dc-compose .compose-options{grid-template-columns:1fr 1fr;gap:3px 8px}
+:is(.dc-compose,.dc-compose-header) .compose-options{grid-template-columns:1fr 1fr;gap:3px 8px}
 .dc-compose .compose-controls>label{display:flex;align-items:center;min-height:42px;box-sizing:border-box}
 .dc-compose .compose-controls>label>span{display:flex;align-items:center;gap:8px}
 /* Current controls live with their winding switches; one shared series current. */
@@ -197,26 +197,26 @@
 #app>.workspace.dc-drive{position:relative}
 .dc-drive .learning-panel{padding:10px 14px;min-width:0;box-sizing:border-box}
 .dc-drive .dd-control-panel{margin:6px 0 8px}
-.dc-drive .dd-methods,.dc-drive .dd-toolbar{display:flex;align-items:center;gap:8px}
+.dc-drive .dd-methods,:is(.dc-drive,.dc-drive-header) .dd-toolbar{display:flex;align-items:center;gap:8px}
 .dc-drive .dd-methods{gap:4px}
-.dc-drive .dd-methods button,.dc-drive .dd-toolbar button{white-space:nowrap}
+.dc-drive .dd-methods button,:is(.dc-drive,.dc-drive-header) .dd-toolbar button{white-space:nowrap}
 .dc-drive #dd-details{background:#fff3d9;border-color:#dfc58e;color:#79551d}
 .dc-drive #dd-details:hover{background:#ffebc1}
 .dc-drive #dd-details:focus-visible{outline:2px solid #a76914;outline-offset:3px}
 .dc-drive .dd-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.dc-drive .dd-controls>label,.dc-drive .dd-advanced-controls>label{display:block;font-size:14px;min-width:0}
-.dc-drive .dd-advanced-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.85fr) minmax(0,.65fr) auto;gap:12px;align-items:center;border-top:1px solid #dce5df;margin-top:5px;padding-top:5px}
-.dc-drive .dd-advanced-controls>label:has(select){display:grid;gap:4px}
-.dc-drive .dd-advanced-controls>label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px;white-space:nowrap}
-.dc-drive label>span{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.dc-drive output{white-space:nowrap;color:#007e6c}
-.dc-drive input[type=range]{width:100%;accent-color:#007e6c;margin:7px 0 0}
-.dc-drive select{font:inherit;color:#284c3d;border:1px solid #cadbd0;border-radius:5px;padding:5px;background:white}
-.dc-drive .dd-toolbar{margin-top:5px;font-size:13px;flex-wrap:wrap}
-.dc-drive .dd-toolbar button{font-size:13px;padding:6px 10px}
+.dc-drive .dd-controls>label,:is(.dc-drive,.dc-drive-header) .dd-advanced-controls>label{display:block;font-size:14px;min-width:0}
+:is(.dc-drive,.dc-drive-header) .dd-advanced-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,.85fr) minmax(0,.8fr) minmax(0,.65fr) auto;gap:12px;align-items:center;border-top:1px solid #dce5df;margin-top:5px;padding-top:5px}
+:is(.dc-drive,.dc-drive-header) .dd-advanced-controls>label:has(select){display:grid;gap:4px}
+:is(.dc-drive,.dc-drive-header) .dd-advanced-controls>label:has(input[type=checkbox]){display:flex;align-items:center;gap:7px;white-space:nowrap}
+:is(.dc-drive,.dc-drive-header) label>span{display:flex;justify-content:space-between;align-items:center;gap:10px}
+:is(.dc-drive,.dc-drive-header) output{white-space:nowrap;color:#007e6c}
+:is(.dc-drive,.dc-drive-header) input[type=range]{width:100%;accent-color:#007e6c;margin:7px 0 0}
+:is(.dc-drive,.dc-drive-header) select{font:inherit;color:#284c3d;border:1px solid #cadbd0;border-radius:5px;padding:5px;background:white}
+:is(.dc-drive,.dc-drive-header) .dd-toolbar{margin-top:5px;font-size:13px;flex-wrap:wrap}
+:is(.dc-drive,.dc-drive-header) .dd-toolbar button{font-size:13px;padding:6px 10px}
 .dc-drive #dd-held{margin-left:auto;color:#617a6d;font-size:13px}
-.dc-drive #dd-brake{background:#fff0e8;border-color:#d3a08b;color:#994d31}
-.dc-drive #dd-brake[aria-pressed=true]{background:#b15a3b;color:white}
+:is(.dc-drive,.dc-drive-header) #dd-brake{background:#fff0e8;border-color:#d3a08b;color:#994d31}
+:is(.dc-drive,.dc-drive-header) #dd-brake[aria-pressed=true]{background:#b15a3b;color:white}
 #app>.workspace.dc-drive>.dd-layout{flex:1 1 0;min-height:0;height:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dc-drive .dd-envelope,.dc-drive .dd-chart-panel{display:grid;min-height:0;grid-template-rows:28px 24px minmax(0,1fr) 26px}
 .dc-drive .dd-chart-panel{grid-template-rows:28px 24px minmax(0,1fr) 26px}
@@ -253,7 +253,7 @@
 .dc-drive .dd-model-note{grid-column:1/-1;font-size:14px;color:#617a6d;line-height:1.5;margin:0}
 
 /* An explicit display fraction and a tall SVG math box prevent clipping. */
-.dc-drive .dd-graph-equation{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:100%;padding:8px 10px;background:#fffffff2;border:1px solid #d6e2d9;border-radius:8px;color:#293e47;font-size:23px;white-space:nowrap;pointer-events:none}
+.dc-drive .dd-graph-equation{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:100%;padding:8px 10px;background:#fffffff2;border:1px solid #d6e2d9;border-radius:8px;color:#293e47;font-size:17px;white-space:nowrap;pointer-events:none}
 .dc-drive #dd-active-equation{pointer-events:none}
 
 /* Guided commutation: one large contact scene and one selectable measurement. */
@@ -278,7 +278,7 @@
 .dc-commutation .cm-controls label{gap:2px;font-size:13px}
 .dc-commutation .cm-controls input[type=range]{margin:1px 0;height:16px}
 .dc-commutation .cm-controls button{padding:7px 12px;font-size:13px}
-.dc-commutation .cm-controls .cm-help{width:20px;height:20px;padding:0;border-radius:50%;font-size:12px;line-height:18px;vertical-align:middle}
+.dc-commutation .cm-controls .cm-help{width:auto;height:auto;min-height:0;padding:1px 5px;border:1px solid #c0d7cc;border-radius:4px;background:transparent;color:#225f50;font-size:.92em;line-height:1.13;vertical-align:baseline;white-space:nowrap}
 .dc-commutation .cm-tabs{gap:6px;margin:5px 0}
 .dc-commutation .cm-tabs button{padding:6px 12px;font-size:13px}
 .dc-commutation .cm-amount-help{position:absolute;z-index:20;right:20px;top:120px;width:460px;box-sizing:border-box;min-height:0;margin:0;padding:14px 18px;border:1px solid #b8cec2;border-radius:8px;background:#f6fbf8;box-shadow:0 6px 20px #234b4230;font-size:15px;line-height:1.45}
@@ -373,3 +373,52 @@
 .dc-bldc-position .dc-chart-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:8px}
 .dc-bldc-position .dc-chart-panel svg{grid-column:1/-1;grid-row:2;width:100%;height:100%;min-height:0}
 .dc-bldc-position .dc-chart-legend{grid-column:2;grid-row:1;gap:8px;height:auto}
+
+html[data-compact-lesson] #app>.workspace.dc-princip-workspace{
+ --module-compact-fill-width:1;
+ .dc-controls{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(max-content,1.4fr);
+  column-gap:8px;row-gap:3px;padding:4px 7px;
+ }
+ .dc-controls>label:not(.dc-field-control){width:auto;min-width:0;gap:2px 6px}
+ .dc-controls>label output{height:auto;white-space:nowrap;line-height:1.24}
+ .dc-layer-controls{gap:3px 8px;justify-content:end}
+ .dc-layer-controls label{white-space:normal;line-height:1.22}
+}
+html[data-compact-lesson] #app>.workspace.dc-commutation{
+ --module-compact-fill-width:1;
+}
+html[data-compact-lesson] #app>.workspace:is(.dc-winding,.dc-bldc,.dc-bldc-position){
+ --module-compact-fill-width:1;
+}
+html[data-compact-lesson] .dc-winding .wc-parameters{
+ white-space:normal;line-height:1.26;padding-block:2px;
+}
+/* Reserve the natural readout height before the two drawing tracks get space. */
+#app>.workspace.dc-drive[data-compact-frame]>.dd-support{flex:0 0 auto}
+#app>.workspace.dc-drive[data-compact-frame] .dd-feedback{height:auto;min-height:64px;box-sizing:border-box}
+#app>.workspace.dc-drive[data-compact-frame] .dd-readouts>div>span{line-height:1.28;margin-bottom:2px}
+
+/* Short windows: primary controls have a fixed footprint; extra tools open over the scene. */
+html[data-compact-lesson] .dc-compact-header .dc-compact-options{position:relative;z-index:25}
+html[data-compact-lesson] .dc-compact-header .dc-compact-options>summary{list-style:none;white-space:nowrap;cursor:pointer;background:#fff;border:1px solid #cbd9d1;border-radius:6px;padding:5px 8px;line-height:1.2}
+html[data-compact-lesson] .dc-compact-header .dc-compact-options>summary::after{content:" ▾"}
+html[data-compact-lesson] .dc-compact-header .dc-compact-options-body{position:absolute;inset-inline-end:0;top:calc(100% + 6px);width:max-content;max-width:min(660px,75vw);padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:white;border:1px solid #adc5ba;border-radius:8px;box-shadow:0 6px 24px #24463b35}
+html[data-compact-lesson] .dc-drive .dd-control-panel{margin:2px 0 5px;padding:5px 10px}
+html[data-compact-lesson] .dc-drive .dd-controls>label{line-height:1.25}
+html[data-compact-lesson] .dc-drive .dd-controls input[type=range]{display:block;margin:4px 0 0}
+html[data-compact-lesson] .dc-drive-header .dd-advanced-controls{width:100%;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;border:0;margin:0;padding:0;gap:8px 12px}
+html[data-compact-lesson] .dc-drive-header .dd-advanced-controls select{width:max-content;max-width:100%;min-width:12ch}
+html[data-compact-lesson] .dc-compact-header .dc-compact-options select{field-sizing:fixed}
+html[data-compact-lesson] .dc-drive-header #dd-axis{min-width:19ch}
+html[data-compact-lesson] .dc-drive-header #dd-held{margin:0;flex-basis:100%}
+html[data-compact-lesson] .dc-drive-header .dd-toolbar{width:100%;border-top:1px solid #dce5df;padding-top:6px}
+html[data-compact-lesson] .dc-drive-header #dd-run{min-width:14ch}
+html[data-compact-lesson] .dc-compose .compose-toolbar{display:grid;grid-template-columns:max-content minmax(0,1fr) minmax(0,1fr) max-content;gap:6px 14px;min-height:0;margin:2px 0 3px}
+html[data-compact-lesson] .dc-compose .compose-toolbar>label,
+html[data-compact-lesson] .dc-compose .compose-toolbar>label:has(#compose-brush){width:auto;min-width:0;margin:0;gap:3px 8px;grid-template-columns:minmax(0,1fr) auto}
+html[data-compact-lesson] .dc-compose .compose-toolbar>.compose-quantity-label{display:flex;gap:8px;align-items:center;white-space:nowrap}
+html[data-compact-lesson] .dc-compose #compose-quantity{width:max-content;min-width:19ch}
+html[data-compact-lesson] .dc-compose .compose-integrated-controls{grid-template-columns:minmax(0,1fr) minmax(0,2fr);margin:2px 0 4px;gap:8px}
+html[data-compact-lesson] .dc-compose-header .dc-compact-options .compose-options{width:100%;grid-template-columns:repeat(2,max-content);gap:5px 12px;border-top:1px solid #dce5df;padding-top:6px}
+

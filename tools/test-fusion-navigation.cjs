@@ -71,6 +71,17 @@ for(const entry of Lab.modules.values()){
  entry.mount(app);const lateMessage=listeners.get('message'),lateFrame=app.children[0].children[1];Lab.dispose();lateMessage({source:lateFrame.contentWindow,data:{type:'virtual-lab:fusion-ready',id:entry.id}});assert.equal(timers.size,0);
 }
 assert.equal(expectedPages.size,0);
+{
+ const original=c.LabProgress.value;
+ try{
+  c.LabProgress.value=()=>'<html><head><style>body[data-fusion-page="fu06-divertor"] main{min-width:0}</style></head><body data-fusion-page="fu06-divertor"><main></main></body></html>';
+  const app=new Element('main');Lab.modules.get('fu05-rovnovaha').mount(app);
+  const html=app.children[0].children[1].srcdoc;
+  assert.match(html,/<style>body\[data-fusion-page="fu06-divertor"\]/,'Alias must not rewrite CSS');
+  assert.match(html,/<body data-fusion-page="fu05-rovnovaha">/,'Alias readiness ID belongs to the actual body');
+  Lab.dispose();
+ }finally{c.LabProgress.value=original;}
+}
 { const folder='versions/aktualni';
  const web=path.join(root,folder,'web'),manifest=JSON.parse(fs.readFileSync(path.join(root,folder,'manifest.json'),'utf8'));
  const hub=fs.readFileSync(path.join(web,'index.html'),'utf8'),navigationOffset=hub.indexOf('<!-- particle-library:start -->');

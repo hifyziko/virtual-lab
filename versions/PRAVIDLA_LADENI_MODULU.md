@@ -9,7 +9,7 @@ Závazné zadání vycházející z odsouhlasených úprav projektu. Platí pro 
 - Přepínání záložek, zapnutí zátěže, změny parametrů ani průchod proudu nulou nesmějí měnit vnější rozměry či způsobovat poskakování.
 - Měřítko počítat ze stabilních neškálovaných rozměrů. Výstup předchozího škálování nesmí být vstupem dalšího měření.
 - Při měření vloženého modulu odhadnout skutečné měřítko textu pro dané okno. Pevné zkušební měřítko nesmí nafouknout měřenou výšku a po přepočtu ponechat prázdný prostor pod obsahem. Kontrolovat i využitou plochu uvnitř iframe, nejen jeho vnější hranice.
-- V hlavním výukovém pohledu nevytvářet vodorovné ani svislé posuvníky, včetně posuvníků uvnitř rovnic. Přetékání neopravovat pouhým skrytím obsahu.
+- V hlavním výukovém pohledu nevytvářet vodorovné ani svislé posuvníky, včetně posuvníků uvnitř rovnic. Přetékání neopravovat pouhým skrytím obsahu. V prohlížeči kontrolovat scrollHeight a clientHeight dokumentu, každého vloženého dokumentu a viditelných rolovatelných panelů. Po zalomení textu znovu změřit obsah při konečné šířce. Do výšky rámu zahrnout i prostor zabraný případnou lištou prohlížeče.
 - Při nedostatku prostoru nejprve přeuspořádat a zhutnit obsah nebo přesunout doplňující výklad do detailu. Neřešit to nečitelně malým písmem.
 
 ## 2. Rozložení a využití prostoru
@@ -65,6 +65,8 @@ V sekci Teoretická elektrotechnika jsou pro Geometrii komplexních operací, De
 - Výpočtový model a fyzikální význam se nesmějí změnit jen kvůli vzhledu. Odlišovat elektrický a mechanický úhel, časové a prostorové harmonické; obecné modely mají platit pro n fází.
 
 ## 5. Ovládání a oznámení
+
+- **Přichycení táhel:** U každého táhla posoudit didakticky významné body: typické pracovní hodnoty, nulu, čtvrtiny periody, hranici nebo geometricky významný řez. Pokud mají smysl, na stupnici je vyznačit a při tažení jemně přichytit pouze v těsné blízkosti. Zachovat mezilehlé hodnoty i jemný krok šipkami; u logaritmického táhla počítat vzdálenost v poloze na stupnici, ne v jednotkách veličiny. Když stejnou volbu pokryje táhlo, neduplikovat ji sadou tlačítek.
 
 - Ovladače seskupit přehledně, případně jemně barevně odlišit. Skrýt parametry, které pro zvolenou geometrii nedávají smysl.
 - Reset či „Srovnat“ musí srovnat všechny příslušné parametry skupiny, včetně amplitud i fázových posunů, pokud je skupina obsahuje.

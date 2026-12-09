@@ -28,6 +28,8 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1–5.2, obr. 
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/menice/pulzni.html
 
 ## Stránka aparatury

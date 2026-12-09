@@ -1,6 +1,6 @@
 # Derivace a integrál
 
-Změřte rychlost vozidla a určete posunutí z plochy pod grafem rychlosti.
+Změřte rychlost vagónu a určete posunutí z plochy pod grafem rychlosti.
 
 ID `mat-derivace` · skupina `obvody`
 
@@ -8,8 +8,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Sleduj polohu vozidla a sklon tečny v nastaveném čase.
-- V grafu rychlosti porovnej plochu pod křivkou s posunutím vozidla.
+- Sleduj polohu vagónu a sklon tečny v nastaveném čase.
+- V grafu rychlosti porovnej plochu pod křivkou s posunutím vagónu.
 
 ## Princip a omezení podle výkladu
 
@@ -28,6 +28,8 @@ Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických 
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/teorie/derivace.html
 - versions/vyvoj/m_files/teorie/mathematics.css
 

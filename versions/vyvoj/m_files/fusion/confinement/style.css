@@ -67,3 +67,55 @@ body[data-fusion-page="fu04-udrzeni"] main{gap:0}
 body[data-fusion-page="fu04-udrzeni"] main>header{margin-bottom:10px}
 
 body[data-fusion-page="fu04-udrzeni"] .controls :is(#pitchRow,#bRow,#energyRow){grid-column:1/-1}
+
+/* In the compact rail, keep geometry controls and a real plot area.
+   The legend and transport must never share the same baseline. */
+html[data-compact-lesson] .desk{grid-template-columns:316px minmax(0,1fr)}
+html[data-compact-lesson] aside{gap:5px}
+html[data-compact-lesson] #mode{max-width:100%;width:100%}
+html[data-compact-lesson] #geometryControls>label:first-of-type{grid-column:1/-1}
+html[data-compact-lesson] #geometryControls>label:first-of-type select{width:100%}
+html[data-compact-lesson] .graphbox h2{margin:0;line-height:1.12}
+html[data-compact-lesson] body:has(#mode option:checked:is([value="bend"],[value="solenoid"],[value="mirror"])) .graphbox canvas{
+  top:39px;height:calc(100% - 41px);
+}
+html[data-compact-lesson] .sceneWrap .legend{bottom:42px}
+html[data-compact-lesson] .sceneReadout{
+  left:20px;right:20px;bottom:10px;
+  justify-content:space-between;gap:8px;white-space:normal;
+}
+
+html[data-compact-lesson] #graphMath :is([data-key="axisB"],[data-key="radialB"]){
+  left:117px!important;
+  top:46px!important;
+}
+
+/* Details creates a content wrapper in current Chromium: size that wrapper. */
+html[data-compact-lesson] #geometryControls[open]{
+  display:block;
+}
+html[data-compact-lesson] #geometryControls[open]::details-content{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px 8px;
+  margin-top:4px;
+}
+html[data-compact-lesson] #geometryControls[open] > label:has(#preset) {
+  grid-column:1/-1;
+  max-width:none;
+}
+html[data-compact-lesson] #geometryControls #preset{
+  display:block;
+  width:100%;
+  max-width:none;
+}
+
+
+#helixControls :is(#hMixRow,#hRadiusRow,#hPitchRow){display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:5px;row-gap:2px;align-items:baseline}
+#helixControls :is(#hMixRow,#hRadiusRow,#hPitchRow) output{float:none;height:auto;white-space:nowrap;line-height:1.2}
+#helixControls :is(#hMixRow,#hRadiusRow,#hPitchRow) input[type=range]{grid-column:1/-1;margin:0;height:15px}
+#helixControls .checks label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#helixControls .checks:has(#hElectric){justify-content:start;flex-wrap:wrap;gap:3px 8px}
+#helixControls .qStops button{white-space:nowrap;min-width:0}
+#helixControls .qStops .katex{white-space:nowrap}
+html[data-compact-lesson] body:has(#mode option[value="helix"]:checked) .graphbox canvas{top:39px;height:calc(100% - 41px)}

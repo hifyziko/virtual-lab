@@ -40,3 +40,28 @@ main[data-machine-viewport="sm-stability"] .graph-view .plots{grid-template-rows
 
 /* The guide owns the footnote; its former row must return to the experiment. */
 main.uniform-module-layout[data-machine-viewport="sm-stability"]:has(>.footnote[data-guide-source]){grid-template-rows:auto auto minmax(0,1fr) auto;padding-bottom:4px!important}
+
+html[data-compact-lesson] main[data-machine-viewport="sm-stability"]{
+ --module-compact-fill-width:1;
+}
+html[data-compact-lesson] main[data-machine-viewport="sm-stability"] .experiment:not(.graph-view) .plots{
+ grid-template-rows:minmax(0,1.16fr) minmax(0,.84fr);
+}
+html[data-compact-lesson] main[data-machine-viewport="sm-stability"] .plots #areaNote{
+ height:auto;min-height:0;line-height:1.28;margin:0;
+ font-size:var(--lesson-detail);overflow:visible;
+}
+html[data-compact-lesson] main[data-machine-viewport="sm-stability"] .machine-card table{
+ font-size:var(--lesson-detail);
+}
+html[data-compact-lesson] main[data-machine-viewport="sm-stability"] .experiment .legend{
+ line-height:1.2;margin:3px 0;
+}
+
+/* Transport on the left, lesson display options on the right. */
+main[data-machine-viewport="sm-stability"]>.toolbar{justify-content:space-between;align-items:center;column-gap:9px}
+main[data-machine-viewport="sm-stability"]>.toolbar>:is(.stability-transport,.presets,.view-tools){display:flex;align-items:center;gap:4px;white-space:nowrap}
+main[data-machine-viewport="sm-stability"]>.toolbar>.view-tools{margin-inline-start:auto;gap:8px}
+.stability-slow{display:inline-flex;align-items:center;gap:5px;line-height:1.15;white-space:nowrap}
+.stability-slow input{margin:0;flex:none}
+html[data-compact-lesson] main[data-machine-viewport="sm-stability"]>.toolbar :is(button,.view-switch){padding-inline:6px;min-width:0}

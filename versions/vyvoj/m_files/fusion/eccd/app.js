@@ -445,8 +445,6 @@
     if(ensemble.hasPointerCapture(event.pointerId))ensemble.releasePointerCapture(event.pointerId);
 
   };
-  el('mirror').onclick = () => { el('angle').value = 180 - Number(el('angle').value); aim(); };
-  el('normal').onclick = () => { el('angle').value = 90; el('frequency').value = ECCD.cyclotron; aim(); };
   el('reset').onclick = () => {
 
     el('angle').value = 65; el('frequency').value = 115;

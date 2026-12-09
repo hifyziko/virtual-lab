@@ -379,3 +379,42 @@ body[data-fusion-page="mat-operace"] #operationWork h2{margin-bottom:.2em}
 @media (max-height:820px){
  body[data-fusion-page="mat-operace"] .stage>.side:has(.operand-readout){gap:.45em}
 }
+/* Reserve the measured rows before sharing the remaining height with the plot. */
+body[data-fusion-page="mat-slozky"] .stage>.side:has(#phaseScope){grid-template-rows:minmax(0,1fr) auto}
+body[data-fusion-page="mat-slozky"] .sequence-readings{grid-template-rows:auto auto}
+.sequence-measurements{overflow:visible}
+body[data-fusion-page="mat-operace"] .stage>.side:has(.operand-readout) #operationWork{row-gap:.1em;padding-block:0}
+body[data-fusion-page="mat-operace"] .stage>.side:has(.operand-readout) #complexForms>div{padding-block:.06em}
+body[data-fusion-page="mat-operace"] .stage>.side:has(.operand-readout){gap:.15em}
+body[data-fusion-page="mat-operace"] .operand-readout .input-summary{margin-block:0}
+body[data-fusion-page="mat-operace"] .operand-readout :is(th,td){padding-block:0}
+
+/* Transformation is the only card that needs room for two matrices. */
+@media(min-width:1000px){
+ html[data-compact-lesson] body[data-fusion-page="mat-slozky"] .stage:has(#formula .matrix-selection){
+  grid-template-columns:minmax(0,.80fr) minmax(0,1.20fr);
+ }
+ html[data-compact-lesson] body[data-fusion-page="mat-slozky"] #formula:has(.matrix-selection){
+  grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+ }
+ html[data-compact-lesson] body[data-fusion-page="mat-slozky"] #formula .matrix-selection{
+  grid-template-columns:minmax(7.5ch,1.45fr) repeat(3,minmax(0,1fr));
+ }
+ html[data-compact-lesson] body[data-fusion-page="mat-slozky"] #formula .matrix-selection button[data-col="-1"]{
+  height:auto;overflow-wrap:normal;white-space:normal;
+ }
+}
+
+/* Keep room for dragging after labels and the widest signed readout. */
+html[data-compact-lesson] body[data-fusion-page="mat-slozky"] #controls{
+  grid-template-columns:min(19%,13em) repeat(3,minmax(0,1fr)) min(15%,9em);
+}
+html[data-compact-lesson] body[data-fusion-page="mat-slozky"] #controls .phase-sliders label{
+  grid-template-columns:max-content calc(4.3ch + .3em) minmax(0,1fr);
+}
+html[data-compact-lesson] body[data-fusion-page="mat-slozky"] #controls .phase-sliders output:not(#val-time){
+  padding-inline-end:.23em;
+}
+html[data-compact-lesson] #phaseWaves .scope-tick{
+  font-size:clamp(17px,calc(11px / var(--module-scene-scale,1)),22px);
+}

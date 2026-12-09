@@ -9,11 +9,16 @@ function auxiliaryDiagram(){
  if(moduleId==='derivace'){
  const params={x0:s.x0,v0:s.profile==='accelerated'?0:2,acc:2},model=M.motion(s.profile,params);
  const points=Array.from({length:121},(_,i)=>model.x(i/12)),lo=Math.min(...points)-1,hi=Math.max(...points)+1;
- const width=host.getBoundingClientRect().width,roadHeight=Math.max(54,host.getBoundingClientRect().height/3.5);
- const lane=roadHeight*.62,position=v=>28+(width-60)*(v-lo)/(hi-lo),car=position(model.x(s.time));
- text(4,16,'Přímá dráha');stroke(10,lane,width-18,lane);text(width-26,lane-4,'+x');
- mark('path',{d:'M'+(car-16)+' '+(lane-11)+' l3 -7 h6 l4 -7 h9 l6 7 6 2 v7 h-34 z',fill:blue});
- for(const dx of [-9,12])mark('circle',{cx:car+dx,cy:lane-5,r:4,fill:ink});
+ const width=Math.max(320,host.getBoundingClientRect().width),roadHeight=Math.min(110,Math.max(54,host.getBoundingClientRect().height/3.5));
+ const scale=roadHeight/110,lane=roadHeight*.74,half=39*scale,inset=half+14;
+ const position=v=>inset+(width-2*inset)*(v-lo)/(hi-lo),wagonX=position(model.x(s.time));
+ text(4,16,'Přímá dráha');text(width-26,16,'+x');stroke(10,lane,width-18,lane);
+ a.push('<g transform="translate('+wagonX+' '+lane+') scale('+scale+')">'+
+  '<path d="M-39 -35H39L34 -18H-34Z" fill="#994e40" stroke="#613b35"/>'+
+  '<path d="M-41 -35l3 -4h74l5 4Z" fill="#784039"/>'+
+  '<path d="M-28 -33l2 13m13 -13v13m14 -13v13m14 -13v13m14 -13-2 13" fill="none" stroke="#c28976"/>'+
+  '<path d="M-34 -17h68v9h-68z" fill="#84483c"/><path d="M-40 -8h80" stroke="#37444a" stroke-width="3"/>'+
+  '<g fill="#364147" stroke="#b4ada1"><circle cx="-28" cy="-4" r="4"/><circle cx="-18" cy="-4" r="4"/><circle cx="18" cy="-4" r="4"/><circle cx="28" cy="-4" r="4"/></g></g>');
  text(4,roadHeight-2,fmt(lo)+' m');text(width-64,roadHeight-2,fmt(hi)+' m');
  const speed=points.map((_,i)=>model.v(i/12)),peak=Math.max(1,...speed.map(Math.abs));
  const height=Math.max(110,host.getBoundingClientRect().height-roadHeight);
@@ -22,7 +27,7 @@ function auxiliaryDiagram(){
  const samples=speed.map((v,i)=>[left+sx*i/12,oy-sy*v].join(',')).join(' ');
  const cursor=left+sx*s.time;
  const guide='<line x1="'+cursor+'" x2="'+cursor+'" y1="'+chart.transform.top+'" y2="'+chart.transform.bottom+'" stroke="'+blue+'" stroke-width="1.4" stroke-dasharray="4 5" opacity=".65"/>';
- host.innerHTML='<svg class="motion-road" viewBox="0 0 '+width+' '+roadHeight+'" aria-label="Poloha vozidla">'+a.join('')+'</svg><svg class="motion-speed" viewBox="0 0 '+width+' '+height+'" aria-label="Rychlost vozidla v čase">'+chart.art+shadeWaveTrace('speed-curve',green,samples,left,right,oy,radius)+'<polyline points="'+samples+'" fill="none" stroke="'+green+'" stroke-width="2.6"/>'+guide+inkPoint()+'</svg>';return;
+ host.innerHTML='<svg class="motion-road" viewBox="0 0 '+width+' '+roadHeight+'" aria-label="Poloha vagónu">'+a.join('')+'</svg><svg class="motion-speed" viewBox="0 0 '+width+' '+height+'" aria-label="Rychlost vagónu v čase">'+chart.art+shadeWaveTrace('speed-curve',green,samples,left,right,oy,radius)+'<polyline points="'+samples+'" fill="none" stroke="'+green+'" stroke-width="2.6"/>'+guide+inkPoint()+'</svg>';return;
  function inkPoint(){return '<circle data-time-grip="true" class="handle" stroke="transparent" stroke-width="12" cx="'+cursor+'" cy="'+(oy-sy*model.v(s.time))+'" r="4" fill="'+blue+'"/>'}
  }else if(moduleId==='diferencial'&&card===0){
   const {width,height}=host.getBoundingClientRect();

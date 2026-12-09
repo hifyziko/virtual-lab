@@ -51,3 +51,10 @@ details .formula{font-size:15px}
  .transient-controls{grid-template-columns:minmax(0,1fr)}
  .machine-wrap{min-height:300px}
 }
+
+.transient-modes #responseControls{grid-row:1}
+.transient-modes .transient-view-switch{grid-row:2}
+.transient-controls #responseControls,.transient-controls .transient-angle{align-content:start}
+.transient-controls .control{display:grid;grid-template-rows:minmax(1.25lh,auto) auto;gap:4px;margin:0}
+.transient-controls .control input[type=range]{margin:0;width:100%}
+.transient-controls .damper-choice input{margin:0}

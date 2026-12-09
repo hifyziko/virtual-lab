@@ -241,7 +241,8 @@ function mount(app,entry){
  $('detail-width').oninput=()=>{s.detailWidth=+$('detail-width').value;render();};
  $('detail').onclick=()=>{s.detail=!s.detail;render();};$('detail-close').onclick=()=>{s.detail=false;render();};
  $('reset').onclick=()=>{s={...defaults,gains:[...defaults.gains]};render();};$('full').onclick=()=>{document.body.classList.toggle('fullscreen');window.dispatchEvent(new Event('resize'));};
- render();window.dcCompositionState=()=>({...s,gains:[...s.gains]});Lab.dispose=()=>{delete window.dcCompositionState;document.body.classList.remove('fullscreen');};
+ const disposeCompact=DCCompactControls(app.querySelector(".dc-compose"),[$("fit"),$("scale-reset"),$("range-value"),app.querySelector(".compose-options")],[$("detail")]);
+ render();window.dcCompositionState=()=>({...s,gains:[...s.gains]});Lab.dispose=()=>{disposeCompact();delete window.dcCompositionState;document.body.classList.remove('fullscreen');};
 }
 window.DCComposition={NUMERICAL_INTERPOLE_GAIN,INTERPOLE_GAIN,INTERPOLE_HALF_WIDTH,gapPermeance,FRINGE_WIDTH,poleCoverage,COMMUTATION_HALF_WIDTH,armatureTriangle,armatureCurrent,interpoleProfile,interpoleMMFProfile,idealMMF,mmfParts,idealParts,model,fieldExtent,fitRange,displayGain,fieldSketch,detailHalfWidth,detailAnglesFor,detailBounds,commutationDetail,scene,mount};
 })();

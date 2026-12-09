@@ -74,3 +74,63 @@
 }
 
 .checks #play{min-inline-size:11.5em}
+
+/* Use more horizontal space before squeezing profiles and live pressures. */
+@media(min-width:1000px){
+ html[data-compact-lesson] body:is([data-fusion-page="fu05-rovnovaha"],[data-fusion-page="fu06-divertor"]) main{
+  width:var(--equilibrium-width,1360px)!important;
+ }
+ html[data-compact-lesson] .eqDesk{
+  grid-template-columns:minmax(0,395px) minmax(0,1fr);
+ }
+ html[data-compact-lesson] .eqDesk aside{min-height:0;gap:4px;padding:7px}
+ html[data-compact-lesson] .eqDesk .controls{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;
+ }
+ html[data-compact-lesson] .eqDesk :is(.coilSelector,.presets,.checks){grid-column:1/-1}
+ html[data-compact-lesson] .eqDesk .checks{gap:4px 9px}
+ html[data-compact-lesson] .eqDesk .controls .control{min-width:0;line-height:1.28}
+ html[data-compact-lesson] .eqDesk .control :is(output,select){max-width:100%;margin-top:0}
+ html[data-compact-lesson] .eqDesk .readouts{line-height:1.22;gap:3px}
+ html[data-compact-lesson] .eqDesk .readouts>div{min-height:0}
+ html[data-compact-lesson] .eqDesk .miniPlot{
+  min-height:170px;flex:1 1 0;gap:0;position:relative;
+ }
+ html[data-compact-lesson] .eqDesk .miniPlot h2{line-height:1.16;min-height:0}
+ html[data-compact-lesson] .eqDesk .profileControl{top:29px;line-height:1.2}
+ html[data-compact-lesson] .eqDesk .miniPlot>canvas{inset:68px 0 34px;height:calc(100% - 102px)}
+ html[data-compact-lesson] .eqDesk #profileMath{inset:68px 0 34px}
+ html[data-compact-lesson] .eqScene .coilPanel canvas{top:36px;height:calc(100% - 44px)}
+ html[data-compact-lesson] .eqScene #coilMath{inset:36px 12px 8px}
+}
+html[data-compact-lesson] .eqScene :is(.sceneTitle,.componentBlocks){min-width:0}
+html[data-compact-lesson] .eqScene .sceneTitle h2{line-height:1.16;margin-bottom:0}
+html[data-compact-lesson] .eqScene .sceneTitle p{display:none}
+html[data-compact-lesson] .eqScene .viewTools{top:73px}
+/* Compact scene bands participate in layout, so tools cannot cover the title
+   and the legend cannot cover the last row of the diagnostic. */
+html[data-compact-lesson] .eqDesk{
+ .presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .presets button{min-width:0;white-space:normal;line-height:1.15}
+ .miniPlot>canvas,#profileMath{top:65px;bottom:28px;height:calc(100% - 93px)}
+}
+html[data-compact-lesson] .eqScene{
+ display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;
+ padding:8px;gap:4px;
+ >:is(.sceneTitle,.componentBlocks,.viewTools,.views,.sceneFooter){position:relative;inset:auto;min-width:0;margin:0}
+ >.componentBlocks{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:5px}
+ >.componentBlocks legend{font-size:var(--lesson-text);line-height:1.1}
+ >.componentBlocks label{white-space:normal;line-height:1.14}
+ >.viewTools{display:flex;align-items:center}
+ >.sceneFooter{gap:2px}
+ .spaceView:not(.views[data-view=space] .spaceView){grid-template-rows:minmax(0,1fr) 137px;gap:4px}
+ .coilPanel canvas,#coilMath{inset:49px 12px 10px;width:calc(100% - 24px);height:calc(100% - 59px)}
+ .coilPanel h2{line-height:1.15;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+ .coilPanel h2 output{white-space:nowrap;flex-shrink:0}
+}
+
+/* The diagnostic canvas starts below the full label + slider hit box. */
+html[data-compact-lesson] .eqDesk .miniPlot{
+ .profileControl{z-index:1}
+ >canvas,#profileMath{top:80px;height:calc(100% - 108px)}
+}

@@ -30,6 +30,7 @@ Chmelík: kap. 38, tištěná str. 125 (budicí a tlumicí obvody); Fitzgerald: 
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 
@@ -58,8 +59,8 @@ V evidenci nedoloženo.
 
 ## Statická nastavení vstupů
 
-- `type="checkbox" id="damper"`
 - `id="time" type="range" min="0" max="100" step=".2" value="0"`
+- `type="checkbox" id="damper"`
 - `id="angle" type="range" min="0" max="90" step="1" value="0"`
 
 ## Odkazy stránky

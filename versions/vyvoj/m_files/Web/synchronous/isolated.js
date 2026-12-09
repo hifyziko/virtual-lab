@@ -14,24 +14,28 @@ function characteristic(s,phi){
  for(let k=0;k<=300;k++){const t=end*k/300,i=Math.sin(t)/B,u=Math.cos(t)-A*i;pts.push([i,Math.max(0,u)]);}return pts;
 }
 function graph(s,a){
- const x=v=>65+480*v/limits.x,y=v=>535-480*v/limits.y;
+ const compact=document.documentElement.hasAttribute('data-laptop-frame'),tickFont=compact?20:12,titleFont=compact?22:18;
+ const svg=$('plot'),left=compact?111:65,top=compact?58:55,right=compact?563:545;
+ const viewHeight=compact?Math.max(414,Math.min(600,Math.round(600*svg.clientHeight/Math.max(1,svg.clientWidth)))):600;
+ const bottom=viewHeight-(compact?62:65);svg.setAttribute('viewBox','0 0 600 '+viewHeight);
+ const x=v=>left+(right-left)*v/limits.x,y=v=>bottom-(bottom-top)*v/limits.y;
  const draw=pts=>pts.map((p,i)=>(i?'L':'M')+x(p[0])+','+y(p[1])).join('');
  const resistance=characteristic(s,0),inductive=characteristic(s,90);
  // Shade only the ranges bounded by the ideal load families, with the resistive curve as boundary.
  const base=Array.from({length:181},(_,k)=>{const b=M.solve(s,k/180,0);return [k/180,b.U/b.Eabs];});
  const lower=Array.from({length:181},(_,k)=>{const b=M.solve(s,k/180,90);return [k/180,b.U/b.Eabs];});
  const upper=Array.from({length:181},(_,k)=>{const b=M.solve(s,k/180,-90);return [k/180,b.U/b.Eabs];});
- let h='<defs><clipPath id="chartClip"><rect x="65" y="55" width="480" height="480"/></clipPath></defs><g clip-path="url(#chartClip)">';
+ let h='<defs><clipPath id="chartClip"><rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"/></clipPath></defs><g clip-path="url(#chartClip)">';
  h+='<path d="'+draw(base)+draw([...lower].reverse()).replace(/^M/,'L')+'Z" fill="#e9f1fb"/><path d="'+draw(base)+draw([...upper].reverse()).replace(/^M/,'L')+'Z" fill="#e8f5ef"/>';
- for(let k=0;k<=8;k++){const i=limits.x*k/8,u=limits.y*k/8;h+=path('M'+x(i)+',55V535','#e3eae7',.7)+path('M65,'+y(u)+'H545','#e3eae7',.7);}
- h+=path('M65,'+y(1)+'H545','#94a5a0',1,'5 5');
+ for(let k=0;k<=8;k++){const i=limits.x*k/8,u=limits.y*k/8;h+=path('M'+x(i)+','+top+'V'+bottom,'#e3eae7',.7)+path('M'+left+','+y(u)+'H'+right,'#e3eae7',.7);}
+ h+=path('M'+left+','+y(1)+'H'+right,'#94a5a0',1,'5 5');
  for(const [phi,color] of [[90,C.L],[0,C.R],[-90,C.C]])h+=path(draw(characteristic(s,phi)),color,1.7);
  h+=path(draw(characteristic(s,s.phi)),C.selected,2.5);
- h+=path('M'+x(s.load)+',535V'+y(a.U/a.Eabs)+'H65',C.selected,1,'3 5');
+ h+=path('M'+x(s.load)+','+bottom+'V'+y(a.U/a.Eabs)+'H'+left,C.selected,1,'3 5');
  h+='<circle cx="'+x(s.load)+'" cy="'+y(a.U/a.Eabs)+'" r="5.5" fill="'+C.selected+'" stroke="white" stroke-width="2"/></g>';
- h+=arrow([65,535],[558,535],'#748884',1.1)+arrow([65,535],[65,40],'#748884',1.1);
- for(let i=0;i<=1.25;i+=.25)h+=txt(x(i),558,fmt(i),undefined,12);for(let u=0;u<=2;u+=.5)h+=txt(53,y(u)+4,fmt(u),undefined,12,'end');
- h+=lab(554,580,'|I_a|/I_k','#19313b',18,90)+lab(66,20,'U_a/U_{ib}','#19313b',18,115);
+ h+=arrow([left,bottom],[right+13,bottom],'#748884',1.1)+arrow([left,bottom],[left,top-15],'#748884',1.1);
+ for(let i=0;i<=1.25;i+=.25)h+=txt(x(i),bottom+(compact?25:23),fmt(i),compact?'#415761':undefined,tickFont);for(let u=0;u<=2;u+=.5)h+=txt(left-12,y(u)+(compact?8:4),fmt(u),compact?'#415761':undefined,tickFont,'end');
+ h+=lab(compact?537:554,viewHeight-20,'|I_a|/I_k','#19313b',titleFont,compact?120:90)+lab(compact?110:66,compact?24:20,'U_a/U_{ib}','#19313b',titleFont,compact?160:115);
  h+=lab(x(.37),y(.36),'R\\! -\\! L','#5984a8',20)+lab(x(.43),y(1.12),'R\\! -\\! C','#5c997f',20);
  h+=lab(x(.98),y(.3),'R',C.R,17,30)+lab(x(.82),y(.10),'L',C.L,17,30)+lab(x(.83),y(1.9),'C',C.C,17,30);
  $('plot').innerHTML=h;
@@ -115,4 +119,9 @@ $('reset').onclick=()=>{for(const [id,v] of Object.entries({e:1.15,speed:1,x:1,r
 $('rescale').onclick=()=>{const s=params(),a=M.solve(s);const ext=[a.E,a.Ui,[a.U,0]];voltageScale=Math.min(90,125/Math.max(.1,...ext.map(v=>Math.abs(v[1]))),190/Math.max(.1,...ext.map(v=>Math.abs(v[0]))));currentScale=Math.min(60,60/Math.max(a.I,.1));limits={x:1.25,y:2.1};draw();};
 document.querySelectorAll('[data-math]').forEach(el=>el.innerHTML=math(el.dataset.math));
 draw();
+// The catalog assigns its compact profile after the child has loaded.
+let chartFrame=0;
+function fitGraph(){if(!chartFrame)chartFrame=requestAnimationFrame(()=>{chartFrame=0;graph(params(),M.solve(params()));});}
+new MutationObserver(fitGraph).observe(document.documentElement,{attributes:true,attributeFilter:['data-laptop-frame']});
+new ResizeObserver(fitGraph).observe($('plot'));
 })();

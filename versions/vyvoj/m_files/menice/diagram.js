@@ -21,13 +21,13 @@ const ConverterDiagram=(()=>{
     if(type==='C')s=line('M-15 0H-3M-3 -12V12M3 -12V12M3 0H15',c);
     if(type==='ac'||type==='dc'){
       s='<circle r="15" fill="white" stroke="'+c+'" stroke-width="2.4"/>'+
-        (type==='ac'?line('M-10 0q5 -13 10 0t10 0',ink,1.8):
+        (type==='ac'?move(0,0,-a,line('M-10 0q5 -13 10 0t10 0',ink,1.8)):
           line('M-11 0h7m-3.5 -3.5v7 M6 -3.5v7',ink,1.7));
       // Local positive pole is at the left-hand terminal.
     }
     return move(x,y,a,s);
   }
-  const firstLoadCenter=p=>72-(p.load==='motor'?43:p.load==='r'?0:21.5);
+  const firstLoadCenter=p=>72-(p.load==='motor'?43:['r','l'].includes(p.load)?0:21.5);
   const loadArrowY=(railY,loadY,p)=>(railY+loadY+firstLoadCenter(p)-15)/2;
   function voltageArrow(x,y,endX,endY){
     const length=Math.hypot(endX-x,endY-y), angle=Math.atan2(endY-y,endX-x)*180/Math.PI;
@@ -36,17 +36,21 @@ const ConverterDiagram=(()=>{
       line('M0 0H'+length,color,1.5)+
       '<path d="M'+(length-6)+' -3.5v7l7 -3.5Z" fill="'+color+'"/>')+'</g>';
   }
+  function currentReference(x,y,angle){
+    return '<g class="current-reference-arrow" aria-hidden="true">'+move(x,y,angle,
+      '<path d="M-11 -.75H4V-3.5L11 0 4 3.5V.75H-11Z" fill="#315f82"/>')+'</g>';
+  }
   function outputMeasures(x,top,bottom,arrowY,voltage,current){
     const axis=x-37;
     return voltageArrow(axis,top+13,axis,bottom-13)+
-      math(x+19,arrowY,current,32)+math(axis-22,(top+bottom)/2,voltage,42);
+      currentReference(x+11,arrowY,90)+math(x+28,arrowY,current,32)+math(axis-22,(top+bottom)/2,voltage,42);
   }
   function horizontalVoltage(left,right,y,voltage){
     return voltageArrow(left+12,y,right-12,y)+math((left+right)/2,y+15,voltage,49);
   }
   function load(x,y,a,p,sign,ac=false,labels=true){
     // The branch always spans 144 units. Positive current enters its first end.
-    const elements=p.load==='motor'?['R','L',ac?'ac':'dc']:p.load==='r'?['R']:['R','L'];
+    const elements=p.load==='motor'?['R','L',ac?'ac':'dc']:p.load==='r'?['R']:p.load==='l'?['L']:['R','L'];
     let s='',last=0;
     elements.forEach((type,k)=>{
       const center=firstLoadCenter(p)+k*43;
@@ -111,7 +115,7 @@ const ConverterDiagram=(()=>{
         line('M184 279v14l12 -7Z',command,1.7)+'<circle cx="199" cy="286" r="3" fill="white" stroke="'+command+'" stroke-width="1.5"/>'+line('M202 286h14.2',command,1.6)+dot(168,82);
     }else{
       s+=route('M125 38H385',!g&&i)+route('M125 334H385',g&&i)+leg(b,182,g?0:-i,g?i:0,true,!g);
-      s+=route('M125 182H183 M327 182H385',i)+load(183,182,0,p,i,true)+arrow(153,182,0,i)+math(159,201,'i',27)+
+      s+=route('M125 182H183 M327 182H385',i)+load(183,182,0,p,i,true)+arrow(153,182,0,i)+currentReference(150,194,0)+math(171,194,'i',23)+
         horizontalVoltage(183,327,224,'u');
       if(p.mode!=='pwm')s+=math(94,65,'g',28);
       if(p.mode==='pwm'){
@@ -170,7 +174,7 @@ const ConverterDiagram=(()=>{
       s+=dot(24,189)+math(12,189,'N',20);
     }
     if(id==='aktivni'){
-      s+=math(active?156:112,146,active?'i_{a,\\mathrm{PWM}}':'i_{a,\\mathrm d}',55)+
+      s+=currentReference(active?133:89,146,0)+math(active?162:118,146,active?'i_{a,\\mathrm{PWM}}':'i_{a,\\mathrm d}',55)+
         math(91,72,'p_a=u_a i_a',115);
     }
     if(midpoint){
@@ -213,7 +217,7 @@ const ConverterDiagram=(()=>{
     }
     const lx=boost?113:282, ix=boost?172:325;
     s+=horizontalVoltage(lx-28,lx+28,66,'u_L')+
-      math(ix,17,'i_L',36)+arrow(ix,38,0,il)+
+      math(ix,13,'i_L',36)+currentReference(ix,27,0)+arrow(ix,38,0,il)+
       math(boost?193:120,boost?149:72,'g',26)+math(lx,16,'L_d')+dot(222,38)+dot(222,334)+arrow(70,38,0,input);
     s+=route('M222 334H370',output)+route('M370 38V171 M370 201V334',ic)+part(370,186,90,'C',ic)+arrow(370,113,90,ic);
     return s+dot(370,38)+dot(370,334)+route('M370 38H460V114 M460 258V334H370',i)+load(460,114,90,p,i)+arrow(460,82,90,i)+outputMeasures(460,114,258,82,'u_2','i_2');

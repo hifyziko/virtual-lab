@@ -1,6 +1,6 @@
 (()=>{'use strict';
  const entries=[
-  {id:'mat-derivace',group:'obvody',num:'08',title:'Derivace a integrál',description:'Změřte rychlost vozidla a určete posunutí z plochy pod grafem rychlosti.',page:'teorie/derivace.html',kind:'Interaktivní experiment',directPage:true},
+  {id:'mat-derivace',group:'obvody',num:'08',title:'Derivace a integrál',description:'Změřte rychlost vagónu a určete posunutí z plochy pod grafem rychlosti.',page:'teorie/derivace.html',kind:'Interaktivní experiment',directPage:true},
   {id:'mat-diferencial',group:'obvody',num:'09',title:'Totální diferenciál',description:'Na elektromagnetu prozkoumejte citlivost na proud a vzduchovou mezeru a sečtěte jejich diferenciální příspěvky.',page:'teorie/diferencial.html',kind:'Interaktivní experiment',directPage:true},
   {id:'em18-vykon',group:'obvody',num:'01',title:'Proč je výkon součinem napětí a proudu?',description:'Měňte intenzitu pole a průřez vodiče a sledujte, jak pole předává energii pohybujícím se elektronům.',page:'teorie/vykon.html',kind:'Interaktivní experiment'},
   {id:'em20-stredni',group:'obvody',num:'02',title:'Střední hodnota',description:'Najděte stálý proud, který za zvolenou dobu přenese stejný náboj jako proměnný proud.',page:'teorie/stredni.html',kind:'Interaktivní experiment'},
@@ -18,8 +18,6 @@
   {id:'em13-jednofazovy',group:'converters',num:'05',title:'Jednofázový napěťový střídač',description:'Napětí H-můstku a přechod proudu mezi tranzistory a diodami.',page:'menice/jednofazovy.html',kind:'Interaktivní experiment'},
   {id:'em08-stridac',group:'converters',num:'06',title:'Třífázový napěťový střídač',description:'Spínání můstku, měření fázových napětí a proudu při obdélníkovém řízení a sinusové PWM.',page:'stridac/index.html',kind:'Interaktivní experiment'},
   {id:'em14-stridavy',group:'converters',num:'07',title:'Střídavý měnič napětí',description:'Fázové řízení a zánik proudu odporové a induktivní zátěže.',page:'menice/stridavy.html',kind:'Interaktivní experiment'},
-  {id:'em15-kmitocet',group:'converters',num:'08',title:'Nepřímý měnič kmitočtu',description:'Od síťového můstku přes meziobvod k výstupu s proměnným kmitočtem.',page:'menice/kmitocet.html',kind:'Interaktivní experiment'},
-  {id:'em16-aktivni',group:'converters',num:'09',title:'Pulzní usměrňovač',description:'Regulace proudů v osách d a q a odezva napětí meziobvodu na změnu požadované hodnoty.',page:'menice/aktivni.html',kind:'Interaktivní experiment'}
  ];
  const {protocol,hostname}=globalThis.location||{};
  if(protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(hostname)){
@@ -40,10 +38,12 @@
   const loading=document.createElement('div');loading.className='lab-loading fusion-module-loading';loading.innerHTML='<h1>'+entry.title+'</h1><p role="status">Načítání modulu…</p><progress aria-label="Načítání modulu"></progress>';
   const frame=document.createElement('iframe');frame.className='fusion-module-frame';frame.title=entry.title;frame.setAttribute('allow','fullscreen');frame.setAttribute('allowfullscreen','');shell.append(loading,frame);app.classList.add('fusion-module-host');app.replaceChildren(shell);
   let disposed=false,loaded=false;const fail=()=>{if(disposed||loaded)return;loading.querySelector('p').textContent='Modul se nepodařilo načíst.';loading.querySelector('progress')?.remove();if(!loading.querySelector('button')){const b=document.createElement('button');b.textContent='Zkusit znovu';b.onclick=()=>Lab.route();loading.append(b);}};
-  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='virtual-lab:fusion-ready'||e.data.id!==entry.id||disposed)return;loaded=true;clearTimeout(timer);loading.remove();frame.classList.add('is-ready');};
+  const syncCompact=()=>{if(entry.directPage&&loaded&&!disposed)frame.contentWindow?.postMessage({type:'virtual-lab:compact-frame',width:window.compactModuleFrame?.()?.pixels??null},'*');};
+  const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='virtual-lab:fusion-ready'||e.data.id!==entry.id||disposed)return;loaded=true;syncCompact();clearTimeout(timer);loading.remove();frame.classList.add('is-ready');};
+  if(entry.directPage)window.addEventListener('resize',syncCompact);
   const timer=setTimeout(fail,30000);window.addEventListener('message',ready);frame.onerror=fail;
   if(entry.directPage)frame.src=entry.page;else frame.srcdoc=LabProgress.value('fusion-'+entry.id);
-  Lab.dispose=()=>{disposed=true;clearTimeout(timer);window.removeEventListener('message',ready);try{frame.contentWindow.HiFyzikoFusionDispose?.();}catch{}frame.remove();app.classList.remove('fusion-module-host');};
+  Lab.dispose=()=>{disposed=true;clearTimeout(timer);window.removeEventListener('message',ready);window.removeEventListener('resize',syncCompact);try{frame.contentWindow.HiFyzikoFusionDispose?.();}catch{}frame.remove();app.classList.remove('fusion-module-host');};
  }});
  Lab.catalog=Lab.catalog.filter(e=>e.id!==entry.id);Lab.catalog.push(entry);
  }
@@ -60,8 +60,6 @@
   ac:['FEL','HXBZv-t9tEI','Jednofázový střídavý měnič napětí'],
   thyristor:['FEL','iMyYb7KfW2g','Třífázový řízený usměrňovač'],
   dc:['FEL','066aVmquTYc','Pulzní měniče'],
-  rectifier:['FEL','R8O4yQL7RK4','Napěťový pulzní usměrňovač'],
-  driveTheory:['FEL','GtnIa3wxkds','Asynchronní motor napájený z frekvenčního měniče'],
   inductionMotor:['FEL','7RcME07VY_E','Asynchronní motor (princip + točivé magnetické pole)'],
   synchronousMotor:['FEL','5Yt2YNfT5i0','Synchronní motor – základní princip (a moment setrvačnosti)'],
   synchronousTypes:['FEL','J_Tx_rsNyIM','Synchronní motor – přehled konstrukčních variant'],
@@ -89,8 +87,6 @@
   'em12-pulzni':['dc'],
   'em08-stridac':['driveLab'],
   'em14-stridavy':['ac'],
-  'em15-kmitocet':['driveTheory'],
-  'em16-aktivni':['rectifier'],
   'am01-princip':['inductionMotor'],
   'am02-momentova-charakteristika':['inductionMotor','inductionGenerator'],
   'am04-trakcni':['driveLab'],

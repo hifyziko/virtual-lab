@@ -12,20 +12,20 @@ main{gap:8px}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex
 body[data-fusion-page="fu15-vodivost"] main > header[data-fusion-heading] > :is(.back,button){flex:none}
 .experiment-controls{display:flex;align-items:center;gap:7px;flex:1 1 380px;flex-wrap:wrap;min-width:min(100%,380px);font-size:13px;white-space:nowrap}
 .experiment-controls input[type=range]{
- appearance:none;flex:1 1 0;width:0;min-width:56px;height:34px;
+ appearance:none;flex:1 1 0;width:0;min-width:56px;height:27px;
  margin:0;background:transparent;color:#725198;cursor:pointer;
 }
 .experiment-controls input[type=range]::-webkit-slider-runnable-track{
- height:9px;border-radius:8px;
+ height:4px;border-radius:8px;
  background:linear-gradient(to right,currentColor 0 var(--heating-progress,0%),#e2d7eb var(--heating-progress,0%) 100%);
 }
 .experiment-controls input[type=range]::-webkit-slider-thumb{
- appearance:none;width:22px;height:22px;margin-top:-6.5px;
+ appearance:none;width:13px;height:13px;margin-top:-4.5px;
  border:0;border-radius:50%;background:currentColor;
 }
-.experiment-controls input[type=range]::-moz-range-track{height:9px;border-radius:8px;background:#e2d7eb}
-.experiment-controls input[type=range]::-moz-range-progress{height:9px;border-radius:8px;background:currentColor}
-.experiment-controls input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:currentColor}
+.experiment-controls input[type=range]::-moz-range-track{height:4px;border-radius:8px;background:#e2d7eb}
+.experiment-controls input[type=range]::-moz-range-progress{height:4px;border-radius:8px;background:currentColor}
+.experiment-controls input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:currentColor}
 .experiment-controls output{min-width:4.1em;text-align:right}
 .experiment-controls button{padding:6px 9px;min-height:34px}
 .experiment-controls #play{flex:0 0 96px}

@@ -53,7 +53,10 @@
   const ready=event=>{if(event.source===frame.contentWindow&&event.data?.type==='virtual-lab:fusion-ready'&&event.data.id===entry.id)finish();};
   const timer=setTimeout(failed,120000);window.addEventListener('message',ready);frame.onerror=failed;
   let source=LabProgress.value('fusion-'+(entry.sourceId||entry.id));
-  if(entry.sourceId)source=source.replace('data-fusion-page="'+entry.sourceId+'"','data-fusion-page="'+entry.id+'"').replace('data-gallery-initial="all"','data-gallery-initial="'+entry.mode+'"');
+  if(entry.sourceId)source=source.replace(/<body\b[^>]*>/i,body=>{
+   body=body.replace('data-fusion-page="'+entry.sourceId+'"','data-fusion-page="'+entry.id+'"');
+   return entry.mode?body.replace('data-gallery-initial="all"','data-gallery-initial="'+entry.mode+'"'):body;
+  });
   frame.srcdoc=source;
   Lab.dispose=()=>{disposed=true;clearTimeout(timer);window.removeEventListener('message',ready);frame.onload=frame.onerror=null;try{frame.contentWindow.HiFyzikoFusionDispose?.();}catch{}frame.remove();app.classList.remove('fusion-module-host');};
  }});

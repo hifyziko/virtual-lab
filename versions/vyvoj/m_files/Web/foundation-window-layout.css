@@ -222,3 +222,408 @@ main[data-foundation-module="em03-silove-ucinky"] #message{min-block-size:1.55em
 main[data-foundation-module="mag01-magnetizace"] .readouts{min-block-size:5.4em}
 main[data-foundation-module="mag01-magnetizace"] .sectionhead em{font-size:var(--lesson-detail)}
 main[data-foundation-module='mag03-hysterezni-ztraty'] #mechanismCaption{min-block-size:calc(2lh + 12px)}
+
+/* Compact host profile: keep instrument text at its shared displayed size. */
+html[data-compact-lesson] main[data-foundation-module="em03-silove-ucinky"]{
+  --module-compact-fill-width:1;
+  .presets{flex:0 0 auto;grid-template-columns:repeat(2,max-content);grid-template-rows:auto;gap:4px}
+  .presets button{min-inline-size:0;text-align:center;padding-block:.12em}
+  .workspace{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  aside{display:flex;flex-direction:column;min-height:0}
+  aside h2,aside h3{font-size:var(--lesson-heading);line-height:1.2;margin:.2em 0}
+  .caption{font-size:var(--lesson-detail);margin:0 0 .25em}
+  .result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:.45em;align-items:center;margin:3px 0;padding:.24em .4em}
+  .resultHead{flex-wrap:wrap;column-gap:.6em;row-gap:0;font-size:var(--lesson-text);line-height:1.2}
+  .result small{display:flex;flex-wrap:wrap;column-gap:.55em;row-gap:.1em;font-size:var(--lesson-detail);line-height:1.25;margin:0}
+  .result small>.katex{font-size:1em;white-space:nowrap}
+  .force-separator{display:none}
+  .pairRow{grid-template-columns:minmax(5ch,max-content) minmax(0,1fr) max-content;gap:.5em;align-items:center;padding:.18em 0;font-size:var(--lesson-text);line-height:1.25}
+  .pairRow>:is(b,:last-child),.resultHead>:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .precisePositions{margin:.25em 0;padding-top:.12em;position:relative}
+  .precisePositions[open]>div{position:absolute;z-index:2;inset:auto 0 100%;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 16px #19374126}
+  :is(.preciseRow,.mapFoot,.colorLegend,.panelHead span,#message){font-size:var(--lesson-detail);line-height:1.2}
+  .mapOptions{margin:.22em 0}
+  .colorLegend{margin-block:0 .2em}
+  #message{margin:0;min-block-size:0}
+}
+html[data-compact-lesson] body.em-inductance main[data-foundation-module]{
+  --module-compact-fill-width:1;
+  >.layout{grid-template-columns:minmax(0,1.32fr) minmax(0,1.20fr) minmax(0,.76fr)}
+  .layout>.card:nth-child(2){grid-template-rows:auto auto minmax(180px,1fr) auto auto}
+  .layout>.card:nth-child(2)>.presets{min-height:max-content}
+  .layout>.card:nth-child(2) #referenceInfo{display:block;height:auto;min-block-size:1.4em;overflow:visible;font-size:var(--lesson-detail)}
+  .layout>.card:nth-child(2)>.legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:var(--lesson-detail)}
+  .layout>.card:last-child{padding:8px 10px}
+  .readout{padding:5px 6px}
+  .layout>.card:first-child .sceneBox{flex:1 1 0;min-height:0}
+  :is(#sceneExplain,#modeExpl){display:none}
+}
+
+/* Compact HF keeps the measured quantities next to the enlarged drawings.
+   Detailed derivations remain accessible from the shared guide. */
+html[data-compact-lesson].hf-embedded main.uniform-module-layout{
+ --module-compact-fill-width:1;
+ --hf-controls:calc(3.65 * var(--lesson-text) + 8px);
+ --hf-transport:calc(1.7 * var(--lesson-text) + 6px);
+ --hf-stage:calc(var(--module-host-height,1000px) - var(--hf-controls) - var(--hf-transport) - 25px);
+ grid-template-rows:var(--hf-controls) var(--hf-stage) var(--hf-transport);
+}
+html[data-compact-lesson].hf-embedded{
+ #hfPanel{padding-block:3px}
+ #ctrlGrid{min-width:0}
+ #hfPanel .ctrl{min-width:0}
+ #hfPanel .ctrl label{white-space:normal}
+ #hfPanel .ctrl output{flex:none}
+ main.uniform-module-layout :is(.maxwellLoop,.embeddedEquations,#decompositionNote){display:none}
+ main>.layout>.card{min-height:0;gap:4px}
+ main>.layout>.card :is(.cardBottom,.modelCheck){margin-top:0}
+ main>.layout>.card :is(#field,#profile,#concept){min-height:0}
+ :is(.seriesLegend,.miniNote,.depthNote,#periodNote){font-size:var(--lesson-detail);line-height:1.25}
+ #depthNote{margin:0}
+ main>.periodToolbar,#hfMatrix .periodToolbar{height:auto;min-height:var(--hf-transport);gap:3px 9px}
+ #hfMatrix .matrix-input{height:auto;min-height:0;max-height:none}
+}
+
+/* Editable current matrix uses the same displayed writing size as the controls. */
+html[data-compact-lesson].hf-embedded #hfMatrix :is(textarea,input[type=number]){
+  font-size:var(--lesson-text)!important;line-height:1.26;
+}
+html[data-compact-lesson].hf-embedded #hfMatrix textarea{
+  min-height:calc(3.78 * var(--lesson-text) + 10px);height:auto;padding:5px 7px;
+}
+html[data-compact-lesson].hf-embedded #hfMatrix .matrix-controls label{
+  grid-template-rows:auto minmax(calc(1.35 * var(--lesson-text)),auto);gap:2px;
+}
+html[data-compact-lesson].hf-embedded #hfMatrix .matrix-controls :is(input[type=number],select){height:auto;min-height:1.42em}
+
+html[data-compact-lesson] body[data-voltage="transform"] main[data-foundation-module="em01-indukovane-napeti"]{
+ --module-compact-fill-width:1;
+}
+
+/* Matrix has bounded tracks; a tall list must never shrink the entire lab. */
+html[data-compact-lesson].hf-embedded #hfMatrix{
+ min-width:0;min-height:0;
+ #mx-results,#mx-results[hidden]{
+  grid-template-columns:minmax(0,1.05fr) minmax(0,1.3fr) minmax(0,1fr);
+  min-height:0;gap:6px;grid-template-rows:minmax(0,1fr);
+ }
+ :is(.matrix-results,figure.card,figure.card:last-child){
+  min-width:0;min-height:0;max-height:var(--hf-stage);padding:7px;gap:4px;
+ }
+ .matrix-results{display:flex;flex-direction:column}
+ .matrix-results>*{flex-shrink:0;margin-block:0}
+ .matrix-results>p:not([id]){line-height:1.28}
+ .matrix-table{flex:1 1 0;min-height:0;overflow:auto;scrollbar-gutter:stable}
+ .matrix-pages{flex:none}
+ #mx-summary{padding:4px 6px;margin-block:0;line-height:1.24}
+ #mx-status,#mx-error{line-height:1.2}
+ #mx-error:empty{display:none}
+ figure.card svg{min-height:0}
+}
+html[data-compact-lesson].hf-embedded #hfMatrix .matrix-controls label.matrix-frequency{
+ grid-template-columns:minmax(0,1fr) 8ch;column-gap:4px;
+}
+html[data-compact-lesson].hf-embedded #hfMatrix #mx-frequency{width:100%;margin:0}
+html[data-compact-lesson].hf-embedded #hfMatrix .matrix-table td,
+html[data-compact-lesson].hf-embedded #hfMatrix .matrix-table td::before{
+ font-size:var(--lesson-detail)!important;line-height:1.26;
+}
+html[data-compact-lesson].hf-embedded #hfMatrix .matrix-table td:nth-child(odd):not(:first-child){
+ column-gap:4px;
+}
+html[data-compact-lesson] main[data-foundation-module="mag02-hystereze"]{
+ --module-compact-fill-width:1;
+ >.layout>.card{min-height:0;gap:4px;padding:6px}
+ .layout .card :is(.blurb,.desc){display:none}
+ .layout .card>.visual{flex:1 1 0;min-height:0}
+ #ticklabels text{font-size:23px!important;fill:#526971}
+ .pinreadout{line-height:1.26;margin:0}
+}
+html[data-compact-lesson] main[data-foundation-module="mag04-virive-proudy"]{
+ .right-equations>.formula-block,.right-equations .emphasis-formula>.formula-note{display:none}
+ .right-equations .emphasis-formula{margin:0 0 4px;padding:4px 7px}
+ .right-result{gap:4px}
+ .right-result .model-check{min-height:0;line-height:1.24}
+ .right-result #compChart{min-height:145px}
+ .right-result .track{margin:0}
+}
+/* Flexible compact rows: keep the transport legible at its actual line count,
+   and give all remaining height to the plots without scaling their labels. */
+html[data-laptop-frame].hf-embedded main.uniform-module-layout:not(:has(>#hfMatrix:not([hidden]))){
+ grid-template-rows:minmax(var(--hf-controls),auto) minmax(0,1fr) auto;
+ align-content:stretch;
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>.layout,
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>.layout>.card{
+ height:100%;min-height:0;max-height:none;
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>.periodToolbar{
+ min-height:var(--hf-transport);height:auto;align-self:stretch;
+}
+
+/* Plot ticks are SVG coordinates, not ordinary control text. These B-H
+   viewBoxes reserve their own room for readable ticks at laptop scale. */
+html[data-laptop-frame] [data-plot-ticks] text{font-size:var(--plot-tick-font,1em)!important;fill:#415761}
+html[data-laptop-frame] svg:has(>#loopFamily)>.axis-math,
+html[data-laptop-frame] svg:has(>#loopFamily)>foreignObject .axis-math{font-size:21px}
+html[data-laptop-frame] svg#mechanism:has(#latticeClip){min-height:143px}
+
+/* Reflow the HF input set by its content, including two-conductor and
+   matrix states. Do not squeeze a range label and value into one slot. */
+html[data-laptop-frame].hf-embedded main.uniform-module-layout{
+ grid-template-rows:minmax(var(--hf-controls),auto) minmax(0,1fr) auto;
+ align-content:stretch;
+ #hfPanel{height:auto;min-height:var(--hf-controls);max-height:none;align-items:center;gap:4px 8px}
+ #hfPanel:has(#gapCtl){flex-wrap:wrap}
+ #hfPanel:has(#gapCtl) #ctrlGrid{flex:1 1 100%;flex-wrap:wrap;align-items:start;gap:4px 10px}
+ #hfPanel:has(#gapCtl) #ctrlGrid .ctrl:has(input[type=range]){flex:1 1 8em;min-width:8em}
+ #hfPanel:has(#gapCtl) #ctrlGrid .ctrl label{align-items:flex-start;line-height:1.16}
+ #hfPanel:has(#gapCtl) #hf-presets{margin-inline-start:auto}
+ #hfMatrix .matrix-input{height:auto;min-height:var(--hf-controls);max-height:none}
+ #hfMatrix .matrix-controls label{grid-template-rows:minmax(2lh,auto) auto;line-height:1.12;align-items:start}
+ #hfMatrix .matrix-controls label.matrix-frequency{grid-template-rows:auto auto}
+ #hfMatrix #mx-results,#hfMatrix :is(.matrix-results,figure.card,figure.card:last-child){height:100%;min-height:0;max-height:none}
+}
+
+/* Compact plots keep natural text rows and reserve usable height for their curves. */
+html[data-laptop-frame] main[data-foundation-module="mag03-hysterezni-ztraty"]{
+ >.layout>.card{padding:7px;gap:3px}
+ #insight{min-block-size:0;margin-block:0;line-height:1.28}
+ #mechanismCaption{min-block-size:0}
+ .energy{margin-top:0;padding:5px 8px}
+ .stats{margin-top:0}
+}
+html[data-laptop-frame] #ticklabels>text[data-horizontal-tick]{transform:translateY(207px)}
+html[data-laptop-frame] main[data-foundation-module="mag04-virive-proudy"]{
+ .layout>.card>#circuit{height:0;min-height:102px;flex:0.75 1 0}
+ .wave-panel{flex:1 1 0}
+ #waveform{min-height:91px}
+ #fieldNumbers{white-space:normal;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+ #fieldNumbers>span{display:block;white-space:nowrap;line-height:1.25}
+ #fieldNumbers :is(#instantB,#instantdB){min-width:0;text-align:start}
+ #fieldStatus{height:auto;min-height:1lh;line-height:1.22;margin:0}
+ .signal,.wave-panel{margin-block:0;padding-block:4px}
+ .wave-heading{align-items:baseline;flex-wrap:wrap;gap:0 6px;line-height:1.18}
+ .wave-legend{grid-template-columns:max-content max-content minmax(0,1fr);line-height:1.18}
+ #waveform text,#compChart text{font-size:20px;fill:#415761}
+}
+
+/* Keep the calculated profiles and individual result pages legible at notebook scale. */
+html[data-laptop-frame].hf-embedded main>.layout>.card:has(>#profile){
+ #profile{min-height:178px}
+ .fieldControls{padding-block:3px;margin-block:0}
+ .dataInfo{padding:4px 8px;gap:0}
+ .dataInfo .pair{margin-block:0;line-height:1.24}
+ .cardBottom{margin-top:0}
+ .seriesLegend{margin-block:0;line-height:1.2}
+ #status{min-height:0;margin-block:0}
+}
+html[data-laptop-frame].hf-embedded #hfMatrix{
+ #mx-cancel:disabled{display:none}
+ .matrix-results{gap:4px}
+ .matrix-results>p{margin-block:0;line-height:1.22}
+ #mx-summary{margin:0;padding:3px 6px}
+ .matrix-table{flex:1 1 auto;min-height:max-content;overflow:visible}
+ .matrix-table tr{margin:0;padding:3px 5px;gap:1px 5px}
+ .matrix-table td:first-child{padding-bottom:1px;margin-bottom:0}
+}
+
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .matrix-controls{
+ grid-template-columns:repeat(12,minmax(0,1fr));
+ label:has(#mx-sigma){grid-column:span 2}
+}
+
+
+/* Notebook layout pilot: aligned controls over stable cards, with space for the actual diagrams.
+   The host only applies this profile on desktop-sized, short viewports. */
+html[data-laptop-frame].hf-embedded main.uniform-module-layout{
+  --hf-gap:9px;
+  --hf-controls:calc(3.35 * var(--lesson-text) + 10px);
+  --hf-transport:calc(2.15 * var(--lesson-text) + 8px);
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>#hfPanel{
+  display:grid;grid-template-rows:minmax(0,1fr) max-content;gap:3px;padding:5px 8px;
+  align-items:center;
+}
+html[data-laptop-frame].hf-embedded #hfPanel #ctrlGrid{align-items:start;gap:7px}
+html[data-laptop-frame].hf-embedded #hfPanel .ctrl{
+  display:grid;align-content:start;grid-template-rows:minmax(1.3lh,auto) minmax(0,1fr);gap:2px;
+}
+html[data-laptop-frame].hf-embedded #hfPanel .ctrl label{
+  min-height:0;margin:0;gap:4px;line-height:1.16;font-size:var(--lesson-detail)!important;
+}
+html[data-laptop-frame].hf-embedded #hfPanel .ctrl output{font-size:var(--lesson-detail)!important;font-variant-numeric:tabular-nums}
+html[data-laptop-frame].hf-embedded #hfPanel :is(.barline,.selector,input[type=range]){margin:0}
+html[data-laptop-frame].hf-embedded #hfPanel :is(.pill,.preset){line-height:1.15;padding:2px 6px}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .matrix-input{padding:5px 8px}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .matrix-controls{
+  grid-template-columns:.73fr .78fr 1.10fr repeat(4,minmax(0,1fr)) minmax(0,1.96fr) minmax(0,1.52fr) minmax(0,1.24fr);
+  gap:6px;align-items:end;
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .matrix-controls:has(#mx-radius-label:not([hidden])){
+  grid-template-columns:.73fr .78fr 1.10fr repeat(3,minmax(0,1fr)) minmax(0,1.96fr) minmax(0,1.52fr) minmax(0,1.24fr);
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .matrix-controls label:is(.matrix-frequency,:has(#mx-sigma)){grid-column:auto}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label:not([hidden]){
+  grid-template-rows:minmax(2.4lh,auto) calc(1.52 * var(--lesson-text) + 3px);
+  align-items:end;column-gap:4px;row-gap:2px;line-height:1.16;
+}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls :is(input[type=number],select){
+  height:100%;margin:0;min-height:0;padding:2px 4px;line-height:1.15;
+}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls .mx-gap-short{display:inline}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls .mx-gap-long{display:none}
+html[data-laptop-frame].hf-embedded main>.layout>.card>.fieldControls:has(#mapKind){
+  grid-template-columns:minmax(0,1.46fr) minmax(0,1fr);gap:8px;
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card>.fieldControls:has(#mapKind)>label{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
+  font-size:var(--lesson-detail)!important;line-height:1.15;
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card>.fieldControls:has(#mapKind) select{
+  width:100%;padding:2px 4px;
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>.layout,
+html[data-laptop-frame].hf-embedded #hfMatrix #mx-results,
+html[data-laptop-frame].hf-embedded #hfMatrix #mx-results[hidden]{
+  gap:var(--hf-gap);
+}
+html[data-laptop-frame].hf-embedded :is(main>.layout>.card,#hfMatrix .matrix-results,#hfMatrix figure.card){
+  padding:7px 8px;
+}
+html[data-laptop-frame].hf-embedded :is(main>.periodToolbar,#hfMatrix .periodToolbar){
+  column-gap:8px;row-gap:2px;
+}
+html[data-laptop-frame].hf-embedded main>.periodToolbar #periodNote{
+  flex:0 1 auto;margin:0;white-space:normal;
+}
+
+
+
+/* HF pilot: put calculated resistances beside the principle, and leave the
+   centre for the map. A stable transport strip never steals a graph row. */
+.hf-geometry-short{display:none}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout{
+  --hf-controls:calc(3.1 * var(--lesson-text) + 10px);
+  --hf-transport:calc(1.7 * var(--lesson-text) + 8px);
+  grid-template-rows:var(--hf-controls) minmax(0,1fr) var(--hf-transport);
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>.periodToolbar,
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .periodToolbar{
+  min-height:0;height:100%;margin:0;padding:2px 6px;flex-wrap:nowrap;
+}
+html[data-laptop-frame].hf-embedded main>.periodToolbar #periodNote{
+  width:auto;min-width:0;flex:1 1 0;white-space:normal;
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>#hfPanel{
+   grid-template-rows:minmax(0,1fr) auto;align-content:center;
+}
+html[data-laptop-frame].hf-embedded #hfPanel:not(:has(.barline button)) .barline{display:none}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout>.layout{
+  grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1.02fr);
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card h2>small{font-size:var(--lesson-detail);font-weight:500;line-height:1.13}
+html[data-laptop-frame].hf-embedded main>.layout>.card h2{
+  gap:2px 5px;margin:0;line-height:1.16;min-height:2.1lh;
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card h2>small{width:100%;white-space:normal}
+html[data-laptop-frame].hf-embedded main>.layout>.card:nth-child(2) #fieldCaption{
+  min-height:2lh;line-height:1.2;
+}
+html[data-laptop-frame].hf-embedded .hf-geometry-short{display:inline}
+html[data-laptop-frame].hf-embedded .hf-geometry-full{display:none}
+html[data-laptop-frame].hf-embedded main>.layout>.card:first-child>.metricRow{
+   margin:0;gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card:first-child>.metricRow .metric{
+   padding:3px 6px;
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card>.cardBottom #geoFoot{
+  margin:0;line-height:1.24;
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card:nth-child(3)>.fieldControls:has(#decomposeCtl){
+ display:flex!important;min-height:1.35lh;padding:0;
+}
+html[data-laptop-frame].hf-embedded main>.layout>.card:nth-child(3)>.fieldControls:has(#decomposeCtl:disabled){visibility:hidden}
+html[data-laptop-frame].hf-embedded main>.layout>.card:nth-child(3)>.seriesLegend{min-height:2.55lh}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-input{
+ min-height:0;height:100%;max-height:none;
+}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label:not([hidden]){
+ line-height:1.13;grid-template-rows:minmax(1.2lh,auto) calc(1.45 * var(--lesson-text) + 4px);align-items:end;
+}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label.matrix-frequency{
+ grid-template-rows:minmax(1.2lh,auto) calc(1.45 * var(--lesson-text) + 4px);
+}
+
+
+/* Notebook measurements: align captions at the top and the active tracks beneath them. */
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .matrix-controls{
+ column-gap:7px;align-items:start;
+ grid-template-columns:.75fr .80fr 1.05fr repeat(4,minmax(0,1.10fr)) minmax(0,1.82fr) minmax(0,1.45fr) minmax(0,1.15fr);
+}
+html[data-laptop-frame].hf-embedded main.uniform-module-layout #hfMatrix .matrix-controls:has(#mx-radius-label:not([hidden])){
+ grid-template-columns:.75fr .80fr 1.05fr repeat(3,minmax(0,1.10fr)) minmax(0,1.82fr) minmax(0,1.45fr) minmax(0,1.15fr);
+}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label:not([hidden]){
+ grid-template-rows:1.2lh calc(1.40 * var(--lesson-text) + 4px);align-items:start;row-gap:3px;
+ font-size:var(--lesson-detail);white-space:nowrap;
+}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls .matrix-frequency{
+ grid-template-columns:minmax(0,1fr) 5.3em;column-gap:5px;
+}
+html[data-compact-lesson] main[data-foundation-module="em01-indukovane-napeti"] .controls .control{
+ display:grid;grid-template-rows:auto minmax(1.05em,auto) auto;align-content:start;row-gap:3px;
+}
+html[data-compact-lesson] main[data-foundation-module="em01-indukovane-napeti"] .controls .control label{
+ font-size:var(--lesson-detail);line-height:1.16;gap:4px;flex-wrap:nowrap;align-items:baseline;
+}
+html[data-compact-lesson] main[data-foundation-module="em01-indukovane-napeti"] .controls .control label output{
+ white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+html[data-compact-lesson] main[data-foundation-module="em01-indukovane-napeti"] #freqWrap label{
+ grid-template-columns:minmax(max-content,1fr) max-content;
+}
+
+html[data-header-transport] main[data-foundation-module="mag01-magnetizace"]>.controls>.actions{display:none}
+html[data-header-transport] main[data-foundation-module="em01-indukovane-napeti"] #play[hidden]{display:none!important}
+html[data-compact-lesson] main[data-foundation-module="em01-indukovane-napeti"] .control>:is(label,.ticks){white-space:nowrap;line-height:1.15}
+
+/* Matrix: all editors, including frequency, share the same lower edge. */
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label:not([hidden]){align-items:center}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label:not([hidden])>:is(input:not([type=range]),select){height:100%;margin:0}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls .matrix-frequency>span{grid-column:1/-1}
+
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label.matrix-frequency{grid-template-rows:1.2lh calc(1.40 * var(--lesson-text) + 4px);grid-template-columns:minmax(0,1fr) 5.3em;row-gap:3px}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label.matrix-frequency #mx-frequency{grid-area:2/2;align-self:end;height:100%}
+html[data-laptop-frame].hf-embedded #hfMatrix .matrix-controls label.matrix-frequency #mx-frequency-slider{grid-area:2/1;align-self:center}
+
+html[data-laptop-frame].hf-embedded main #hfMatrix .matrix-controls label:not([hidden]){grid-template-rows:1.2lh 1.65em!important;line-height:1.14!important}
+html[data-laptop-frame].hf-embedded main #hfMatrix .matrix-controls label:not([hidden])>:is(input:not([type=range]),select){height:1.65em!important;min-height:0!important;align-self:center}
+
+/* Header transport leaves no reserved column in the input strip. */
+html[data-header-transport] main[data-foundation-module="mag01-magnetizace"]>.controls{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+html[data-header-transport] main[data-foundation-module="mag01-magnetizace"]>.controls>.slidergroup{width:100%;max-width:none;min-width:0}
+html[data-header-transport] body[data-voltage] main[data-foundation-module="em01-indukovane-napeti"]>.toolbar>.controls>.control{max-width:none;min-width:0;flex:1 1 0}
+
+/* Small notebook: the magnetization instruments leave room for both scenes. */
+html[data-compact-lesson] main[data-foundation-module="mag01-magnetizace"]{
+ .readouts{min-block-size:0;gap:4px;margin-top:3px}
+ .readouts .readout{min-width:0;padding:4px 6px;line-height:1.2}
+ .readout small{display:block;font-size:var(--lesson-detail,12px);white-space:nowrap;margin:0 0 2px}
+ .readout b{display:block;font-size:var(--lesson-control,14px);line-height:1.2}
+ .sectionhead{margin-block:3px;line-height:1.2}
+ #graphScaleNote{margin-block:2px 4px!important;line-height:1.25}
+ .induction-breakdown{padding:5px 7px;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:4px 8px;align-items:center;font-size:var(--lesson-detail,12px);line-height:1.2}
+ .induction-row,.induction-label{display:contents}
+ .induction-label>span{grid-column:1;grid-row:auto;white-space:nowrap}
+ .induction-label>output{grid-column:3;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .induction-track{grid-column:2;height:8px;margin:0}
+ .induction-zero{top:-1px;height:10px}
+ .induction-bar{top:1px;height:6px}
+ .induction-row:nth-child(1)>.induction-label>*,.induction-row:nth-child(1)>.induction-track{grid-row:1}
+ .induction-row:nth-child(2)>.induction-label>*,.induction-row:nth-child(2)>.induction-track{grid-row:2}
+ .induction-row:nth-child(3)>.induction-label>*,.induction-row:nth-child(3)>.induction-track{grid-row:3}
+ .induction-scale{grid-column:2;grid-row:4;margin:0}
+ #inductionNote{grid-column:1/-1;grid-row:5;margin:0;line-height:1.25}
+}

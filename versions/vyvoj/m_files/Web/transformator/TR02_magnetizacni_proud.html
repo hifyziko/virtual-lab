@@ -121,7 +121,28 @@ h2{font-size:13px;margin:0 0 6px}button{border:1px solid var(--line);border-radi
 #travel{stroke-width:3.8;vector-effect:non-scaling-stroke;stroke-linecap:round}
 #zoomWall{stroke-width:3.2;vector-effect:non-scaling-stroke}
 .plotlegend> b>i,.plotlegend>span>b>i,.legend>i,.legend .swatch{min-width:14px}
-</style><!-- powerlab-typesetting:end --></head><body>
+</style><!-- powerlab-typesetting:end --><style id="magnetizing-compact">
+html[data-compact-lesson] main[data-transformer-lesson="tr02-magnetizacni"] :is(.note-line,.insight){display:none}
+
+/* Compact magnetizing-current bench: the operating rail must remain above the plot. */
+html[data-compact-lesson] main.uniform-module-layout[data-transformer-lesson="tr02-magnetizacni"]{
+ --module-compact-fill-width:1;
+ gap:6px;
+}
+html[data-compact-lesson] main[data-transformer-lesson="tr02-magnetizacni"]{
+ >.card[aria-label]{height:auto;min-height:0;padding:7px 10px;overflow:visible}
+ .controls{grid-template-columns:repeat(5,minmax(0,1fr)) max-content;gap:4px 10px;align-items:end}
+ .controls .control{min-width:0}
+ .controls .control label{white-space:normal;gap:4px}
+ .switches{display:flex;flex-wrap:wrap}
+ .mini-controls{margin-top:4px;padding-top:4px;gap:5px 9px;min-height:0;flex-wrap:wrap}
+ .mini-controls #phase{flex:1 1 11em;min-width:4em}
+ .mini-controls output{min-width:6ch;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .lab{grid-template-columns:minmax(0,1.60fr) minmax(0,1fr)}
+ .lab>.card{gap:4px;padding:8px}
+ .lab .stage{min-height:0!important}
+}
+</style></head><body>
 <header><div class="brand"><b>H!</b> Hi!Fyziko <span style="font-weight:400;color:#78908d">/ Elektrické stroje</span></div><span class="tag">Offline laboratoř · TR02</span></header>
 <main data-transformer-lesson="tr02-magnetizacni">
 <section class="hero"><div><span class="tag">Transformátory / TR02 · Princip magnetizace · finální návrh</span><h1>Proč transformátor odebírá proud naprázdno?</h1><p class="subtitle">Napětí určuje tok. Železo a vzduchová mezera určují potřebné ampérzávity — a tedy magnetizační proud.</p></div><span class="pill">Nelineární B–H · bez hystereze</span></section>
@@ -773,7 +794,7 @@ window.PowerLabMath={rich,latex};
 const excluded='[data-plain-svg],script,style,textarea,input,select,option,code,pre,.katex,.pl-math,[data-tex],.pl-svg-math,.pl-canvas-math';
 const svgPairs=new WeakMap(),svgFontSizes=new WeakMap(),measureCache=new Map();let measure;
 function dimensions(html,size){const key=size+html;if(measureCache.has(key))return measureCache.get(key);if(!measure){measure=document.createElement('span');measure.className='pl-canvas-math';measure.style.cssText='position:fixed;left:-10000px;top:0;white-space:nowrap;visibility:hidden;pointer-events:none';document.body.appendChild(measure);}measure.style.fontSize=size+'px';measure.innerHTML=html;const r=measure.getBoundingClientRect(),v={w:r.width,h:r.height};measureCache.set(key,v);if(measureCache.size>1500)measureCache.delete(measureCache.keys().next().value);return v;}
-function svgText(el){if(!el.isConnected||el.closest('[data-plain-svg]')||el.closest('.pl-svg-math')||el.querySelector('textPath'))return;let original=svgFontSizes.get(el);if(!original){original=parseFloat(getComputedStyle(el).fontSize)||12;svgFontSizes.set(el,original);}const matrix=el.getScreenCTM(),scale=matrix?Math.hypot(matrix.a,matrix.b):1;if(scale>0)el.style.fontSize=Math.max(original,14/scale)+'px';const text=el.textContent,html=rich(text,false,!!el.closest("[data-vector]"));let fo=svgPairs.get(el);if(!html){if(fo){fo.remove();svgPairs.delete(el);el.style.removeProperty('opacity');}return;}
+function svgText(el){if(!el.isConnected||el.closest('[data-plain-svg]')||el.closest('.pl-svg-math')||el.querySelector('textPath'))return;let original=svgFontSizes.get(el);if(!original){original=parseFloat(getComputedStyle(el).fontSize)||12;svgFontSizes.set(el,original);}const matrix=el.getScreenCTM(),scale=matrix?Math.hypot(matrix.c,matrix.d):1;if(scale>0){const hostScale=parseFloat(getComputedStyle(el).getPropertyValue('--module-scene-scale'))||1;el.style.fontSize=Math.max(original,document.documentElement.hasAttribute('data-compact-lesson')?Math.min(28,11/(scale*hostScale)):14/scale)+'px';}const text=el.textContent,html=rich(text,false,!!el.closest("[data-vector]"));let fo=svgPairs.get(el);if(!html){if(fo){fo.remove();svgPairs.delete(el);el.style.removeProperty('opacity');}return;}
  const style=getComputedStyle(el),size=parseFloat(style.fontSize)||12;let box;try{box=el.getBBox();}catch{return;}if(!box.width&&!box.height)return;
  const dim=dimensions(html,size),anchor=style.textAnchor,extra=dim.w-box.width;
  if(!fo){fo=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');fo.classList.add('pl-svg-math');fo.setAttribute('pointer-events','none');const div=document.createElement('div');div.setAttribute('xmlns','http://www.w3.org/1999/xhtml');fo.appendChild(div);el.after(fo);svgPairs.set(el,fo);}

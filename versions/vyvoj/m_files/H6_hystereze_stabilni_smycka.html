@@ -224,7 +224,7 @@ function advanceWall(dt){const steps=Math.max(1,Math.ceil(dt/.002)),ds=dt/steps;
 function computeShape(){} // The solver nodes are the actual displayed wall.
 function point(h,b){return [255+214*h/MAXH,268-90*b];}
 function drawGrid(){const g=$('grid'),t=$('ticklabels');g.replaceChildren();t.replaceChildren();
- for(let h=-300;h<=300;h+=100){let x=point(h,0)[0];el('path',{d:`M${x} 38 V469`,stroke:'#e6efed','stroke-width':'.9'},g);const z=el('text',{x,y:282,'text-anchor':'middle'},t);z.textContent=''+h;}
+ for(let h=-300;h<=300;h+=100){let x=point(h,0)[0];el('path',{d:`M${x} 38 V469`,stroke:'#e6efed','stroke-width':'.9'},g);const z=el('text',{x,y:282,'text-anchor':'middle','data-horizontal-tick':''},t);z.textContent=''+h;}
  for(let b=-2;b<=2;b+=.5){let y=point(0,b)[1];el('path',{d:`M50 ${y} H478`,stroke:'#e6efed','stroke-width':'.9'},g);const z=el('text',{x:42,y:y+4,'text-anchor':'end'},t);z.textContent=fmt(b,1);}
 
 }

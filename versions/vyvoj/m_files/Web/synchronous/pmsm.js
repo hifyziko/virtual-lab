@@ -1,5 +1,6 @@
 (()=>{'use strict';
-const $=id=>document.getElementById(id),F=PMSM,math=SyncMath.html,label=SyncMath.label,drive=document.querySelector('main').dataset.pmsm==='drive';
+const $=id=>document.getElementById(id),F=PMSM,math=SyncMath.html,drive=document.querySelector('main').dataset.pmsm==='drive';
+const label=(x,y,tex,color,size=15,width)=>SyncMath.label(x,y,tex,color,size,width).replace('font-size:'+size+'px','font-size:max('+size+'px,var(--pmsm-label-floor,0px))');
 const C={i:'#007e6c',d:'#a76914',q:'#346fc0',u:'#8754a0',limit:'#c45e48',muted:'#7b8d8c',ink:'#19313b'};
 const fmt=(x,n=1)=>(Math.abs(x)<1e-8?0:x).toFixed(n).replace('.','{,}'),val=(x,unit,n=1)=>fmt(x,n)+(unit?'\\,\\mathrm{'+unit+'}':''),put=(id,t)=>SyncMath.set($(id),t);
 let s=F.parameters(),step=drive?2:0,amp=80,angle=25,speed=1000,demand=60,target=9000,load=5,J=.5,ramp=800,torque=60,torqueLimit=100,torqueRamp=400,run=F.createRun(),playing=false,history=[],curves=[],extendedCurves=[],last=0,paint=0,dirty=true,incoming=null,mapStep=0;
@@ -41,19 +42,19 @@ function configure(){
  const mode=runMode(),torqueMode=drive&&step===2&&mode==='torque',runView=drive&&step===2;document.querySelector('main').dataset.runControls=runView&&mode!=='maximum'?'true':'false';
  $('type').value=s.type;
  $('intro').textContent=drive?'Tentýž pracovní bod v proudové mapě, momentu a výkonu.':'Táhněte proudovou šipkou. Pozorujte moment, potom přidejte tok a napětí.';
- const tabs=drive?['Rozjezd','Proudová mapa','Mez odbuzení']:['Proud a moment','Najít MTPA','Napětí a odbuzování'];const steps=drive?[2,0,3]:[0,2,3];
+ const tabs=drive?['Rozjezd','Proudová mapa','Mez odbuzení']:['Proud a moment','MTPA','Napětí a odbuzování'];const steps=drive?[2,0,3]:[0,2,3];
  if(!$('tabs').children.length)$('tabs').innerHTML=tabs.map((t,i)=>`<button data-step="${steps[i]}" aria-pressed="${steps[i]===step}">${t}</button>`).join('');
  $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stop(false);step=drive&&+b.dataset.step===0?mapStep:+b.dataset.step;incoming=null;configure();render();});
  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.step===step||(drive&&step===1&&+b.dataset.step===0)));
- $('simulation').hidden=!drive||step!==2;$('mapActions').hidden=!drive||step>1;$('limitActions').hidden=!drive||step!==3;$('mapTask').value=String(step===1?1:0);$('viewOptions').hidden=!drive;$('speedLabel').textContent=drive&&step===2?'Skutečné otáčky':'Otáčky';
- $('controlALabel').textContent=drive?(step===2?(torqueMode?'Žádaný moment motoru':mode==='maximum'?'Konec ukázky při otáčkách':'Žádané otáčky'):step===3?'Proud úplného odbuzení':step===1?'Dosažitelný moment':'Požadovaný moment'):'Velikost proudu';
- $('controlBLabel').textContent=drive?(step===2?($('loadKind').value==='fan'?'Zátěž při referenčních otáčkách':'Moment zátěže'):'Proudový limit měniče'):'Úhel proudu od příčné osy';
+ if(drive){$('parameters').hidden=runView;$('startMode').hidden=true;$('mtpvDemo').hidden=true;}$('simulation').hidden=!drive||step!==2;$('mapActions').hidden=!drive||step>1;$('limitActions').hidden=true;$('mapTask').value=String(step===1?1:0);$('viewOptions').hidden=!drive;$('speedLabel').textContent=drive&&step===2?'Skutečné otáčky':'Otáčky';
+ $('controlALabel').textContent=drive?(step===2?(torqueMode?'Moment motoru':mode==='maximum'?'Konec ukázky při otáčkách':'Žádané otáčky'):step===3?'Proud odbuzení':step===1?'Dosažitelný moment':'Požadovaný moment'):'Velikost proudu';
+ $('controlBLabel').textContent=drive?(step===2?($('loadKind').value==='fan'?'Zátěž při referenčních otáčkách':'Moment zátěže'):'Proudový limit'):'Úhel od osy q';
  slider('controlA',0,drive?(step===2&&!torqueMode?9000:140):s.Imax,drive?(step===2&&!torqueMode?50:.5):1,drive?(step===2?(torqueMode?torque:target):demand):amp);
  slider('controlB',drive?(step===2?0:40):-75,drive?(step===2?140:150):90,drive?1:.5,drive?(step===2?load:s.Imax):angle);
  $('controlA').disabled=drive&&(step===1||step===3);if(drive&&step===3)slider('controlA',0,Math.max(s.Imax,s.psi/s.Ld),1,s.psi/s.Ld);$('speed').disabled=drive&&(step===2||step===3);$('speed').value=speed;$('speed').hidden=drive&&(step===2||step===3);$('controlA').hidden=drive&&(step===1||step===3);
  $('runLimitControl').hidden=!runView||mode==='maximum';$('runLimitLabel').textContent=torqueMode?'Mez otáček':'Momentový limit';slider('runLimit',0,torqueMode?9000:140,torqueMode?50:1,torqueMode?target:torqueLimit);
- $('rampControl').hidden=!runView||mode==='maximum';$('rampLabel').textContent=torqueMode?'Rampa momentu':'Rampa otáček';slider('runRamp',torqueMode?50:200,torqueMode?2000:2000,50,torqueMode?torqueRamp:ramp);
- if(!drive||!$('layers').children.length)$('layers').innerHTML=drive?'<label><input id="family" type="checkbox"> Další otáčky</label><label><input id="iso" type="checkbox" checked> Stejný moment</label><label><input id="optimal" type="checkbox" checked> MTPA / MTPV</label><label><input id="overview" type="checkbox"> Celé elipsy</label>':`<label><input id="lock" type="checkbox" checked> Držet velikost proudu</label><label><input id="flux" type="checkbox" ${step===4?'checked':''}> Tok</label><label><input id="voltage" type="checkbox" ${step>=3?'checked':''}> Napěťový polygon</label><button id="optimum">Nastavit MTPA</button>`;
+ $('rampControl').hidden=true;$('rampLabel').textContent=torqueMode?'Rampa momentu':'Rampa otáček';slider('runRamp',torqueMode?50:200,torqueMode?2000:2000,50,torqueMode?torqueRamp:ramp);
+ if(!drive||!$('layers').children.length)$('layers').innerHTML=drive?'<label><input id="family" type="checkbox"> Další otáčky</label><label><input id="iso" type="checkbox" checked> Stejný moment</label><label><input id="optimal" type="checkbox" checked> MTPA / MTPV</label><label><input id="overview" type="checkbox"> Celé elipsy</label>':`<label><input id="lock" type="checkbox" checked> Stálá velikost proudu</label><label><input id="flux" type="checkbox" ${step===4?'checked':''}> Tok</label><label><input id="voltage" type="checkbox" ${step>=3?'checked':''}> Napěťový polygon</label>`;
  $('layers').querySelectorAll('input').forEach(el=>el.onchange=()=>{dirty=true;render();});
  if(!drive)$('optimum').onclick=()=>{const a=F.mtpa(s,amp);angle=Math.atan2(-a.d,a.q)*180/Math.PI;$('controlB').value=angle;render();};
  $('mapTitle').textContent=drive?'Co dovolí proud a napětí?':'Proud v rotorových souřadnicích';
@@ -231,7 +232,7 @@ function render(){
  else if(drive&&step===2&&run.a?.torqueLimited)message='Momentový požadavek je omezen limitem nebo možnostmi měniče. Modrá křivka je požadavek, zelená skutečný moment.';
  if(drive&&step===2&&run.finished)message='Ukázka je pozastavena na maximální obálce. Toto není ustálený chod: bez pozastavení by rotor dál zrychloval.';
  if(a.limit){title=a.feasible?'Mez odbuzení · tok je kompenzován':!a.currentOK?'Úplné odbuzení leží mimo proudovou mez':'Napětí nestačí ani na odporový úbytek';message=a.feasible?'Podélný proud ruší tokovou vazbu magnetů, příčný proud a moment míří k nule. Výkon podél maximální obálky má konečnou limitu.':'Zobrazený bod je geometrický cíl, nikoli dovolený pracovní stav. Při těchto parametrech není neomezený rozsah otáček elektricky možný.';}
- if(drive&&step===2){const reason=startProblem();$('play').disabled=!!reason&&!playing;$('play').textContent=run.finished?'Spustit znovu':playing?'Pozastavit':run.t>0?'Pokračovat':'Spustit';$('runState').textContent=reason|| (run.finished?'Dokončeno · bod na obálce':playing?(a.speedLimited?'Omezení otáček':a.torqueLimited?'Moment omezen':'Probíhá'):run.t>0?'Pozastaveno':'Připraveno · stiskněte Spustit');}
+ if(drive&&step===2){const reason=startProblem();$('play').disabled=!!reason&&!playing;$('play').textContent=run.finished?'Spustit znovu':playing?'Pozastavit':run.t>0?'Pokračovat':'Spustit';$('runState').textContent=reason|| (run.finished?'Dokončeno · bod na obálce':playing?(a.speedLimited?'Omezení otáček':a.torqueLimited?'Moment omezen':'Probíhá'):run.t>0?'Pozastaveno':'Připraveno');}
  $('statusTitle').textContent=title;$('statusText').textContent=message;dirty=false;window.pmsmState=()=>({s:{...s},step,drive,config:runConfig(),point:getPoint(),run:{t:run.t,n:run.n,finished:run.finished},playing,preview:preview?{done:preview.done,equilibrium:preview.equilibrium,points:preview.rows.length,end:preview.rows.at(-1)}:null,map:{...mapTransform}});
 }
 const specs=[['Imax','Proudový limit',40,150,1,'A',0],['Udc','Napětí meziobvodu',120,450,5,'V',0],['psi','Toková vazba magnetů',.08,.3,.005,'Wb',3],['Ld','Podélná indukčnost',.0015,.006,.0001,'mH',1],['Lq','Příčná indukčnost',.0015,.009,.0001,'mH',1],['R','Odpor fáze',0,.3,.01,'\\Omega',2],['J','Setrvačnost',.04,.6,.01,'kg\\,m^2',2]].filter(([key])=>drive||key!=='J');
@@ -248,7 +249,7 @@ $('controlA').oninput=()=>{incoming=null;const v=+$('controlA').value;if(drive){
 $('controlB').oninput=()=>{incoming=null;const v=+$('controlB').value;if(drive){if(step===2){load=v;}else{s.Imax=v;stop();rebuild();}}else angle=v;render();};
 $('speed').oninput=()=>{incoming=null;speed=+$('speed').value;render();};
 $('reset').onclick=()=>{incoming=null;s=F.parameters();step=drive?2:0;amp=80;angle=25;speed=1000;demand=60;target=9000;load=5;J=.5;ramp=800;torque=60;torqueLimit=100;torqueRamp=400;$('startMode').value='torque';$('loadKind').value='constant';mapStep=0;stop();rebuild();configure();if($('settings').open)settings();render();};
-$('mtpvDemo').hidden=!drive;$('mtpvDemo').onclick=()=>{incoming=null;s=F.parameters('ipm');target=9000;load=5;J=.5;ramp=800;step=2;$('startMode').value='maximum';$('loadKind').value='constant';stop();rebuild();configure();render();};
+$('mtpvDemo').hidden=true;$('mtpvDemo').onclick=()=>{incoming=null;s=F.parameters('ipm');target=9000;load=5;J=.5;ramp=800;step=2;$('startMode').value='maximum';$('loadKind').value='constant';stop();rebuild();configure();render();};
 $('play').onclick=()=>{if(!playing&&startProblem())return;if(run.finished)run=F.createRun();playing=!playing;last=0;render();};$('restart').onclick=()=>{stop();render();};
 $('startMode').onchange=()=>{stop();configure();render();};$('loadKind').onchange=()=>{stop();configure();render();};
 $('runLimit').oninput=()=>{if(runMode()==='torque')target=+$('runLimit').value;else torqueLimit=+$('runLimit').value;render();};$('runRamp').oninput=()=>{if(runMode()==='torque')torqueRamp=+$('runRamp').value;else ramp=+$('runRamp').value;render();};
@@ -257,5 +258,20 @@ let dragging=false;
 function drag(e){if(drive||!mapTransform)return;const p=$('map').createSVGPoint();p.x=e.clientX;p.y=e.clientY;const v=p.matrixTransform($('map').getScreenCTM().inverse()),{k,ox,oy}=mapTransform,d=(oy-v.y)/k,q=Math.max(0,(ox-v.x)/k);angle=F.clamp(Math.atan2(-d,q)*180/Math.PI,-75,90);if(!selected('lock'))amp=F.clamp(Math.hypot(d,q),0,s.Imax);$('controlA').value=amp;$('controlB').value=angle;render();}
 $('map').onpointerdown=e=>{if(drive)return;dragging=true;$('map').setPointerCapture(e.pointerId);drag(e);};$('map').onpointermove=e=>{if(dragging)drag(e);};$('map').onpointerup=$('map').onpointercancel=()=>{dragging=false;};
 function tick(now){if(!document.hidden)advancePreview();if(!document.hidden&&playing&&drive&&step===2){const dt=last?Math.min(.05,(now-last)/1000):0;F.advance(s,run,dt,runConfig());if(run.a&&!run.a.feasible)stop(false);if(run.finished)playing=false;dirty=true;}last=now;if(dirty&&now-paint>70){render();paint=now;}requestAnimationFrame(tick);}
+function fitPlotLabels(){
+ const compact=document.documentElement.hasAttribute('data-compact-lesson');
+ const k=parseFloat(getComputedStyle(document.querySelector('main')).getPropertyValue('--module-scene-scale'))||1;
+ for(const id of ['map','upper','lower']){
+  const svg=$(id),m=svg.getScreenCTM();
+  const display=m?Math.hypot(m.c,m.d)*k:0;
+  if(compact&&display>0)svg.style.setProperty('--pmsm-label-floor',Math.min(27,11/display).toFixed(2)+'px');
+  else svg.style.removeProperty('--pmsm-label-floor');
+ }
+}
 $('startMode').value='torque';rebuild();configure();render();requestAnimationFrame(tick);
+if(typeof ResizeObserver==='function'){
+ const changes=new ResizeObserver(fitPlotLabels);
+ for(const id of ['map','upper','lower'])changes.observe($(id));
+ new MutationObserver(fitPlotLabels).observe(document.documentElement,{attributes:true,attributeFilter:['data-compact-lesson']});
+}
 })();

@@ -32,10 +32,10 @@ const ConverterLessons = (() => {
       interpretation:"Špička fázového napětí určuje referenční střední napětí trojfázového uzlového zapojení. Řídicí úhel udává zpoždění mezi přirozenou komutací a zapálením tyristoru. Změna úhlu posouvá úsek sinusovky, který přispívá ke střední hodnotě. Úhlová frekvence převádí časové zpoždění na radiány. Při přerušovaném vedení proud klesne na nulu a svorkové napětí odpovídá vnitřnímu napětí zátěže (u R a RL nule). Odečet ve voltech je vždy číselný průměr skutečného svorkového napětí za periodu. Model předepisuje pořadí fází podle zpožděné komutace. KEV, Erasmus_PE, str. 19–20.",
       source:'4.3.4–4.4, obr. 4-10, 4-12 a 4-15'},
     pwm:{
-      title:'Střídač s bipolární PWM',axisLimits:[[0,1],[-350,350],[-160,160]],controls:[modes(['bridge','Střídač – bipolární PWM']),{key:'wave',label:'Modulační signál',items:[['sine','Sinusový'],['triangle','Trojúhelníkový'],['constant','Konstantní']]},slider('level','Úroveň reference',-100,100,0,'\\%'),depth,{...carrier,step:50},load],signals:pwmSignals,reading:['U_{\\text{stř}}',voltage],
+      title:'Střídač s bipolární PWM',axisLimits:[[0,1],[-350,350],[-160,160]],controls:[modes(['bridge','Střídač – bipolární PWM']),{key:'wave',label:'Modulační signál',items:[['step','Skokový'],['sine','Sinusový'],['triangle','Trojúhelníkový'],['constant','Konstantní']]},slider('level','Úroveň reference',-100,100,-50,'\\%'),slider('levelAfter','Úroveň po skoku',-100,100,50,'\\%'),depth,{...carrier,step:50},load],signals:pwmSignals,reading:['U_{\\text{stř}}',voltage],
       theory:'Zvolený modulační signál určuje požadovaný průběh středního napětí na výstupu můstku. V komparátoru se porovnává řídicí napětí s trojúhelníkovou nosnou. Při konstantním kmitočtu spínání zůstává perioda stejná. Změnou doby sepnutí se mění šířka napěťového pulzu, a tím střední hodnota výstupního napětí.',
       meaning:'V můstku se střídají obě polarity napětí zdroje. Při stejné délce kladného a záporného pulzu je jejich průměr nulový. Poměrná doba sepnutí udává podíl spínací periody s kladnou polaritou napětí.',
-      task:'Začněte na střídači. Zastavte průběh při průsečíku reference a nosné. Sledujte změnu povelu, sepnutou úhlopříčku a polaritu napětí mezi svorkami zátěže. Zvětšete hloubku modulace a porovnejte šířky kladných a záporných pulzů. Přepněte na trojúhelníkovou referenci a sledujte tvar místního průměru. U konstantní reference projděte od záporné úrovně přes nulu ke kladné. Při nulové úrovni jsou obě polarity stejně dlouhé. Při stejné hloubce modulace zvyšte kmitočet nosné a porovnejte zvlnění proudu v zátěži s indukčností.',
+      task:'U skokové reference porovnejte šířku napěťových pulzů před změnou úrovně a po ní. Posuňte kurzor přes střed záznamu a sledujte odečet středního napětí. Zastavte průběh při průsečíku reference a nosné. Sledujte změnu povelu, sepnutou úhlopříčku a polaritu napětí mezi svorkami zátěže. Zvětšete hloubku modulace a porovnejte šířky kladných a záporných pulzů. Přepněte na trojúhelníkovou referenci a sledujte tvar místního průměru. U konstantní reference projděte od záporné úrovně přes nulu ke kladné. Při nulové úrovni jsou obě polarity stejně dlouhé. Při stejné hloubce modulace zvyšte kmitočet nosné a porovnejte zvlnění proudu v zátěži s indukčností.',
       assumptions:'Řídicí a nosný signál jsou vyjádřeny poměrně. Napětí se měří mezi středy obou větví. Odečet ukazuje průměr za spínací periodu označenou kurzorem. Rovnice výstupního napětí platí pro ideální spínače.',
       formula:"D=T_1/T_s,\\qquad f_s=1/T_s,\\qquad \\langle u\\rangle_{T_s}=(2D-1)U_d",
       derivation:"g=\\begin{cases}1 & u_r^*>u_{\\text{nos}}^*\\\\0 & u_r^*\\le u_{\\text{nos}}^*\\end{cases}\\qquad u=(2g-1)U_d",
@@ -54,7 +54,7 @@ const ConverterLessons = (() => {
       title:'Jednofázový H-můstek',controls:[modes(['six','Obdélníkové'],['pwm','Bipolární PWM']),depth,carrier,load],signals:[pwmSignals[0],['u_{\\text{nos}}^*','1',0],...pwmSignals.slice(2)],reading:['U_{\\text{stř}}',voltage],
       theory:'Spínáním spínačů je u napěťových střídačů vytvářen průběh výstupního napětí. Průběh proudu je následně dán charakterem zátěže. Při zatížení do odporu a indukčnosti převezmou po vypnutí spínačů vedení proudu nulové diody.',
       meaning:'Dvojice spínačů na úhlopříčkách můstku připojují napětí stejnosměrného zdroje k zátěži s opačnou polaritou. Při zatížení do odporu a indukčnosti může mít proud po přepnutí ještě původní směr. Po dobu vedení nulových diod se část energie z indukčnosti vrací do zdroje.',
-      task:'Při obdélníkovém řízení vyhledejte změnu polarity napětí. Porovnejte průchod proudu nulou při ohmické zátěži a při zatížení do odporu a indukčnosti. Sledujte ve schématu, kdy vedou nulové diody.',
+      task:'Sledujte nárůst proudu z nuly v první výstupní periodě. Změňte indukčnost a porovnejte, jak rychle proud narůstá. Při obdélníkovém řízení vyhledejte změnu polarity napětí. Porovnejte průchod proudu nulou při ohmické zátěži a při zatížení do odporu a indukčnosti. Sledujte ve schématu, kdy vedou nulové diody.',
       assumptions:'Ideální spínače a diody, konstantní napětí zdroje.',formula:"u=\\begin{cases}+U_d&\\text{první dvojice spínačů}\\\\-U_d&\\text{druhá dvojice spínačů}\\end{cases}",
       derivation:"\\langle u\\rangle_{T_s}=D U_d-(1-D)U_d=(2D-1)U_d,\\qquad p=ui",
       interpretation:"Při bipolární PWM je střední napětí za periodu nosné dáno podílem kladného pulzu. Hned po změně polarity může proud ještě téct původním směrem. Záporný okamžitý výkon na svorkách pak ukazuje návrat energie přes diody. D je podíl kladné polarity během jedné periody nosné. Spodní odečet ve voltech průměruje celou výstupní periodu 20 ms. Při obdélníkovém řízení se obě polarity za periodu vyruší. Při zapnutých úbytcích model od ideálního napětí odečítá proud krát odpor dvou spínačů. KEV/PVE2, Napěťový střídač, str. 6–8.",
@@ -64,7 +64,7 @@ const ConverterLessons = (() => {
       theory:'Střídavé měniče napětí se používají k řízení napětí, proudu a výkonu střídavé zátěže. Základním zapojením jsou dva antiparalelně spojené tyristory.',
       meaning:'Efektivní hodnota se určuje z okamžitého napětí za celou síťovou periodu, včetně intervalů bez vedení. Při odporové zátěži určuje tato hodnota činný výkon. Při zatížení do odporu a indukčnosti určuje konec vedení tyristoru zánik proudu.',
       task:'Zvolte odporovou zátěž. Zvětšujte úhel řízení a odečítejte efektivní hodnotu výstupního napětí. Pak připojte odpor a indukčnost. Porovnejte okamžik průchodu napětí nulou s okamžikem zániku proudu.',
-      assumptions:'Zapalovací povel trvá od nastaveného úhlu do konce příslušné půlperiody.',formula:"U_{\\mathrm{ef}}=\\sqrt{\\frac1T\\int_0^T u^2(t)\\,\\mathrm dt},\\qquad P_R=R I_{\\mathrm{ef}}^2",
+      assumptions:'Zapalovací povel trvá od nastaveného úhlu do konce příslušné půlperiody. U volby L začíná proud při zapnutí na nule a model používá nepatrný sériový odpor.',formula:"U_{\\mathrm{ef}}=\\sqrt{\\frac1T\\int_0^T u^2(t)\\,\\mathrm dt},\\qquad P_R=R I_{\\mathrm{ef}}^2",
       derivation:"U_{\\mathrm{ef},R}=U_{s,\\mathrm{ef}}\\sqrt{1-\\frac{\\alpha}{\\pi}+\\frac{\\sin(2\\alpha)}{2\\pi}}\\qquad (0\\le\\alpha\\le\\pi)",
       interpretation:"P_R ve wattech je tepelný výkon odporu, I_ef je efektivní proud v ampérech. Pouze pro samotný odpor lze do P_R dosadit druhou mocninu svorkového efektivního napětí dělenou odporem. Úhlový vztah pro efektivní napětí je odvozen pro čistý odpor. S čistým odporem a vypnutými úbytky vede každý tyristor od zapálení do konce příslušné půlvlny. Vztah vznikne integrací druhé mocniny síťového napětí přes tyto úseky. Úhel do vztahu dosaďte v radiánech. S indukčností určuje konec vedení pokles proudu na nulu. Efektivní napětí vychází z časových vzorků přes celou periodu, včetně vedení přes průchod síťového napětí nulou. KEV, Erasmus_PE, str. 34.",
       source:'7, obr. 7-1 a 7-2, s. 77–79'},
@@ -94,16 +94,19 @@ const ConverterLessons = (() => {
     // Rectifiers and inverters share some initial channel definitions; each
     // lesson needs its own list before adding measurements at different ports.
     if(id==='aktivni')continue;
-    lesson.signals=[...lesson.signals,['u_i',voltage,id==='aktivni'?0:1,'emf'],
+    if(id!=='stridavy')lesson.signals=[...lesson.signals,['u_i',voltage,id==='aktivni'?0:1,'emf'],
       [id==='aktivni'?'i_{a\\,|\\,u_i=0}':'i_{\\,|\\,u_i=0}',current,id==='aktivni'?1:2,'comparison']];
     if(id==='kmitocet')lesson.signals.push(['u_{a,\\text{síť}}',voltage,0]);
     if(id==='pwm')lesson.signals.push(['\\langle u\\rangle_{T_s}',voltage,1,'average']);
     if(id==='diody')lesson.signals.push(['u_{\\mathrm D}',voltage,1,'diode'],['i_{\\mathrm D}',current,2,'diode']);
     lesson.controls=lesson.controls.filter(c=>c.key!=='load'&&c.key!=='amps');
-    lesson.controls.push(load,slider('resistance','Odpor',5,40,10,'\\Omega'),
-      slider('inductance','Indukčnost',2,100,5,'\\mathrm{mH}'),
-      slider('emf','Indukované napětí',-400,400,id==='pulzni'?80:160,'\\mathrm V',id==='pulzni'?1:.1));
-    if(['pwm','jednofazovy','stridavy','kmitocet'].includes(id))
+    const hasInducedLoad=!['stridavy','pwm','jednofazovy'].includes(id);
+    const loadControl=id==='stridavy'?{...load,items:[['r','R'],['l','L'],['rl','RL']]}:
+      hasInducedLoad?load:{...load,items:load.items.filter(([value])=>value!=='motor')};
+    lesson.controls.push(loadControl,slider('resistance','Odpor',5,40,id==='jednofazovy'?5:10,'\\Omega'),
+      slider('inductance','Indukčnost',2,100,id==='jednofazovy'?80:5,'\\mathrm{mH}'));
+    if(hasInducedLoad)lesson.controls.push(slider('emf','Indukované napětí',-400,400,id==='pulzni'?80:160,'\\mathrm V',id==='pulzni'?1:.1));
+    if(id==='kmitocet')
       lesson.controls.push(slider('lag','Fázový posuv',-180,180,0,'{}^\\circ'));
   }
   lessons.kmitocet.theorySections = [

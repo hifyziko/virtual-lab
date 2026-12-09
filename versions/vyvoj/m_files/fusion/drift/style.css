@@ -80,3 +80,41 @@ body[data-fusion-page="fu03-drift"] .controls>label#massRow{display:grid;grid-te
 body:has(#mode option[value="combined"]:checked) .measurement{flex:none;margin-top:auto}body:has(#mode option[value="combined"]:checked) #readouts{margin-top:4px}
 
 .readoutHeading{font-size:12px;line-height:18px;font-weight:650;margin:2px 0 3px}#companionReadoutGroup{border-top:1px solid #dfe7e3;padding-top:6px;margin-top:5px}#companionReadouts{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:13px;height:53px}
+
+/* Keep controls and readouts in their own tracks on the small host. */
+html[data-compact-frame] body[data-fusion-page="fu03-drift"]{
+ .rail{gap:7px}
+ .controls :is(#magneticRow,#electricRow){
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:2px 6px;
+  position:static;height:auto;padding:0;white-space:normal;align-items:end;line-height:1.15;
+ }
+ .controls :is(#bValue,#electricValue){position:static;min-width:0;width:auto;height:auto;white-space:nowrap;line-height:1.15}
+ .controls :is(#magneticRow,#electricRow) input{grid-column:1/-1;position:static}
+ .measurement{gap:3px}
+ .measurement .legend{margin-block:2px}
+ .measurement .plot{min-height:108px;flex-shrink:1;margin-top:3px}
+ .measurement :is(#readouts,#companionReadouts){height:auto;min-block-size:max-content;line-height:1.2;flex-shrink:0;row-gap:3px}
+ .measurement #status{height:auto;min-height:1lh;line-height:1.15;margin-top:2px}
+}
+
+html[data-compact-frame] body[data-fusion-page="fu03-drift"] .controls:has(#pairRow:not([hidden])){
+ #reverse{grid-row:6;grid-column:2;align-self:end}
+ #gradientRow{grid-row:6;grid-column:1}
+ #pairRow label{min-width:0;line-height:1.13}
+ #pairRow label:last-child{white-space:nowrap;flex:none}
+ #pairFocus{width:152px;min-width:0}
+}
+
+/* Reserve the last line for the time unit, clear of the last tick labels. */
+html[data-compact-frame] #graphMath [data-key="time"],
+html[data-compact-lesson] #graphMath [data-key="time"]{
+  top:auto!important;
+  bottom:7px;
+  transform:translateX(-50%);
+}
+html[data-compact-frame] #graphMath [data-key="axis"],
+html[data-compact-lesson] #graphMath [data-key="axis"]{
+  top:6px!important;
+  left:50%!important;
+  transform:translateX(-50%);
+}

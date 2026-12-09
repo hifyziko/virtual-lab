@@ -119,3 +119,7 @@ html[data-portrait] .timeline { flex-basis: 100%; padding: 0; border: 0; }
 }
 .flux-tick { position: absolute; top: 7px; transform: translateX(-50%); font-size: 10px; white-space: nowrap; }
 .flux-tick::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 3px; border-left: 1px solid #574533; }
+html[data-compact-lesson]:not([data-portrait]) .comparison{font-size:var(--lesson-detail,15px)}
+html[data-compact-lesson]:not([data-portrait]) .comparison :is(th,td){padding-inline:3px}
+html[data-compact-lesson]:not([data-portrait]) .comparison .bar-cell{grid-template-columns:minmax(0,1fr) max-content;gap:4px}
+html[data-compact-lesson]:not([data-portrait]) .comparison .bar-cell output{white-space:nowrap;min-width:4.5em}

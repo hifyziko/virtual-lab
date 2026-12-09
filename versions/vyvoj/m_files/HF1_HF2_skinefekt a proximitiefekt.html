@@ -103,14 +103,15 @@ main>.periodToolbar>.instant-control:has(input:checked){background:#007e6c;borde
 main>.periodToolbar>.instant-control:hover{border-color:#005f52;box-shadow:0 0 0 1px #007e6c33}
 main>.periodToolbar>.instant-control:focus-within{outline:3px solid #c99d3c;outline-offset:2px}
 main>.periodToolbar>.instant-control input{accent-color:#007e6c}
-</style></head><body>
+</style><style>.mx-gap-short{display:none}</style>
+<style>input[type=range][data-range-anchors]{background:var(--anchor-marks,none);padding-bottom:4px} #hfPanel .barline[hidden]{display:none!important}</style>
+</head><body>
 
 <main>
 <div class="topline"><h1><small>HF · NÁVRH OVLÁDACÍHO ROZHRANÍ</small><span id="heroTitle">Skin efekt v jednom vodiči</span></h1><p class="subtitle" id="heroDesc">Parametry a geometrie jsou interaktivní. Výpočetní pole, průběhy a AC odpor zatím vědomě nepřipojujeme.</p></div>
 <div class="tabs" role="tablist" aria-label="Výukový modul"><button class="tab" id="tab1" role="tab" aria-selected="true" aria-controls="hfPanel">HF1 · Skin efekt</button><button class="tab" id="tab2" role="tab" aria-selected="false" aria-controls="hfPanel">HF2 · Proximity efekt</button></div>
 <section class="controlbox" id="hfPanel" aria-label="Ovládání modulu">
 <div class="ctrlgrid" id="ctrlGrid"></div>
-<div class="barline"><div id="hf-presets" class="presets" role="group" aria-label="Ukázky"></div></div>
 </section>
 <div class="layout">
   <section class="card"><h2>Princip <small>prostorový vektorový řez · schéma</small></h2><svg id="concept" class="visual canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 650" role="img" aria-label="Technický řez vodičem s vypočtenými vektory proudové hustoty">
@@ -439,6 +440,37 @@ function fieldFailed(message){
  $('hfFieldMessage').textContent='Výpočet se nezdařil: '+message;
  $('status').textContent='';$('status').dataset.state='error';
 }
+
+function rangeAnchors(input,points){
+ const lo=+input.min,hi=+input.max;
+ const anchors=[...new Set(points.filter(n=>Number.isFinite(n)&&n>=lo&&n<=hi))].sort((a,b)=>a-b);
+ input.setAttribute('data-range-anchors',anchors.join(','));
+ input.style.setProperty('--anchor-marks',anchors.length?anchors.map(n=>'radial-gradient(circle,#698c83 1px,transparent 1.5px) '+(100*(n-lo)/(hi-lo))+'% calc(100% - 1px) / 4px 4px no-repeat').join(','):'none');
+}
+const activeRanges=new Set();
+document.addEventListener('pointerdown',e=>{if(e.target.matches?.('input[data-range-anchors]'))activeRanges.add(e.target)},true);
+for(const event of ['pointerup','pointercancel'])document.addEventListener(event,()=>activeRanges.clear());
+window.addEventListener('blur',()=>activeRanges.clear());
+document.addEventListener('input',e=>{
+ const el=e.target;
+ if(!activeRanges.has(el))return;
+ const [min,max,value]=[+el.min,+el.max,+el.value];if(value===min||value===max)return;
+ const span=max-min,w=el.getBoundingClientRect().width;
+ if(!span||!w||!el.dataset.rangeAnchors)return;
+ const scale=parseFloat(getComputedStyle(el).getPropertyValue('--module-scene-scale'))||1;
+ const limit=Math.min(.04,4/(w*scale))*span+(Number(el.step)||0)/2,points=el.dataset.rangeAnchors.split(',').map(Number);
+ const nearest=points.reduce((best,p)=>Math.abs(p-value)<Math.abs(best-value)?p:best,Infinity);
+ if(Math.abs(nearest-value)<=limit)el.value=String(nearest);
+},true);
+function frequencyScale(max,min){
+ const position=f=>f<=0?0:Math.min(1000,Math.max(1,Math.round(1+999*Math.log(f/min)/Math.log(max/min))));
+ const typical=[0,50,1000,10000,20000,100000,1000000,max].filter(f=>f===0||f>=min&&f<=max);
+ const exact=new Map(typical.map(f=>[position(f),f]));
+ return {position,points:[...exact.keys()],value:n=>exact.get(n)??Math.round(min*Math.exp((n-1)/999*Math.log(max/min)))};
+}
+const phaseAnchors=[0,90,180,270,360];
+
+
 const range=(id,label,value,min,max,step,display)=>'<div class="ctrl"><label for="'+id+'">'+label+'<output id="'+id+'Value">'+display+'</output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
 const toggle=(key,label,items,value)=>'<div class="ctrl"><label>'+label+'</label><div class="selector">'+items.map(([v,t])=>'<button class="pill '+(String(v)===String(value)?'active':'')+'" data-setting="'+key+'" data-value="'+v+'">'+t+'</button>').join('')+'</div></div>';
 function ctrlRenderer(){
@@ -446,21 +478,21 @@ function ctrlRenderer(){
  st.shape??='circle';st.w??=2;st.h??=1;st.a??=1;st.a1??=st.a;st.a2??=st.a;st.g=Math.max(.1,Number.isFinite(st.g)?st.g:.5);
  const max=st.shape==='rect'?(pair?20000:100000):(pair?100000:1000000);
  st.f=Math.min(max,st.f);st.dc=st.f===0;
- const pos=st.f?Math.round(120*Math.log(st.f/50)/Math.log(max/50)):0;
+ const frequencyMap=frequencyScale(max,50),pos=frequencyMap.position(st.f);
  $('ctrlGrid').className='ctrlgrid hf1';
- $('ctrlGrid').innerHTML=range('frequency','Frekvence f',pos,0,120,1,st.f?niceF(st.f):'DC')+
+ $('ctrlGrid').innerHTML=range('frequency','Frekvence f',pos,0,1000,1,st.f?niceF(st.f):'DC')+
  toggle('shape','Průřez',[['circle','Kruh'],['rect','Obdélník']],st.shape)+
  (st.shape==='circle'?(pair?range('radius1','Poloměr a₁',st.a1,.2,5,.05,fmt(st.a1)+' mm')+range('radius2','Poloměr a₂',st.a2,.2,5,.05,fmt(st.a2)+' mm'):range('radius','Poloměr a',st.a,.2,5,.05,fmt(st.a)+' mm')):range('widthCtl','Šířka w',st.w,1,4,.05,fmt(st.w)+' mm')+range('heightCtl','Výška h',st.h,.5,2,.05,fmt(st.h)+' mm'))+
  (pair?range('gapCtl','Mezera povrchů g',st.g,.1,8,.05,fmt(st.g)+' mm')+toggle('sign','Směr I₂ vůči I₁',[[-1,'I₁ →  ← I₂'],[1,'I₁ →  → I₂']],st.sign):'')+toggle('supply','Napájení',[['ac','AC'],['dc','DC']],st.f?'ac':'dc')+
  toggle('mat','Materiál',[['Cu','Cu'],['Al','Al']],st.mat);
- $('hf-presets').innerHTML=(pair?[['closeOpp','Blízko · opačné'],['closeSame','Blízko · stejné'],['farOpp','Daleko']]:[['0','DC'],['20000','20 kHz'],['100000','100 kHz']]).map(([k,t])=>'<button type="button" class="preset" data-preset="'+k+'">'+t+'</button>').join('');
+ const anchorSets={frequency:frequencyMap.points,radius:[.5,1,2],radius1:[.5,1,2],radius2:[.5,1,2],widthCtl:[1,2,3,4],heightCtl:[.5,1,1.5,2],gapCtl:[.1,.5,1,2,4]};
+ for(const [id,anchors] of Object.entries(anchorSets))if($(id))rangeAnchors($(id),anchors);
  $('heroTitle').textContent=pair?'Proximity efekt ve dvou vodičích':'Skin efekt v jednom vodiči';
  $('tab1').setAttribute('aria-selected',!pair);$('tab2').setAttribute('aria-selected',pair);
- document.querySelectorAll('#ctrlGrid input').forEach(e=>e.oninput=()=>{const key={radius:'a',radius1:'a1',radius2:'a2',widthCtl:'w',heightCtl:'h',gapCtl:'g'}[e.id];if(e.id==='frequency'){st.f=50*Math.exp(+e.value/120*Math.log(max/50));$('frequencyValue').textContent=niceF(st.f);document.querySelectorAll('[data-setting=supply]').forEach(b=>b.classList.toggle('active',b.dataset.value==='ac'))}else{st[key]=+e.value;$(e.id+'Value').textContent=fmt(+e.value)+' mm'}clearTimeout(controlTimer);invalidateField();$('status').textContent='Nastavuji parametry…';$('status').dataset.state='busy';controlTimer=setTimeout(drawAll,220)});
- document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const k=b.dataset.setting,v=b.dataset.value;if(k==='supply')st.f=v==='dc'?0:20000;else st[k]=k==='sign'?+v:v;ctrlRenderer()});
+ document.querySelectorAll('#ctrlGrid input').forEach(e=>e.oninput=()=>{const key={radius:'a',radius1:'a1',radius2:'a2',widthCtl:'w',heightCtl:'h',gapCtl:'g'}[e.id];if(e.id==='frequency'){st.f=frequencyMap.value(+e.value);if(st.f)st.lastAC=st.f;$('frequencyValue').textContent=niceF(st.f);e.setAttribute('aria-valuetext',niceF(st.f));document.querySelectorAll('[data-setting=supply]').forEach(b=>b.classList.toggle('active',b.dataset.value===(st.f?'ac':'dc')))}else{st[key]=+e.value;$(e.id+'Value').textContent=fmt(+e.value)+' mm'}clearTimeout(controlTimer);invalidateField();$('status').textContent='Nastavuji parametry…';$('status').dataset.state='busy';controlTimer=setTimeout(drawAll,220)});
+ document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const k=b.dataset.setting,v=b.dataset.value;if(k==='supply'){if(st.f)st.lastAC=st.f;st.f=v==='dc'?0:(st.lastAC??(pair?20000:10000));}else st[k]=k==='sign'?+v:v;ctrlRenderer()});
  clearTimeout(controlTimer);drawAll();
 }
-function applyPreset(k){const st=S.mode==='HF1'?S.hf1:S.hf2;if(S.mode==='HF1')st.f=+k;else Object.assign(st,{f:20000,a:1,a1:1,a2:1,g:k==='farOpp'?4:.5,sign:k==='closeSame'?1:-1});ctrlRenderer()}
 function drawAll(){
  const st=S.mode==='HF1'?S.hf1:S.hf2,pair=S.mode==='HF2';
  const p={pair,shape:st.shape,f:st.f,a:st.a,a1:st.a1,a2:st.a2,g:st.g??.5,sign:st.sign??1,w:st.w,h:st.h,sigma:mats[st.mat].sigma,material:st.mat};
@@ -473,7 +505,8 @@ function drawAll(){
 
  if(!p.f){stopAnimation();$('conceptDesc').textContent='Stejnosměrný proud vytváří stálé magnetické pole. V tomto modelu je proudová hustota rovnoměrná a indukovaná korekce nulová.'}
  for(const id of ['playPhase','phaseCtl','periodCtl'])$(id).disabled=!p.f;
- $('geoFoot').textContent=(pair?'Dva vodiče · mezera '+fmt(p.g,1)+' mm · d = '+fmt(p.shape==='rect'?p.w+p.g:radiusList(p).reduce((a,b)=>a+b,0)+p.g,2)+' mm · ':'')+(p.shape==='rect'?fmt(p.w)+' × '+fmt(p.h)+' mm':(p.pair?`a₁ = ${fmt(p.a1,2)} mm · a₂ = ${fmt(p.a2,2)} mm`:`a = ${fmt(p.a,2)} mm`))+'. Šipky B ukazují okamžitý směr ve zvolené fázi. Čárkovaná čára je řez profilu.';
+ const geometryText=(pair?'Dva vodiče · mezera '+fmt(p.g,1)+' mm · d = '+fmt(p.shape==='rect'?p.w+p.g:radiusList(p).reduce((a,b)=>a+b,0)+p.g,2)+' mm · ':'')+(p.shape==='rect'?fmt(p.w)+' × '+fmt(p.h)+' mm':(p.pair?`a₁ = ${fmt(p.a1,2)} mm · a₂ = ${fmt(p.a2,2)} mm`:`a = ${fmt(p.a,2)} mm`))+'.';
+ const geo=$('geoFoot');geo.innerHTML='';for(const [name,value] of [['hf-geometry-short',geometryText],['hf-geometry-full',geometryText+' Šipky B ukazují okamžitý směr ve zvolené fázi. Čárkovaná čára je řez profilu.']]){const e=document.createElement('span');e.className=name;e.textContent=value;geo.append(e);}
  $('solverNote').textContent=p.shape==='rect'?'Obdélník: hladká rekonstrukce buněčného modelu, nikoli jemnější řešení. Ověřeno proti Maxwellu pro Cu: jeden vodič do 100 kHz, dvojice při 20 kHz a mezeře 0,5 mm. Ostatní volby jsou výukový průzkum. Pole těsně u hran je aproximované.':'Kruh: Besselovo řešení; dvojice: vzájemná vazba harmonických složek. Vybrané případy Cu, a = 1 mm ověřeny proti Maxwellu. Jemná povrchová vrstva může být užší než rozlišení mapy.';
  invalidateField();
  const token=requestId,key=JSON.stringify(p);
@@ -583,7 +616,7 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  $('fieldCaption').textContent=isB?(instant?'Okamžitá velikost |B(t)|':'Efektivní velikost √(|Bₓ|² + |Bᵧ|²)'):(instant?'Okamžitá · ':'Efektivní hodnota (RMS) · ')+componentName;
  if(isB&&$('fieldStyle').value!=='none')$('fieldCaption').textContent+=' · směr pole: fáze '+Math.round((instant?phase:0)*180/Math.PI)+'°';
  $('fieldStyle').disabled=!isB;
- const ps=$('profile');ps.replaceChildren();ps.setAttribute('aria-label',isB?'Profil magnetické indukce':'Profil proudové hustoty');$('decomposeCtl').closest('.fieldControls').style.display=isB?'none':'';
+ const ps=$('profile');ps.replaceChildren();ps.setAttribute('aria-label',isB?'Profil magnetické indukce':'Profil proudové hustoty');const toggle=$('decomposeCtl');toggle.closest('.fieldControls').style.display=isB?'none':'';toggle.disabled=isB;
  const series=isB?[['B','#7856a6','']]:$('decomposeCtl').checked?[['Jsrc','#285aca','6 3'],['Jind','#ca603a','3 2'],['J','#007e6c','']]:[[kind,'#007e6c','']];
  (view?view.legend:document.querySelector('.seriesLegend')).innerHTML=series.map(([key,color,dash])=>`<span style="color:${color}">${dash?'┄':'━'} ${{J:'J · celková',Jsrc:'J₀ · referenční',Jind:'Jind · indukovaná',B:'B · magnetická indukce'}[key]}</span>`).join('');
  const amplitude=(q,key)=>key==='B'?Math.hypot(q.Bx.re,q.Bx.im,q.By.re,q.By.im)*1e6:abs(q[key])/1e6;
@@ -598,17 +631,18 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  for(const [key,color,dash] of series){el('path',{'data-series':key,d:line.map((q,i)=>(i?'L':'M')+px(q.x)+' '+py(value(q,key))).join(' '),fill:'none',stroke:color,'stroke-width':key==='J'||key==='B'?2.5:1.8,'stroke-dasharray':dash},ps)}
  const yTitle=svgText(ps,18,150,isB?(instant?'|B(t)| [µT]':'B RMS [µT]'):(instant?'Jz(t)':'|Jz| RMS')+' [A/mm²]',15,'#355662','middle');yTitle.setAttribute('transform','rotate(-90 18 150)');svgText(ps,70,py(peak)+4,fmt(peak,peak>=100?0:2),13,'#355662','end');svgText(ps,70,py(0)+4,'0',13,'#355662','end');if(bipolar)svgText(ps,70,py(-peak),'-'+fmt(peak,2),13,'#355662','end');
  for(const t of [0,.5,1])svgText(ps,78+t*375,297,fmt((b.xmin+t*(b.xmax-b.xmin))*1000,1),13);svgText(ps,265,323,view?'x [mm] · y = '+fmt(cutY*1000,2)+' mm':'x [mm] · řez středy vodičů',14);
- if(!view && ps.closest('.hf-embedded')){
+ if(ps.closest('.hf-embedded') && (!view || document.documentElement.hasAttribute('data-laptop-frame'))){
   // Fit the scalar plot to its wide panel. Keep text upright while rescaling the ordinate.
-  const boxHeight=Math.max(150,Math.min(340,480*ps.clientHeight/Math.max(1,ps.clientWidth)));
+  const compact=document.documentElement.hasAttribute('data-laptop-frame');
+  const boxHeight=Math.max(compact?175:150,Math.min(340,480*ps.clientHeight/Math.max(1,ps.clientWidth)));
   const top=showProfileDepth?36:20, bottom=boxHeight-42, sy=(bottom-top)/250, dy=top-25*sy;
   ps.setAttribute('viewBox','0 0 480 '+boxHeight);
   for(const node of ps.children){
    if(node.tagName!=='text'){node.setAttribute('transform','translate(0 '+dy+') scale(1 '+sy+')');continue}
    const x=+node.getAttribute('x'), y=+node.getAttribute('y');
-   const labelY=y<0?15:y===297?bottom+17:y===323?bottom+36:y===40?top+15:y*sy+dy;
+   const labelY=y<0?15:y===297?bottom+17:y===323?bottom+36:y===40?(compact&&!showProfileDepth?top-3:top+15):y*sy+dy;
    node.setAttribute('y',labelY);
-   node.setAttribute('font-size',Math.max(15,+node.getAttribute('font-size')));
+   node.setAttribute('font-size',Math.max(compact?19:15,+node.getAttribute('font-size')));
    if(node.hasAttribute('transform'))node.setAttribute('transform','rotate(-90 '+x+' '+labelY+')');
   }
  }
@@ -659,9 +693,14 @@ function setupResults(){
  cards[0].querySelector('.cardBottom').insertAdjacentHTML('afterbegin',String.raw`<div class="maxwellLoop" aria-label="Uzavřený cyklus J, H, B, časová změna B, E a zpět J"><h3>Jedna veličina navazuje na druhou</h3><svg class="couplingCycle" viewBox="0 0 520 320" role="img" aria-label="J vytváří vírové H; H souvisí s B přes permeabilitu; změna B indukuje vírové E; E přerozděluje J"><defs><marker id="cycleHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs><g fill="none" stroke-width="2.3" marker-end="url(#cycleHead)"><path data-link="J-H" d="M90 55H430" stroke="#7856a6"/><path data-link="H-B" d="M455 80V120M455 160V205" stroke="#7856a6"/><path data-link="B-dB" d="M430 230H300" stroke="#7856a6"/><path data-link="dB-E" d="M220 230H90" stroke="#ca603a"/><path data-link="E-J" d="M65 205V160M65 120V80" stroke="#007e6c"/></g><g class="cycleNode"><circle cx="65" cy="55" r="25" fill="#eef8f4" stroke="#007e6c"/><text x="65" y="64" fill="#007e6c">J</text><circle cx="455" cy="55" r="25" fill="#f4f0fa" stroke="#7856a6"/><text x="455" y="64" fill="#7856a6">H</text><circle cx="455" cy="230" r="25" fill="#f4f0fa" stroke="#7856a6"/><text x="455" y="239" fill="#7856a6">B</text><rect x="220" y="208" width="80" height="44" rx="12" fill="#f4f0fa" stroke="#7856a6"/><text x="260" y="237" fill="#7856a6" style="font-size:22px">∂<tspan font-weight="700">B</tspan>/∂t</text><circle cx="65" cy="230" r="25" fill="#fcf1ea" stroke="#ca603a"/><text x="65" y="239" fill="#ca603a">E</text></g><foreignObject x="135" y="3" width="250" height="43"><div xmlns="http://www.w3.org/1999/xhtml" class="cycleFormula" data-tex="\nabla\times\mathbf H=\mathbf J"></div></foreignObject><text class="cycleCaption" x="260" y="90">proud vytváří vírové magnetické pole</text><rect class="conversionBox" x="397" y="120" width="116" height="40" rx="10" fill="#f4f0fa" stroke="#7856a6" stroke-width="1.3"/><foreignObject x="397" y="120" width="116" height="40"><div xmlns="http://www.w3.org/1999/xhtml" class="cycleFormula" data-tex="\mathbf B=\mu\mathbf H"></div></foreignObject><text class="cycleCaption" x="330" y="144">permeabilita μ</text><text class="cycleCaption" x="367" y="278">časová změna</text><foreignObject x="40" y="260" width="245" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="cycleFormula" data-tex="\nabla\times\mathbf E=-\frac{\partial\mathbf B}{\partial t}"></div></foreignObject><text class="cycleCaption" x="160" y="201">indukuje vírové E</text><rect class="conversionBox" x="7" y="120" width="116" height="40" rx="10" fill="#eef8f4" stroke="#007e6c" stroke-width="1.3"/><foreignObject x="7" y="120" width="116" height="40"><div xmlns="http://www.w3.org/1999/xhtml" class="cycleFormula" data-tex="\mathbf J=\gamma\mathbf E"></div></foreignObject><text class="cycleCaption" x="176" y="144">vodivost γ</text></svg><p class="loopNote">Šipky spojují přímo veličiny. Pole se ovlivňují současně, nejde o časovou posloupnost. Minus ve Faradayově zákoně určuje směr odezvy; γ = σ je vodivost. Ampérův zákon je zde použit v kvazistacionární aproximaci.</p></div>`);
 
  cards[0].querySelector('.cardBottom').insertAdjacentHTML('afterbegin','<button class="preset" id="conceptMotion">Ⅱ Pozastavit schéma</button>');
- const layout=document.querySelector('.layout'),toolbar=document.createElement('div');toolbar.className='periodToolbar';layout.after(toolbar);const instantLabel=$('instantCtl').closest('label');instantLabel.classList.add('instant-control');toolbar.append(instantLabel);document.querySelectorAll('.phaseControls,#periodNote').forEach(e=>toolbar.append(e));const notes=document.createElement('div');notes.className='modelNotes';toolbar.after(notes);for(const id of ['conceptNote','solverNote'])notes.append($(id));$('conceptMotion').style.display='none';cards[2].querySelector('.equation').style.display='none';
+ const figures=document.querySelector('.layout');
+ const ratioRow=cards[1].querySelector('.metricRow'),ratioHome=ratioRow.parentNode,ratioNext=ratioRow.nextSibling;
+ const movePilotReadouts=()=>{const compact=document.documentElement.hasAttribute('data-laptop-frame');if(compact&&ratioRow.parentNode!==cards[0])cards[0].querySelector('.cardBottom').before(ratioRow);else if(!compact&&ratioRow.parentNode!==ratioHome)ratioHome.insertBefore(ratioRow,ratioNext);};
+ const layoutObserver=new MutationObserver(movePilotReadouts);layoutObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-laptop-frame']});movePilotReadouts();
+ const layout=figures,toolbar=document.createElement('div');toolbar.className='periodToolbar';layout.after(toolbar);const instantLabel=$('instantCtl').closest('label');instantLabel.classList.add('instant-control');toolbar.append(instantLabel);document.querySelectorAll('.phaseControls,#periodNote').forEach(e=>toolbar.append(e));const notes=document.createElement('div');notes.className='modelNotes';toolbar.after(notes);for(const id of ['conceptNote','solverNote'])notes.append($(id));$('conceptMotion').style.display='none';cards[2].querySelector('.equation').style.display='none';
  $('conceptMotion').textContent='▶ Animovat celkový proud';$('conceptMotion').onclick=()=>$('playPhase').click();
  for(const id of ['mapKind','instantCtl','fieldStyle','decomposeCtl'])$(id).onchange=()=>{if(id==='instantCtl'&&!$('instantCtl').checked)stopAnimation();renderFields()};
+ rangeAnchors($('phaseCtl'),phaseAnchors);
  $('phaseCtl').oninput=e=>{stopAnimation();phase=+e.target.value*Math.PI/180;$('instantCtl').checked=true;renderFields()};
  $('playPhase').onclick=()=>{if(playing)stopAnimation();else{playing=true;$('playPhase').textContent='■ Zastavit · RMS';$('instantCtl').checked=true;lastFrame=performance.now();animationId=requestAnimationFrame(tick)}renderFields()};
  function tick(t){if(!playing)return;if(t-lastFrame>100){if(!document.hidden&&solved)phase=(phase+2*Math.PI*Math.min(t-lastFrame,500)/(1000*+$('periodCtl').value))%(2*Math.PI);$('phaseCtl').value=Math.round(phase*180/Math.PI);lastFrame=t;renderFields()}animationId=requestAnimationFrame(tick)}
@@ -670,7 +709,6 @@ setupResults();
 
 
 $('tab1').onclick=()=>{S.mode='HF1';ctrlRenderer()};$('tab2').onclick=()=>{S.mode='HF2';ctrlRenderer()};
-$('hf-presets').onclick=e=>{const button=e.target.closest('[data-preset]');if(button)applyPreset(button.dataset.preset);};
 
 ctrlRenderer();
 function setResistanceLabel(id,tex){const el=$(id);if(el.dataset.tex===tex)return;el.dataset.tex=tex;if(window.katex)katex.render(tex,el,{output:'html'})}
@@ -1082,7 +1120,7 @@ onmessage = ({data:p}) => {
  <label id="mx-radius-label">Poloměr [mm]<input id="mx-radius" type="number" min="0.05" step="any" value="1"></label>
  <label id="mx-width-label">Šířka [mm]<input id="mx-width" type="number" min="0.05" step="any" value="2"></label>
  <label id="mx-height-label">Výška [mm]<input id="mx-height" type="number" min="0.05" step="any" value="1"></label>
- <label>Mezera povrchů x [mm]<input id="mx-gap-x" type="number" min="0.01" step="any" value="1"></label><label>Mezera povrchů y [mm]<input id="mx-gap-y" type="number" min="0.01" step="any" value="1"></label>
+ <label title="Mezera povrchů x [mm]"><span class="mx-gap-long">Mezera povrchů x [mm]</span><span class="mx-gap-short">Mezera x [mm]</span><input aria-label="Mezera povrchů x [mm]" id="mx-gap-x" type="number" min="0.01" step="any" value="1"></label><label title="Mezera povrchů y [mm]"><span class="mx-gap-long">Mezera povrchů y [mm]</span><span class="mx-gap-short">Mezera y [mm]</span><input aria-label="Mezera povrchů y [mm]" id="mx-gap-y" type="number" min="0.01" step="any" value="1"></label>
  <label class="matrix-frequency"><span>Frekvence f [Hz]</span><input id="mx-frequency-slider" aria-label="Frekvence" type="range" min="0" max="1000" step="1" value="500"><input id="mx-frequency" type="number" min="0" max="1000000" step="any" value="1000"></label>
  <label>Materiál<select id="mx-sigma"><option value="58000000">Měď · 58 MS/m</option><option value="35000000">Hliník · 35 MS/m</option></select></label>
  <label>Jemnost sítě<select id="mx-mesh"><option value="1">Hrubá</option><option value="2">Základní</option><option value="3" selected>Jemná</option><option value="4">Velmi jemná</option></select></label></div>
@@ -1091,13 +1129,15 @@ onmessage = ({data:p}) => {
  <p id="mx-status" role="status">Změny zadání se přepočítávají automaticky.</p><p id="mx-error" role="alert"></p>
 <p id="mx-summary"></p><div class="matrix-table"><table><thead><tr><th>Vodič [řádek, sloupec]</th><th>I RMS [A]</th><th>Rdc [mΩ/m]</th><th>Rac [mΩ/m]</th><th>Rac / Rdc</th><th>Ztráty [mW/m]</th></tr></thead><tbody id="mx-stats"></tbody></table></div><div class="matrix-pages"><button id="mx-prev">← Předchozí</button> <span id="mx-page"></span> <button id="mx-next">Další →</button></div></section></div>
  <p class="matrix-note">Dlouhé rovnoběžné vodiče ve vzduchu, lineární materiál s μr = 1. Odpory a ztráty jsou na metr. Počítá se společná vazba všech vodičů buněčnou integrální metodou. Mapy a řezy používají spojitou interpolaci komplexních hodnot sítě uvnitř jednotlivých vodičů. Přesnost ověřte zvýšením jemnosti sítě, zejména při malé hloubce vniku a malé mezeře. Maximálně 800 buněk. Výsledné pole závisí na předepsaných proudech, jejich návratové vedení mimo matici není modelované.</p>`;
+ const matrixFrequencyMap=frequencyScale(1000000,1);
  const viewInputs=['mx-kind','mx-style','mx-display','mx-phase','mx-profile-row','mx-decompose','mx-cut'];
- panel.addEventListener('input',event=>{if(viewInputs.includes(event.target.id))return;if(event.target.id==='mx-frequency-slider'){el('frequency').value=num('frequency-slider')===0?0:Math.round(10**(6*num('frequency-slider')/1000));}if(event.target.id==='mx-frequency')syncFrequency();if(['mx-rows','mx-cols'].includes(event.target.id)){try{dimensions();fill(false);profileRows();}catch(error){cancel();dirty=true;el('error').textContent=error.message;return;}}scheduleCalculation();});
+ panel.addEventListener('input',event=>{if(viewInputs.includes(event.target.id))return;if(event.target.id==='mx-frequency-slider'){el('frequency').value=matrixFrequencyMap.value(num('frequency-slider'));}if(event.target.id==='mx-frequency')syncFrequency();if(['mx-rows','mx-cols'].includes(event.target.id)){try{dimensions();fill(false);profileRows();}catch(error){cancel();dirty=true;el('error').textContent=error.message;return;}}scheduleCalculation();});
  panel.addEventListener('change',event=>{if(viewInputs.includes(event.target.id))return;scheduleCalculation();});
  const el=id=>panel.querySelector('#mx-'+id),num=id=>Number(el(id).value),fmt=(v,n=3)=>Number(v).toLocaleString('cs-CZ',{maximumFractionDigits:n});
  let calculationTimer=0,dirty=true,worker=null,lastResult=null,page=0,periodFrame=0,periodRunning=false,periodLast=0,viewPhase=0;
  function scheduleCalculation(){stopPeriod();cancel();dirty=true;el('status').textContent='Přepočítávám zadání…';calculationTimer=setTimeout(()=>{calculationTimer=0;if(!panel.hidden)el('run').onclick();},220);}
- function syncFrequency(){el('frequency-slider').value=num('frequency')>0?Math.log10(num('frequency'))/6*1000:0;}
+ function syncFrequency(){el('frequency-slider').value=matrixFrequencyMap.position(num('frequency'));}
+ rangeAnchors(el('frequency-slider'),matrixFrequencyMap.points);rangeAnchors(el('phase'),phaseAnchors);syncFrequency();
  el('cut').oninput=()=>{el('cut-value').textContent=fmt(num('cut'),2)+' mm';redraw();};
  el('profile-row').onchange=()=>{if(lastResult){const row=Math.max(0,Math.min(lastResult.parameters.rows-1,num('profile-row')-1));el('cut').value=lastResult.centers[row*lastResult.parameters.cols].y*1000;el('cut').oninput();}};
  function stopPeriod(){periodRunning=false;cancelAnimationFrame(periodFrame);el('play').textContent='▶ Animovat periodu';}
@@ -1108,9 +1148,12 @@ onmessage = ({data:p}) => {
  el('play').onclick=()=>{if(periodRunning){stopPeriod();return;}if(!lastResult||el('results').hidden||!lastResult.parameters.frequency)return;periodRunning=true;periodLast=0;el('display').value='instant';el('play').textContent='■ Zastavit';periodFrame=requestAnimationFrame(tick);};
 
  el('prev').onclick=()=>{if(page>0){page--;renderRows();}};
- el('next').onclick=()=>{if(lastResult&&(page+1)*2<lastResult.stats.length){page++;renderRows();}};
- function renderRows(){const d=lastResult;if(!d)return;const total=Math.ceil(d.stats.length/2);el('page').textContent=(page+1)+' / '+total;el('prev').disabled=page===0;el('next').disabled=page+1>=total;
- el('stats').innerHTML=d.stats.slice(page*2,page*2+2).map((v,i)=>{const k=page*2+i;return '<tr><td data-label="Vodič [ř., sl.]">['+(Math.floor(k/d.parameters.cols)+1)+', '+(k%d.parameters.cols+1)+']</td><td data-label="I [A]">'+fmt(Math.hypot(v.prescribedCurrent.re,v.prescribedCurrent.im))+'</td><td data-label="Rdc [mΩ/m]">'+fmt(v.Rdc*1000)+'</td><td data-label="Rac [mΩ/m]">'+(v.Rac===null?'—':fmt(v.Rac*1000))+'</td><td data-label="Rac / Rdc">'+(v.ratio===null?'—':fmt(v.ratio))+'</td><td data-label="P [mW/m]">'+fmt(v.loss*1000)+'</td></tr>';}).join('');
+ const rowsPerPage=()=>document.documentElement.hasAttribute('data-laptop-frame')?1:2;
+ el('next').onclick=()=>{if(lastResult&&(page+1)*rowsPerPage()<lastResult.stats.length){page++;renderRows();}};
+ let lastPageSize=rowsPerPage();
+ new MutationObserver(()=>{const n=rowsPerPage();if(n===lastPageSize)return;page=Math.floor(page*lastPageSize/n);lastPageSize=n;renderRows();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-laptop-frame']});
+ function renderRows(){const d=lastResult;if(!d)return;const n=rowsPerPage(),total=Math.ceil(d.stats.length/n);page=Math.max(0,Math.min(page,total-1));el('page').textContent=(page+1)+' / '+total;el('prev').disabled=page===0;el('next').disabled=page+1>=total;
+ el('stats').innerHTML=d.stats.slice(page*n,page*n+n).map((v,i)=>{const k=page*n+i;return '<tr><td data-label="Vodič [ř., sl.]">['+(Math.floor(k/d.parameters.cols)+1)+', '+(k%d.parameters.cols+1)+']</td><td data-label="I [A]">'+fmt(Math.hypot(v.prescribedCurrent.re,v.prescribedCurrent.im))+'</td><td data-label="Rdc [mΩ/m]">'+fmt(v.Rdc*1000)+'</td><td data-label="Rac [mΩ/m]">'+(v.Rac===null?'—':fmt(v.Rac*1000))+'</td><td data-label="Rac / Rdc">'+(v.ratio===null?'—':fmt(v.ratio))+'</td><td data-label="P [mW/m]">'+fmt(v.loss*1000)+'</td></tr>';}).join('');
  }
 
  function profileRows(){const previous=num('profile-row')||1;el('profile-row').innerHTML=Array.from({length:num('rows')||1},(_,k)=>'<option value="'+(k+1)+'">'+(k+1)+'</option>').join('');el('profile-row').value=Math.min(previous,num('rows'));}
@@ -1148,7 +1191,7 @@ onmessage = ({data:p}) => {
   el('status').textContent='Spočítáno '+d.stats.length+' vodičů · '+d.cells+' buněk.';
   const energy=d.stats.reduce((sum,v)=>sum+v.prescribedCurrent.re**2+v.prescribedCurrent.im**2,0);
   el('summary').textContent='Celkové ztráty '+fmt(d.loss*1000)+' mW/m · '+(energy?'ztrátový průměr odporu P/Σ|I|² = '+fmt(d.loss/energy*1000)+' mΩ/m · ':'')+'hloubka vniku '+(Number.isFinite(d.delta)?fmt(d.delta*1000)+' mm':'∞ (DC)')+(d.delta<d.cellSize?' · Hloubka vniku je menší než rozměr buňky. Zvyšte jemnost a ověřte konvergenci.':'');
-  const first=!lastResult;lastResult=d;el('cut').min=d.bounds.ymin*1000;el('cut').max=d.bounds.ymax*1000;el('cut').step=(d.bounds.ymax-d.bounds.ymin)*1000/1000;el('cut').value=first?d.centers[0].y*1000:Math.max(d.bounds.ymin*1000,Math.min(d.bounds.ymax*1000,num('cut')));el('cut-value').textContent=fmt(num('cut'),2)+' mm';page=0;renderRows();
+  const first=!lastResult;lastResult=d;el('cut').min=d.bounds.ymin*1000;el('cut').max=d.bounds.ymax*1000;el('cut').step=(d.bounds.ymax-d.bounds.ymin)*1000/1000;rangeAnchors(el('cut'),d.centers.filter((_,i)=>i%d.parameters.cols===0).map(c=>c.y*1000));el('cut').value=first?d.centers[0].y*1000:Math.max(d.bounds.ymin*1000,Math.min(d.bounds.ymax*1000,num('cut')));el('cut-value').textContent=fmt(num('cut'),2)+' mm';page=0;renderRows();
   draw(d);
  }
  function draw(d){

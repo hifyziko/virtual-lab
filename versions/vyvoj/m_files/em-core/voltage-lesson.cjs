@@ -36,7 +36,7 @@ module.exports = function voltageLesson(source, entry) {
       .replace('Amplituda i₁','Budicí proud');
   } else {
     source = source.replace(/(<div class="control) hidden(" id="offsetWrap">)[\s\S]*?<\/div><\/div>/, block=>block
-      .replace('control hidden','control').replace('Počáteční natočení','Natočení snímací cívky').replace('max="180"','max="360"').replace('180°','360°'))
+      .replace('control hidden','control').replace('Počáteční natočení','Úhel snímací cívky').replace('max="180"','max="360"').replace('180°','360°'))
       .replace(/<!-- motional-rod-(style|panel|script):start -->[\s\S]*?<!-- motional-rod-\1:end -->/g,'');
   }
   return source.replace('</head>', `<style>

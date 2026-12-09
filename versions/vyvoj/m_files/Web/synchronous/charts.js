@@ -12,14 +12,38 @@ function preparePlot(id,key,background){
  }
  const {width,height}=svg.getBoundingClientRect();
  const fitted=Boolean(width&&height),H=fitted?Math.max(140,640*height/width):270;
- if(plot.H!==H||plot.fitted!==fitted||plot.key!==key){
-  const top=fitted?26:34,bottom=fitted?H-34:226,scale=(bottom-top)/192;
+ // The host scales the iframe after its SVG has been laid out.
+ const sceneScale=parseFloat(getComputedStyle(svg).getPropertyValue('--module-scene-scale'))||1;
+ const labelSize=fitted?Math.max(13,Math.ceil(12*640/(width*sceneScale))):13;
+ if(plot.H!==H||plot.labelSize!==labelSize||plot.fitted!==fitted||plot.key!==key){
+  const top=fitted?Math.max(26,labelSize*1.6):34,bottom=fitted?H-Math.max(34,labelSize*1.8):226,scale=(bottom-top)/192;
   plot.y=v=>v<34?v:v>226?bottom+(v-226)*(fitted?.75:1):top+(v-34)*scale;
   svg.setAttribute('viewBox','0 0 640 '+H);
   plot.background.innerHTML=background(plot.y);
   fitBackground(plot.background,plot.y,scale);
+  if(fitted){
+   for(const label of plot.background.querySelectorAll('text')){
+    label.style.fontSize=labelSize+'px';
+    const x=Number(label.getAttribute('x')), y=Number(label.getAttribute('y'));
+    if(y<top)label.setAttribute('y',labelSize);
+    if(x===40){
+     // Keep the bottom tick on its gridline, above the horizontal scale.
+     label.setAttribute('y',Math.min(bottom+labelSize*.28,y));
+    }else if(y>bottom){
+     label.setAttribute('y',bottom+labelSize*1.25);
+     if(x===48)label.setAttribute('text-anchor','start');
+     if(label.textContent==='β'){label.setAttribute('x',610);label.setAttribute('y',labelSize);}
+     if(x===620)label.setAttribute('text-anchor','end');
+    }
+    if(label.textContent==='Moment zátěže'){
+     label.setAttribute('x',620);label.setAttribute('text-anchor','end');
+     const sample=plot.background.querySelector('line');
+     if(sample){sample.setAttribute('x1',335);sample.setAttribute('x2',360);sample.setAttribute('y1',labelSize*.7);sample.setAttribute('y2',labelSize*.7);}
+    }
+   }
+  }
   SyncMath.svg(plot.background);
-  plot.H=H;plot.fitted=fitted;plot.key=key;
+  plot.H=H;plot.labelSize=labelSize;plot.fitted=fitted;plot.key=key;
  }
  return plot;
 }

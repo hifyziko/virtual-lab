@@ -473,15 +473,5 @@
     "id": "em14-stridavy",
     "title": "Střídavý měnič napětí",
     "group": "converters"
-  },
-  {
-    "id": "em15-kmitocet",
-    "title": "Nepřímý měnič kmitočtu",
-    "group": "converters"
-  },
-  {
-    "id": "em16-aktivni",
-    "title": "Pulzní usměrňovač",
-    "group": "converters"
   }
 ]

@@ -27,9 +27,12 @@ Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradn�
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- tools/module-guide.js
 - versions/vyvoj/m_files/HiFyziko_TR04_pricna_vetev_v8.html
 - versions/vyvoj/m_files/TR05_rozptylova_reaktance_navrh.html
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/transformator/TR02_magnetizacni_proud.html
 - versions/vyvoj/m_files/Web/transformator/apply-lesson-frame.cjs
 - versions/vyvoj/m_files/Web/transformator/hodinove-cislo-navrh.html
@@ -80,10 +83,10 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 - `id="un" type="range" min="230" max="690" step="10" value="400"`
 - `id="uk" type="range" min="3" max="12" step="0.1" value="6"`
 - `id="xr" type="range" min="0.5" max="30" step="0.1" value="25"`
-- `id="timeMs" type="hidden" value="400"`
 - `id="alpha" type="range" min="0" max="360" step="0.1" value="357.7"`
 - `type="hidden" id="currentScale" value="0"`
 - `type="hidden" id="voltageScale" value="0"`
+- `id="timeMs" type="hidden" value="400"`
 - `id="showAc" type="checkbox"`
 - `id="showDc" type="checkbox"`
 - `id="showEnv" type="checkbox"`

@@ -30,6 +30,7 @@ Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model st
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/pmsm-drive.html
 - versions/vyvoj/m_files/Web/synchronous/pmsm-phasor.html
@@ -117,7 +118,7 @@ V evidenci nedoloženo.
 ## Podrobný výklad ze společného dialogu stránky
 
 - Ilustrační parametry. Proudové a napěťové limity jsou amplitudy fázových veličin.
-- Změna parametrů motoru připraví nový rozjezd. Žádaný moment, zátěž, rampu a mez otáček lze na hlavním panelu měnit během běhu. Moment i napětí se ihned přepočítají.
+- Změna parametrů motoru připraví nový rozjezd. Žádaný moment, zátěž a mez otáček lze měnit i za běhu. Moment i napětí se ihned přepočítají.
 - Volby zobrazení zůstávají zachované při přepínání pohledů.
 - Osa rotoru  $d$  míří podél toku magnetů, osa  $q$  ji předbíhá. V rotorové komplexní rovině je kladná reálná osa nahoru a kladná imaginární doleva. Násobení  $j$  otáčí vektor proti směru hodinových ručiček. Zde není svislou referencí svorkové napětí.
 - Používáme amplitudově invariantní Parkovu transformaci. Souřadnice jsou okamžité hodnoty prostorových vektorů; v ustáleném synchronním režimu jsou konstantní. Faktor momentu je proto tři poloviny počtu pólových dvojic. Pruhy patří komplexním vektorům, nikoli jejich skalárním souřadnicím. Napěťový polygon používá amplitudy, nikoli efektivní hodnoty.

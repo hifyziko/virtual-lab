@@ -1,4 +1,4 @@
-# Náhradní schéma a řízení otáček
+# DC motor s cizím buzením
 
 Od napěťové bilance k otáčkové charakteristice, řízení napětím a odbuzováním. Ztráty, účinnost a meze řízení.
 
@@ -14,7 +14,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 ## Princip a omezení podle výkladu
 
 - Zatížení nezvyšuje proud přímo bez vazby na pohyb: pokles rychlosti sníží indukované napětí a změní napěťovou bilanci.
-- Odbuzení může zvýšit rychlost, ale při stejném proudovém limitu snižuje dostupný moment.
+- Odbuzení může zvýšit rychlost, ale při stejném proudovém limitu snižuje dostupný moment. Graf budicího proudu používá lineární vztah mezi proudem a tokem.
+- Moment ventilátoru roste s druhou mocninou otáček. Posuvník nastavuje moment při jmenovitých otáčkách. Křivka zahrnuje i mechanické ztráty. Ustálený pracovní bod leží v průsečíku s charakteristikou motoru.
 
 ## Vztah ve výkladu
 

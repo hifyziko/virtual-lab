@@ -9,6 +9,7 @@ const text=(x,y,t,c=ink,size=17)=>`<text x="${x}" y="${y}" text-anchor="middle" 
 const math=(x,y,t,c=ink,size=20,w=150)=>DCVisual.math(x,y,t,c,size,w);
 const line=(x,y,X,Y,c=muted,width=2)=>`<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${c}" stroke-width="${width}" stroke-linecap="round"/>`;
 const arr=(x,y,dx,dy,c)=>DCVisual.arrow(x,y,dx,dy,c,2.5);
+const compact=()=>document.documentElement?.hasAttribute?.("data-compact-lesson");
 function bridge(s){const q=state(s);let h='';
  h+=line(65,110,650,110)+line(65,350,650,350)+line(65,110,65,200)+line(65,260,65,350)+'<circle cx="65" cy="230" r="30" fill="white" stroke="'+green+'" stroke-width="2"/>'+math(65,220,'+',green,22,40)+math(65,245,'-',green,22,40)+math(-8,237,'U_{\\mathrm{DC}}',green,19,100);
  const plusPhase=q.currents.findIndex(i=>i>0),minusPhase=q.currents.findIndex(i=>i<0);
@@ -31,22 +32,22 @@ function bridge(s){const q=state(s);let h='';
   h+=math(267,y-24,'R_'+phases[k],c,16,65)+math(355,y-24,'L_'+phases[k],c,16,65)+math(450,y-28,'u_{i'+phases[k].toLowerCase()+'}',c,16,80)+math(550,y-26,'i_'+phases[k].toLowerCase()+'='+q.currents[k].toFixed(1).replace('.','{,}'),c,16,130);
   if(i)h+=arr(i>0?490:600,y+18,i>0?90:-90,0,c);
  }
- h+=math(650,550,'N',ink,19,40)+text(350,690,'Dvě fáze vedou proud · třetí fáze je odpojená',ink,21);
+ h+=math(650,550,'N',ink,19,40)+text(350,690,'Dvě fáze vedou proud · třetí fáze je odpojená',ink,compact()?27:21);
  if(plusPhase>=0&&minusPhase>=0){const yp=445+plusPhase*92,ym=445+minusPhase*92;h+=line(625,yp,625,ym,green,4)+arr(625,(yp+ym)/2-15*Math.sign(ym-yp),0,30*Math.sign(ym-yp),green);}
  const plus=q.currents.findIndex(i=>i>0),minus=q.currents.findIndex(i=>i<0);
- h+=text(350,44,plus<0?'Proud je nulový':`Proudová cesta: + → T${top[plus]} → ${phases[plus]} → N → ${phases[minus]} → T${bottom[minus]} → −`,green,18);
+ h+=text(350,44,plus<0?'Proud je nulový':`Proudová cesta: + → T${top[plus]} → ${phases[plus]} → N → ${phases[minus]} → T${bottom[minus]} → −`,green,compact()?27:18);
  return h;
 }
 function diagram(s){const q=state(s),left=95,right=720,w=(right-left)/6;let h='';
-for(let k=0;k<=6;k++){const x=left+k*w;h+=line(x,30,x,415,'#ccd3d7',.8)+math(x,18,String(k*60)+'^{\\circ}',ink,13,70);}
-for(let r=0;r<9;r++){const isGate=r>=3,y=isGate?218+(r-3)*32:66+r*48;h+=math(40,y+5,isGate?'T_'+(r-2):'i_'+phases[r].toLowerCase(),isGate?ink:colors[r],17,65)+line(left,y+10,right,y+10,'#dce1e4',.7);let d='';for(let k=0;k<6;k++){const v=isGate?state({...s,angle:k*60+30,current:1}).gates[r-3]:seq[k][r]*s.direction,Y=isGate?y+10-v*19:y-v*15;d+=(k?'V':'M')+(k?'':left+' ')+Y+'H'+(left+(k+1)*w);}h+='<path d="'+d+'" fill="none" stroke="'+(isGate?ink:colors[r])+'" stroke-width="1.8"/>';}
+for(let k=0;k<=6;k++){const x=left+k*w;h+=line(x,30,x,415,'#ccd3d7',.8)+math(x,compact()?8:18,String(k*60)+'^{\\circ}',ink,compact()?26:13,90);}
+for(let r=0;r<9;r++){const isGate=r>=3,y=isGate?218+(r-3)*32:66+r*48;h+=math(40,y+(compact()?-1:5),isGate?'T_'+(r-2):'i_'+phases[r].toLowerCase(),isGate?ink:colors[r],compact()?26:17,65)+line(left,y+10,right,y+10,'#dce1e4',.7);let d='';for(let k=0;k<6;k++){const v=isGate?state({...s,angle:k*60+30,current:1}).gates[r-3]:seq[k][r]*s.direction,Y=isGate?y+10-v*19:y-v*15;d+=(k?'V':'M')+(k?'':left+' ')+Y+'H'+(left+(k+1)*w);}h+='<path d="'+d+'" fill="none" stroke="'+(isGate?ink:colors[r])+'" stroke-width="1.8"/>';}
 h+=line(left,192,right,192,ink,.8);
 h+='<path d="M'+(left+q.angle/360*(right-left))+' 27V417" stroke="'+green+'" stroke-width="1.5" stroke-dasharray="5 3"/>';return h;}
 function voltagePlot(angle,speed=1){const l=52,r=714,t=28,b=128,X=a=>l+(r-l)*a/360,Y=v=>(t+b)/2-v*(b-t)/2.4;let h='';
-for(const v of [-1,0,1])h+=line(l,Y(v),r,Y(v),v?'#e1e6e8':'#a7b3b8',.8)+text(30,Y(v)+4,String(v),muted,17);
-for(let k=0;k<=6;k++){const x=X(k*60);h+=line(x,t,x,b,'#e1e6e8',.7)+text(x,149,k*60+'°',muted,17);}
-for(let k=0;k<3;k++){let d='';for(let a=0;a<=360;a++)d+=(a?'L':'M')+X(a)+','+Y(emf(a-k*120)*speed);h+='<path d="'+d+'" fill="none" stroke="'+colors[k]+'" stroke-width="1.8" stroke-linejoin="round"/>';h+=line(440+k*90,10,458+k*90,10,colors[k],2)+math(478+k*90,13,'u_{i'+phases[k].toLowerCase()+'}',colors[k],13,55);}
-h+=math(55,13,'u_i/\\mathrm{p.u.}',muted,12,95)+'<path d="M'+X(angle)+' '+t+'V'+b+'" fill="none" stroke="'+green+'" stroke-width="1" stroke-dasharray="4 3"/>';return h;}
+for(const v of [-1,0,1])h+=line(l,Y(v),r,Y(v),v?'#e1e6e8':'#a7b3b8',.8)+text(30,Y(v)+4,String(v),muted,compact()?20:17);
+for(let k=0;k<=6;k++){const x=X(k*60);h+=line(x,t,x,b,'#e1e6e8',.7)+text(x,149,k*60+'°',muted,compact()?20:17);}
+for(let k=0;k<3;k++){let d='';for(let a=0;a<=360;a++)d+=(a?'L':'M')+X(a)+','+Y(emf(a-k*120)*speed);h+='<path d="'+d+'" fill="none" stroke="'+colors[k]+'" stroke-width="1.8" stroke-linejoin="round"/>';h+=line(440+k*90,10,458+k*90,10,colors[k],2)+math(478+k*90,compact()?8:13,'u_{i'+phases[k].toLowerCase()+'}',colors[k],compact()?19:13,55);}
+h+=math(55,compact()?8:13,'u_i/\\mathrm{p.u.}',muted,compact()?19:12,95)+'<path d="M'+X(angle)+' '+t+'V'+b+'" fill="none" stroke="'+green+'" stroke-width="1" stroke-dasharray="4 3"/>';return h;}
 // Averaged two-phase circuit: L dI/dt = U - 2|omega| - RI.
 // Ideal non-regenerative drive; negative current is blocked. Load opposes forward motion.
 function advance(s,dt){for(let left=Math.min(dt,.05);left>1e-9;){const h=Math.min(left,.001);s.current=Math.max(0,s.current+h*(s.voltage-2*Math.abs(s.speed)-.8*s.current)/.12);s.speed=Math.max(0,s.speed+h*(2*s.current-.3*s.speed-(s.load||0)));s.angle=wrap(s.angle+180*s.speed*h);left-=h;}return s;}
@@ -59,14 +60,14 @@ function mount(app,entry){const initial={angle:43.2,current:0,voltage:1,load:.1,
  const rotor=q.angle*Math.PI/180-5*Math.PI/6;
  const fieldAngle=Math.atan2(Math.sqrt(3)/2*(q.currents[1]-q.currents[2]),q.currents[0]-.5*(q.currents[1]+q.currents[2]));
  const vectors=DCVisual.arrow(0,0,155*s.current*Math.cos(fieldAngle),-155*s.current*Math.sin(fieldAngle),green,3.5)+DCVisual.arrow(0,0,170*Math.cos(rotor),-170*Math.sin(rotor),'#a76914',3.5);
- $('machine').innerHTML='<g transform="translate(190 170) scale(.66)">'+DCMachineArt.bldc(rotor,q.currents,DCVisual.bldcField(q.currents,rotor))+vectors+'</g>'+text(500,28,'Zelená: pole statoru',green,21)+text(500,52,'Okrová: směr pole rotoru','#a76914',21)+math(520,95,'n='+s.speed.toFixed(2).replace('.','{,}')+'\\,\\mathrm{p.u.}',ink,21,260)+math(520,150,'M='+q.torque.toFixed(2).replace('.','{,}'),green,26,260)+math(520,205,'p_{\\mathrm{em}}=\\sum u_{ik}i_k',ink,19,320)+text(520,263,'Hallův kód: '+q.hall,muted,21)+text(520,300,'Aktivní stav '+(q.sector+1)+' ze 6',green,21);
+ $('machine').innerHTML='<g transform="translate(190 170) scale(.66)">'+DCMachineArt.bldc(rotor,q.currents,DCVisual.bldcField(q.currents,rotor))+vectors+'</g>'+text(500,compact()?31:28,'Zelená: pole statoru',green,compact()?29:21)+text(500,compact()?65:52,'Okrová: směr pole rotoru','#a76914',compact()?29:21)+math(520,95,'n='+s.speed.toFixed(2).replace('.','{,}')+'\\,\\mathrm{p.u.}',ink,compact()?30:21,260)+math(520,150,'M='+q.torque.toFixed(2).replace('.','{,}'),green,compact()?31:26,260)+math(520,205,'p_{\\mathrm{em}}=\\sum u_{ik}i_k',ink,compact()?30:19,320)+text(520,263,'Hallův kód: '+q.hall,muted,compact()?30:21)+text(520,300,'Aktivní stav '+(q.sector+1)+' ze 6',green,compact()?30:21);
  $('wave').innerHTML=voltagePlot(q.angle,s.speed);
  const active=q.gates.map((g,k)=>g?'T_'+(k+1):null).filter(Boolean).join(',\\;');$('readout').innerHTML='<strong>'+ (active?DCVisual.tex(active):'Nulový proud')+'</strong><p>'+DCVisual.tex('i_a+i_b+i_c=0')+'</p>';
  }
  $('angle').oninput=()=>{s.angle=+$('angle').value;s.playing=false;render();};$('voltage').oninput=()=>{s.voltage=+$('voltage').value;render();};
  app.querySelectorAll('[data-bc-sector]').forEach(e=>e.onclick=()=>{s.angle=+e.dataset.bcSector*60+30;s.playing=false;render();});
  $('next').onclick=()=>{s.angle=wrap((state(s).sector+1)*60+30);s.playing=false;render();};$('prev').onclick=()=>{s.angle=wrap((state(s).sector-1)*60+30);s.playing=false;render();};$('load').oninput=()=>{s.load=+$('load').value;render();};$('play').onclick=()=>{s.playing=!s.playing;last=0;render();};$('reset').onclick=()=>{s={...initial};render();};$('full').onclick=()=>{document.body.classList.toggle('fullscreen');window.dispatchEvent(new Event('resize'));};
- function tick(now){if(disposed)return;if(s.playing&&!document.hidden){if(last)advance(s,(now-last)/1000);if(now-paint>90){render();paint=now;}}last=now;raf=requestAnimationFrame(tick);}render();raf=requestAnimationFrame(tick);window.dcBLDCState=()=>({...s});Lab.dispose=()=>{disposed=true;cancelAnimationFrame(raf);delete window.dcBLDCState;document.body.classList.remove('fullscreen');};
+ function tick(now){if(disposed)return;if(s.playing&&!document.hidden){if(last)advance(s,(now-last)/1000);if(now-paint>90){render();paint=now;}}last=now;raf=requestAnimationFrame(tick);}const layout=typeof MutationObserver==='function'&&document.documentElement?new MutationObserver(render):null;layout?.observe(document.documentElement,{attributes:true,attributeFilter:['data-compact-lesson']});render();raf=requestAnimationFrame(tick);window.dcBLDCState=()=>({...s});Lab.dispose=()=>{disposed=true;layout?.disconnect();cancelAnimationFrame(raf);delete window.dcBLDCState;document.body.classList.remove('fullscreen');};
 }
 window.DCBLDC={advance,state,emf,bridge,diagram,mount};
 })();

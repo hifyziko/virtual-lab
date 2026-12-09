@@ -31,6 +31,7 @@ Bartoš: Teorie elektrických strojů, str. 124–125 (synchronizační moment);
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/schema-template.html

@@ -104,15 +104,21 @@ const script=`\n<!-- transformer-modules:start -->\n<style>
 </style>\n<script>\n(function(){\nconst entries=${JSON.stringify(payload).replace(/</g,'\\u003c')};\nfor(const entry of entries){Lab.register({id:entry.id,title:entry.title,mount(app){\napp.innerHTML='<div class="workspace imported-workspace'+''+'"><div class="modulehead"><a class="back" href="#group-'+entry.group+'">← '+(entry.group==='induction'?'Asynchronní stroje':entry.group==='sync'?'Synchronní stroje':entry.group==='electromagnetism'?'Účinky elektrického proudu a elektromagnetická indukce':'Transformátory')+'</a><span class="num">'+(Lab.catalog.find(item=>item.id===entry.id)?.num||entry.num)+'</span><h1>'+(entry.heading||entry.title)+'</h1>'+(entry.draft?'<span class="badge">Rozpracováno</span>':'')+'<div class="actions">'+(entry.id==='am02-momentova-charakteristika'?'<button id="import-guide" type="button" aria-haspopup="dialog" aria-controls="module-guide-dialog">Ovládání a výklad</button>':'')+'<button id="import-fullscreen">Celá obrazovka</button></div></div><iframe id="transformer-frame" class="transformer-frame" title="'+entry.title+'"></iframe></div>';\nif(window.__schemaReturnTarget===entry.id){const back=document.createElement('a');back.className='back';back.href='#tr03-schema';back.textContent='← Zpět k náhradnímu schématu';app.querySelector('.modulehead').after(back);}
 const frame=document.getElementById('transformer-frame');
 let modeObserver=null;
-if(entry.id==='am01-princip'){
+const headingActionsByLesson={'mag01-magnetizace':['playBtn','resetBtn'],'em01-indukovane-napeti':['play'],'am01-princip':['releaseRotor'],'am05-odpor-rotoru':['play','reset'],'tr01-matematicky':['play','reset'],'tr04-pricna-vetev':['play','reset'],'tr05-rozptylova-reaktance':['play','reset']};
+const promotedActions=headingActionsByLesson[entry.id];
+if(promotedActions){
  frame.addEventListener('load',()=>{
-  const original=frame.contentDocument?.getElementById('releaseRotor');
-  const actions=app.querySelector('.modulehead > .actions');
-  if(!original||!actions)return;
-  const button=document.createElement('button');
-  button.type='button';button.textContent=original.textContent;
-  button.onclick=()=>original.click();
-  actions.prepend(button);original.hidden=true;
+  const child=frame.contentDocument, actions=app.querySelector('.modulehead > .actions');
+  if(!child||!actions)return;
+  modeObserver=new MutationObserver(records=>{for(const r of records){const original=r.target.nodeType===1?r.target:r.target.parentElement;const button=actions.querySelector('[data-child-action='+original.id+']');if(button)sync(button,original);}});
+  function sync(button,original){const label=original.id==='reset'&&entry.id.startsWith('tr')?'Obnovit':original.textContent;if(button.textContent!==label)button.textContent=label;button.disabled=original.disabled;}
+  const buttons=promotedActions.flatMap(id=>{
+   const original=child.getElementById(id);if(!original)return [];
+   const button=document.createElement('button');button.type='button';button.dataset.childAction=id;
+   button.onclick=()=>{original.click();sync(button,original);};sync(button,original);
+   modeObserver.observe(original,{childList:true,attributes:true,attributeFilter:['disabled']});original.hidden=true;
+   return [button];
+  });if(buttons.length===promotedActions.length)child.documentElement.dataset.headerTransport='true';actions.prepend(...buttons);
  },{once:true});
 }
 if(entry.id==='hf-skin-proximity'){

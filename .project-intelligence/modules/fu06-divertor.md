@@ -28,11 +28,14 @@ Entler, Kindl: Jaderná fúze a fúzní elektrárny, kap. 7.9, s. 154–156; kap
 
 - tools/build-progressive-web.cjs
 - tools/module-guide-data.js
+- tools/module-guide.js
 - tools/particle-library-navigation.js
 - versions/vyvoj/m_files/fusion/equilibrium/divertor.html
+- versions/vyvoj/m_files/fusion/equilibrium/style.css
 
 ## Stránka aparatury
 
+- tools/test-fusion-navigation.cjs
 - versions/vyvoj/m_files/fusion/equilibrium/divertor.html
 
 ## Lokální závislosti přidružených stránek

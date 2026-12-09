@@ -121,7 +121,7 @@ body[data-lesson=diody] .channelPanel{width:460px}
 .plotLegend i{display:inline-block;width:18px}
 #signals label{display:flex;align-items:center;gap:3px}
 #signals label:has(:disabled){opacity:.35}
-body[data-lesson=diody] #signals label[hidden]{display:none}
+body:is([data-lesson=diody],[data-lesson=pwm],[data-lesson=jednofazovy]) #signals label[hidden]{display:none}
 #signals i{width:18px;height:3px;background:var(--signal)}
 .graticule{fill:#f7faf9;stroke:#b1c8c6}
 .grid{stroke:#d5e2e0;stroke-width:1}
@@ -202,3 +202,33 @@ body[data-lesson=aktivni] #diagram .regulator-control rect{stroke-width:1;stroke
 
 
 #fastState>strong,#fastState>.fast-warning{display:block;line-height:1.35;min-height:1.35em}#fastState table{table-layout:fixed}#fastState thead th:first-child{width:10%}#fastState thead th:last-child{width:29%}#fastState tbody tr{height:1.65em}body[data-lesson=aktivni] #readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}#fastTime{width:5em;font-variant-numeric:tabular-nums}
+
+
+/* Compact converters use the spare physical width without a second scale. */
+@media(min-width:1000px){
+ html[data-compact-lesson] body[data-fusion-page] main{width:var(--converter-width,1360px)}
+ html[data-compact-lesson] .bridgeHead h2{flex:1 0 max-content;min-width:0}
+ html[data-compact-lesson] .bridgeHead label{margin-inline-start:auto}
+ html[data-compact-lesson] .scopeHeader,html[data-compact-lesson] .scopeHead{flex-wrap:wrap;row-gap:2px}
+ html[data-compact-lesson] .bridgeHead :is(label,button,select){max-width:100%}
+}
+
+/* Readings below diagrams are data, not fine print. */
+@media(min-width:1000px){
+ html[data-compact-lesson] body[data-lesson] #readings{
+  font-size:clamp(18px,calc(13px / var(--fusion-fit,.72)),24px);
+  padding-block:5px;line-height:1.28;font-variant-numeric:tabular-nums;
+ }
+ html[data-compact-lesson] body[data-lesson] #readings small{
+  margin-block-start:0;font-size:.94em;
+ }
+}html[data-compact-lesson] body[data-lesson] #readings :is(span,small):not(.katex *){font-size:inherit}
+html[data-compact-lesson] body[data-lesson] #readings{font-size:var(--lesson-text,22px);line-height:1.28}
+html[data-compact-lesson] body[data-lesson] #readings .katex{font-size:1em}
+
+html[data-compact-lesson] #plot .axis{font-size:var(--small-scope-ink,19px);line-height:1.13;white-space:nowrap}
+html[data-compact-lesson] #plot .plotLegend{font-size:var(--small-scope-ink,19px);height:27px;gap:8px;line-height:1.08}
+html[data-compact-lesson] #plot :is(.axis,.plotLegend) .katex{font-size:1em}
+
+html[data-compact-frame] body[data-lesson] header [data-header-control] select{width:max-content;margin:0}
+html[data-compact-frame] body[data-lesson] header [data-header-control]>.control{max-width:none}

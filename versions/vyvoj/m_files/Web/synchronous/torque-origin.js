@@ -17,7 +17,7 @@ const colored=s=>s.replace(/@overline U_\{ib\}|@overline U_a|U_\{ib\}|U_a|@Delta
 function characteristic(s,t){
  const el=$('momentCurve');if(!el)return;
  const samples=Array.from({length:181},(_,i)=>{const beta=-180+i*2;return {beta,m:SyncTorqueOriginModel.calculate({...s,beta},t).torque};});
- const width=Math.max(320,el.clientWidth||480),height=Math.max(200,el.clientHeight||400),left=58,right=width-42,top=52,bottom=height-38,center=(left+right)/2;
+ const width=Math.max(320,el.clientWidth||480),height=Math.max(200,el.clientHeight||400),compact=document.documentElement?.hasAttribute('data-compact-lesson'),left=compact?75:58,right=width-42,top=52,bottom=height-(compact?50:38),center=(left+right)/2;
  const peak=Math.max(1,...samples.map(p=>Math.abs(p.m)))*1.12,order=10**Math.floor(Math.log10(peak)),limit=Math.ceil(peak/order*2)*order/2;
  const x=b=>left+(b+180)/360*(right-left),y=m=>top+(limit-m)/(2*limit)*(bottom-top),zero=y(0);
  el.setAttribute('viewBox','0 0 '+width+' '+height);

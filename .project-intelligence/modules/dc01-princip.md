@@ -1,4 +1,4 @@
-# Princip stejnosměrného stroje
+# Síla a moment v kotvě
 
 Proč se rotor otáčí stále stejným směrem?
 
@@ -30,6 +30,7 @@ Chmelík: Stejnosměrné a komutátorové elektrické stroje, teorie obecného e
 - tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Stránka aparatury
 
@@ -70,6 +71,7 @@ V evidenci nedoloženo.
 
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Výuková videa
 

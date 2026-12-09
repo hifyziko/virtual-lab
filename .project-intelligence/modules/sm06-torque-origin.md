@@ -30,6 +30,8 @@ Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model st
 - tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/machine-window-layout.css
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 

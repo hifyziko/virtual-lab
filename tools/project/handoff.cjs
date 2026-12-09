@@ -13,6 +13,12 @@ for(const dir of ['TEs knizka','versions/vyvoj/m_files/reference','docs/fuze'])f
 for(const dir of ['versions/vyvoj/m_files','tools','versions/vyvoj/tools'])for(const p of C.walk(path.join(root,dir))){const rel=C.relative(p);if(/\/(__pycache__|mpl-cache|review|nahled-usporna-vyuka|startup-live)\/|\.aedtresults\//.test(rel))continue;if(/\.(py|ps1|cjs|mjs|js|css|html|json|svg|png|jpe?g|woff2?|ttf|m|aedt|vbs|cfg|md|txt)$/.test(p))files.add(rel);}
 for(const rel of ['tmp/sync-tests/linkedom.mjs'])if(fs.existsSync(C.inside(root,rel)))files.add(rel);
 for(const p of C.walk(path.join(root,'versions/vyvoj/m_files/machines-fem/dc-bldc/recompute-inputs')))files.add(C.relative(p));
+if(process.argv.includes('--with-window-review')){
+ const review=path.join(root,'revize-oken');
+ for(const name of ['index.html','server.cjs','SPUSTIT.cmd','poznamky.json','data.js','mereni-1280.json','mereni-1920.json'])files.add('revize-oken/'+name);
+ for(const p of C.walk(path.join(review,'snimky')))files.add(C.relative(p));
+ for(const name of ['review-capture.cjs','review-extra.cjs','review-type.cjs','compact-all.cjs','check-review-ui.cjs'])files.add('tmp/'+name);
+}
 for(const rel of [...files].sort())C.copy(C.inside(root,rel),C.inside(folder,rel));
 const currentRelease=C.json(path.join(root,'versions/aktualni/manifest.json'));
 const release=[];for(const rel of C.webFiles(currentRelease)){const r='versions/aktualni/web/'+rel,p=C.inside(root,r),b=fs.readFileSync(p);C.copy(p,C.inside(folder,r));release.push({path:rel,bytes:b.length,sha256:C.sha(b)});}
@@ -29,5 +35,6 @@ const manifest=C.walk(folder).map(p=>{const b=fs.readFileSync(p);return {path:pa
 C.writeJSON(path.join(folder,'_handoff/manifest.json'),{commit,files:manifest});
 const b=fs.readFileSync(path.join(folder,'_handoff/manifest.json'));manifest.push({path:'_handoff/manifest.json',bytes:b.length,sha256:C.sha(b)});
 const archive=folder+'.zip';ZIP.create(folder,archive,manifest.map(f=>f.path));ZIP.verify(archive,manifest);
-fs.writeFileSync(archive+'.sha256',C.sha(fs.readFileSync(archive))+'  '+path.basename(archive)+'\n');
+const digest=require('node:crypto').createHash('sha256'),fd=fs.openSync(archive,'r'),chunk=Buffer.alloc(1024*1024);try{let n;while((n=fs.readSync(fd,chunk,0,chunk.length,null))>0)digest.update(chunk.subarray(0,n));}finally{fs.closeSync(fd);}
+fs.writeFileSync(archive+'.sha256',digest.digest('hex')+'  '+path.basename(archive)+'\n');
 console.log(JSON.stringify({archive,private:true,files:manifest.length,MiB:Math.round(fs.statSync(archive).size/1024**2),commit,pushPending:metadata.pushPending,verified:true}));

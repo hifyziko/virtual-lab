@@ -30,6 +30,8 @@ Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradn�
 - versions/vyvoj/m_files/HiFyziko_TR04_pricna_vetev_v8.html
 - versions/vyvoj/m_files/TR05_rozptylova_reaktance_navrh.html
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/transformator/TR02_magnetizacni_proud.html
 - versions/vyvoj/m_files/Web/transformator/apply-lesson-frame.cjs
 - versions/vyvoj/m_files/Web/transformator/hodinove-cislo-navrh.html

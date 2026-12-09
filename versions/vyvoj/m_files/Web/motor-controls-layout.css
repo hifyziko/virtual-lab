@@ -42,3 +42,54 @@ body:has(.gridplots.induction-faithful) .motor-secondary #tempo{width:100%;min-w
 #app>.workspace[data-module="10-asynchronni"]>.controls{margin-bottom:6px}
 #app>.workspace[data-module="10-asynchronni"]>.metric-picker{margin:0 0 6px}
 #app>.workspace[data-module="10-asynchronni"]>.gridplots{gap:8px}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-control-row .motor-number-slider input[type=number]{flex-basis:6ch;width:6ch;box-sizing:content-box;font-variant-numeric:tabular-nums}
+
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .metric-checks{
+ flex-wrap:wrap;row-gap:2px;
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .metric-checks label{
+ font-size:var(--lesson-detail);
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-control-row{
+ flex-wrap:wrap;
+}
+
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary #reset{
+  flex:0 0 max-content;width:auto;min-width:max-content;
+}
+
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-primary>.control:has(#representation){
+  flex:1.45 0 15.5em;min-width:15.5em;
+}
+/* Allocate space by the actual readable labels rather than by equal flex parts. */
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-primary{
+ display:grid;grid-template-columns:max-content minmax(0,1.8fr) repeat(6,minmax(0,1fr));align-items:end;gap:4px 10px;
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-primary>.control:has(#representation){min-width:0}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-primary>.control label{
+ white-space:normal;line-height:1.13;
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-primary #play{min-width:7.5em}
+#app>.workspace[data-module="10-asynchronni"][data-compact-frame]>.gridplots{
+ grid-template-columns:minmax(0,.84fr) minmax(0,1.61fr);
+ grid-template-rows:repeat(2,minmax(0,1fr));
+}
+
+/* Compact motor rows: every ordinary control uses the same label/input baseline. */
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-primary{
+ display:grid;grid-template-columns:minmax(0,1.8fr) repeat(6,minmax(0,1fr));align-items:end;gap:4px 8px;
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-primary>.control label{
+ font-size:var(--lesson-control-size);line-height:1.13;
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary{
+ align-items:center;gap:4px 8px;
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary>.control:has(#n),
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary>.control:has(#tempo){
+ display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0;
+}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary>.control:has(#n){flex:1 1 16em}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary #n{flex:1;min-width:3em;width:auto}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary>.control:has(#tempo){flex:0 0 auto;width:auto}
+html[data-compact-lesson] body:has(.gridplots.induction-faithful) .motor-secondary #tempo{width:auto}

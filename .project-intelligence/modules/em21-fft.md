@@ -28,6 +28,7 @@ Jez Swanson, An Interactive Introduction to Fourier Transforms.
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/fusion/confinement/layout.js
 - versions/vyvoj/m_files/teorie/fft.html
 - versions/vyvoj/m_files/teorie/style.css
 

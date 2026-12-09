@@ -66,3 +66,22 @@ main[data-pmsm="phasor"] .rightplots .card:has(>#machinePanel){grid-template-row
 main[data-pmsm="phasor"] #lowerLegend{margin-top:6px;min-height:0}
 
 main[data-pmsm="phasor"] #lowerLegend{flex-wrap:wrap;row-gap:2px}
+
+/* Input strips: shared column rhythm, readouts separate from editable values. */
+main[data-pmsm] .parameter-panel .control{min-width:0;align-self:stretch}
+main[data-pmsm] .parameter-panel .control>span{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px;line-height:1.15}
+main[data-pmsm] .parameter-panel .control>span>span{min-width:0}
+main[data-pmsm] .parameter-panel .control input[type=range]{margin:auto 0 0}
+main[data-pmsm=phasor] .parameter-panel .layerbar{grid-template-columns:max-content max-content;gap:4px 12px;justify-content:end}
+main[data-pmsm=phasor] .parameter-panel .layerbar label:first-child{grid-column:1/-1}
+main[data-pmsm=phasor] .layerbar input{margin:0}
+main[data-pmsm=phasor] #optimum{white-space:nowrap;flex:none}
+main[data-pmsm=phasor] .map-tools #optimum{order:1;padding:3px 8px}
+main[data-pmsm=drive] .parameter-panel #speedOut{font-weight:600}
+main[data-pmsm=drive] .parameter-panel .control:has(#speed[hidden]){border-inline-start:1px solid var(--line);padding-inline-start:9px}
+main[data-pmsm=drive] .parameter-panel .control:has(#speed[hidden])>span{display:flex}
+
+main[data-pmsm] .parameter-panel .control{display:grid;grid-template-rows:minmax(1.2lh,auto) 2em;align-items:center;gap:3px}
+main[data-pmsm] .parameter-panel .control input[type=range]{margin:0;align-self:center}
+main[data-pmsm] .parameter-panel .control>select{align-self:center}
+main[data-pmsm=drive] .parameter-panel .control:has(#speed[hidden]){display:flex;justify-content:center}

@@ -7,7 +7,7 @@ module.exports=function(file){
   html=html.replace(anchor,"['dc','Stejnosměrné stroje','Od mechanické komutace přes charakteristiky a řízení k BLDC. Pracovní moduly pro postupné dopracování.'],"+anchor);
  }
  html=html.replace('<span>Otevřít animaci</span>',"<span>${item.group==='dc'&&item.draft?'Otevřít rozpracovaný modul':'Otevřít animaci'}</span>");
- const css=fs.readFileSync(path.join(__dirname,'style.css'),'utf8'),js='window.DCCompensation='+fs.readFileSync(path.join(__dirname,'compensation.json'),'utf8')+';\n'+['../machine-sound.js','geometry.js','field-basis.js','bldc-field-basis.js','coil-field-basis.js','brush-field-basis.js','simple-field-basis.js','visuals.js','composition.js','operating.js','drive.js','commutation.js','winding-commutation.js','bldc.js','armature-winding.js','armature.js','ui.js','lessons.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');
+ const css=fs.readFileSync(path.join(__dirname,'style.css'),'utf8'),js='window.DCCompensation='+fs.readFileSync(path.join(__dirname,'compensation.json'),'utf8')+';\n'+['../machine-sound.js','geometry.js','field-basis.js','bldc-field-basis.js','coil-field-basis.js','brush-field-basis.js','simple-field-basis.js','visuals.js','compact-controls.js','composition.js','operating.js','drive.js','commutation.js','winding-commutation.js','bldc.js','armature-winding.js','armature.js','ui.js','lessons.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');
  html=html.replace('</head>',()=>'<style id="direct-current-style">'+css+'</style></head>');
  html=html.replace('</body>',()=>`<!-- direct-current:start --><script>${js}</script><!-- direct-current:end -->\n</body>`);
  fs.writeFileSync(file,html);

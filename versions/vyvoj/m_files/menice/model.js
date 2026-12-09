@@ -51,7 +51,8 @@ const ConverterModel = (() => {
     // The ideal circuits are linear for fixed switching states. Solve at the
     // bench base voltage and refer volts, amps and watts to the selected source.
     const p={...settings,emf:(settings.emf??6)/scale};
-    const resistance=p.resistance??10, inductance=(p.inductance??5)/1000;
+    const inductiveOnly=id==='stridavy'&&p.load==='l';
+    const resistance=inductiveOnly?.001:(p.resistance??10), inductance=(p.inductance??5)/1000;
     const drops=p.conductionDrops || (id==='diody' && p.diodeDrop);
     const diodeDrop=drops?diodeForwardDrop/scale:0;
     const thyristorDrop=drops?thyristorForwardDrop/scale:0;
@@ -60,7 +61,7 @@ const ConverterModel = (() => {
     const lagEmf=(p.lag??0)*Math.PI/180;
     const freq = p.freq || 50, carrier = p.carrier || 500, duty = (p.duty ?? 50) / 100;
     const sourcePeriod = id === 'kmitocet' ? 1 / freq : .02;
-    const periods = id==='diody'&&p.periods===2 ? 2 : 1;
+    const periods = p.periods===2 ? 2 : 1;
     const period = periods*sourcePeriod;
     const switching = id==='pwm' || id==='pulzni' || (id==='jednofazovy' && p.mode==='pwm');
     const count = switching ? Math.max(2400,Math.ceil(period*carrier*400)) : 2400*periods;
@@ -75,8 +76,9 @@ const ConverterModel = (() => {
     let inductor = Math.max(0,(capacitor-emfAmplitude)/resistance)/(boost?1-duty:1);
     if(id==='pulzni')current=(capacitor-emfAmplitude)/resistance;
     const direction = i => Math.abs(i)<1e-7 ? 0 : Math.sign(i);
-    // Warm up the dynamic loads, including the intervals before the displayed window.
-    for (let n = -Math.ceil((id==='pulzni'?.24:Math.max(.06,10*inductance/resistance)) / dt); n <= count; n++) {
+    const startup=inductiveOnly||(id==='jednofazovy'&&p.startup);
+    // Warm up loads shown in steady state before the displayed window.
+    for (let n = startup?0:-Math.ceil((id==='pulzni'?.24:Math.max(.06,10*inductance/resistance)) / dt); n <= count; n++) {
       const t = n * dt, x = t * 50, theta = tau * x;
       const cycle = mod(t * carrier + 1e-12,1);
       const tri = id === 'pwm' ? cycle : 1 - Math.abs(2 * cycle - 1);
@@ -106,14 +108,16 @@ const ConverterModel = (() => {
       } else if (id === 'pwm' || id === 'jednofazovy') {
         const half = id === 'pwm';
         const wave=p.wave==='triangle'?2/Math.PI*Math.asin(sine):sine;
-        const modulation=p.wave==='constant'?(p.level??0)/100:(p.depth??80)/100*wave;
+        const modulation=p.wave==='step'?(t>=period/2?(p.levelAfter??50):(p.level??-50))/100:
+          p.wave==='constant'?(p.level??0)/100:(p.depth??80)/100*wave;
         const ref=half&&p.mode==='fixed'?duty:.5+.5*modulation;
         const gate = ref > tri;
         const ideal = half ? 30 * Number(gate) : gate ? 30 : -30;
         const emf = half && p.mode==='fixed' ? emfAmplitude : emfAmplitude*Math.sin(theta-lagEmf);
         const target = (ideal-emf)/(resistance+bridgeR);
-        current = p.load==='r'?target:current*bridgeDecay+target*(1-bridgeDecay);
-        const i = current, v = ideal-bridgeR*i;
+        const nextCurrent = p.load==='r'?target:current*bridgeDecay+target*(1-bridgeDecay);
+        const i = startup&&p.load!=='r'?current:nextCurrent, v = ideal-bridgeR*i;
+        current = nextCurrent;
         values = [ref, tri, Number(gate), v, i]; state = [Number(gate),Math.sign(i)]; metric = v;
       } else if (id === 'pulzni') {
         const on = cycle < duty;
@@ -196,7 +200,7 @@ const ConverterModel = (() => {
   // Integrate the RL response between comparator crossings. The two sides of
   // each switching edge share a timestamp, including at the reset of the ramp.
   function fastPwm(p){
-    const period=.02, fs=p.carrier, ud=30*voltageScale('pwm',p.supply);
+    const period=p.periods===2?.04:.02, fs=p.carrier, ud=30*voltageScale('pwm',p.supply);
     const pathR=p.conductionDrops?switchResistance:0;
     const r=(p.resistance??10)+pathR, l=(p.inductance??5)/1000, resistive=p.load==='r';
     const fixed=p.mode==='fixed', emf=p.load==='motor'?(p.emf??6):0;
@@ -241,7 +245,8 @@ const ConverterModel = (() => {
     return {samples,period,result:(ud*onTime-dropArea)/period};
   }
   function squareBridge(p){
-    const period=.02, count=2400, omega=tau/period;
+    const cycle=.02, samplesPerCycle=2400, periods=p.periods===2?2:1;
+    const period=cycle*periods, count=samplesPerCycle*periods, omega=tau/cycle;
     const u=30*voltageScale('jednofazovy',p.supply);
     const pathR=p.conductionDrops?2*switchResistance:0;
     const r=(p.resistance??10)+pathR, l=(p.inductance??5)/1000;
@@ -250,24 +255,29 @@ const ConverterModel = (() => {
     const phaseLag=Math.atan2(omega*l,r);
     const impedance=Math.hypot(r,omega*l);
     const target=u/r;
-    const peak=target*Math.tanh(period*r/(4*l));
+    const peak=target*Math.tanh(cycle*r/(4*l));
     const samples=[];
-    // The two half-periods start at opposite steady-periodic current extrema.
+    // The startup record adds the decaying offset needed for zero initial current.
+    const startup=p.startup&&!resistive;
+    let voltageSum=0;
     // Use the integer sample index so the switch falls exactly on the edge.
     for(let n=0;n<=count;n++){
       const t=n*period/count;
-      const index=n%count, gate=+(index<count/2), sign=gate?1:-1;
-      const sinceEdge=(index%(count/2))*period/count;
+      const index=n%samplesPerCycle, half=samplesPerCycle/2;
+      const gate=+(index<half), sign=gate?1:-1;
+      const sinceEdge=(index%half)*cycle/samplesPerCycle;
+      const transient=startup?Math.exp(-t*r/l):0;
       const baseline=sign*(resistive?target:
-        -peak+(target+peak)*-Math.expm1(-sinceEdge*r/l));
+        -peak+(target+peak)*-Math.expm1(-sinceEdge*r/l))+peak*transient;
       const induced=emf*Math.sin(omega*t-lag);
-      const i=baseline-emf/impedance*Math.sin(omega*t-lag-phaseLag);
+      const i=baseline-emf/impedance*(Math.sin(omega*t-lag-phaseLag)-Math.sin(-lag-phaseLag)*transient);
       const v=sign*u-pathR*i;
+      if(n<samplesPerCycle)voltageSum+=v;
       samples.push({values:[.5+.005*(p.depth??80)*Math.sin(omega*t),
         1-Math.abs(2*mod(t*(p.carrier||500)+1e-12,1)-1),gate,v,i,induced,baseline],
         state:[gate,Math.sign(i)],metric:v});
     }
-    return {samples,period,result:0};
+    return {samples,period,result:startup?voltageSum/samplesPerCycle:0};
   }
   // Phase-peak dq convention, d aligned with the grid voltage.
   // An averaged inner current loop and the capacitor energy balance are
@@ -376,7 +386,7 @@ const ConverterModel = (() => {
     for(let n=0;n<=count;n++){
       const sample=result.samples[n],time=result.period*n/count;
       const ui=motor?(p.emf??6)*(ac?Math.sin(tau*frequency*time-(p.lag??0)*Math.PI/180):1):0;
-      sample.values.push(ui,baseline.samples[n].values[currentIndex]);
+      if(id!=='stridavy')sample.values.push(ui,baseline.samples[n].values[currentIndex]);
       if(id==='pwm')sample.values.push(sample.values[0]*30*voltageScale(id,p.supply));
       if(id==='aktivni')sample.values.push(sample.bridgeVoltage);
       if(id==='kmitocet')sample.values.push(24*voltageScale(id,p.supply)*phase(50*time,0));

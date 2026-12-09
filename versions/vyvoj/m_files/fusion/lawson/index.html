@@ -375,7 +375,190 @@ body:is([data-phase="1"],[data-phase="2"]) #tauControl{grid-row:4;margin:0}
 .panel .temps button{padding:6px 4px}
 
 </style>
-<script>(()=>{'use strict';const root=document.documentElement;function fit(){root.style.setProperty('--fusion-fit',String(Math.max(.01,Math.min(((root.clientWidth||innerWidth)-16)/1360,(innerHeight-16)/820))));}fit();addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);})();</script><style>.glow-trace{filter:drop-shadow(0 2px 2.4px currentColor)}</style></head>
+<script>(()=>{'use strict';const root=document.documentElement;function fit(){root.style.setProperty('--fusion-fit',String(Math.max(.01,Math.min(((root.clientWidth||innerWidth)-16)/1360,(innerHeight-16)/820))));}fit();addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);})();</script><style>.glow-trace{filter:drop-shadow(0 2px 2.4px currentColor)}</style><style id="lawson-compact-layout">
+@media(min-width:1000px){
+ html[data-compact-lesson] body[data-fusion-page="fu12-lawson"]{
+  #factorHint{display:none}
+  #factorPanel{margin:2px 6px;padding:4px 8px;grid-template-rows:auto auto auto}
+  #factorPanel .factor-head{margin:0 0 2px}
+  #factorPanel .factor-box{padding:3px 5px}
+  #factorPanel .factor-box small{margin:0;font-size:var(--lesson-detail);line-height:1.2}
+  #factorPanel .factor-box .factor-symbol{margin:0 .25em 0 0;font-size:var(--lesson-detail)}
+  #factorPanel .factor-box .factor-value{display:inline;white-space:nowrap;font-size:var(--lesson-detail)}
+  #factorPanel .factor-result{margin:2px 0 0;padding:2px 0 0;gap:2px 5px}
+  #powerMetrics{margin:3px 7px;padding:3px 6px}
+  #balance{margin:3px 7px;padding:4px 6px;min-height:0;height:auto;font-size:var(--lesson-detail)}
+  .workspace[data-phase="1"]>.card:first-child{
+   display:grid;grid-template-rows:auto minmax(146px,1fr) auto auto auto;
+  }
+  .workspace[data-phase="1"]>.card:first-child .stage{
+   height:100%;min-height:0;position:relative;
+  }
+  .workspace[data-phase="1"] .stage :is(.canvas-note,.leak-readout,.legend){
+   margin:0;padding:2px 5px;font-size:var(--lesson-detail);
+  }
+  .workspace[data-phase="2"]>.card:first-child{
+   grid-template-rows:minmax(0,1fr) auto auto auto;
+  }
+ }
+}
+
+
+@media(min-width:1000px){
+ html[data-compact-lesson] body[data-fusion-page="fu12-lawson"] main{
+  width:var(--lawson-compact-width,1360px)!important;
+ }
+ html[data-compact-lesson] body[data-fusion-page="fu12-lawson"] .layout{
+  grid-template-columns:minmax(0,.27fr) minmax(0,1fr);gap:6px;min-height:0;
+ }
+ html[data-compact-lesson] body:is([data-phase="1"],[data-phase="2"]) .layout>.panel{
+  grid-template-rows:repeat(7,auto);align-content:start;row-gap:3px;padding:8px;
+ }
+ html[data-compact-lesson] .panel :is(#phase1,#phase2) h2{
+  margin:0 0 .22em;line-height:1.15;
+ }
+ html[data-compact-lesson] #phase1 .choice-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+ }
+ html[data-compact-lesson] #phase1 .choice{
+  grid-template-columns:auto minmax(0,1fr);gap:3px;padding:4px;
+ }
+ html[data-compact-lesson] #phase1 .choice .check{grid-column:2}
+ html[data-compact-lesson] #phase1 .preset-density{
+  white-space:normal;line-height:1.15;font-size:var(--lesson-detail);
+ }
+ html[data-compact-lesson] .panel #factsPanel{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:5px;
+ }
+ html[data-compact-lesson] .panel #factsPanel>div{padding:4px}
+ html[data-compact-lesson] .panel #tauControl{margin:0;padding:5px}
+ html[data-compact-lesson] .panel #save{min-height:1.7em;margin:0}
+ html[data-compact-lesson] .workspace[data-phase="1"]{gap:4px}
+ html[data-compact-lesson] .workspace[data-phase="1"]>.card:not(.results){
+  display:flex;flex-direction:column;min-height:0;
+ }
+ html[data-compact-lesson] .workspace[data-phase="1"]>.card:not(.results) :is(.stage,#factorPanel,#powerMetrics){
+  min-height:0;
+ }
+ html[data-compact-lesson] .workspace[data-phase="1"]>.card:not(.results) .stage{
+  flex:1 1 0;height:auto;
+ }
+ html[data-compact-lesson] .workspace[data-phase="1"] #res1{
+  padding:4px 8px;gap:3px 8px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);
+ }
+ html[data-compact-lesson] .workspace[data-phase="1"] .comparisons :is(h2,h3,p){margin-block:2px;line-height:1.25}
+ html[data-compact-lesson] .workspace[data-phase="2"] #analysis{min-height:0;line-height:1.26;margin:2px 0}
+ html[data-compact-lesson] .workspace[data-phase="2"] #res2 .plot{min-height:172px;padding:2px 6px}
+ html[data-compact-lesson] .workspace[data-phase="2"] .plot-axis-top{
+  position:static;align-self:start;margin:0 0 0 4px;line-height:1.15;font-size:var(--lesson-detail)
+ }
+ html[data-compact-lesson] .workspace[data-phase="2"] #res2 .actions{
+  display:grid;grid-template-columns:repeat(2,minmax(0,max-content)) max-content;
+  gap:4px;align-items:center;margin:3px 0 0
+ }
+ html[data-compact-lesson] .workspace[data-phase="2"] #res2 .actions button{
+  margin:0;padding:4px 6px;line-height:1.18
+ }
+ html[data-compact-lesson] .workspace[data-phase="2"] #count{
+  white-space:nowrap;letter-spacing:normal;text-transform:none;font-size:var(--lesson-detail)
+ }
+ html[data-compact-lesson] .workspace[data-phase="2"] .comparisons{
+  min-height:0;overflow-y:auto;scrollbar-gutter:stable
+ }
+ html[data-compact-lesson] .workspace[data-phase="2"] #res2{gap:2px}
+ html[data-compact-lesson] .workspace[data-phase="2"] #res2 .card-head{padding:4px 8px}
+ html[data-compact-lesson] .workspace[data-phase="2"] #powerMetrics{font-size:var(--lesson-detail)}
+ html[data-compact-lesson] #coolCurve{height:196px}
+}
+</style><script>
+(()=>{function resizeLawson(){
+ const root=document.documentElement;
+ const compact=innerWidth>=1000&&(innerWidth<=1440||innerHeight<=800);
+ const scale=Math.min((innerWidth-16)/1360,(innerHeight-16)/820);
+ if(compact)root.style.setProperty('--lawson-compact-width',Math.max(1360,Math.floor((innerWidth-20)/Math.max(.01,scale)))+'px');
+ else root.style.removeProperty('--lawson-compact-width');
+ }resizeLawson();addEventListener('resize',resizeLawson);
+})();
+</script><style id="lawson-compact-hud">
+html[data-compact-frame] .stage>.canvas-note{right:calc(38% + 24px);width:auto;white-space:normal;line-height:1.28}
+html[data-compact-frame] .stage>.leak-readout{width:min(38%,184px);min-width:0;right:10px}
+
+/* Stage display uses natural-size headers, live outputs and plots. */
+html[data-compact-frame] .workspace:not([data-phase="0"]) #powerMetrics{
+ flex:none;min-height:max-content;gap:4px;padding:4px 8px;
+}
+html[data-compact-frame] #powerMetrics .energy-row{
+ grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) max-content;gap:6px;line-height:1.18;
+}
+html[data-compact-frame] #factorPanel{flex:none;min-height:max-content;margin:3px 6px;padding:4px 7px}
+html[data-compact-frame] #factorPanel .factor-box{padding:4px 5px}
+html[data-compact-frame] #balance{flex:none;min-height:max-content;margin:3px 6px;padding:4px 7px;line-height:1.2}
+html[data-compact-frame] .workspace[data-phase="1"]>.card:not(.results){
+ display:grid;grid-template-rows:auto minmax(max-content,1fr) auto auto auto;align-content:stretch;gap:3px;
+}
+html[data-compact-frame] .workspace[data-phase="1"]>.card:not(.results) .stage{
+ display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);grid-template-rows:auto auto auto;gap:3px 5px;padding:4px 6px;min-height:max-content;
+}
+html[data-compact-frame] .workspace[data-phase="1"]>.card:not(.results) :is(#powerMetrics,#factorPanel,#balance){min-height:max-content;align-self:start}
+html[data-compact-frame] .workspace[data-phase="1"] #factorPanel .factor-result{margin:2px 0 0;padding-top:2px;line-height:1.16}
+html[data-compact-frame] .workspace[data-phase="1"] .stage :is(.canvas-note,.leak-readout,.legend){position:static;width:auto;min-width:0;margin:0;padding:4px 5px}
+html[data-compact-frame] .workspace[data-phase="1"] .stage>.canvas-note{grid-row:1;grid-column:1}
+html[data-compact-frame] .workspace[data-phase="1"] .stage>.leak-readout{grid-row:2;grid-column:1}
+html[data-compact-frame] .workspace[data-phase="1"] .stage>canvas{grid-row:1/3;grid-column:2;min-height:80px;height:100%}
+html[data-compact-frame] .workspace[data-phase="1"] .stage>.legend{grid-row:3;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+html[data-compact-frame] .workspace[data-phase="1"] .comparisons .micro-scenes canvas{max-height:107px;object-fit:contain}
+html[data-compact-frame] .workspace[data-phase="1"] .comparisons{padding:5px 8px}
+html[data-compact-frame] .workspace[data-phase="1"] #res1 .results-head{gap:4px}
+html[data-compact-frame] #phase1 .choice{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:4px;text-align:left}
+html[data-compact-frame] #phase1 .choice > span:nth-child(2){display:contents}
+html[data-compact-frame] #phase1 .choice .big{grid-area:1/1}
+html[data-compact-frame] #phase1 .choice strong{grid-area:1/2;min-width:0}
+html[data-compact-frame] #phase1 .choice .preset-density{grid-area:2/1/3/-1;font-variant-numeric:tabular-nums;justify-self:start}
+html[data-compact-frame] #phase1 .choice .check{grid-area:1/1;align-self:end;justify-self:start;line-height:1}
+html[data-compact-frame] .workspace[data-phase="2"]>.card{grid-template-rows:minmax(0,1fr) auto auto auto}
+html[data-compact-frame] .workspace[data-phase="2"] #factorPanel{grid-template-rows:auto auto auto auto}
+
+/* The compact density comparison already shows temperature in the facts
+   card and the same leak power in the adjacent live gauges. Show each
+   measurement once, leaving room for the torus and its distinct legend. */
+html[data-compact-frame] body[data-fusion-page] .workspace[data-phase="1"]>.card:first-child{
+ grid-template-rows:auto minmax(0,1fr) max-content max-content max-content;gap:3px;
+}
+html[data-compact-frame] body[data-fusion-page] .workspace[data-phase="1"]>.card:first-child .stage{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;min-height:0;height:auto;
+}
+html[data-compact-frame] .workspace[data-phase="1"] .stage > :is(.canvas-note,.leak-readout){display:none}
+html[data-compact-frame] .workspace[data-phase="1"] .stage > canvas{grid-area:1/1;min-height:0;max-height:100%}
+html[data-compact-frame] .workspace[data-phase="1"] .stage > .legend{grid-area:2/1;min-height:0;line-height:1.15}
+html[data-compact-frame] .workspace[data-phase="1"] > .card:first-child #factorPanel{display:grid;grid-template-rows:auto auto auto;margin-block:0}
+html[data-compact-frame] .workspace[data-phase="1"] > .card:first-child .card-head{gap:4px;padding-block:4px}
+
+/* Keep working plots larger than the commentary in the shared short frame. */
+html[data-compact-frame] .workspace[data-phase="0"]{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)}
+html[data-compact-frame] .workspace[data-phase="0"] .cool-energy-head{gap:7px}
+html[data-compact-frame] .workspace[data-phase="0"] .cool-energy-head>div{padding:5px 8px}
+html[data-compact-frame] .workspace[data-phase="0"] .cool-energy-head strong{line-height:1.15}
+html[data-compact-frame] #coolCurve{height:225px}
+html[data-compact-frame] .workspace[data-phase="1"]{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+html[data-compact-frame] .workspace:is([data-phase="1"],[data-phase="2"])>.comparisons{
+ min-height:0;min-width:0;overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain
+}
+html[data-compact-frame] .workspace[data-phase="1"] .comparisons .micro-scenes canvas{max-height:92px}
+html[data-compact-frame] .workspace[data-phase="2"]{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)}
+html[data-compact-frame] .workspace[data-phase="2"] #res2 .results-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+html[data-compact-frame] .workspace[data-phase="2"] #res2 .results-head .subtitle{
+ text-transform:none;letter-spacing:normal;font-size:var(--lesson-detail);white-space:nowrap
+}
+html[data-compact-frame] .workspace[data-phase="2"] #res2 .plot{min-height:188px}
+html[data-compact-frame] .workspace[data-phase="2"] #res2 .actions{min-height:0}
+html[data-compact-frame] .workspace[data-phase="2"] #res2 .actions button{white-space:nowrap}
+html[data-compact-frame] .workspace[data-phase="2"] .factor-box{padding:2px 4px}
+html[data-compact-frame] .workspace[data-phase="2"] #factorPanel{grid-template-rows:auto auto auto;gap:3px}
+/* The same next-step action is already available in the navigation strip. */
+html[data-compact-frame] body[data-phase="1"] #toTemp{display:none}
+
+</style>
+</head>
 <body data-fusion-page="fu12-lawson"><main class="shell">
 <header data-fusion-heading><a class="back" href="../index.html#group-area-plasma" target="_top" aria-label="Zpět do skupiny Jaderná fúze a tokamaky"><span aria-hidden="true">←</span> Zpět</a><h1 data-module-number="05">Lawsonovo kritérium</h1><button id="import-guide">Ovládání a výklad</button><button data-fusion-full>Celá obrazovka</button></header>
 <section class="hero"><h2 id="heroTitle">Co znamená doba udržení energie?</h2><p id="heroIntro">Než budeš hledat Lawsonovo kritérium, ověř si na stejném plazmatu, proč <strong>delší doba udržení energie znamená menší únik energie</strong>. Teprve potom se odemkne další experiment.</p>
@@ -495,11 +678,11 @@ body:is([data-phase="1"],[data-phase="2"]) #tauControl{grid-row:4;margin:0}
   <p class="temp-footnote">Důležité: v tomto konkrétním srovnání při konstantních <span class="math" data-tex="n_{\mathrm f}">n_f</span> a <span class="math" data-tex="n_{\mathrm f}T\tau_{\mathrm E}">n_f Tτₑ</span> ztrátový výkon roste jako <span class="math" data-tex="T^2">T²</span>. Při jiném provozním zásahu to obecně neplatí.</p>
 </div>
 </div>
-<div class="section-label" id="factsHeader">Právě pozorované plazma</div><div class="facts" id="factsPanel"><div><span>Hustota paliva <span class="math" data-tex="n_{\mathrm f}">n_f</span></span><b id="density" class="math">–</b></div><div><span>Teplota</span><b id="temperature" class="math">–</b><div class="k math" id="temperatureK">–</div></div></div>
+<div class="section-label" id="factsHeader">Parametry plazmatu</div><div class="facts" id="factsPanel"><div><span>Hustota paliva <span class="math" data-tex="n_{\mathrm f}">n_f</span></span><b id="density" class="math">–</b></div><div><span>Teplota</span><b id="temperature" class="math">–</b><div class="k math" id="temperatureK">–</div></div></div>
 <div class="sliderbox" id="tauControl"><label for="tau">Doba udržení energie <output id="tauLabel" class="math">2,00 s</output></label><input id="tau" type="range" min="0" max="1000" step="1" value="420" aria-label="Doba udržení energie"><div class="range-ends"><span>Rychlejší ztráty</span><span>Pomalejší ztráty</span></div></div><button id="save" class="save" disabled>Zaznamenat mezní stav</button><div id="help" class="help" aria-live="polite">Prodlouž dobu udržení energie, dokud výkon samoohřevu nebude alespoň roven ztrátám. Nemusíš trefit přesnou rovnost.</div>
 </section></div>
 <section class="card results" id="res1"><div class="results-head"><h2>Tvoje měření: proč součin?</h2><span class="subtitle">Při 116 mil. K (10 keV)</span></div><p>Při stejné teplotě porovnej nejmenší potřebné doby udržení energie pro obě plazmata. V obou měřeních se podívej přímo na <span class="math" data-tex="n_{\mathrm f}\tau_{\mathrm E}">n_f τₑ</span> — nejen na výkony.</p><div class="measurements" id="list1"></div><div class="discovery hide" id="discovery1"><h3>Objev: trojnásobná hustota znamená třetinovou potřebnou dobu</h3><p>Na hranici zapálení při stejné teplotě mají oba stavy prakticky stejné číslo — přestože hustoty i doby udržení energie jsou různé:</p><div class="formula math" data-tex="n_{\mathrm f}\,\tau_{\mathrm E}\approx\mathrm{konst.}\quad(T=\mathrm{konst.})">n_f × τₑ ≈ konst.</div><div class="compare-line math" id="comparisonMath">Porovnej součiny obou měření.</div><p>Proč to vyšlo? V mikroskopickém pokusu jsi viděl, že trojnásobek D i T poskytuje devětkrát více možných reagujících dvojic. Proto výkon samoohřevu vzroste devětkrát, ale při stejné teplotě a době udržení energie ztrátový výkon jen třikrát. Na hranici zapálení proto hustšímu plazmatu stačí třetinová doba udržení energie. V druhé části zjistíš, proč se přidává teplota a proč pravá strana není konstantní.</p><button class="secondary" id="toTemp" style="margin-top:11px">Pokračovat experimentem s teplotou →</button></div></section>
-<section class="card results hide" id="res2"><div class="results-head"><h2>Tvá měření vytvářejí křivku</h2><span class="subtitle">Kritérium zapálení DT reakce</span></div><p>Každý uložený bod vychází z hraniční hodnoty trojného součinu a ukazuje, jak velký <strong class="math" data-tex="n_{\mathrm f}T\tau_{\mathrm E}">n_f Tτₑ</strong> je potřeba při zvolené teplotě. Najdeš teplotu v kelvinech, při které je požadavek nejmenší?</p><div class="plot"><div class="plot-axis-top"><span class="math" data-tex="n_{\mathrm f}T\tau_{\mathrm E}\;[10^{28}\,\mathrm K\,\mathrm s\,\mathrm m^{-3}]">n_f Tτₑ [10²⁸ K·s·m⁻³]</span></div><svg id="curve" viewBox="0 0 800 275" aria-label="Graf požadovaného trojného součinu v závislosti na teplotě" role="img"></svg><div class="plot-axis-bottom"><span class="math" data-tex="T\;[10^6\,\mathrm K]">Teplota T [miliony K]</span> · pod čísly jsou hodnoty v keV</div><div class="empty" id="emptyPlot">Zatím žádné body. Překroč první hranici zapálení.</div></div><div class="actions"><button id="theory" class="secondary" disabled>Zobrazit spojitou fyzikální křivku</button><button id="clear" class="secondary">Smazat měření teplot</button><span class="subtitle" id="count">0 ze 6 bodů</span></div><div class="discovery hide" id="discovery2"><h3 id="discovery2Title">Proč má křivka minimum?</h3><div class="formula math" data-tex="n_{\mathrm f}T\tau_{\mathrm E}\ge h(T)">n_f Tτₑ ≥ h(T)</div><div class="minimum-explanation">
+<section class="card results hide" id="res2"><div class="results-head"><h2>Naměřené body</h2><span class="subtitle">Hranice zapálení DT</span></div><p>Každý uložený bod vychází z hraniční hodnoty trojného součinu a ukazuje, jak velký <strong class="math" data-tex="n_{\mathrm f}T\tau_{\mathrm E}">n_f Tτₑ</strong> je potřeba při zvolené teplotě. Najdeš teplotu v kelvinech, při které je požadavek nejmenší?</p><div class="plot"><div class="plot-axis-top"><span class="math" data-tex="n_{\mathrm f}T\tau_{\mathrm E}\;[10^{28}\,\mathrm K\,\mathrm s\,\mathrm m^{-3}]">n_f Tτₑ [10²⁸ K·s·m⁻³]</span></div><svg id="curve" viewBox="0 0 800 275" aria-label="Graf požadovaného trojného součinu v závislosti na teplotě" role="img"></svg><div class="plot-axis-bottom"><span class="math" data-tex="T\;[10^6\,\mathrm K]">Teplota T [miliony K]</span> · pod čísly jsou hodnoty v keV</div><div class="empty" id="emptyPlot">Zatím žádné body. Překroč první hranici zapálení.</div></div><div class="actions"><button id="theory" class="secondary" disabled>Ukázat model</button><button id="clear" class="secondary">Smazat měření</button><span class="subtitle" id="count">0 ze 6 bodů</span></div><div class="discovery hide" id="discovery2"><h3 id="discovery2Title">Proč má křivka minimum?</h3><div class="formula math" data-tex="n_{\mathrm f}T\tau_{\mathrm E}\ge h(T)">n_f Tτₑ ≥ h(T)</div><div class="minimum-explanation">
 <p><strong>Co porovnáváš?</strong> Každý bod křivky ukazuje, jaký trojný součin právě stačí, aby částice alfa předávaly palivu tolik energie, kolik jí ztrácí. Vyzkoušej stejný trojný součin při dvou teplotách.</p>
 <p><strong>Proč ztráty rostou?</strong> Při stejné hustotě má dvakrát teplejší palivo dvakrát větší vnitřní energii. Aby součin <span data-tex="n_{\mathrm f}T\tau_{\mathrm E}"></span> zůstal stejný, musí být doba udržení energie poloviční. Dvojnásobná energie dělená poloviční dobou znamená <strong>čtyřnásobný ztrátový výkon</strong>.</p>
 <p><strong>Vlevo od minima</strong> má jen málo dvojic jader dostatečně velkou relativní energii, aby s významnou pravděpodobností pronikly coulombovskou bariérou. Zahřátí tento podíl prudce zvětší. V pokusu při zvýšení teploty z <span data-tex="6"></span> na <span data-tex="10\,\mathrm{keV}"></span> vzroste výkon samoohřevu <span data-tex="4{,}45{\times}"></span>, ztrátový výkon jen <span data-tex="2{,}78{\times}"></span>. K zapálení tedy stačí menší trojný součin.</p>
@@ -697,12 +880,13 @@ function updateCooling(){
   drawCoolingCurve(t,w);
 }
 function drawCoolingCurve(t,w){
-  const el=$('coolCurve'),W=620,H=175,L=32,R=17,T=17,B=18,maxT=6,
+  const el=$('coolCurve'),compact=document.documentElement.hasAttribute('data-compact-lesson')&&el.clientWidth>0,
+   W=compact?el.clientWidth:620,H=compact?el.clientHeight:175,L=compact?39:32,R=compact?28:17,T=compact?33:17,B=compact?23:18,maxT=6,F=compact?17:11,
    X=v=>L+(v/maxT)*(W-L-R), Y=v=>T+(1-v/60)*(H-T-B);
   let a=[`<rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="#f8f8f5"/><path d="M ${L} ${T} V ${Y(0)} H ${X(maxT)}" fill="none" stroke="#485c66" stroke-width="1.5"/>`];
-  for(const z of [0,20,40,60]) a.push(`<line x1="${L}" y1="${Y(z)}" x2="${W-R}" y2="${Y(z)}" stroke="#285b76" opacity=".58"/><text x="${L-7}" y="${Y(z)+4}" fill="#285b76" font-size="11" text-anchor="end">${z}</text>`);
-  for(const z of [0,2,4,6])a.push(`<text x="${X(z)}" y="${H-3}" fill="#285b76" font-size="11" text-anchor="middle">${z} s</text>`);
-  a.push(`<line x1="${L}" y1="${Y(60*COOL_EFOLD)}" x2="${W-R}" y2="${Y(60*COOL_EFOLD)}" stroke="#285b76" stroke-width="1.4" stroke-dasharray="5 5"/><text x="${W-R-6}" y="${Y(60*COOL_EFOLD)-7}" fill="#285b76" font-size="11" text-anchor="end">37 %</text>`);
+  for(const z of [0,20,40,60]) a.push(`<line x1="${L}" y1="${Y(z)}" x2="${W-R}" y2="${Y(z)}" stroke="#285b76" opacity=".58"/><text x="${L-7}" y="${Y(z)+4}" fill="#285b76" font-size="${F}" text-anchor="end">${z}</text>`);
+  for(const z of [0,2,4,6])a.push(`<text x="${X(z)}" y="${H-3}" fill="#285b76" font-size="${F}" text-anchor="middle">${z} s</text>`);
+  a.push(`<line x1="${L}" y1="${Y(60*COOL_EFOLD)}" x2="${W-R}" y2="${Y(60*COOL_EFOLD)}" stroke="#285b76" stroke-width="1.4" stroke-dasharray="5 5"/><text x="${W-R-6}" y="${Y(60*COOL_EFOLD)-7}" fill="#285b76" font-size="${F}" text-anchor="end">37 %</text>`);
   for(const key of ['fast','slow']){
     if(key!==C.key&&!C.completed[key])continue;
     const tau=C.completed[key]?C.completed[key].tau:coolingTau(key),end=C.completed[key]?tau:t,pts=[];
@@ -713,10 +897,11 @@ function drawCoolingCurve(t,w){
     if(C.completed[key]){
       a.push(`<line x1="${X(tau)}" y1="${Y(COOL_W0*COOL_EFOLD)}" x2="${X(tau)}" y2="${H-B}" stroke="${color}" stroke-dasharray="3 5" opacity=".55"/>`);
       a.push(`<circle cx="${X(tau)}" cy="${Y(COOL_W0*COOL_EFOLD)}" r="5" fill="${color}"/>`);
-      a.push(`<text x="${X(tau)}" y="${Y(COOL_W0*COOL_EFOLD)-11}" fill="${color}" text-anchor="middle" font-size="11" font-weight="bold">${fmt(tau,2)} s</text>`);
+      a.push(`<text x="${X(tau)}" y="${Y(COOL_W0*COOL_EFOLD)-11}" fill="${color}" text-anchor="middle" font-size="${F}" font-weight="bold">${fmt(tau,2)} s</text>`);
     }else a.push(`<circle cx="${X(t)}" cy="${Y(w)}" r="5.5" fill="${color}"/>`);
   }
-  a.push(`<text x="${L}" y="${T-4}" fill="#285b76" font-size="11">Vnitřní energie paliva [MJ]</text>`);
+  a.push(`<text x="${L}" y="${T-4}" fill="#285b76" font-size="${F}">Vnitřní energie paliva [MJ]</text>`);
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);
   el.innerHTML=a.join('');
 }
 
@@ -906,12 +1091,14 @@ $('temperatureWhy').classList.toggle('hide',S.mode!==2||S.theory);if(pts.length>
 drawGraph(pts);typeset();measurementAction()}
 function productK(q){return q.product*KPERKEV/1e28}
 function drawGraph(pts){
-const svg=$('curve'),W=540,H=265,L=40,R=34,T=35,B=52,maxY=12.0;
+const svg=$('curve'),compact=document.documentElement.hasAttribute('data-compact-lesson')&&svg.clientWidth>0,
+ W=compact?svg.clientWidth:540,H=compact?Math.max(125,svg.clientHeight):265,L=compact?36:40,R=34,T=compact?23:35,B=compact?39:52,maxY=12.0,
+ F=compact?19:12,FS=compact?16:10;
 // Internal x coordinate remains energy-equivalent keV; student reads kelvins on the primary axis.
 const x=t=>L+(t-5)/(47-5)*(W-L-R),y=z=>T+(maxY-z)/maxY*(H-T-B),grid=[];
 grid.push(`<rect width="${W}" height="${H}" fill="#ffffff"/>`);
-for(let v=0;v<=12;v+=2){grid.push(`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#cdd3da" stroke-width="1" opacity=".75"/><text x="${L-11}" y="${y(v)+4}" text-anchor="end" fill="#285b76" font-size="12">${v}</text>`)}
-for(let v of temperatures){let xx=x(v),m=Math.round(v*KPERKEV/1e6);grid.push(`<line x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}" stroke="#cdd3da" stroke-width="1" opacity=".65"/><text x="${xx}" y="${H-B+20}" text-anchor="middle" fill="#285b76" font-size="13" font-weight="700">${m}</text><text x="${xx}" y="${H-B+35}" text-anchor="middle" fill="#285b76" font-size="10">${v} keV</text>`)}
+for(let v=0;v<=12;v+=(compact?4:2)){grid.push(`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}" stroke="#cdd3da" stroke-width="1" opacity=".75"/><text x="${L-11}" y="${y(v)+4}" text-anchor="end" fill="#285b76" font-size="${F}">${v}</text>`)}
+for(let v of temperatures){let xx=x(v),m=Math.round(v*KPERKEV/1e6);grid.push(`<line x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}" stroke="#cdd3da" stroke-width="1" opacity=".65"/><text x="${xx}" y="${H-B+20}" text-anchor="middle" fill="#285b76" font-size="${F+1}" font-weight="700">${m}</text><text x="${xx}" y="${H-B+(compact?34:35)}" text-anchor="middle" fill="#285b76" font-size="${FS}">${v} keV</text>`)}
 
 
 if(S.theory){
@@ -921,15 +1108,19 @@ if(S.theory){
  grid.push(`<path d="${segment(bestT,47)}" fill="none" stroke="#913b50" stroke-width="3.2" stroke-linecap="round"/>`);
  const m=model(.8e20,bestT,1),bestP=productK(m)/m.r;
  grid.push(`<line x1="${x(bestT)}" y1="${T+14}" x2="${x(bestT)}" y2="${y(bestP)-9}" stroke="#296347" opacity=".55" stroke-width="1.3" stroke-dasharray="4 4"/>`);
- grid.push(`<text x="${L+8}" y="${T+14}" font-size="11" font-weight="700" fill="#296347">↘ zahřívání pomáhá</text>`);
- grid.push(`<text x="${x(bestT)+90}" y="${T+14}" font-size="11" font-weight="700" fill="#913b50">↗ zahřívání ztěžuje zapálení</text>`);
- grid.push(`<circle cx="${x(bestT)}" cy="${y(bestP)}" r="6" fill="#296347" stroke="#ffffff" stroke-width="2"/><text x="${x(bestT)+12}" y="${T+34}" font-size="12" fill="#296347" font-weight="700">minimum ≈ 157 mil. K (13,5 keV)</text>`);
+ if(!compact)grid.push(`<text x="${L+8}" y="${T+14}" font-size="${F-1}" font-weight="700" fill="#296347">↘ zahřívání pomáhá</text>`);
+ if(!compact)grid.push(`<text x="${x(bestT)+90}" y="${T+14}" font-size="${F-1}" font-weight="700" fill="#913b50">↗ zahřívání ztěžuje zapálení</text>`);
+ if(compact){
+  grid.push(`<circle cx="${x(bestT)}" cy="${y(bestP)}" r="5" fill="#296347" stroke="#ffffff" stroke-width="1.5"/><text x="${L+4}" y="15" font-size="${F}" fill="#296347" font-weight="700">Minimum: 157 mil. K (13,5 keV)</text>`);
+ }else grid.push(`<circle cx="${x(bestT)}" cy="${y(bestP)}" r="6" fill="#296347" stroke="#ffffff" stroke-width="2"/><text x="${x(bestT)+12}" y="${T+(compact?29:34)}" font-size="${F}" fill="#296347" font-weight="700">minimum ≈ 157 mil. K (13,5 keV)</text>`);
 }
 
 let connected=pts.map((p,i)=>(i?'L':'M')+x(p.T).toFixed(1)+','+y(productK(p)).toFixed(1)).join(' ');if(pts.length>1)grid.push(`<path d="${connected}" fill="none" stroke="#845219" opacity=".6" stroke-width="1.8" stroke-dasharray="5 5"/>`);
-for(let p of pts){grid.push(`<circle cx="${x(p.T)}" cy="${y(productK(p))}" r="6.5" fill="#845219" stroke="#ffffff" stroke-width="2"/><text text-anchor="${p.T>40?'end':'start'}" x="${x(p.T)+(p.T>40?-8:8)}" y="${y(productK(p))-10}" fill="#845219" font-size="11">${fmt(productK(p),2)}</text>`)}
+for(let p of pts){grid.push(`<circle cx="${x(p.T)}" cy="${y(productK(p))}" r="6.5" fill="#845219" stroke="#ffffff" stroke-width="2"/><text text-anchor="${p.T>40?'end':'start'}" x="${x(p.T)+(p.T>40?-8:8)}" y="${y(productK(p))-10}" fill="#845219" font-size="${F-1}">${fmt(productK(p),2)}</text>`)}
 svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=grid.join('')}
 
+const chartResize=new ResizeObserver(()=>{if(S.mode===0)drawCoolingCurve(C.elapsed,coolingEnergy());if(S.mode===2)drawGraph(Object.values(S.saved2).sort((a,b)=>a.T-b.T));});
+chartResize.observe($('coolCurve'));chartResize.observe($('curve'));
 const workspace=document.createElement('div');
 workspace.className='workspace';
 const scene=document.querySelector('.layout > .card');
@@ -937,6 +1128,7 @@ scene.before(workspace);
 const comparisons=document.createElement('section');
 comparisons.className='comparisons';
 workspace.append(scene,comparisons);
+comparisons.tabIndex=0;comparisons.setAttribute('aria-label','Porovnání a vysvětlení');
 comparisons.append($('encounterLab'),$('temperatureWhy'),$('discovery2'));
 const returnToPowers=document.createElement('button');
 returnToPowers.type='button';
@@ -1023,7 +1215,7 @@ document.querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click'
  else{$('coolQuizFeedback').textContent=b.dataset.answer==='all'?'Ne zcela: po jedné době udržení energie nezmizí všechna energie. Ve tvém měření zbývalo 37 %.':'Ne: τₑ popisuje úbytek vnitřní energie, nikoli dobu pobytu každého iontu.';}
  updateCooling();
 }));
-$('toLawson').addEventListener('click',()=>{assessment.close();selectMode(1);$('tab1').focus();document.querySelector('.modes').scrollIntoView({behavior:'smooth',block:'nearest'})});$('toTemp').addEventListener('click',()=>{selectMode(2);document.querySelector('.modes').scrollIntoView({behavior:'smooth',block:'nearest'})});document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{S.key=b.dataset.case;S.tau=2;update();$('microFeedback').textContent=S.key==='B'?'Hustota D i T je nyní 3× vyšší. Výkon samoohřevu vzrostl 9×: každý D má třikrát více T partnerů a je zároveň třikrát více D. Ztrátový výkon při stejné době udržení energie vzrostl jen 3×.':'V řidším plazmatu je méně D i T, takže vzniká méně D–T setkání. Zvol B a sleduj rozdíl ve výkonu samoohřevu.';}));$('temperatureButtons').innerHTML=temperatures.map(t=>`<button data-temp="${t}" aria-pressed="false">${Math.round(t*KPERKEV/1e6)} mil. K<small>≈ ${t} keV</small></button>`).join('');document.querySelectorAll('[data-temp]').forEach(b=>b.addEventListener('click',()=>{S.T=+b.dataset.temp;S.customTau=false;S.tau=comparisonTau(S.T);update()}));tauInput.addEventListener('input',e=>{S.tau=tauFromSlider(e.target.value);if(S.mode===2)S.customTau=true;update()});$('save').addEventListener('click',()=>{let q=getQ();if(q.r<1)return;const threshold=model(q.n,q.T,balanceTau(q.n,q.T));if(S.mode===1){S.saved1[S.key]=threshold;}else{S.saved2[S.T]=threshold;}update();$('help').innerHTML='<b>Uložena hraniční hodnota:</b> '+fmt(threshold.tau,2)+' s. Můžeš jít dál nebo zkusit výraznější překročení.';});$('theory').addEventListener('click',()=>{S.theory=!S.theory;$('theory').textContent=S.theory?'Skrýt spojitou fyzikální křivku':'Zobrazit spojitou fyzikální křivku';updateResults()});$('clear').addEventListener('click',()=>{S.saved2={};S.theory=false;$('theory').textContent='Zobrazit spojitou fyzikální křivku';update()});
+$('toLawson').addEventListener('click',()=>{assessment.close();selectMode(1);$('tab1').focus();document.querySelector('.modes').scrollIntoView({behavior:'smooth',block:'nearest'})});$('toTemp').addEventListener('click',()=>{selectMode(2);document.querySelector('.modes').scrollIntoView({behavior:'smooth',block:'nearest'})});document.querySelectorAll('[data-case]').forEach(b=>b.addEventListener('click',()=>{S.key=b.dataset.case;S.tau=2;update();$('microFeedback').textContent=S.key==='B'?'Hustota D i T je nyní 3× vyšší. Výkon samoohřevu vzrostl 9×: každý D má třikrát více T partnerů a je zároveň třikrát více D. Ztrátový výkon při stejné době udržení energie vzrostl jen 3×.':'V řidším plazmatu je méně D i T, takže vzniká méně D–T setkání. Zvol B a sleduj rozdíl ve výkonu samoohřevu.';}));$('temperatureButtons').innerHTML=temperatures.map(t=>`<button data-temp="${t}" aria-pressed="false">${Math.round(t*KPERKEV/1e6)} mil. K<small>≈ ${t} keV</small></button>`).join('');document.querySelectorAll('[data-temp]').forEach(b=>b.addEventListener('click',()=>{S.T=+b.dataset.temp;S.customTau=false;S.tau=comparisonTau(S.T);update()}));tauInput.addEventListener('input',e=>{S.tau=tauFromSlider(e.target.value);if(S.mode===2)S.customTau=true;update()});$('save').addEventListener('click',()=>{let q=getQ();if(q.r<1)return;const threshold=model(q.n,q.T,balanceTau(q.n,q.T));if(S.mode===1){S.saved1[S.key]=threshold;}else{S.saved2[S.T]=threshold;}update();$('help').innerHTML='<b>Uložena hraniční hodnota:</b> '+fmt(threshold.tau,2)+' s. Můžeš jít dál nebo zkusit výraznější překročení.';});$('theory').addEventListener('click',()=>{S.theory=!S.theory;$('theory').textContent=S.theory?'Skrýt model':'Ukázat model';updateResults()});$('clear').addEventListener('click',()=>{S.saved2={};S.theory=false;$('theory').textContent='Ukázat model';update()});
 // Torus: procedurally drawn 3D mesh in a fixed camera view, atmospheric glow,
 // visible hole, glowing helical traces, symbolic traveling particles and energy fluxes.
 const canvas=$('torus'),cx=canvas.getContext('2d'),reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

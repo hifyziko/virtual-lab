@@ -28,7 +28,7 @@ assert(Lab.catalog.length>50);
 assert.deepEqual(Lab.catalog.map(e=>e.id).sort(),Object.keys(entries).sort(),'guide must cover the real final catalog, without phantom modules');
 const katex=require('../versions/vyvoj/m_files/fusion/particles/vendor/katex.js');
 for(const m of Lab.catalog){
- const g=entries[m.id];assert(g.controls.length===2&&g.points.length===2,m.id);
+ const g=entries[m.id];assert(g.controls.length===2&&g.points.length>=2&&g.points.length<=3,m.id);
  assert(sources[g.source],m.id+' source');
  assert(g.controls.every(s=>s.length>25)&&g.points.every(s=>s.length>25),m.id+' empty prose');
  assert([...g.controls,...g.points].join(' ').length<950,m.id+' should stay concise');

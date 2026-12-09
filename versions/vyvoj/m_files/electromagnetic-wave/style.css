@@ -10,3 +10,43 @@ body[data-fusion-page="em06-vlna"] main{gap:5px}
 body[data-fusion-page="em06-vlna"] aside{padding:6px;gap:5px}
 body[data-fusion-page="em06-vlna"] .timeline{min-height:0;padding:3px 9px}
 
+
+/* Narrow drawing shell: give the settings usable tracks and keep the scene
+   title out of the technical coordinate labels. */
+html[data-compact-frame] .desk{grid-template-columns:minmax(320px, .34fr) minmax(0,1fr)}
+html[data-compact-frame] .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+html[data-compact-frame] .controls>:is(fieldset,#fieldOptions,.moments,label:has(#probe)){grid-column:1/-1}
+html[data-compact-frame] .controls>label{grid-template-columns:minmax(0,1fr);align-content:start;line-height:1.2}
+html[data-compact-frame] .controls > :is(button,.buttons){align-self:end}
+html[data-compact-frame] .controls #wavelength{align-self:center}
+html[data-compact-frame] .controls label:has(#probe){grid-template-columns:minmax(0,1fr) max-content;gap:3px 6px}
+html[data-compact-frame] #fieldOptions{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px}
+html[data-compact-frame] .controls select{min-width:0;width:100%}
+html[data-compact-frame] .antenna{min-height:82px}
+html[data-compact-frame] .sceneBox .sceneHeading{inset:10px 12px auto}
+html[data-compact-frame] .sceneBox .sceneHeading p{margin:2px 0}
+html[data-compact-frame] .controls > label:has(#excitation),
+html[data-compact-frame] #fieldOptions > label:has(#quantity){grid-column:1/-1}
+html[data-compact-frame] #fieldOptions > .optionPair{display:contents}
+html[data-compact-frame] .controls > #wavelength{justify-self:end}
+html[data-compact-frame] .controls > .buttons{grid-column:1/-1}
+html[data-compact-frame] .controls > .buttons button{white-space:nowrap}
+html[data-compact-frame] .controls > label:has(#excitation){grid-column:1/-1}
+html[data-compact-frame] .controls #wavelength{align-self:end}
+html[data-compact-frame] .controls > label:has(#part){grid-template-columns:1fr 1.15fr;grid-column:1/-1}
+html[data-compact-frame] .controls fieldset{display:flex;flex-wrap:wrap;gap:3px 7px}
+html[data-compact-frame] .controls fieldset label{white-space:nowrap}
+html[data-compact-frame] .antenna{min-height:0}
+html[data-compact-frame] .sceneBox .sceneHeading{inset:7px 12px auto;z-index:2}
+
+html[data-compact-frame] .compact-graph-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,22%);gap:8px;align-items:stretch}
+html[data-compact-frame] .compact-graph-row .antenna{display:block;position:relative;background:#fff;border:1px solid #d3dfe3;border-radius:8px;padding:4px 8px}
+html[data-compact-frame] .timeline > label:has(#probe){display:grid;grid-template-columns:max-content auto;gap:0 6px;max-width:220px;line-height:1.04}
+html[data-compact-frame] .timeline > label:has(#probe) output{width:auto}
+html[data-compact-frame] .timeline #probe{grid-column:1/-1;width:100%;margin:0}
+
+/* The short diagnostics keep text in a band above the plotted scene. */
+html[data-compact-frame] .compact-graph-row .graphBox{height:154px}
+html[data-compact-frame] .compact-graph-row .antenna canvas{top:36px;height:calc(100% - 38px)}
+html[data-compact-frame] .compact-graph-row .antenna #antennaMath{top:36px}
+html[data-compact-frame] .timeline:has(#probe){min-height:36px}

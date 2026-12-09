@@ -15,6 +15,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 - Vlny jednotlivých řezů zůstávají. Při rozpětí fáze \(360^\circ\) jsou příspěvky ze začátku a poloviny délky opačné. Spodní zelená křivka je průměr příspěvků všech řezů po celé délce.
 - Axiálně posunuté řezy dávají příspěvky s různou fází. Zešikmení zeslabí i základní složku. Úplný výpočet ztrát a momentového zvlnění vyžaduje podrobnější model.
+- Prostorový graf ukazuje dvě periody vybrané složky. Amplitudy v grafu i tabulce odpovídají stejné složce bez zešikmení. Nejde o skutečné spektrum stroje.
 
 ## Vztah ve výkladu
 
@@ -28,6 +29,7 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 
 - tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/skew-module.js
 
 ## Stránka aparatury
@@ -68,6 +70,7 @@ V evidenci nedoloženo.
 ## Registrace a integrace nativního pokusu
 
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/skew-module.js
 
 ## Výuková videa

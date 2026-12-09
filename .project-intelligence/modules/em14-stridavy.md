@@ -28,6 +28,8 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 7, obr. 7-1 a 7-
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/menice/stridavy.html
 
 ## Stránka aparatury

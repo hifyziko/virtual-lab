@@ -5,17 +5,18 @@ const p={mode:'bench',loadType:'rl',frequency:50,switching:1201,duty:.35,depth:.
   resistance:10,inductance:.04,emf:8,lag:20};
 const near=(a,b,tolerance)=>assert(Math.abs(a-b)<tolerance,`${a} differs from ${b}`);
 
-// At t=0 the triangular carrier is at its valley, halfway through the on pulse.
+// At t=0 the carrier is halfway through an on pulse and the load is unenergized.
+const startup=inverter.build(p),first=startup.segments[0];
 const decay=p.resistance/(p.inductance*p.switching);
 const target=2*inverter.dc/(3*p.resistance);
-const low=target*Math.expm1(-decay*p.duty)*Math.exp(-decay*(1-p.duty))/Math.expm1(-decay);
-const expected=target+(low-target)*Math.exp(-decay*p.duty/2);
-near(inverter.build(p).segments[0].initial,expected,1e-8);
+near(first.initial,0,1e-12);
+near(startup.current(first,first.end),target*-Math.expm1(-decay*p.duty/2),1e-8);
 
 for(const switching of [200,201,1200,1201,3000]){
   for(const mode of ['bench','six','pwm']) {
     for(const loadType of ['r','rl','motor']){
-      const model=inverter.build({...p,switching,mode,loadType});
+      const model=inverter.build({...p,switching,mode,loadType,periods:2});
+      if(loadType!=='r')for(const k of [0,1,2])near(model.current(model.segments[0],0,k),0,1e-12);
       let previous;
       for(const s of model.segments){
         const t=(s.start+s.end)/2;
@@ -29,11 +30,11 @@ for(const switching of [200,201,1200,1201,3000]){
         }
         previous=s;
       }
-      assert.equal(previous.end,1);
+      assert.equal(previous.end,2);
     }
   }
 }
-console.log('PASS inverter: asynchronous PWM history, R, RL and induced voltage, current continuity.');
+console.log('PASS inverter: zero-current startup, two-period current continuity, R, RL and induced voltage.');
 for(const upper of [0,1]){
   assert.equal(inverter.conductingDevice(upper,0),'off');
   assert.equal(inverter.conductingDevice(upper,1),upper?'transistor':'diode');

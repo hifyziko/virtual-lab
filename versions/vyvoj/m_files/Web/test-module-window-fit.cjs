@@ -11,8 +11,8 @@ const stage={style:style(),classList:{contains:name=>name==='module-frame-stage'
 const frame={style:style(),classList,parentElement:stage,getBoundingClientRect:()=>({top:frameTop-(ctx.scrollY||0)})};
 let cssWrites=0,css='@font-face{src:url(data:font/woff2;base64,A19vh/25dvhEND)}.test{height:24vh;max-height:calc(100dvh - 40px)}.note:after{content:"123vh"}@media(min-height:900px){.test{height:490px}}';
 const cssNode={get textContent(){return css;},set textContent(s){css=s;cssWrites++;}};
-const content={dataset:{},offsetWidth:800,children:[],querySelectorAll:()=>[],getBoundingClientRect:()=>({top:0})};
-const doc={documentElement:{style:style()},querySelectorAll:()=>[cssNode]};
+const content={dataset:{},classList,style:style(),offsetWidth:800,children:[],querySelectorAll:()=>[],getBoundingClientRect:()=>({top:0})};
+const doc={documentElement:{style:style(),dataset:{},toggleAttribute(){}},querySelectorAll:()=>[cssNode]};
 for(const [w,h,natural]of [[1334,724,950],[1888,1036,1100],[1000,724,1300]]){
  width=w;footerTop=h;
  const snapshots=[];
@@ -34,7 +34,7 @@ console.log('PASS: 90 repeated fits across desktop/compact-window geometries, fi
 const html=fs.readFileSync(__dirname+'/interaktivni-elektricke-stroje.html','utf8');
 const payload=html.match(/const entries=(\[.*?\]);\nfor\(const entry of entries\)/s);assert(payload,'embedded module catalog');
 const entries=JSON.parse(payload[1]);let tested=0;
-for(const entry of entries){const styles=[...entry.source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>({textContent:m[1]}));const fonts=styles.map(s=>[...s.textContent.matchAll(/url\([^)]*\)/g)].map(m=>m[0]));const moduleDoc={documentElement:{style:style()},querySelectorAll:()=>styles};for(const h of [724,1036,724]){ctx.prepareImportedViewport(frame,moduleDoc,h);styles.forEach((s,i)=>assert.deepEqual([...s.textContent.matchAll(/url\([^)]*\)/g)].map(m=>m[0]),fonts[i],entry.id+' embedded assets'));}tested++;}
+for(const entry of entries){const styles=[...entry.source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m=>({textContent:m[1]}));const fonts=styles.map(s=>[...s.textContent.matchAll(/url\([^)]*\)/g)].map(m=>m[0]));const moduleDoc={documentElement:{style:style(),dataset:{},toggleAttribute(){}},querySelectorAll:()=>styles};for(const h of [724,1036,724]){ctx.prepareImportedViewport(frame,moduleDoc,h);styles.forEach((s,i)=>assert.deepEqual([...s.textContent.matchAll(/url\([^)]*\)/g)].map(m=>m[0]),fonts[i],entry.id+' embedded assets'));}tested++;}
 console.log('PASS: stable viewport preparation and exact embedded font/asset preservation for all '+tested+' imported modules.');
 
 // Restore enlargement while keeping the iframe layout independent of the scale.

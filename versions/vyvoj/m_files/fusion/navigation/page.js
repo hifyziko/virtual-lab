@@ -1,6 +1,7 @@
 /* Also usable when a gallery or experiment is opened directly. */
 (()=>{'use strict';
  const textScale=()=>{
+  document.documentElement.toggleAttribute('data-compact-lesson',innerWidth<=1440 || innerHeight<=800);
   let growth=1;
   try{growth=window.parent.moduleTextGrowth?.()||1;}catch{}
   document.documentElement.style.setProperty('--lesson-screen-growth',String(growth));
@@ -8,6 +9,43 @@
  textScale();
  addEventListener('resize',textScale);
  const id=document.body.dataset.fusionPage;
+ // These responsive pages share a host, even when a local renderer supplies
+ // its own drawing scale (fusion, mathematics and power electronics).
+ const main=document.querySelector('body[data-fusion-page] > main');
+ const compactProperties=['width','max-width','min-width'];
+ let savedFrame,hostFrameWidth=null;
+ const fitLaptopFrame=()=>{
+  const root=document.documentElement;
+  let profile;
+  try{if(parent!==window)profile=parent.compactModuleFrame?.();}catch{
+   if(hostFrameWidth!==null)profile={pixels:hostFrameWidth};
+  }
+  root.toggleAttribute('data-compact-frame',!!profile);
+  if(!profile||!main){
+   root.style.removeProperty('--compact-frame-width');
+   if(savedFrame){for(const [key,value,priority] of savedFrame){if(value)main.style.setProperty(key,value,priority);else main.style.removeProperty(key);}savedFrame=null;}
+   return;
+  }
+  root.style.setProperty('--compact-frame-width',profile.pixels+'px');
+  // Older pages set their own complete shell width in late, important rules.
+  // Own only these three properties while the common compact host is active.
+  savedFrame??=compactProperties.map(key=>[key,main.style.getPropertyValue(key),main.style.getPropertyPriority(key)]);
+  main.style.setProperty('width','calc(var(--compact-frame-width) / var(--module-scene-scale,1))','important');
+  main.style.setProperty('max-width','none','important');
+  main.style.setProperty('min-width','0','important');
+ };
+ // Standalone file lessons may be isolated from their file host. Accept
+ // only a bounded frame width from the actual parent, never a command.
+ addEventListener('message',e=>{
+  if(parent===window||e.source!==parent||e.data?.type!=='virtual-lab:compact-frame')return;
+  const width=e.data.width;
+  if(width!==null&&(!Number.isFinite(width)||width<100||width>Math.min(innerWidth,1440)))return;
+  if(hostFrameWidth===width)return;
+  hostFrameWidth=width;fitLaptopFrame();dispatchEvent(new Event('resize'));
+ });
+ fitLaptopFrame();
+ addEventListener('resize',fitLaptopFrame);
+ addEventListener('load',fitLaptopFrame);
  // Fusion lessons share one outer drawing frame. Local layout scripts may
  // still set their own fit variables; they must not move the section frame.
  if(id?.startsWith('fu')){

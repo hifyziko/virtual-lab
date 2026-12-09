@@ -118,3 +118,56 @@ body[data-fusion-page="em21-fft"] main select option{
 
 
 body[data-fusion-page="em21-fft"] #component{inline-size:8em}
+
+@media(min-width:1000px){
+ html[data-compact-lesson] body:is([data-fusion-page="em19-hodnoty"],[data-fusion-page="em21-fft"]) main{
+  width:var(--theory-compact-width,1360px)!important;
+ }
+ html[data-compact-lesson] body[data-fusion-page="em19-hodnoty"] .rms-y-tick{
+  text-align:right;
+ }
+}
+/* Compact theory readouts keep their role sizes and trade margins for data. */
+html[data-compact-lesson] .lesson-panel{
+  gap:8px;
+  min-height:0;
+  padding:12px 14px;
+}
+html[data-compact-lesson] .lesson-panel #relation{padding-block:8px}
+html[data-compact-lesson] .lesson-panel #readouts .value{padding-block:4px}
+html[data-compact-lesson] .lesson-panel #readouts small{margin-bottom:1px}
+html[data-compact-lesson] .lesson-panel .power-controls{gap:2px}
+html[data-compact-lesson] .lesson-panel .power-controls label{padding-block:3px}
+
+/* Sampled waveforms use the same pane on every card. Labels may wrap
+   beside an entire equation, never clip the final numerical result. */
+html[data-compact-lesson] .instruments{
+  grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);
+}
+html[data-compact-lesson] .instruments #readouts .value{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  column-gap:8px;
+  row-gap:1px;
+}
+html[data-compact-lesson] .instruments #readouts .value>.katex{
+  margin-inline-start:auto;
+  max-width:100%;
+}
+
+/* The two estimates share one comparison row. Keep the teaching note in
+   Ovládání a výklad rather than using space needed by the last measurement. */
+html[data-compact-lesson] .instruments .lesson-panel:has(#readouts[data-sampled]) #stageAction{display:none}
+html[data-compact-lesson] .instruments #readouts[data-sampled]{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:10px;
+}
+html[data-compact-lesson] .instruments #readouts[data-sampled] .value:nth-child(-n+4){
+  grid-column:1/-1;
+}
+html[data-compact-lesson] .instruments #readouts[data-sampled] .value:nth-child(n+5){
+  align-content:start;
+}
