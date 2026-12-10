@@ -252,6 +252,7 @@
 !/versions/vyvoj/m_files/TR05_rozptylova_reaktance_navrh.html
 !/versions/vyvoj/m_files/Web/build-am-princip.cjs
 !/versions/vyvoj/m_files/Web/build-am-resistance.cjs
+!/versions/vyvoj/m_files/Web/build-am-torque.cjs
 !/versions/vyvoj/m_files/Web/build-am-traction.cjs
 !/versions/vyvoj/m_files/Web/build-compact-delivery.cjs
 !/versions/vyvoj/m_files/Web/build-learning-release.cjs
@@ -315,8 +316,13 @@
 !/versions/vyvoj/m_files/Web/induction/resistance-template.html
 !/versions/vyvoj/m_files/Web/induction/resistance.html
 !/versions/vyvoj/m_files/Web/induction/resistance.js
+!/versions/vyvoj/m_files/Web/induction/siemens-profile.json
 !/versions/vyvoj/m_files/Web/induction/startup-model.js
 !/versions/vyvoj/m_files/Web/induction/teaching-build.cjs
+!/versions/vyvoj/m_files/Web/induction/torque-model.js
+!/versions/vyvoj/m_files/Web/induction/torque-skin-preview.css
+!/versions/vyvoj/m_files/Web/induction/torque-skin-preview.js
+!/versions/vyvoj/m_files/Web/induction/torque-ui.js
 !/versions/vyvoj/m_files/Web/induction/torque.css
 !/versions/vyvoj/m_files/Web/induction/traction-model.js
 !/versions/vyvoj/m_files/Web/induction/traction-template.html

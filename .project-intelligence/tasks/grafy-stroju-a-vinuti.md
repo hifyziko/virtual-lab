@@ -20,3 +20,7 @@ Při tažení v okolí ±1° kolem MTPA se úhel přichytí k analytickému opti
 Název v rozcestníku i v pokusu je PMSM – MTPA. Výchozí rotor má vnořené magnety (IPMSM), úkol zůstává uveden nad grafem.
 Kontrola v sestaveném rozcestníku na šířkách 1366 a 2560 px: postup všemi osmi proudy, přichycení pro 10, 40 a 80 A u obou rotorů, shoda uložené polohy s optimem a uvolnění klávesnicí na obě strany prošly.
 Souřadnice proudové mapy odpovídají modulu pohonu PMSM: +d doprava, +q nahoru. Složky, šipka, průměty, obě stopy a optimum se zobrazují v této orientaci. KaTeX sází osy, hodnoty a jednotky. Ověřeny tři polohy vektoru (−90°, 0°, +90°) u obou rotorů.
+Rozcestníky úvod, oblast a skupina sdílejí vystředěný čitelný sloupec. Při okně 3834 × 1908 je panel široký přibližně 1888 px. Ověřeno v Edge přes Elektrostatiku i Výkonové měniče. Samotné měniče využívají dostupnou šířku panelu při zachování měřítka podle výšky. Hustotu displeje ověřila simulace 1×, 1,5× a 2×.
+Rozcestníky mají hlavní nadpis nejvýše 48 CSS px, úvodní mezititulek 30 px a nadpisy oborových karet 22 px. V Edge prošlo porovnání šířky pěti pohledů při šesti velikostech okna od 1280 × 720 do 3834 × 1908.
+Úvodní dlaždice mají kratší ilustrace podle výšky okna a menší odsazení. Galerie začíná nadpisem Oblasti laboratoře, partnerská loga a odkaz na YouTube sdílejí řádek podle dostupné šířky.
+Podsekce rozcestníku sdílejí s úvodem velikost nadpisu, výšku ilustrace a odsazení hlavičky. Karty modulů rostou podle textu, záhlaví tematických skupin podle popisu a ikony.

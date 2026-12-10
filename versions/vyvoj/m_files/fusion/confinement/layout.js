@@ -4,7 +4,7 @@
   const style=document.documentElement.style;
   style.setProperty('--fusion-fit',scale);
   const converter=!!document.body?.dataset.lesson||document.body?.dataset.fusionPage==='em08-stridac';
-  if(converter&&innerWidth>=1000&&(innerWidth<=1440||innerHeight<=800)){
+  if(converter&&innerWidth>=1000){
    style.setProperty('--converter-width',Math.max(1360,Math.floor((innerWidth-20)/Math.max(.01,scale)))+'px');
   }else if(converter)style.removeProperty('--converter-width');
   const equilibrium=/^fu0[56]-/.test(document.body?.dataset.fusionPage||'');

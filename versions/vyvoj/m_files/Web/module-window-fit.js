@@ -777,6 +777,14 @@
   app.addEventListener?.('load',event=>{if(event.target.tagName==='IFRAME')schedule();},true);
   window.addEventListener('hashchange',schedule);
   window.addEventListener('resize',schedule);
+  // Moving between displays may change pixel density without changing CSS dimensions.
+  function watchDisplayDensity(){
+    window.matchMedia?.('(resolution: '+window.devicePixelRatio+'dppx)').addEventListener?.('change',()=>{
+      watchDisplayDensity();
+      window.dispatchEvent(new Event('resize'));
+    },{once:true});
+  }
+  watchDisplayDensity();
   for(const event of ['input','change','click','toggle'])app.addEventListener?.(event,schedule,true);
   let browserFullscreen=false;
   document.addEventListener('fullscreenchange',()=>{

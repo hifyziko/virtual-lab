@@ -30,6 +30,7 @@ Vlastní analytické jádro HF1/HF2; předpoklady a ověření v hf-core/README.
 - tools/module-guide.js
 - versions/vyvoj/m_files/Web/foundation-window-layout.css
 - versions/vyvoj/m_files/Web/induction/momentova-charakteristika.html
+- versions/vyvoj/m_files/Web/induction/torque-skin-preview.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/transformator/nahradni_schema.html

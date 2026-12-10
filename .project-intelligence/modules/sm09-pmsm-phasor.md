@@ -8,8 +8,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- U vnořených magnetů posouvejte úhel proudu a zkuste najít největší celkový moment. Začněte při 80 A. Během hledání maxima udržujte velikost proudu stálou. Těsně u maxima se táhlo úhlu přichytí k vypočtenému optimu. Šipkami můžete úhel jemně doladit. Úhel se měří od kladné příčné osy q směrem k záporné podélné ose d.
-- Pro ruční trasování zvolte menší proud, najděte maximum a stiskněte Uložit bod. Po uložení zvolte Další proud nebo přesuňte táhlo Velikost proudu. Pro nový proud znovu najděte maximum. Pro každou velikost proudu můžete svůj bod novým uložením opravit. Nakonec stiskněte Ukázat optimum. Kroužek označí optimum pro zvolený proud v obou grafech. Přerušovaná stopa MTPA v diagramu d–q spojuje konce optimálních proudových vektorů pro proudy od 0 do 80 A. Přepněte na povrchové magnety a pokus opakujte.
+- Začněte s vnořenými magnety při 80 A. Měňte úhel proudu a hledejte největší celkový moment při stálé velikosti proudu. Těsně u maxima se táhlo úhlu přichytí k vypočtenému optimu. Šipkami můžete úhel jemně doladit. Úhel se měří od kladné příčné osy q směrem k záporné podélné ose d.
+- Pro ruční trasování zvolte menší proud, najděte maximum a stiskněte Uložit bod. Zvolte Další proud a hledání opakujte. Uložením můžete bod opravit. Volba Ukázat optimum označí maximum v obou grafech. Přerušovaná stopa MTPA v diagramu d–q spojuje konce optimálních proudových vektorů pro proudy od 0 do 80 A. Přepněte na povrchové magnety a pokus opakujte.
 
 ## Princip a omezení podle výkladu
 

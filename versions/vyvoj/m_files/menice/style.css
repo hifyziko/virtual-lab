@@ -228,7 +228,7 @@ body[data-lesson=aktivni] #diagram .regulator-control rect{stroke-width:1;stroke
 
 /* Compact converters use the spare physical width without a second scale. */
 @media(min-width:1000px){
- html[data-compact-lesson] body[data-fusion-page] main{width:var(--converter-width,1360px)}
+ body[data-fusion-page] main{width:var(--converter-width,1360px)}
  html[data-compact-lesson] .bridgeHead h2{flex:1 0 max-content;min-width:0}
  html[data-compact-lesson] .bridgeHead label{margin-inline-start:auto}
  html[data-compact-lesson] .scopeHeader,html[data-compact-lesson] .scopeHead{flex-wrap:wrap;row-gap:2px}

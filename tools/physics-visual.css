@@ -34,7 +34,7 @@
 @media(max-width:500px){.wow-home .hero .wow-partners{padding:10px 8px;gap:20px}.wow-home .hero .wow-partners .wow-hi-frame{flex-basis:56px;width:56px}.wow-home .hero .wow-partners .home-partner{flex-basis:148px;width:148px}.wow-home .hero .wow-partners .home-logo{width:52px!important;height:52px!important;max-width:52px!important}.wow-home .hero .wow-partners .powerlab-logo{width:148px!important}}
 
 /* Shared outer frame for the directory only; lesson fitting is unchanged. */
-.discovery-home,.wow-home{box-sizing:border-box;width:100%;max-width:1600px;margin-left:auto;margin-right:auto;padding-left:22px;padding-right:22px}
+.discovery-home.wow-home{box-sizing:border-box;width:100%;max-width:1160px;margin-left:auto;margin-right:auto;padding-left:8px;padding-right:8px}
 @media(max-width:650px){.discovery-home,.wow-home{padding-left:10px;padding-right:10px}}
 
 .wow-machine-rotor{transform-origin:320px 260px;animation:wow-machine-turn 18s linear infinite}@keyframes wow-machine-turn{to{transform:rotate(360deg)}}
@@ -111,7 +111,112 @@ html[data-tone] body{background:var(--tone-paper)}
 .wow-home[data-physics-area="drives"] .physics-section-hero{background:linear-gradient(110deg,#fff 39%,#faf5e9 79%,#f3e6c9)}
 
 .wow-home[data-physics-area=""] .hero .eyebrow{letter-spacing:.28em}
+@media (min-width:1000px){
+  .discovery-home.wow-home[data-physics-area=""] .hero{min-height:0;padding:20px 30px;margin-bottom:24px}
+  .discovery-home.wow-home[data-physics-area=""] .hero h1{margin-block:12px}
+  .discovery-home.wow-home[data-physics-area=""] .hero .wow-partners{margin-top:8px;padding-block:4px}
+}
+@media (min-width:1600px) and (min-height:900px){
+  .discovery-home.wow-home{zoom:min(1.65,calc(100vw / 1600px),calc(100vh / 900px))}
+}
 .wow-home .physics-area-link.area-theory{background:#edf5f5;border-color:#cddfe1}
 .theory-cursor{animation:theory-sweep 4s linear infinite}
 @keyframes theory-sweep{to{transform:translateX(320px)}}
 @media(prefers-reduced-motion:reduce){.theory-cursor{animation:none}}
+
+/* Nadpisy rozcestníků sdílejí měřítko i při zvětšení celé stránky. */
+.discovery-home.wow-home[data-physics-area] .hero h1 {
+  font-size: clamp(32px, 3.8vw, 48px);
+  letter-spacing: -.035em;
+}
+.discovery-home.wow-home .wow-worlds-heading h2 {
+  font-size: clamp(24px, 2.5vw, 30px);
+}
+.discovery-home.wow-home .physics-area-link h2 {
+  font-size: 22px;
+}
+
+/* Kratší ilustrace nechávají místo názvům oblastí a vstupním odkazům. */
+.discovery-home.wow-home .physics-area-link {
+  padding: 0 16px 14px;
+}
+.discovery-home.wow-home .wow-card-art {
+  height: clamp(100px, 16vh, 145px);
+  margin: 0 -16px 6px;
+}
+.discovery-home.wow-home .physics-area-link h2 {
+  margin: 6px 0 2px;
+}
+.discovery-home.wow-home .physics-area-link p {
+  margin: 5px 0 12px;
+  line-height: 1.45;
+}
+.discovery-home.wow-home .physics-area-link strong {
+  padding-top: 8px;
+}
+.discovery-home.wow-home .physics-area-link strong span {
+  font-size: 20px;
+  line-height: 1;
+}
+@media (min-width: 801px) {
+  .discovery-home.wow-home[data-physics-area] .hero {
+    min-height: 0;
+    padding: 14px 26px;
+    margin-bottom: 16px;
+  }
+  .discovery-home.wow-home[data-physics-area] .hero h1 {
+    font-size: clamp(32px, 3.4vw, 42px);
+    margin-block: 8px;
+  }
+  .discovery-home.wow-home[data-physics-area] .hero .wow-scene > svg {
+    height: 185px;
+  }
+  .discovery-home.wow-home[data-physics-area=""] .wow-worlds-heading {
+    margin-bottom: 12px;
+  }
+}
+
+.wow-hero-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.discovery-home.wow-home[data-physics-area=""] .wow-hero-links > * {
+  margin: 0;
+}
+
+.discovery-home.wow-home .physics-section-hero .wow-partners {
+  margin-top: 8px;
+  padding: 4px 16px;
+}
+.discovery-home.wow-home .physics-section-hero .wow-machine-art,
+.discovery-home.wow-home .physics-section-hero .iter-card-scene {
+  height: 185px;
+  min-height: 0;
+}
+.discovery-home.wow-home .topic-group summary {
+  min-height: 0;
+  padding: 12px 18px;
+  gap: 14px;
+}
+.discovery-home.wow-home .topic-group summary > svg,
+.discovery-home.wow-home .group-banner > .topic-heading-art {
+  width: 76px;
+  height: 52px;
+  flex: 0 0 76px;
+}
+.discovery-home.wow-home .topic-group .cards {
+  padding: 12px;
+  gap: 10px;
+}
+.discovery-home.wow-home .topic-group .card {
+  min-height: 0;
+  padding: 14px 16px;
+}
+.discovery-home.wow-home .topic-group .card h3 {
+  margin: 8px 0 4px;
+}
+.discovery-home.wow-home .topic-group .card p {
+  margin-bottom: 12px;
+}

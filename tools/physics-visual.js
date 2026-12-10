@@ -98,12 +98,18 @@
     if (!area) {
       root.querySelector('.physics-navigation').remove();
       hero.querySelector('.eyebrow').textContent = 'VIRTUÁLNÍ LABORATOŘ FYZIKY';
-      hero.querySelector('h1').innerHTML = 'Fyzika, kterou<br><em>rozhýbete.</em>';
+      hero.querySelector('h1').innerHTML = 'Fyzika, kterou <em>rozhýbete.</em>';
       hero.querySelector('p').textContent = 'Zkoumejte fyzikální jevy, objevujte souvislosti a porozumějte jejich podstatě.';
-      hero.querySelector('p').insertAdjacentHTML('afterend','<span class="wow-hero-note">Ve vlastním tempu. Přímo v prohlížeči.</span>');
+      const video = hero.querySelector('.hero-video');
+      if (video && branding) {
+        const links = document.createElement('div');
+        links.className = 'wow-hero-links';
+        video.before(links);
+        links.append(video, branding);
+      }
       const label = document.createElement('div');
       label.className = 'wow-worlds-heading';
-      label.innerHTML = '<span class="eyebrow">VYBERTE SI SVŮJ SVĚT</span><h2>Všechno spolu souvisí.</h2><p>Začněte principem. Pokračujte k jeho využití.</p>';
+      label.innerHTML = '<h2>Oblasti laboratoře</h2>';
       root.querySelector('.physics-areas').before(label);
     }
     for (const card of root.querySelectorAll('.physics-area-link')) {
