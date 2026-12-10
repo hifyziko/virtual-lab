@@ -44,7 +44,7 @@
   ['Měňte rozsah magnetování a porovnávejte plochu uzavřené smyčky.','Sledujte rozdíl mezi energií jednoho cyklu a výkonem ztrát.'],
   ['Plocha smyčky představuje energii rozptýlenou za cyklus a jednotku objemu.','Při stejné smyčce více cyklů za sekundu znamená větší ztrátový výkon. Skutečná smyčka se může s frekvencí také měnit.'],String.raw`w_h=\oint H\,\mathrm dB`,['mag02-hystereze','mag04-virive-proudy']);
  add('mag04-virive-proudy','magnetic',
-  ['Porovnejte proudové smyčky v plném a děleném jádře pomocí dostupných voleb.','Měňte frekvenci a sledujte velikost ztrát.'],
+  ['Porovnejte proudové smyčky v plném a děleném jádře.','Měňte frekvenci a sledujte velikost ztrát.'],
   ['Proměnný tok indukuje uzavřené proudy i v samotném vodivém železe.','Izolované plechy omezují proudové cesty. Neodstraňují hysterezní ztráty; jde o dva různé mechanismy.'],null,['mag03-hysterezni-ztraty','hf-skin-proximity']);
  add('hf-skin-proximity','skin',
   ['Zvyšujte frekvenci a porovnávejte rozložení proudu uvnitř vodičů.','Porovnejte samostatný vodič se soustavou blízkých vodičů.'],
@@ -105,7 +105,7 @@
   ['Zkraťte cívkový krok a porovnávejte skládání obou stran cívky.','Sledujte zvlášť základní a vybranou vyšší harmonickou.'],
   ['Zkrácení kroku může potlačit určitou harmonickou, zároveň obvykle sníží i základní složku.','Fázorový posun mezi stranami cívky je pro různé řády harmonických různý.'],null,['02-rozloha','04-cinitel']);
  add('02-rozloha','winding',
-  ['Měňte rozložení cívek v pásmu a porovnejte jednotlivé fázory s jejich součtem.','Přepněte řád harmonické a sledujte změnu výsledku.'],
+  ['Měňte rozložení cívek v pásmu a porovnejte jednotlivé fázory s jejich součtem.','Změňte prostorový řád ν a porovnejte délku výsledné šipky při stejném počtu drážek na pól a fázi.'],
   ['Rozložením se napětí jednotlivých cívek nesčítají vždy aritmeticky, ale jako fázory.','Činitel rozlohy patří ke konkrétní harmonické; nelze jednu hodnotu použít pro celé nesinusové pole.'],null,['12-krok','04-cinitel']);
  add('04-cinitel','winding',
   ['Měňte krok a rozlohu a porovnávejte jejich samostatný i společný účinek.','Porovnejte základní harmonickou s nežádoucí vyšší složkou.'],
@@ -198,7 +198,7 @@
   ['Měňte napětí, zatížení a buzení a propojujte pracovní bod se schématem.','Sledujte pořadí změn proudu, momentu a rychlosti po změně zatížení.'],
   ['Zatížení nezvyšuje proud přímo bez vazby na pohyb: pokles rychlosti sníží indukované napětí a změní napěťovou bilanci.','Odbuzení může zvýšit rychlost, ale při stejném proudovém limitu snižuje dostupný moment. Graf budicího proudu používá lineární vztah mezi proudem a tokem.','Moment ventilátoru roste s druhou mocninou otáček. Posuvník nastavuje moment při jmenovitých otáčkách. Křivka zahrnuje i mechanické ztráty. Ustálený pracovní bod leží v průsečíku s charakteristikou motoru.'],String.raw`u_a=R_a i_a+L_a\frac{\mathrm di_a}{\mathrm dt}+u_i`,['dc01-princip','em04-premena']);
  add('dc16-bldc-poloha','bldc',
-  ['Otočte rotorem a sledujte Hallovy sondy. Kroužky označí polohy tří sond ve statoru. Vyplněná značka uvnitř kroužku znamená logickou jedničku. V grafu sledujte změnu signálů.','Při otáčení sledujte sepnuté tranzistory v můstku, proudovou cestu a graf fázových proudů. Podržte dvojici fází a otočte rotorem. Kód sond se dál mění, sepnutá dvojice zůstává stejná.'],
+  ['Otočte rotorem a sledujte Hallovy sondy. Kroužky označí polohy tří sond ve statoru. Vyplněná značka uvnitř kroužku znamená logickou jedničku. Otáčejte rotorem a v grafu odečtěte, která sonda se přepne.','Při otáčení sledujte sepnuté tranzistory v můstku, proudovou cestu a graf fázových proudů. Podržte dvojici fází a otočte rotorem. Kód sond se dál mění, sepnutá dvojice zůstává stejná.'],
   ['Snímač polohy může poskytovat informaci i při stání. Odhad z pohybového indukovaného napětí potřebuje dostatečnou rychlost.','Průchod napětí nulou a okamžik další komutace nejsou totožné události. Porovnání hvězdy a trojúhelníku vyžaduje rozlišit fázové a napájecí veličiny.'],null,['dc03-schema','dc15-bldc']);
  add('dc15-bldc','bldc',
   ['Krokujte šest komutačních stavů a sledujte sepnuté tranzistory a vodivou cestu.','Porovnávejte proudy fází s indukovaným napětím a momentem.'],
@@ -285,7 +285,7 @@
  sources["kus-tyristory"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 4.3.4–4.4, obr. 4-12 a 4-15.";
  add("em10-tyristory","kus-tyristory",["Zvětšujte úhel řízení. Vyberte zátěž s protinapětím, nastavte jeho zápornou hodnotu a zvětšete indukčnost.","Sledujte, zda je proud nepřerušovaný, a porovnejte znaménka středního napětí a proudu."],["Kosinový vztah platí pro ideální uzlový usměrňovač s nepřerušovaným proudem. Při přerušovaném vedení se střední napětí určí integrací celé křivky včetně intervalů s nulovým proudem.","Při nepřerušovaném kladném proudu a záporném středním napětí se energie předává ze stejnosměrné strany na střídavou."],"U_d=U_{d0}\\cos\\alpha",[]);
  sources["kus-pwm"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1 a 5.4, obr. 5-2 a 5-5, a 6.4.2, obr. 6-10.";
- add("em11-pwm","kus-pwm",["Zvolte skokovou, sinusovou nebo trojúhelníkovou referenci. Sledujte průsečíky s nosnou a změny polarity napětí na stejném můstku.","Na horním průběhu najděte okamžik rovnosti obou napětí a pod ním změnu výstupního napětí. Změňte hloubku modulace a sledujte průměr napětí za periodu nosné. Přepněte z odporu na odpor a indukčnost. Při stejném poměrném sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. "],["Řídicí sinusový signál má frekvenci odpovídající požadované výstupní frekvenci střídače.","V komparátoru se porovnává řídicí napětí s trojúhelníkovou nosnou u můstku. Podle výsledku porovnání jsou jednotlivé spínače spínány nebo vypínány."],"z=T_1/T_s,\\qquad \\langle u\\rangle_{T_s}=(2z-1)U_d",[]);
+ add("em11-pwm","kus-pwm",["Zvolte skokovou, sinusovou nebo trojúhelníkovou referenci.","Najděte průsečík reference s nosnou a pod ním změnu výstupního napětí. Změňte hloubku modulace a sledujte průměr napětí za periodu nosné. Přepněte z odporu na odpor a indukčnost. Při stejném poměrném sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. "],["Řídicí sinusový signál má frekvenci odpovídající požadované výstupní frekvenci střídače.","V komparátoru se porovnává řídicí napětí s trojúhelníkovou nosnou u můstku. Podle výsledku porovnání jsou jednotlivé spínače spínány nebo vypínány."],"z=T_1/T_s,\\qquad \\langle u\\rangle_{T_s}=(2z-1)U_d",[]);
  sources["kus-pulzni"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1–5.2, obr. 5-2 a 5-3.";
  add("em12-pulzni","kus-pulzni",["Zvolte Step-down se zátěží RL. Porovnejte okamžik překřížení nosné a řídicího napětí s počátkem vedení tranzistoru.","Přepněte na dvouhodnotové řízení a zúžte hysterezi. Sledujte pracovní bod a změnu spínacího kmitočtu."],["Step-down reguluje proud zátěže, Step-up proud vstupní tlumivky. Pro obě zapojení můžete zvolit R, RL nebo motor M s nastavitelným indukovaným napětím.","U Step-up s indukční zátěží se proud zátěže po sepnutí uzavírá přes volnoběžnou diodu D₂. Při vypnutí může přebytek proudu tlumivky protékat paralelním odporem."],"e=I^*-i",[]);
  sources["kus-jednofazovy"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.2.2, s. 65, a 6.4.2, obr. 6-10.";
@@ -296,7 +296,7 @@
   ['Zpomalte přehrávání obdélníkového řízení a při zastaveném kurzoru přepojte sondy ze středu meziobvodu na uzel zátěže.','Zvolte sinusovou PWM. Při stejné výstupní frekvenci zvyšte spínací frekvenci a porovnejte zvlnění proudu.'],
   ['U napěťového střídače je průběh výstupního napětí vytvářen spínáním spínačů. Průběh proudu je dán charakterem zátěže.','Při zatížení do odporu a indukčnosti mohou po vypnutí spínačů převzít vedení proudu nulové diody.'],null,[]);
  add('em07-elektron','electron',
-  ['Vyber etapu na časové ose a otáčej modelem vlevo. Měň podmínky pokusu a sleduj odečet v grafu.','V rozptylu porovnej dva způsoby rozložení kladného náboje. U dvojštěrbiny přidávej jednotlivé zásahy na detektoru.'],
+  ['Vyber etapu na časové ose a otáčej modelem vlevo.','V rozptylu porovnej dva způsoby rozložení kladného náboje. U dvojštěrbiny přidávej jednotlivé zásahy na detektoru.'],
   ['Velké odchylky částic alfa ukazují na soustředěný kladný náboj. Spektrum vodíku ukazuje přechody mezi diskrétními energiemi.','Orbital ukazuje rozložení pravděpodobnosti měření. Na dvojštěrbině se v jednotlivých zásazích postupně projeví interference.'],null,['em06-vlna']);
  sources.reconnection='S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 7.18, s. 171–172, rámeček 7.10 a kap. 7.19, s. 172–173. Vlastní názorný model helikálního toku.';
  add('fu11-rekonexe','reconnection',
