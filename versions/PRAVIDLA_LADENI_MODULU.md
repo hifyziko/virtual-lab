@@ -95,6 +95,7 @@ Po úpravě společných hlaviček použít kromě statických snímků samostat
 
 ## Výkonové měniče a referenční osciloskop
 
+- Křivky osciloskopů měničů používají o čtvrtinu tenčí tah oproti původnímu provedení. Spínací diagramy si ponechávají původní tloušťku. Časové průběhy proudů polovodičových součástek kreslit čárkovaně nad ostatními průběhy, se stejnou čárkovanou značkou v legendě. Intervaly vedení ve spínacích diagramech mají hranatá čela přesně v časových hranicích intervalu.
 - Vzorem je schválený první modul Diodové usměrňovače (em09-diody). Platí při vzniku i při úpravě pokusu. Hlavičky, názvy panelů, legendy, osy, živé odečty, tlačítka a volby mají při stejném okně odpovídat stejné textové roli ve vzoru. Používat společné module-ui.css a menice/style.css. Zavřený seznam má typografii sousedního tlačítka. Položky otevřených nabídek a nabídka kanálů přebírají čitelnou velikost vzoru s korekcí měřítka.
 - Osciloskop sdílí vykreslení z menice/app.js. Čárkovaný kurzor má pro každou kreslicí plochu samostatný svislý úsek. Končí u hrany grafu. Legendám, popiskům os, názvům a mezerám mezi grafy zůstává volný prostor.
 - Každá zobrazená křivka má v čase kurzoru barevný bod shodný s barvou průběhu, se světlým obrysem a před čárou kurzoru. Změna času, přehrávání i přiblížení posouvají body společně. Vypnutí kanálu nebo nedefinovaná hodnota bod skryje. Bod se ořezává na příslušnou kreslicí oblast.

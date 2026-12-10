@@ -9,7 +9,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 ## Výukový pokus
 
 - Měňte rozložení cívek v pásmu a porovnejte jednotlivé fázory s jejich součtem.
-- Přepněte řád harmonické a sledujte změnu výsledku.
+- Změňte prostorový řád ν a porovnejte délku výsledné šipky při stejném počtu drážek na pól a fázi.
 
 ## Princip a omezení podle výkladu
 

@@ -9,11 +9,11 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 ## Výukový pokus
 
 - Při obdélníkovém řízení vyhledejte změnu polarity napětí.
-- Porovnejte průchod proudu nulou při ohmické zátěži a při zatížení do odporu a indukčnosti. Sledujte ve schématu, kdy vedou nulové diody.
+- Porovnejte průchod proudu nulou u zátěže R a RL. Ve schématu sledujte, kdy vedou diody.
 
 ## Princip a omezení podle výkladu
 
-- Spínáním spínačů je u napěťových střídačů vytvářen průběh výstupního napětí.
+- Bipolární PWM střídá obě polarity napětí meziobvodu. Unipolární PWM má navíc nulovou úroveň: oba konce zátěže jsou na stejné sběrnici. Proud zátěží RL přitom může dál téct.
 - Průběh proudu je následně dán charakterem zátěže. Při zatížení do odporu a indukčnosti převezmou po vypnutí spínačů vedení proudu nulové diody.
 
 ## Vztah ve výkladu
@@ -73,7 +73,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, componentVoltages
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, referencePhase, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, conductingValve, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

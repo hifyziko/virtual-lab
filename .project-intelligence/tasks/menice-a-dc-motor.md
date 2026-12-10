@@ -85,3 +85,26 @@ Princip PWM má výchozí půlmůstek s ideálním děleným zdrojem a voliteln�
 Půlmůstek PWM má dělený zdroj vlevo, větev V1/V4 vpravo a zátěž mezi oběma středy. Kladné u i i jsou orientovány od spínané větve ke středu zdroje, stejně jako úbytky na R a L. Zdrojové šipky Ud/2 míří od plus k minus. Při výuce přesuňte kurzor mezi horním a dolním sepnutím a porovnejte znaménko napětí s přetrvávajícím směrem proudu RL.
 V půlmůstku PWM se vodorovná zátěž čte zleva jako R, L. Oblouky cívky směřují nad vodič. Šipky dílčích napětí nad prvky mají shodnou referenci s proudem zprava doleva.
 Obě zapojení v Principu PWM sdílejí kresbu pravé větve V1/V4, zátěže, komparátoru a pevný výřez. V H-můstku doplňuje pravou větev vlevo protitaktně řízená větev V3/V2.
+Odchylka při dvouhodnotovém řízení se značí i_d^* − i_d pro Step-down a i_L^* − i_L pro Step-up. Hvězdička označuje žádanou hodnotu proudu příslušné větve.
+V em12 se při PWM zobrazuje nosná od 0 do 1 a reference odpovídá poměrnému sepnutí. V čase 10 ms se přepne přímo zadávaná hodnota před/po: u PWM poměrné sepnutí, u dvouhodnotového řízení žádaný proud. Při shodných hodnotách zůstane zadání konstantní.
+Hystereze má přechod do Zap. na pravé a do Vyp. na levé svislé větvi. V em13 jednofázový H-můstek skrývá kanál spínacího povelu v režimu bipolární PWM; místo něj lze v Kanálech zapnout proud stejnosměrného zdroje.
+V jednofázovém můstku lze zapnout průběhy proudů V1–V4 a D1–D4. Jejich vodivé intervaly určuje stejná funkce jako spínací diagram, velikost odpovídá absolutní hodnotě okamžitého proudu zátěže.
+Intervaly vedení ve všech spínacích diagramech mají hranatá čela přesně v časových hranicích intervalu. Společný renderer používají výkonové měniče i třífázový střídač.
+Jednofázový H-můstek podporuje unipolární PWM se dvěma opačnými sinusovými referencemi a společnou nosnou. Výstupní napětí a proud ze zdroje závisejí na rozdílu stavů obou větví. Ve stavech 00 a 11 může proud RL zátěže volně obíhat.
+Třífázový střídač má lineární posuvník výstupní frekvence 0–100 Hz po 0,1 Hz. Pod 25 Hz je délka plného záznamu 80 ms; i při stojící referenci běží nosná PWM a výpočet proudu v čase.
+Střídavý měnič napětí označuje napětí celé zátěže ve schématu, osciloskopu a výkladu jako u_z. Efektivní hodnota má stejný index z.
+Ve volbě zátěže měničů používat sériové RLuᵢ s nastavitelným zdrojem, zobrazit všechny tři prvky. Interní klíč motor zachovává kompatibilitu.
+Kanály osciloskopů měničů jsou v nabídce seskupené podle měřicího místa, součástky nebo regulační smyčky.
+Unipolární PWM v H-můstku má komparátor větve a nad zátěží a komparátor větve b pod ní, mimo šipku výstupního napětí.
+Skoky zadání v PWM, pulzním měniči a aktivním usměrňovači mají nastavitelný čas v ms od začátku záznamu. Při prodloužení záznamu zůstává čas zachován.
+Obvod_A v STR_1f_2f_3f.slx porovnává referenci >= nosná. Přímý povel jde na V1/V2 a negovaný na V3/V4. Obě schémata bipolárního H-můstku zobrazují rozdělení signálu a negaci.
+Bipolární PWM nabízí pokus obvodu A se změnou frekvence 50 → 0 Hz, čas 42 ms, modulace 90 %, nosná 1 kHz. Fáze po skoku drží dosažený úhel.
+Křivky grafů výkonových měničů jsou o 25 % tenčí, včetně nosné, charakteristiky U/f a detailu PWM. Pruhy spínacích diagramů mají původní rozměry.
+Čas skoku je v měničích posuvník přímo u zadání, v regulátoru také v dialogu příslušné osy. Rozsah odpovídá délce záznamu.
+Proud před a po skoku i šířka hystereze mají u táhla jen odečet hodnoty s jednotkou.
+Unipolární PWM nabízí shodný frekvenční skok jako bipolární. Obě reference i povely vycházejí ze stejné spojité fáze.
+U komparátoru bipolární PWM jsou značky povelů nad vodiči a dvojice tranzistorů jako samostatné jednořádkové popisky.
+V ovládání a výkladu měničů používat spínací frekvence, výstupní frekvence a frekvence reference.
+Samostatné řídicí bloky PWM mají společné měřítko 80 % a světlý modrošedý podklad. Kontrola v Edge při šířce 1280 a 1920 px prošla pro oba bipolární můstky. V podkladu STR_1f_2f_3f.slx vedou na první vstup Osc_A sinusová reference a pila, další vstupy jsou napětí a proud z Obvod_A.
+Jednofázový můstek zobrazuje povel přímo u horního hradla ve všech režimech: g pro obdélníkové řízení a bipolární PWM, g_a a g_b pro unipolární větve. Přepnutí pěti režimů ověřeno při šířkách 1280 a 1920 px.
+Ovládání skoku v měničích používá pořadí Výchozí veličina, Cílová veličina, Čas skoku. Táhla s jednotkami sdílejí vzhled v hlavním ovládání i v dialogu regulátoru. Přepnutí sedmi režimů a ovládání klávesnicí ověřeno při šířkách 1280 a 1920 px.

@@ -140,12 +140,12 @@
     ['transistorLowerV','Napětí dolního tranzistoru']
   ];
   const componentTypes=componentRows.map(([type])=>type);
-  const channelRows=[...componentRows,
-    ['ref','Modulační reference'],['carrier','Trojúhelníková nosná'],
-    ['primary','Napětí sond'],['other','Druhá reference napětí'],
-    ['line','Sdružené napětí'],['current','Fázový proud'],
-    ['transistorUpper','Proud horním tranzistorem'],['diodeUpper','Proud horní diodou'],
-    ['transistorLower','Proud dolním tranzistorem'],['diodeLower','Proud dolní diodou']
+  const channelSections=[
+    ['Modulace PWM',[['ref','Modulační reference'],['carrier','Trojúhelníková nosná']]],
+    ['Meziobvod',[componentRows[0]]],
+    ['Zátěž',[['primary','Napětí sond'],['other','Druhá reference napětí'],['line','Sdružené napětí'],['current','Fázový proud'],...componentRows.slice(1,3)]],
+    ['Horní větve můstku',[componentRows[3],['transistorUpper','Proud horním tranzistorem'],['diodeUpper','Proud horní diodou']]],
+    ['Dolní větve můstku',[componentRows[4],['transistorLower','Proud dolním tranzistorem'],['diodeLower','Proud dolní diodou']]]
   ];
   const phaseIds=[0,1,2];
   const deviceChannels=['transistorUpper','diodeUpper','transistorLower','diodeLower'];
@@ -256,13 +256,13 @@
       input.checked=selection().has(key)&&visibleGroups.has(graphGroupByType.get(key.slice(0,-1)).id);
     }
     const selected=selection();
-    $('channelList').innerHTML=channelRows.map(([type,title])=>{
+    $('channelList').innerHTML=channelSections.map(([name,rows])=>'<fieldset class="channelSection"><legend>'+name+'</legend>'+rows.map(([type,title])=>{
       const cells=(['carrier','dcHalf'].includes(type)?[0]:phaseIds).map(k=>{
         const key=type+k;
         return '<label><input type="checkbox" data-channel="'+key+'" '+(available(type,k)?'':'disabled ')+(selected.has(key)?'checked':'')+' aria-label="'+title+(type==='carrier'?'':' '+(k+1))+'">'+tex(channelSymbol(type,k))+'</label>';
       }).join('');
       return '<div class="channelRow"><span>'+title+'</span>'+cells+'</div>';
-    }).join('');
+    }).join('')+'</fieldset>').join('');
   }
   function closeChannels(){
     $('channels').open=false;
@@ -378,7 +378,7 @@
     const diagramHeight=showCommutation?(rows.length?23+6*ConverterDiagram.switchingRows.pitch:chartHeight):0;
     let {body,captions,markerPath,dots}=showCommutation?commutationDiagram(segments,end,diagramHeight):
       {body:'',captions:'',markerPath:'',dots:''};
-    let axisLabels='';
+    let axisLabels='',deviceTraces='';
     const rowHeight=(chartHeight-diagramHeight)/Math.max(rows.length,1);
     function samples(times,value,Y){
       return times.map((t,i)=>(i?'L':'M')+X(t).toFixed(2)+' '+Y(value(t)).toFixed(2)).join('');
@@ -415,7 +415,7 @@
       for(const [j,{type,k}] of signals.entries()){
         const deviceIndex=deviceChannels.indexOf(type);
         const color=deviceIndex>=0?deviceColors[deviceIndex]:type==='carrier'?grey:colors[k];
-        const dash=styles[type],wrap=d=>'<g'+(dash?' stroke-dasharray="'+dash+'"':'')+'>'+path(d,color,type==='carrier'?1.4:2)+'</g>';
+        const dash=deviceIndex>=0?'5 4':styles[type],wrap=d=>'<g'+(dash?' stroke-dasharray="'+dash+'"':'')+'>'+path(d,color,type==='carrier'?1.05:1.5)+'</g>';
         const lx=right-4-(signals.length-j)*Math.min(75,(right-145)/signals.length);
         body+=wrap('M'+lx+' '+(top-12)+'h16');
         captions+=math(lx+41,top-12,channelSymbol(type,k),52,color);
@@ -423,11 +423,11 @@
         if(type==='ref'||type==='carrier'){
           const ts=[start];
           if(type==='carrier'){
-            const r=p.switching/p.frequency;
+            const r=p.switching/p.timeScaleHz;
             for(let h=Math.floor(start*r*2)+1;h<end*r*2;h++)ts.push(h/(r*2));
           }else for(let h=1;h<240;h++)ts.push(start+span*h/240);
           ts.push(end);
-          const signal=t=>type==='carrier'?Inverter.triangle(t*p.switching/p.frequency):Inverter.reference(t,k,p);
+          const signal=t=>type==='carrier'?Inverter.triangle(t*p.switching/p.timeScaleHz):Inverter.reference(t,k,p);
           d=samples(ts,signal,Y);
         }else{
           for(const q of segments){
@@ -447,10 +447,12 @@
             }
           }
         }
-        body+='<g clip-path="url(#rowClip'+idx+')">'+wrap(d)+'</g>';
+        const curve='<g clip-path="url(#rowClip'+idx+')">'+wrap(d)+'</g>';
+        if(deviceIndex>=0)deviceTraces+=curve;
+        else body+=curve;
         const number=cursorChannels.length;
         cursorChannels.push((q,t)=>{
-          if(type==='carrier')return Y(Inverter.triangle(t*p.switching/p.frequency));
+          if(type==='carrier')return Y(Inverter.triangle(t*p.switching/p.timeScaleHz));
           if(type==='ref')return Y(Inverter.reference(t,k,p));
           if(deviceIndex>=0||type==='current')return Y(currentChannel(type,q,t,k));
           return Y(voltage(q,t,k,type));
@@ -458,12 +460,12 @@
         dots+='<circle id="curveMarker'+number+'" class="curve-marker" r="5" fill="'+color+'" stroke="white" stroke-width="1.5" clip-path="url(#rowClip'+idx+')"/>';
       }
     }
-    const timeDecimals=span*1000/p.frequency<.4?3:2;
-    for(let j=0;j<=4;j++)axisLabels+=math(graphLeft+j*width/4,scopeBox.height-29,num((start+span*j/4)*1000/p.frequency,timeDecimals),74);
+    const timeDecimals=span*1000/p.timeScaleHz<.4?3:2;
+    for(let j=0;j<=4;j++)axisLabels+=math(graphLeft+j*width/4,scopeBox.height-29,num((start+span*j/4)*1000/p.timeScaleHz,timeDecimals),74);
     axisLabels+=math(right-39,scopeBox.height-14,'t\\,/\\,\\mathrm{ms}',102);
     captions+='<g class="scopeAxes">'+axisLabels+'</g>';
     if(!showCommutation&&!rows.length)captions+=label(250,250,'Vyberte graf v nabídce Grafy.');
-    graph.innerHTML=body+'<g id="marker"><path d="'+markerPath+'" stroke="#354e57" fill="none" stroke-dasharray="4 4"/></g>'+dots+'<g class="scopeCaptions" pointer-events="none">'+captions+'</g>';
+    graph.innerHTML=body+deviceTraces+'<g id="marker"><path d="'+markerPath+'" stroke="#354e57" fill="none" stroke-dasharray="4 4"/></g>'+dots+'<g class="scopeCaptions" pointer-events="none">'+captions+'</g>';
   }
   let previousState='';
   function show(redraw=false) {
@@ -502,18 +504,18 @@
       });
     }
     cursorChannels.forEach((value,k)=>{const dot=$('curveMarker'+k);dot.setAttribute('cx',X(x));dot.setAttribute('cy',value(q,x));});
-    $('time').innerHTML=tex(num(x*1000/p.frequency,2)+'\\,\\mathrm{ms}');
+    $('time').innerHTML=tex(num(x*1000/p.timeScaleHz,2)+'\\,\\mathrm{ms}');
     $('cursor').value=Math.round(x*10000);
   }
   function rebuild() {
     const mode=$('mode').value;
     for(const id of ['depth','fsSlider','switching'])$(id).disabled=mode==='six';
-    $('frequency').parentElement.firstChild.textContent=mode==='bench'?'Kmitočet reference ':'Výstupní frekvence ';
+    $('frequency').parentElement.firstChild.textContent=mode==='bench'?'Frekvence reference ':'Výstupní frekvence ';
     $('depthName').innerHTML=mode==='bench'?'Poměrné sepnutí '+tex('z'):'Hloubka modulace';
     $('depth').setAttribute('aria-label',mode==='bench'?'Poměrné sepnutí z':'Hloubka modulace');
-    const frequency=25*2**Number($('frequency').value);
-    $('frequencyOut').value=frequency;
-    $('frequency').setAttribute('aria-valuetext',frequency+' Hz');
+    const frequency=Number($('frequency').value);
+    $('frequencyOut').value=frequency.toLocaleString('cs-CZ');
+    $('frequency').setAttribute('aria-valuetext',$('frequencyOut').value+' Hz');
     const value=mode==='bench'?duty:depth;
     $('depth').value=Math.round(value*100);
     $('depthOut').innerHTML=tex(num(value*100)+'\\,\\%');
@@ -524,7 +526,7 @@
       const field=$(id);
       return field.value && field.validity.valid ? Number(field.value) : previous;
     }
-    p={mode,periods,frequency,switching:valueOf('switching',p?.switching ?? 1200),depth,duty,
+    p={mode,periods,frequency,timeScaleHz:Math.max(25,frequency),switching:valueOf('switching',p?.switching ?? 1200),depth,duty,
        loadType,resistance:+$('resistance').value,
        inductance:+$('inductance').value/1000};
     $('resistanceOut').innerHTML=tex(num(p.resistance)+'\\,\\Omega');
@@ -544,7 +546,7 @@
   function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='Přehrát';$('play').classList.remove('playing');}
   function tick(now){
     if(!playing)return;
-    if(last)x=(x+Math.min(now-last,80)*p.frequency/(1000*Number($('slowdown').value)))%periods;
+    if(last)x=(x+Math.min(now-last,80)*p.timeScaleHz/(1000*Number($('slowdown').value)))%periods;
     last=now;show();frame=requestAnimationFrame(tick);
   }
   $('play').onclick=()=>{if(playing){stop();return;}playing=true;last=0;$('play').textContent='Pozastavit';$('play').classList.add('playing');frame=requestAnimationFrame(tick);};
@@ -593,7 +595,7 @@
   $('fsSlider').oninput=()=>{$('switching').value=$('fsSlider').value;rebuild();};
   $('depth').oninput=()=>{if(p.mode==='bench')duty=+$('depth').value/100;else depth=+$('depth').value/100;rebuild();};
   function updateZoom(){
-    const seconds=span/(4*p.frequency), micro=seconds<.001;
+    const seconds=span/(4*p.timeScaleHz), micro=seconds<.001;
     $('timebaseOut').innerHTML=tex(num(seconds*(micro?1e6:1000),2)+(micro?'\\,\\mu\\mathrm{s}':'\\,\\mathrm{ms}'))+ '<span> / díl.</span>';
     $('timebase').setAttribute('aria-valuetext',seconds.toLocaleString('cs-CZ',{maximumSignificantDigits:3})+' sekundy na dílek');
   }

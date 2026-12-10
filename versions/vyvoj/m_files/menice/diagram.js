@@ -27,7 +27,7 @@ const ConverterDiagram=(()=>{
     }
     return move(x,y,a,s);
   }
-  const firstLoadCenter=p=>p.load==='rl'?50.5:72;
+  const firstLoadCenter=p=>p.load==='motor'?29:p.load==='rl'?50.5:72;
   const loadArrowY=(railY,loadY)=>(railY+loadY+35.5)/2;
   function voltageArrow(x,y,endX,endY){
     const length=Math.hypot(endX-x,endY-y), angle=Math.atan2(endY-y,endX-x)*180/Math.PI;
@@ -41,7 +41,7 @@ const ConverterDiagram=(()=>{
     const cx=(x+endX)/2,cy=(y+endY)/2;
     if(inverterDiagram||acSwitchDiagram){
       if(horizontal)return '<g class="labeled-voltage beside-arrow">'+voltageArrow(x,y-14,endX,endY-14)+math(cx,cy-2,symbol,w)+'</g>';
-      const labelX=symbol==='u'?cx-18:cx+(symbol==='U_d/2'?w/2+8:18);
+      const labelX=(symbol==='u'||symbol==='u_z')?cx-18:cx+(symbol==='U_d/2'?w/2+8:18);
       return '<g class="labeled-voltage beside-arrow">'+voltageArrow(x,y,endX,endY)+
         math(labelX,cy,symbol,w)+'</g>';
     }
@@ -75,14 +75,7 @@ const ConverterDiagram=(()=>{
   }
   function load(x,y,a,p,sign,ac=false,labels=true,inductor='u_L'){
     // The branch always spans 144 units. Positive current enters its first end.
-    if(p.load==='motor'){
-      const motor=route('M0 0H52 M92 0H144',sign)+
-        '<circle cx="72" cy="0" r="20" fill="white" stroke="'+(sign?flow:ink)+'" stroke-width="2.4"/>';
-      const vertical=a===90;
-      return move(x,y,a,motor)+math(x+(vertical?0:72),y+(vertical?72:0),'M',32)+
-        (vertical?labeledVoltage(x+28,y+54,x+28,y+90,'u_i'):horizontalVoltage(x+48,x+96,y-26,'u_i'));
-    }
-    const elements=p.load==='r'?['R']:p.load==='l'?['L']:['R','L'];
+    const elements=p.load==='motor'?['R','L',ac?'ac':'dc']:p.load==='r'?['R']:p.load==='l'?['L']:['R','L'];
     // Keep R to the left of L on the page for both horizontal current references.
     if(a===180)elements.reverse();
     let s='',last=0;
@@ -145,6 +138,25 @@ const ConverterDiagram=(()=>{
   function dcSource(x,sign,label='U_d'){
     return route('M'+x+' 38V171 M'+x+' 201V334',sign)+part(x,186,90,'dc',sign)+labeledVoltage(x+29,163,x+29,209,label,49)+arrow(x,112,-90,sign);
   }
+  function comparatorPanel(x,y,width,height,contents){
+    return '<g class="pwm-comparator" transform="translate('+x+' '+y+') scale(0.8)">'+
+      '<rect width="'+width+'" height="'+height+'" rx="5" fill="#f1f6fa" stroke="#cfdee7" stroke-width="0.8"/>'+contents+'</g>';
+  }
+  function singleComparator(x,y,reference,gate){
+    return comparatorPanel(x,y,154,56,move(-158,-53,0,
+      line('M216 62v38l42 -19Z M208 70h8 M208 92h8 M258 81h23 M220 71h6m-3 -3v6 M220 91h6',command,1.6)+
+      math(186,70,reference,45)+math(187,92,'u_{\\text{nos}}^*',49)+math(295,81,gate,28)));
+  }
+  function bipolarComparator(x){
+    // One comparison drives both diagonals. The lower output passes through NOT.
+    return comparatorPanel(184+x,56,194,88,move(-157,-40,0,
+      line('M217 68v36l34 -18Z M209 76h8 M209 96h8 M220 77h6m-3 -3v6 M220 95h6',command,1.6)+
+      math(187,76,'u_r^*',40)+math(187,96,'u_{\\text{nos}}^*',49)+
+      line('M251 86h9V66h26 M260 86v23h3 M263 103v12l10 -6Z M277 109h9',command,1.5)+
+      '<circle cx="260" cy="86" r="2" fill="'+command+'"/><circle cx="275" cy="109" r="2" fill="white" stroke="'+command+'" stroke-width="1.5"/>'+
+      math(274,54,'g',24)+math(280,97,'\\bar g',24)+
+      math(315,66,'{V_1,V_2}',58)+math(315,109,'{V_3,V_4}',58)));
+  }
   function pwmInverter([gate,i],p){
     const high=gate?i:0,low=gate?0:-i;
     let s=leg(385,182,high,low,true,gate,'a',2);
@@ -161,13 +173,13 @@ const ConverterDiagram=(()=>{
     s+=route('M108 38H385',high)+route('M108 334H385',low);
     s+=route('M108 182H159 M303 182H385',i)+load(303,182,180,p,i,true);
     s+=arrow(343,182,180,i)+currentReference(343,198,180)+math(364,198,'i',22)+labeledVoltage(299,223,163,223,'u');
-    return s+line('M233 61v38l42 -19Z M225 69h8 M225 91h8 M275 80h23 M237 70h6m-3 -3v6 M237 90h6',command,1.6)+
-      math(201,69,'u_r^*',40)+math(201,91,'u_{\\text{nos}}^*',49)+math(310,80,'g',24);
+    if(p.mode==='bridge')return s+bipolarComparator(-5);
+    return s+singleComparator(200,66,'u_r^*','g');
   }
   function inverter(half,st,p){
-    const [g,i]=st, a=half?235:125,b=385;
-    let s=dcSource(48,half?g*i:(g?i:-i));
-    const sourceI=half?g*i:(g?i:-i);
+    const [g,i,rightGate=1-g]=st, a=half?235:125,b=385;
+    let s=dcSource(48,half?g*i:(g-rightGate)*i);
+    const sourceI=half?g*i:(g-rightGate)*i;
     s+=route('M48 38H'+a+' M48 334H'+a,sourceI);
     s+=leg(a,182,g?i:0,g?0:-i,true,g,'a',2);
     if(half){
@@ -178,13 +190,15 @@ const ConverterDiagram=(()=>{
         line('M115 71h6m-3 -3v6 M115 93h6',ink,1.3)+math(76,70,'u_r^*',32)+math(157,63,'g',26)+math(73,101,'u_{\\text{pila}}',54)+
         line('M184 279v14l12 -7Z',command,1.7)+'<circle cx="199" cy="286" r="3" fill="white" stroke="'+command+'" stroke-width="1.5"/>'+line('M202 286h14.2',command,1.6)+dot(168,82);
     }else{
-      s+=route('M125 38H385',!g&&i)+route('M125 334H385',g&&i)+leg(b,182,g?0:-i,g?i:0,true,!g,'b',2);
+      s+=route('M125 38H385',rightGate&&i)+route('M125 334H385',!rightGate&&i)+leg(b,182,rightGate?-i:0,rightGate?0:i,true,rightGate,'b',2);
       s+=route('M125 182H183 M327 182H385',i)+load(183,182,0,p,i,true)+arrow(153,182,0,i)+currentReference(150,194,0)+math(171,194,'i',23)+
         horizontalVoltage(183,327,224,'u');
-      if(p.mode!=='pwm')s+=math(107,67,'g',22);
-      if(p.mode==='pwm'){
-        s+=move(24,0,0,line('M216 62v38l42 -19Z M208 70h8 M208 92h8 M258 81h23 M220 71h6m-3 -3v6 M220 91h6',command,1.6)+
-          math(186,70,'u_r^*',40)+math(187,92,'u_{\\text{nos}}^*',49)+math(292,81,'g',28));
+      s+=math(a-18,67,p.mode==='unipolar'?'g_a':'g',26);
+
+      if(p.mode==='pwm')s+=bipolarComparator(0);
+      if(p.mode==='unipolar'){
+        s+=math(b-18,67,'g_b',26);
+        s+=singleComparator(202,66,'u_r^*','g_a')+singleComparator(202,267,'-u_r^*','g_b');
       }
     }
     return s;
@@ -307,8 +321,8 @@ const ConverterDiagram=(()=>{
     if(p.controlMode==='hyst'){
       s+='<g transform="translate('+((left+middle)/2-350)+' 138)">'+line('M293 134H387 M340 158V108','#9cacae',1)+
         line('M296 150H362V118H384 M362 118H318V150H362',flow,2)+
-        '<path d="M337 118l6 -3v6z M344 150l-6 -3v6z" fill="#176d64"/>'+
-        math(340,91,boost?'I^*-i_L':'I^*-i_d',94)+
+        '<path d="M362 129l-4 8h8z M318 139l-4 -8h8z" fill="#176d64"/>'+
+        math(340,91,boost?'i_L^*-i_L':'i_d^*-i_d',94)+
         '<text x="390" y="122" font-size="12">Zap.</text><text x="390" y="154" font-size="12">Vyp.</text>'+
         '<circle id="hystDot" cx="340" cy="118" r="4.5" fill="#b4650e" stroke="white"/></g>';
     }
@@ -320,7 +334,7 @@ const ConverterDiagram=(()=>{
     const i=st[0];
     return math(239,62,'V_1',32)+math(169,137,'V_2',32)+horizontalVoltage(172,236,48,'u_{V1}')+labeledVoltage(232,188,176,188,'u_{V2}',44)+route('M58 208V113H138 M58 238V333H399V295 M272 113H399V151',i)+part(58,223,90,'ac',i)+labeledVoltage(87,200,87,246,'u_s',43)+
       route('M138 113V76H183 M225 76H272V113',i>0)+valve(204,76,0,'T',i>0)+
-      route('M138 113V150H183 M225 150H272V113',i<0)+valve(204,150,180,'T',i<0)+dot(138,113)+dot(272,113)+load(399,151,90,p,i,true)+arrow(399,132,90,i)+arrow(95,113,0,i)+outputMeasures(399,151,295,132,'u','i');
+      route('M138 113V150H183 M225 150H272V113',i<0)+valve(204,150,180,'T',i<0)+dot(138,113)+dot(272,113)+load(399,151,90,p,i,true)+arrow(399,132,90,i)+arrow(95,113,0,i)+outputMeasures(399,151,295,132,'u_z','i');
   }
   const caption=(x,y,text)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" class="native-label">'+text+'</text>';
   const reading=(x,y,key,unit)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" class="native-reading" data-value="'+key+'" data-unit="'+unit+'"></text>';
@@ -369,7 +383,7 @@ const ConverterDiagram=(()=>{
       block(441,102,83,247,'PWM')+signal(524,230,571,230)+
       stage(573,46,69,62,true)+stage(573,205,69,62,false)+
       line('M573 77H553V235H573 M642 77H662V235H642 M553 155H592 M622 155H662')+part(607,155,0,'C',0)+
-      line('M608 16V46 M608 267V314')+'<circle cx="608" cy="345" r="31" fill="white" stroke="'+ink+'" stroke-width="2"/>'+caption(608,351,'M')+
+      line('M608 16V46 M608 267V314')+block(577,314,62,54,p.load==='motor'?'RLuᵢ':p.load==='r'?'R':'RL')+
       voltageArrow(648,308,648,373)+math(692,319,'u_{a1}',56)+math(692,340,'u_{b1}',56)+math(692,361,'u_{c1}',56)+reading(735,319,'2','V')+'<g class="junction-layer">'+junctions+'</g>';
   }
   function functionalGroup(x,y,w,h){
@@ -414,8 +428,8 @@ const ConverterDiagram=(()=>{
   }
   function driveOverview(state,p){
     const power=state[5];
-    const blocks=['Síť','Usměrňovač','Meziobvod','Střídač',p.load==='motor'?'Motor':'Zátěž'];
-    const symbols=['3\\sim','3\\sim\\,/\\,=', 'C', '=\\,/\\,3\\sim',p.load==='r'?'R':p.load==='motor'?'M':'RL'];
+    const blocks=['Síť','Usměrňovač','Meziobvod','Střídač','Zátěž'];
+    const symbols=['3\\sim','3\\sim\\,/\\,=', 'C', '=\\,/\\,3\\sim',p.load==='r'?'R':p.load==='motor'?'RLu_i':'RL'];
     let body='';
     blocks.forEach((name,k)=>{
       const x=12+150*k;
@@ -455,7 +469,7 @@ const ConverterDiagram=(()=>{
     const x=94,y=336,w=450,h=88;
     const px=f=>x+w*f/80, py=f=>y-h*ConverterModel.driveVoltageRatio(p.mode,f,p);
     return line('M'+x+' 235V'+y+'H568')+
-      line(Array.from({length:81},(_,f)=>(f?'L':'M')+px(f)+' '+py(f)).join(' '),command,3)+
+      '<g class="drive-characteristic">'+line(Array.from({length:81},(_,f)=>(f?'L':'M')+px(f)+' '+py(f)).join(' '),command,3)+'</g>'+
       '<circle cx="'+px(p.freq)+'" cy="'+py(p.freq)+'" r="6" fill="'+flow+'"/>'+
       math(47,251,'U_1/U_N',85)+math(px(50),357,'50',52)+math(619,336,'f\\,/\\,\\mathrm{Hz}',108);
   }
@@ -509,11 +523,9 @@ const ConverterDiagram=(()=>{
   // All converter oscilloscopes use the same baseline, index offset and minimum row pitch.
   const switchingRows={
     pitch:17,
-    // Quarter ellipses keep even the shortest pulse inside its time interval.
     interval(start,end,y){
       if(end<=start)return '';
-      const halfHeight=2.25,r=Math.min(halfHeight,(end-start)/2);
-      return 'M'+(start+r)+' '+(y-halfHeight)+'H'+(end-r)+'a'+r+' '+halfHeight+' 0 0 1 0 4.5H'+(start+r)+'a'+r+' '+halfHeight+' 0 0 1 0 -4.5Z';
+      return 'M'+start+' '+(y-2.25)+'H'+end+'v4.5H'+start+'Z';
     },
     label(x,center,letter,number,color){
       return '<text class="switching-row-label" x="'+x+'" y="'+(center+3)+'" text-anchor="middle" style="font:italic 13px Georgia,serif;fill:'+color+';stroke:none">'+letter+'<tspan dy="3" style="font-size:9.5px">'+number+'</tspan></text>';
@@ -522,10 +534,10 @@ const ConverterDiagram=(()=>{
   function addSliderStops(input){
     const percent=[-100,-50,0,25,50,75,100],hz=[50,100,200,500,1000,2000];
     const angles=[-180,-120,-90,-60,-30,0,30,60,90,120,150,180];
-    const typical={shape:[0,50,100],level:percent,levelAfter:percent,depth:percent,duty:percent,
+    const typical={shape:[0,50,100],level:percent,levelAfter:percent,depth:percent,duty:percent,dutyAfter:percent,
       carrier:hz,fsSlider:hz,angle:angles,lag:angles,phi:angles,freq:[10,25,50],
       resistance:[5,10,20,40],inductance:[10,20,50,80,100,120],band:[1,2,5],
-      setpoint:[5,10,20,40,60],inputVoltage:[24,48,110,230],emf:[-220,-80,0,80,220]};
+      setpoint:[5,10,20,40,60],setpointAfter:[5,10,20,40,60],inputVoltage:[24,48,110,230],emf:[-220,-80,0,80,220]};
     const list=document.createElement('datalist');
     list.id=input.id+'-stops';
     const values=new Set([+input.min,+input.max,+input.value,...(typical[input.id]||[0])]);

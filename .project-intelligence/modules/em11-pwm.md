@@ -8,8 +8,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Zvolte skokovou, sinusovou nebo trojúhelníkovou referenci. Sledujte průsečíky s nosnou a změny polarity napětí na stejném můstku.
-- Na horním průběhu najděte okamžik rovnosti obou napětí a pod ním změnu výstupního napětí. Změňte hloubku modulace a sledujte průměr napětí za periodu nosné. Přepněte z odporu na odpor a indukčnost. Při stejném poměrném sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. 
+- Zvolte skokovou, sinusovou nebo trojúhelníkovou referenci.
+- Najděte průsečík reference s nosnou a pod ním změnu výstupního napětí. Změňte hloubku modulace a sledujte průměr napětí za periodu nosné. Přepněte z odporu na odpor a indukčnost. Při stejném poměrném sepnutí zvyšte spínací frekvenci a porovnejte zvlnění proudu. 
 
 ## Princip a omezení podle výkladu
 
@@ -75,7 +75,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, componentVoltages
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, referencePhase, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, conductingValve, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

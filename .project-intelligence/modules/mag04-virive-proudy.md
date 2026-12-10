@@ -8,7 +8,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Porovnejte proudové smyčky v plném a děleném jádře pomocí dostupných voleb.
+- Porovnejte proudové smyčky v plném a děleném jádře.
 - Měňte frekvenci a sledujte velikost ztrát.
 
 ## Princip a omezení podle výkladu
