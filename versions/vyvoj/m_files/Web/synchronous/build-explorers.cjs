@@ -19,6 +19,6 @@ if(cfg.id==='torque-origin'){
  h=h.replace(curve,'').replace('<div class="origin-diagrams">',curve+'<div class="origin-diagrams">');
  h=h.replace('</head>','<style>'+fs.readFileSync(path.join(dir,'torque-origin.css'),'utf8')+'</style></head>');
 }
-for(const f of ['schema-model.js','explorers-model.js','voltage-pictogram.js','reactance-controls.js'])h+='<script>'+fs.readFileSync(path.join(dir,f),'utf8')+'</script>';if(cfg.id==='torque-origin')for(const f of ['torque-origin-model.js','torque-origin.js'])h+='<script>'+fs.readFileSync(path.join(dir,f),'utf8')+'</script>';h+='<script>window.explorerKind='+JSON.stringify(cfg.id)+';</script><script>'+fs.readFileSync(path.join(dir,'explorers.js'),'utf8')+'</script></body></html>';fs.writeFileSync(path.join(dir,cfg.id+'.html'),h);
+for(const f of ['schema-model.js','explorers-model.js','voltage-pictogram.js','reactance-controls.js'])h+='<script>'+fs.readFileSync(path.join(dir,f),'utf8')+'</script>';if(cfg.id==='torque-origin')for(const f of ['../chart-underlight.js','torque-origin-model.js','torque-origin.js'])h+='<script>'+fs.readFileSync(path.join(dir,f),'utf8')+'</script>';h+='<script>window.explorerKind='+JSON.stringify(cfg.id)+';</script><script>'+fs.readFileSync(path.join(dir,'explorers.js'),'utf8')+'</script></body></html>';fs.writeFileSync(path.join(dir,cfg.id+'.html'),h);
 }
 };

@@ -8,8 +8,8 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Zvolte sinusovou, trojúhelníkovou nebo konstantní referenci. Sledujte průsečíky s nosnou a změny polarity napětí na stejném můstku.
-- Na horním průběhu najděte okamžik rovnosti obou napětí a pod ním změnu výstupního napětí. Změňte hloubku modulace a sledujte průměr napětí za periodu nosné. Přepněte z odporu na odpor a indukčnost. Při stejné poměrné době sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. 
+- Zvolte skokovou, sinusovou nebo trojúhelníkovou referenci. Sledujte průsečíky s nosnou a změny polarity napětí na stejném můstku.
+- Na horním průběhu najděte okamžik rovnosti obou napětí a pod ním změnu výstupního napětí. Změňte hloubku modulace a sledujte průměr napětí za periodu nosné. Přepněte z odporu na odpor a indukčnost. Při stejném poměrném sepnutí zvyšte kmitočet spínání a porovnejte zvlnění proudu. 
 
 ## Princip a omezení podle výkladu
 
@@ -18,7 +18,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Vztah ve výkladu
 
-D=T_1/T_s,\qquad \langle u\rangle_{T_s}=(2D-1)U_d
+z=T_1/T_s,\qquad \langle u\rangle_{T_s}=(2z-1)U_d
 
 ## Odborný podklad
 
@@ -67,6 +67,7 @@ V evidenci nedoloženo.
 
 - `id="cursor" type="range" min="0" max="2400" value="310"`
 - `id="slow" type="range" min="1" max="28" value="3"`
+- `id="timebase" type="range" min="0" max="1000" value="0"`
 
 ## Odkazy stránky
 
@@ -74,7 +75,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

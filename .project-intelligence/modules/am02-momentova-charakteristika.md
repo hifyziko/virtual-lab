@@ -28,7 +28,6 @@ Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor roto
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
-- versions/vyvoj/m_files/Web/induction/momentova-charakteristika.html
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
@@ -93,7 +92,7 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 - `type="checkbox" value="7"`
 - `type="checkbox" value="11"`
 - `type="checkbox" value="13"`
-- `id="timeGain" type="range" min="0" max="3.31" step="0.01" value="2"`
+- `id="timeGain" type="range" min="0" max="3" step="0.01" value="2"`
 - `type="checkbox" value="5"`
 - `type="checkbox" value="7"`
 - `type="checkbox" value="11"`

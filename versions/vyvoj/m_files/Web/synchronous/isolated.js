@@ -30,7 +30,8 @@ function graph(s,a){
  for(let k=0;k<=8;k++){const i=limits.x*k/8,u=limits.y*k/8;h+=path('M'+x(i)+','+top+'V'+bottom,'#e3eae7',.7)+path('M'+left+','+y(u)+'H'+right,'#e3eae7',.7);}
  h+=path('M'+left+','+y(1)+'H'+right,'#94a5a0',1,'5 5');
  for(const [phi,color] of [[90,C.L],[0,C.R],[-90,C.C]])h+=path(draw(characteristic(s,phi)),color,1.7);
- h+=path(draw(characteristic(s,s.phi)),C.selected,2.5);
+ const active=draw(characteristic(s,s.phi));
+ h+=ChartUnderlight.svg('isolated-load',active,C.selected,y(0))+path(active,C.selected,2.5);
  h+=path('M'+x(s.load)+','+bottom+'V'+y(a.U/a.Eabs)+'H'+left,C.selected,1,'3 5');
  h+='<circle cx="'+x(s.load)+'" cy="'+y(a.U/a.Eabs)+'" r="5.5" fill="'+C.selected+'" stroke="white" stroke-width="2"/></g>';
  h+=arrow([left,bottom],[right+13,bottom],'#748884',1.1)+arrow([left,bottom],[left,top-15],'#748884',1.1);

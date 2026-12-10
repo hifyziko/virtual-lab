@@ -27,7 +27,7 @@ const names={linear:'Ideální přímková',delayed:'S indukčností cívky',ass
 function diagram(s){
  const V=DCVisual,X=t=>75+405*t,Y=i=>175-110*i,q=sample(s.t,s.mode,s.amount),end=sample(1,s.mode,s.amount);
  const line=(x,y,xx,yy,color,width=1,dash='')=>'<path d="M'+x+' '+y+'L'+xx+' '+yy+'" fill="none" stroke="'+color+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
- const curve=(to,color,width,opacity=1)=>'<path d="'+Array.from({length:101},(_,k)=>{const t=to*k/100;return (k?'L':'M')+X(t)+' '+Y(sample(t,s.mode,s.amount).i);}).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" opacity="'+opacity+'"/>';
+ const curve=(to,color,width,opacity=1)=>{const d=Array.from({length:101},(_,k)=>{const t=to*k/100;return (k?'L':'M')+X(t)+' '+Y(sample(t,s.mode,s.amount).i);}).join(' ');return (opacity===1?ChartUnderlight.svg('coil-current',d,color,Y(0)):'')+'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" opacity="'+opacity+'"/>'};
  let h=V.arrow(75,312,0,-270,'#546c62',1.2)+V.arrow(65,285,537,0,'#546c62',1.2);
  h+=line(75,175,510,175,'#adbbb4',1,'3 4')+line(75,65,480,285,C.muted,1.8,'6 4');
  h+=line(65,65,75,65,C.coil,2.5)+curve(1,C.coil,1.7,.22)+curve(s.t,C.coil,3);

@@ -53,7 +53,6 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 - em23-fazory
 - sm07-dq
-- sm09-pmsm-phasor
 
 ## Sazba ve zdrojové stránce
 

@@ -5,15 +5,15 @@
   const tex = s => katex.renderToString(s,{output:'html',throwOnError:true});
   const num = (x,d=0) => x.toFixed(d).replace('.', '{,}');
   const line = (x,y,X,Y,color='#536c75',w=2) => '<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+color+'" stroke-width="'+w+'"/>';
-  const downVoltageArrow = (x,top,bottom,color) => line(x,top,x,bottom-6,color,1.4)+
-    '<path d="M'+(x-3)+' '+(bottom-6)+'h6l-3 6Z" fill="'+color+'"/>';
+  const downVoltageArrow = (x,top,bottom,color) => '<g class="reference-arrow">'+line(x,top,x,bottom-6,color,1.4)+
+    '<path d="M'+(x-3)+' '+(bottom-6)+'h6l-3 6Z" fill="'+color+'"/></g>';
   const path = (d,color,w=2,fill='none') => '<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" fill="'+fill+'" stroke-linejoin="round"/>';
   const dot = (x,y,r=3,color='#425e67') => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'"/>';
-  const math = (x,y,s,width=68,color='#284651') => '<foreignObject x="'+(x-width/2)+'" y="'+(y-13)+'" width="'+width+'" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="math" style="color:'+color+'">'+tex(s)+'</div></foreignObject>';
+  const math = (x,y,s,width=68,color='#284651') => '<foreignObject x="'+(x-width/2)+'" y="'+(y-13)+'" width="'+width+'" height="26"><div xmlns="http://www.w3.org/1999/xhtml" class="math'+(/^[VD]_/.test(s)?' device-name':'')+'" style="color:'+color+'">'+tex(s)+'</div></foreignObject>';
   const label = (x,y,s) => '<text x="'+x+'" y="'+y+'" fill="#49626a" font-size="14" font-weight="600">'+s+'</text>';
   const periods=2;
   let p, model, probe='load', span=periods, x=.02, start=0, frame=0, playing=false, last=0;
-  let duty=.5, depth=.8, pulseZoom=false, autoCurrentMax=2;
+  let duty=.5, depth=.8, autoCurrentMax=2;
   document.querySelectorAll('[data-tex]').forEach(el => el.innerHTML=tex(el.dataset.tex));
 
   const sourceX=58, legX=[139,287,435], railY=[38,270], off='#a5b3b8';
@@ -58,19 +58,23 @@
           '<path d="M19 9h14l-7 -15z" fill="white" stroke="currentColor" stroke-width="2"/>';
         const gate=trace('M-15 -11v22m-11 -11h11');
         const placement='<g transform="translate('+a+' '+y+')">';
-        s+=placement+'<g color="'+off+'">'+transistor+gate+'</g>'+flowGroup('di'+k+j,diode)+'</g>';
+        s+=placement+'<g data-transistor-symbol="'+k+j+'" color="'+off+'">'+transistor+gate+'</g>'+flowGroup('di'+k+j,diode)+'</g>';
         foreground+=placement+flowGroup('tr'+k+j,transistor)+flowGroup('gate'+k+j,gate)+'</g>';
-        s+=math(a-36,y-11,'s_{'+(k+1)+(j?'-':'+')+'}',35,colors[k])+math(a-35,y+21,'V_'+n,44)+math(a+49,y+2,'V_{\\mathrm R'+n+'}',44);
+        s+=math(a-17,y-28,'s_{'+(k+1)+(j?'-':'+')+'}',35,colors[k])+math(a-23,y+35,'V_'+n,44)+math(a+49,y,'D_'+n,44);
+        const tr='transistor'+(j?'Lower':'Upper')+'V';
+        const axis=a-42;
+        s+='<g class="transistor-voltage">'+line(axis,y-28,axis,y-13,colors[k],1.4)+
+          math(axis,y,channelSymbol(tr,k),40,colors[k])+downVoltageArrow(axis,y+14,y+29,colors[k])+'</g>';
         junctions+=dot(a,railY[j],2.8);
       }
       const crossing=k===2?'v20':'v4q10 6 0 12v4';
       let load=trace('M'+a+' 154H'+b+'V260'+crossing+'v32');
       load+='<rect x="'+(b-7)+'" y="312" width="14" height="32" fill="white" stroke="currentColor" stroke-width="2"/>';
-      if(k===0)s+=math(b-26,328,'R',28);
+      s+=downVoltageArrow(b-13,312,344,colors[k])+math(b-37,328,channelSymbol('resistorV',k),44,colors[k]);
       if(p.loadType==='r')load+=trace('M'+b+' 344V449');
       else{
         load+=trace('M'+b+' 344v13'+('q16 4.5 0 9').repeat(4));
-        if(k===0)s+=math(b-25,376,'L',28);
+        s+=downVoltageArrow(b-13,357,393,colors[k])+math(b-37,376,channelSymbol('inductorV',k),44,colors[k]);
         load+=trace('M'+b+' 393V449');
       }
       junctions+=dot(a,154,3.6);
@@ -90,7 +94,6 @@
       s+=math(legX[j],17,'u_{'+pair+'}=u_{'+pair[0]+'O}-u_{'+pair[1]+'O}',134,colors[j]);
     }
     if(p.mode!=='six')s+=math(101,405,(p.mode==='bench'?'r_1':'r_k')+'>c\\;\\Rightarrow\\;s_{'+(p.mode==='bench'?'1':'k')+'+}=1',163);
-    if(p.conductionDrops)s+=math(95,356,'R_{\\mathrm{on}}='+num(Inverter.switchResistance,1)+'\\,\\Omega',143);
 
     s+='<circle id="probeRing" r="8" fill="none" stroke="#285984" stroke-width="2"/>';
     $('circuit').innerHTML=s+'<g class="transistorHighlights" pointer-events="none" aria-hidden="true">'+foreground+'</g><g class="junction-layer" pointer-events="none">'+junctions+'</g>';
@@ -130,7 +133,14 @@
     graph.setAttribute('viewBox','0 0 '+width+' '+height);
     return true;
   }
-  const channelRows=[
+  const componentRows=[
+    ['dcHalf','Napětí poloviny meziobvodu'],
+    ['resistorV','Napětí na odporu'],['inductorV','Napětí na indukčnosti'],
+    ['transistorUpperV','Napětí horního tranzistoru'],
+    ['transistorLowerV','Napětí dolního tranzistoru']
+  ];
+  const componentTypes=componentRows.map(([type])=>type);
+  const channelRows=[...componentRows,
     ['ref','Modulační reference'],['carrier','Trojúhelníková nosná'],
     ['primary','Napětí sond'],['other','Druhá reference napětí'],
     ['line','Sdružené napětí'],['current','Fázový proud'],
@@ -141,10 +151,11 @@
   const deviceChannels=['transistorUpper','diodeUpper','transistorLower','diodeLower'];
   const deviceColors=['#176c9a','#a35c14','#7051a2','#24766a'];
   const graphGroups=[
-    {id:'commutation',title:'Komutační diagram',types:[]},
+    {id:'commutation',title:'Spínací diagram',types:[]},
     {id:'modulation',title:'Modulace',types:['ref','carrier'],defaults:['ref0','carrier0']},
     {id:'voltage',title:'Napětí',types:['primary','other','line'],defaults:['primary0','primary1','primary2']},
-    {id:'phaseCurrent',title:'Fázové proudy',types:['current'],defaults:['current0']},
+    {id:'phaseCurrent',title:'Fázové proudy',types:['current'],defaults:phaseIds.map(k=>'current'+k)},
+    {id:'components',title:'Napětí součástek',types:componentTypes,defaults:['resistorV0']},
     {id:'deviceCurrent',title:'Proudy tranzistorů a diod',types:deviceChannels,defaults:deviceChannels.map(type=>type+'0')}
   ];
   const visibleGroups=new Set(graphGroups.slice(0,4).map(group=>group.id));
@@ -156,6 +167,22 @@
     input.dataset.graphGroup=group.id;
     label.append(input,group.title);
     $('graphGroups').append(label);
+    if(group.id==='voltage'||group.id==='phaseCurrent'){
+      const entry=document.createElement('div');
+      entry.className='phaseGraphEntry';
+      label.replaceWith(entry);
+      entry.append(label);
+      for(const k of phaseIds){
+        const phase=document.createElement('label');
+        const toggle=document.createElement('input');
+        toggle.type='checkbox';
+        toggle.dataset.quickChannel=group.types[0]+k;
+        toggle.setAttribute('aria-label',(group.id==='voltage'?'Napětí sondy':'Proud')+' fáze '+(k+1));
+        phase.style.color=colors[k];
+        phase.append(toggle,String(k+1));
+        entry.append(phase);
+      }
+    }
     return [group.id,input];
   }));
   function conductingChannel(q,t,k){
@@ -166,11 +193,14 @@
   }
   function deviceSymbol(channel,k){
     const upper=channel.endsWith('Upper'), diode=channel.startsWith('diode');
-    return 'V_{'+(diode?'\\mathrm R':'')+deviceNums[upper?0:1][k]+'}';
+    return (diode?'D_':'V_')+deviceNums[upper?0:1][k];
   }
   const selections=new Map();
   function channelSymbol(type,k){
     const n=k+1;
+    if(type==='dcHalf')return 'U_d/2';
+    if(type==='resistorV'||type==='inductorV')return 'u_{'+(type==='resistorV'?'R':'L')+n+'}';
+    if(componentTypes.includes(type))return 'u_{'+deviceSymbol(type.slice(0,-1),k)+'}';
     if(deviceChannels.includes(type))return 'i_{'+deviceSymbol(type,k)+'}';
     switch(type){
       case 'ref':return 'r_'+n;
@@ -181,6 +211,8 @@
     }
   }
   function available(type,k){
+    if(type==='dcHalf')return k===0;
+    if(type==='inductorV')return p.loadType!=='r';
     if(type==='carrier')return k===0 && p.mode!=='six';
     if(type==='ref')return p.mode==='pwm' || p.mode==='bench' && k===0;
     return true;
@@ -200,6 +232,14 @@
     }
   }
   $('graphGroups').onchange=e=>{
+    const key=e.target.dataset.quickChannel;
+    if(key){
+      const group=graphGroupByType.get(key.slice(0,-1));
+      if(e.target.checked){selection().add(key);visibleGroups.add(group.id);}
+      else selection().delete(key);
+      channelMenu();plot(true);show();
+      return;
+    }
     const group=graphGroups.find(group=>group.id===e.target.dataset.graphGroup);
     if(!group)return;
     if(e.target.checked){
@@ -211,9 +251,13 @@
   };
   function channelMenu(){
     updateGraphGroups();
+    for(const input of $('graphGroups').querySelectorAll('[data-quick-channel]')){
+      const key=input.dataset.quickChannel;
+      input.checked=selection().has(key)&&visibleGroups.has(graphGroupByType.get(key.slice(0,-1)).id);
+    }
     const selected=selection();
     $('channelList').innerHTML=channelRows.map(([type,title])=>{
-      const cells=(type==='carrier'?[0]:phaseIds).map(k=>{
+      const cells=(['carrier','dcHalf'].includes(type)?[0]:phaseIds).map(k=>{
         const key=type+k;
         return '<label><input type="checkbox" data-channel="'+key+'" '+(available(type,k)?'':'disabled ')+(selected.has(key)?'checked':'')+' aria-label="'+title+(type==='carrier'?'':' '+(k+1))+'">'+tex(channelSymbol(type,k))+'</label>';
       }).join('');
@@ -233,34 +277,33 @@
       selection().add(key);
       visibleGroups.add(graphGroupByType.get(key.slice(0,-1)).id);
     }else selection().delete(key);
-    updateGraphGroups();plot(true);show();
+    channelMenu();plot(true);show();
   };
   function commutationDiagram(segments,end,height){
-    const top=25,bottom=height-6,laneHeight=(bottom-top)/6;
+    const top=19,bottom=height-4,laneHeight=(bottom-top)/6;
     const right=graphRight(),width=right-graphLeft;
-    const pulseHeight=Math.min(23,laneHeight*.55);
     const lanes=deviceNums.flatMap((numbers,side)=>numbers.map((number,k)=>({number,k,side})))
       .sort((a,b)=>a.number-b.number);
     const colors=[activeWire,diodeInk];
     let body='<g id="commutationDiagram"><rect class="graticule" x="'+graphLeft+'" y="'+top+'" width="'+width+'" height="'+(bottom-top)+'" rx="3" fill="#f7fafb" stroke="#e0e8e9"/>';
     body+='<clipPath id="commutationClip"><rect x="'+graphLeft+'" y="'+top+'" width="'+width+'" height="'+(bottom-top)+'"/></clipPath>';
     for(let j=0;j<=16;j++){const xx=graphLeft+width*j/16;body+=line(xx,top,xx,bottom,j%4?'#e8edef':'#d4dfe0',.8);}
-    let captions=label(7,17,'Komutační diagram')+
-      line(right-279,12,right-259,12,colors[0],2.5)+label(right-252,17,'Tranzistor')+
-      line(right-119,12,right-99,12,colors[1],2.5)+label(right-92,17,'Dioda');
+    let captions='<g class="switching-heading">'+label(7,14,'Spínací diagram')+
+      line(right-177,10,right-161,10,colors[0],2.5)+label(right-156,14,'Tranzistor')+
+      line(right-67,10,right-51,10,colors[1],2.5)+label(right-46,14,'Dioda')+'</g>';
     let dots='';
     for(const {number,k,side} of lanes){
-      const base=top+laneHeight*(number-.2),high=base-pulseHeight;
-      body+=line(graphLeft,base,right,base,'#b4c7c9',1);
-      captions+=math(19,base-pulseHeight/2,'V_'+number,34,colors[0])+
-        math(52,base-pulseHeight/2,'V_{\\mathrm R'+number+'}',38,colors[1]);
+      const center=top+laneHeight*(number-.5);
+      body+=line(graphLeft,center,right,center,'#b4c7c9',1);
+      captions+=ConverterDiagram.switchingRows.label(19,center,'V',number,colors[0])+
+        ConverterDiagram.switchingRows.label(52,center,'D',number,colors[1]);
       let state=0,from=start;
       const pulses=['',''];
       function transition(at,next){
         if(state===next)return;
         if(state&&at>from){
           const a=X(from).toFixed(2),b=X(at).toFixed(2);
-          pulses[state-1]+='M'+a+' '+base+'V'+high+'H'+b+'V'+base;
+          pulses[state-1]+=ConverterDiagram.switchingRows.interval(+a,+b,center);
         }
         from=at;state=next;
       }
@@ -289,15 +332,16 @@
         }
       }
       transition(end,0);
-      body+=pulses.map((d,i)=>d?path(d,colors[i],2.2):'').join('');
-      dots+='<circle id="commutationMarker'+number+'" class="commutation-marker" cy="'+high+'" r="4" stroke="white" stroke-width="1.3" clip-path="url(#commutationClip)"/>';
+      body+=pulses.map((d,i)=>d?'<path d="'+d+'" fill="'+colors[i]+'"/>':'').join('');
+      dots+='<circle id="commutationMarker'+number+'" class="commutation-marker" cy="'+center+'" r="4" stroke="white" stroke-width="1.3" clip-path="url(#commutationClip)"/>';
     }
     return {body:body+'</g>',captions,dots,markerPath:'M0 '+top+'v'+(bottom-top)};
   }
   let cursorChannels=[],fixedScope=false;
-  function plot(keepWindow=false){
+  const ranges=new Map();
+  function plot(){
     cursorChannels=[];
-    if(!keepWindow)start=Math.max(0,Math.min(periods-span,x-span/2));
+    if(x<start||x>start+span)start=Math.max(0,Math.min(periods-span,x-span/2));
     const end=start+span,segments=model.segments.filter(q=>q.end>start && q.start<end);
     const enabled=(type,k)=>visibleGroups.has(graphGroupByType.get(type).id)&&available(type,k)&&selection().has(type+k);
     const rows=[];
@@ -307,12 +351,20 @@
       if(signals.length)rows.push({title,signals,min,max,unit});
     }
     addRow('Modulační reference a nosná',['carrier','ref'],phaseIds,-1,1,'');
-    for(const k of phaseIds)addRow('Napětí · fáze '+(k+1),['primary','other','line'],[k],-1,1,'\\mathrm V');
-    const limit=fixedScope?Math.ceil(35/p.resistance):autoCurrentMax;
+    addRow('Napětí',['primary','other','line'],phaseIds,-1,1,'\\mathrm V');
+    for(const k of phaseIds)addRow('Napětí součástek · fáze '+(k+1),componentTypes,[k],-1,1,'\\mathrm V');
+    const limit=autoCurrentMax;
     addRow('Fázové proudy',['current'],phaseIds,-limit,limit,'\\mathrm A');
     for(const k of phaseIds)addRow('Proudy tranzistorů a diod · fáze '+(k+1),deviceChannels,[k],0,limit,'\\mathrm A');
-    const lineRange=fixedScope?Inverter.dc:phaseIds.some(k=>enabled('line',k))?Inverter.dc:2*Inverter.dc/3;
+    const lineRange=phaseIds.some(k=>enabled('line',k))?Inverter.dc:2*Inverter.dc/3;
     const voltage=(segment,t,k,type)=>{
+      if(type==='dcHalf')return Inverter.dc/2;
+      if(type==='resistorV')return p.resistance*model.current(segment,t,k);
+      if(type==='inductorV')return model.voltage(segment,t,k,'load')-p.resistance*model.current(segment,t,k)-model.emf(t,k);
+      if(componentTypes.includes(type)){
+        const pole=model.voltage(segment,t,k,'pole'), upper=type.includes('Upper');
+        return Inverter.dc/2+(upper?-pole:pole);
+      }
       if(type==='line')return model.voltage(segment,t,k,'pole')-model.voltage(segment,t,(k+1)%3,'pole');
       return model.voltage(segment,t,k,type==='primary'?probe:(probe==='load'?'pole':'load'));
     };
@@ -323,7 +375,7 @@
     };
     const showCommutation=visibleGroups.has('commutation');
     const right=graphRight(),width=right-graphLeft,chartHeight=scopeBox.height-47;
-    const diagramHeight=showCommutation?(rows.length?Math.round(chartHeight*166/520):chartHeight):0;
+    const diagramHeight=showCommutation?(rows.length?23+6*ConverterDiagram.switchingRows.pitch:chartHeight):0;
     let {body,captions,markerPath,dots}=showCommutation?commutationDiagram(segments,end,diagramHeight):
       {body:'',captions:'',markerPath:'',dots:''};
     let axisLabels='';
@@ -336,6 +388,16 @@
       const {signals,unit}=row;
       let min=unit==='\\mathrm V'?-lineRange:row.min,max=unit==='\\mathrm V'?lineRange:row.max;
       const top=diagramHeight+idx*rowHeight+26,bottom=diagramHeight+(idx+1)*rowHeight-5;
+      if(componentTypes.includes(signals[0].type)&&!(fixedScope&&ranges.has(row.title))){
+        let peak=.05;
+        for(const q of segments)for(const {type,k} of signals){
+          for(const t of [Math.max(start,q.start),Math.min(end,q.end)])peak=Math.max(peak,Math.abs(voltage(q,t,k,type)));
+        }
+        const step=10**Math.floor(Math.log10(peak));
+        max=Math.ceil(peak/step)*step;min=-max;
+      }
+      if(fixedScope&&ranges.has(row.title))[min,max]=ranges.get(row.title);
+      else ranges.set(row.title,[min,max]);
       if($('scopeZero').value==='center')min=-max;
       markerPath+='M0 '+top+'v'+(bottom-top);
       body+='<clipPath id="rowClip'+idx+'"><rect x="'+graphLeft+'" y="'+top+'" width="'+width+'" height="'+(bottom-top)+'"/></clipPath>';
@@ -352,9 +414,9 @@
       if(unit)axisLabels+=math(34,(top+bottom)/2,unit,50);
       for(const [j,{type,k}] of signals.entries()){
         const deviceIndex=deviceChannels.indexOf(type);
-        const color=deviceIndex>=0?deviceColors[deviceIndex]:type==='carrier'?grey:type==='current'?[green,colors[1],colors[2]][k]:colors[k];
+        const color=deviceIndex>=0?deviceColors[deviceIndex]:type==='carrier'?grey:colors[k];
         const dash=styles[type],wrap=d=>'<g'+(dash?' stroke-dasharray="'+dash+'"':'')+'>'+path(d,color,type==='carrier'?1.4:2)+'</g>';
-        const lx=right-4-(signals.length-j)*75;
+        const lx=right-4-(signals.length-j)*Math.min(75,(right-145)/signals.length);
         body+=wrap('M'+lx+' '+(top-12)+'h16');
         captions+=math(lx+41,top-12,channelSymbol(type,k),52,color);
         let d='';
@@ -370,7 +432,7 @@
         }else{
           for(const q of segments){
             const a=Math.max(start,q.start),b=Math.min(end,q.end);
-            if(deviceIndex>=0||type==='current'||p.conductionDrops&&p.loadType!=='r'&&['primary','other','line'].includes(type)){
+            if(componentTypes.includes(type)||deviceIndex>=0||type==='current'){
               const signal=deviceIndex>=0||type==='current'?t=>currentChannel(type,q,t,k):t=>voltage(q,t,k,type);
               const count=Math.max(1,Math.ceil((b-a)*220/span));
               for(let h=0;h<=count;h++){
@@ -396,7 +458,8 @@
         dots+='<circle id="curveMarker'+number+'" class="curve-marker" r="5" fill="'+color+'" stroke="white" stroke-width="1.5" clip-path="url(#rowClip'+idx+')"/>';
       }
     }
-    for(let j=0;j<=4;j++)axisLabels+=math(graphLeft+j*width/4,scopeBox.height-29,num((start+span*j/4)*1000/p.frequency,2),74);
+    const timeDecimals=span*1000/p.frequency<.4?3:2;
+    for(let j=0;j<=4;j++)axisLabels+=math(graphLeft+j*width/4,scopeBox.height-29,num((start+span*j/4)*1000/p.frequency,timeDecimals),74);
     axisLabels+=math(right-39,scopeBox.height-14,'t\\,/\\,\\mathrm{ms}',102);
     captions+='<g class="scopeAxes">'+axisLabels+'</g>';
     if(!showCommutation&&!rows.length)captions+=label(250,250,'Vyberte graf v nabídce Grafy.');
@@ -404,7 +467,7 @@
   }
   let previousState='';
   function show(redraw=false) {
-    if(redraw || x<start || x>=start+span && start+span<periods-1e-10)plot();
+    if(redraw || x<start || x>start+span)plot();
     const q=model.at(x);
     const currents=[0,1,2].map(k=>model.current(q,x,k));
     showConduction(q,currents);
@@ -444,23 +507,28 @@
   }
   function rebuild() {
     const mode=$('mode').value;
-    for(const id of ['depth','fsSlider','switching','pulses'])$(id).disabled=mode==='six';
-    $('frequency').parentElement.firstChild.textContent=mode==='bench'?'Časová základna ':'Výstupní frekvence ';
-    $('depthName').textContent=mode==='bench'?'Střída':'Hloubka modulace';
+    for(const id of ['depth','fsSlider','switching'])$(id).disabled=mode==='six';
+    $('frequency').parentElement.firstChild.textContent=mode==='bench'?'Kmitočet reference ':'Výstupní frekvence ';
+    $('depthName').innerHTML=mode==='bench'?'Poměrné sepnutí '+tex('z'):'Hloubka modulace';
+    $('depth').setAttribute('aria-label',mode==='bench'?'Poměrné sepnutí z':'Hloubka modulace');
+    const frequency=25*2**Number($('frequency').value);
+    $('frequencyOut').value=frequency;
+    $('frequency').setAttribute('aria-valuetext',frequency+' Hz');
     const value=mode==='bench'?duty:depth;
     $('depth').value=Math.round(value*100);
     $('depthOut').innerHTML=tex(num(value*100)+'\\,\\%');
     const loadType=document.querySelector('input[name=loadType]:checked').value;
     $('inductance').disabled=loadType==='r';
 
-    if(mode==='six' && pulseZoom){span=periods;pulseZoom=false;}
     function valueOf(id,previous){
       const field=$(id);
       return field.value && field.validity.valid ? Number(field.value) : previous;
     }
-    p={mode,periods,conductionDrops:$('conductionDrops').getAttribute('aria-pressed')==='true',frequency:+$('frequency').value,switching:valueOf('switching',p?.switching ?? 1200),depth,duty,
-       loadType,resistance:valueOf('resistance',p?.resistance ?? 5),
-       inductance:valueOf('inductance',(p?.inductance ?? .08)*1000)/1000};
+    p={mode,periods,frequency,switching:valueOf('switching',p?.switching ?? 1200),depth,duty,
+       loadType,resistance:+$('resistance').value,
+       inductance:+$('inductance').value/1000};
+    $('resistanceOut').innerHTML=tex(num(p.resistance)+'\\,\\Omega');
+    $('inductanceOut').innerHTML=tex(num(p.inductance*1000)+'\\,\\mathrm{mH}');
     model=Inverter.build(p);
     let peak=0;
     for(const s of model.segments){
@@ -471,7 +539,6 @@
     }
     const tick=10**Math.floor(Math.log10(Math.max(.001,peak)))/2;
     autoCurrentMax=Number((Math.max(1,Math.ceil(peak/tick))*tick).toPrecision(4));
-    if(pulseZoom)span=Math.min(periods,2*p.frequency/p.switching);
     previousState='';circuit();channelMenu();updateZoom();show(true);
   }
   function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='Přehrát';$('play').classList.remove('playing');}
@@ -487,48 +554,62 @@
   $('slowdown').oninput=updateSlowdown;
   updateSlowdown();
   $('cursor').oninput=()=>{stop();x=Math.min(+$('cursor').value/10000,periods-1e-10);show();};
-  graph.onpointerdown=e=>{
-    const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse());
+  function seekGraph(event,insideOnly){
+    const matrix=graph.getScreenCTM();
+    if(!model||!matrix)return false;
+    const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
     const right=graphRight();
-    if(pt.x<graphLeft||pt.x>right)return;
-    stop();x=Math.min(periods-1e-10,start+span*(pt.x-graphLeft)/(right-graphLeft));show();
-  };
-  for(const id of ['mode','frequency'])$(id).onchange=rebuild;
-  for(const input of document.querySelectorAll('input[name=loadType]'))input.onchange=rebuild;
-  for(const id of ['resistance','inductance','switching']){
-    const field=$(id);
-    field.oninput=()=>{
-      if(!field.value || !field.validity.valid)return;
-      if(id==='switching')$('fsSlider').value=field.value;
-      rebuild();
-    };
-    field.onchange=()=>{
-      if(!field.validity.valid || !field.value){
-        field.value=String(id==='inductance'?Math.round(p.inductance*1000):p[id]);
-      }
-    };
+    if(insideOnly&&(pt.x<graphLeft||pt.x>right))return false;
+    const fraction=Math.max(0,Math.min(1,(pt.x-graphLeft)/(right-graphLeft)));
+    if(playing)stop();
+    x=Math.min(periods-1e-10,start+span*fraction);
+    show();
+    return true;
   }
+  graph.onpointerdown=event=>{
+    if(!event.isPrimary||event.button!==0||!seekGraph(event,true))return;
+    event.preventDefault();
+    graph.setPointerCapture(event.pointerId);
+  };
+  graph.onpointermove=event=>{
+    if(graph.hasPointerCapture(event.pointerId))seekGraph(event,false);
+  };
+  graph.onpointerup=event=>{
+    if(graph.hasPointerCapture(event.pointerId))seekGraph(event,false);
+  };
+  $('mode').onchange=rebuild;
+  $('frequency').oninput=rebuild;
+  for(const input of document.querySelectorAll('input[name=loadType]'))input.onchange=rebuild;
+  $('resistance').oninput=rebuild;
+  $('inductance').oninput=rebuild;
+  $('switching').oninput=()=>{
+    if(!$('switching').value||!$('switching').validity.valid)return;
+    $('fsSlider').value=$('switching').value;
+    rebuild();
+  };
+  $('switching').onchange=()=>{
+    if(!$('switching').value||!$('switching').validity.valid)$('switching').value=String(p.switching);
+  };
   $('fsSlider').oninput=()=>{$('switching').value=$('fsSlider').value;rebuild();};
   $('depth').oninput=()=>{if(p.mode==='bench')duty=+$('depth').value/100;else depth=+$('depth').value/100;rebuild();};
   function updateZoom(){
-    $('zoomValue').innerHTML=tex(num(periods/span,Number.isInteger(periods/span)?0:1)+'\\times');
-    $('zoomIn').disabled=span<=1/128;
-    $('zoomOut').disabled=span>=periods;
+    const seconds=span/(4*p.frequency), micro=seconds<.001;
+    $('timebaseOut').innerHTML=tex(num(seconds*(micro?1e6:1000),2)+(micro?'\\,\\mu\\mathrm{s}':'\\,\\mathrm{ms}'))+ '<span> / díl.</span>';
+    $('timebase').setAttribute('aria-valuetext',seconds.toLocaleString('cs-CZ',{maximumSignificantDigits:3})+' sekundy na dílek');
   }
-  function zoom(width,byCarrier=false){
-    pulseZoom=byCarrier;span=Math.max(1/128,Math.min(periods,width));updateZoom();show(true);
-  }
-  $('conductionDrops').onclick=()=>{
-    const button=$('conductionDrops');
-    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed')!=='true'));
-    rebuild();
+  $('timebase').oninput=()=>{
+    const anchor=Math.max(0,Math.min(1,(x-start)/span));
+    span=periods*1024**(-Number($('timebase').value)/1000);
+    start=Math.max(0,Math.min(periods-span,x-span*anchor));
+    updateZoom();show(true);
   };
-  const dropsNote=document.createElement('p');
-  dropsNote.innerHTML='Přepínač Úbytky polovodičů přidá do vodivé cesty každé fáze ekvivalentní odpor '+tex('R_{\\mathrm{on}}='+num(Inverter.switchResistance,1)+'\\,\\Omega')+'. Úbytek roste s proudem.';
-  $('guide').append(dropsNote);
-  $('bridgeView').onchange=()=>{$('bridge').dataset.view=$('bridgeView').value;};
+  ConverterDiagram.bindWheelTimebase(graph,$('timebase'),()=>[graphLeft,graphRight()],fraction=>{
+    if(playing)stop();
+    x=Math.min(periods-1e-10,start+span*fraction);
+  });
   $('scopeZero').onchange=()=>show(true);
   function setScopeScale(fixed){
+    if(!fixed)ranges.clear();
     fixedScope=fixed;
     $('scopeFixed').setAttribute('aria-pressed',String(fixed));
     $('scopeScale').setAttribute('aria-pressed',String(!fixed));
@@ -536,10 +617,6 @@
   }
   $('scopeFixed').onclick=()=>setScopeScale(true);
   $('scopeScale').onclick=()=>setScopeScale(false);
-  $('zoomIn').onclick=()=>zoom(span/2);
-  $('zoomOut').onclick=()=>zoom(span*2);
-  $('whole').onclick=()=>zoom(periods);
-  $('pulses').onclick=()=>zoom(2*p.frequency/p.switching,true);
   for(const button of document.querySelectorAll('#probes button'))button.onclick=()=>{
     for(const sibling of button.parentElement.children)sibling.setAttribute('aria-pressed',sibling===button);
     probe=button.dataset.probe;channelMenu();

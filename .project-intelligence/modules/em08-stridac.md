@@ -43,6 +43,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.4, s. 65
 - versions/vyvoj/m_files/fusion/confinement/layout.js
 - versions/vyvoj/m_files/fusion/navigation/page.js
 - versions/vyvoj/m_files/fusion/navigation/style.css
+- versions/vyvoj/m_files/menice/diagram.js
 - versions/vyvoj/m_files/stridac/app.js
 - versions/vyvoj/m_files/stridac/model.js
 - versions/vyvoj/m_files/stridac/style.css
@@ -63,12 +64,10 @@ V evidenci nedoloženo.
 - $\mathrm{Hz}$
 - $R$
 - $RL$
-- $\Omega$
 - $L$
-- $\mathrm{mH}$
 - $+U_d/3,+U_d/3,-2U_d/3$
-- $\langle u_{1O}\rangle=(D-1/2)U_d$
-- $D$
+- $\langle u_{1O}\rangle=(z-1/2)U_d$
+- $z=T_1/T_s$
 - $120^\circ$
 - $U_d=30\,\mathrm V$
 - $k$
@@ -86,15 +85,17 @@ V evidenci nedoloženo.
 
 ## Statická nastavení vstupů
 
+- `id="frequency" type="range" min="0" max="2" step="1" value="1"`
 - `id="fsSlider" type="range" min="200" max="3000" value="1200" step="1"`
 - `id="switching" type="number" min="200" max="3000" step="1" value="1200"`
 - `id="depth" type="range" min="5" max="95" step="5" value="80"`
 - `type="radio" value="r"`
 - `type="radio" value="rl"`
-- `id="resistance" type="number" min="5" max="30" step="1" value="5"`
-- `id="inductance" type="number" min="5" max="80" step="1" value="80"`
+- `id="resistance" type="range" min="1" max="30" step="1" value="5"`
+- `id="inductance" type="range" min="5" max="80" step="1" value="80"`
 - `id="slowdown" type="range" min="50" max="3000" step="25" value="550"`
 - `id="cursor" type="range" min="0" max="20000" value="200"`
+- `id="timebase" type="range" min="0" max="1000" value="0"`
 
 ## Odkazy stránky
 
@@ -116,19 +117,20 @@ V evidenci nedoloženo.
 
 - Ke každé vypínatelné součástce je antiparalelně připojena dioda. Spínáním spínačů je vytvářen průběh výstupního napětí. Průběh proudu je dán charakterem zátěže. Při zatížení do odporu a indukčnosti mohou po vypnutí spínačů převzít vedení proudu nulové diody.
 - Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.3.1, s. 65–68.
-- Zvolte obdélníkové řízení a připojte sondy vůči středu O. Spusťte přehrávání a posuňte Zpomalení doprava. Šest stavů můstku pak můžete sledovat pomaleji. Časovým kurzorem vyberte přesný okamžik. Modře je vyznačen povel na hradle IGBT. Zelená cesta se šipkou ukazuje okamžitý proud. Oranžová větev ukazuje zpětnou diodu ve vedení. V každé větvi je povel pro dolní spínač opačný k povelu pro horní. Proud je kladný od vývodu do zátěže. Je-li vývod připojen k horní sběrnici, kladný proud vede horní tranzistor a záporný horní dioda. Na dolní sběrnici vede při kladném proudu dolní dioda a při záporném dolní tranzistor. Při nulovém proudu zůstane větev šedá.
-- Ponechte kurzor na místě a přepojte sondy vůči uzlu N. Uzel souměrné hvězdy není spojen se středem meziobvodu O. Při vypnutých úbytcích, když jsou dva vývody na kladné sběrnici a jeden na záporné, napětí na jejich zátěžích jsou  $+U_d/3,+U_d/3,-2U_d/3$ . Při stejném spínacím stavu všech tří větví je v ideálním režimu napětí všech zátěží nulové. Se zapnutými úbytky se projeví fázové proudy procházející propustnými odpory.
-- Při zastaveném kurzoru přepínejte mezi pohledy Stav tranzistorů a Proudová cesta. V prvním pohledu modrá zvýrazní tranzistory s povelem zapnout. Ve druhém sledujte, která součástka skutečně vede proud. V komutačním diagramu najděte začátek oranžového pulzu a posuňte kurzor těsně za jeho hranu. Porovnejte vodivou diodu s povelem na hradle v pohledu Stav tranzistorů. Proud v indukčnosti pokračuje původním směrem, takže jej může převzít zpětná dioda. Sledujte ji až do průchodu proudu nulou. Pak zaškrtněte R a porovnejte stejný okamžik. Při nulovém napětí na všech třech fázích může induktivní proud obíhat mezi větvemi po jedné sběrnici.
-- Zaškrtněte proudy všech tří fází. Mají společnou svislou stupnici a stejný časový kurzor. Pro porovnání napětí na témže vývodu zaškrtněte Napětí sond i Druhou referenci napětí. V tomto ideálním modelu se horní a dolní spínací povel překlápějí současně. Mrtvý čas, při němž jsou oba tranzistory krátce vypnuté, model neuvažuje.
-- V režimu Střída jedné větve zvolte Dva pulzy a měřte vůči O. Pohybujte střídou. Tam, kde je modrá reference nad šedou trojúhelníkovou nosnou, dostává horní spínač první větve povel. Delší kladný pulz zvýší střední napětí větve podle  $\langle u_{1O}\rangle=(D-1/2)U_d$ .  $D$  je podíl doby sepnutí horního spínače na periodě nosné. V tomto samostatném pokusu jsou ostatní dvě větve připojené k záporné sběrnici.
-- Přepněte na sinusovou PWM a zobrazte dvě periody. Tři sinusové reference mají stejnou amplitudu a jsou vzájemně posunuté o  $120^\circ$ . Změnou hloubky modulace měníte amplitudu reference vůči amplitudě nosné. Sledujte šířku pulzů a amplitudu proudu. Zvyšte pouze spínací frekvenci. Během téže periody přibudou pulzy a u induktivní zátěže se zmenší zvlnění proudu. Změňte pouze výstupní frekvenci a odečtěte novou periodu z časové osy. Pro srovnání se vraťte k obdélníkovému řízení.
-- $U_d=30\,\mathrm V$  je napětí mezi sběrnicemi. Pro fázi  $k$  značí  $s_k=1$  sepnutí horního spínače a  $s_k=0$  sepnutí dolního. O je střed stejnosměrného meziobvodu, N je plovoucí uzel tří shodných fázových zátěží. Následující spínací vztahy platí při vypnutých úbytcích. Posunutí N se při odečtení dvou napětí vyruší.
+- Zvolte obdélníkové řízení a připojte sondy vůči středu O. Spusťte přehrávání a posuňte Zpomalení doprava. Šest stavů můstku pak můžete sledovat pomaleji. Přesný okamžik vyberte kliknutím nebo tažením v grafu. Stejný čas ukazuje i spodní táhlo. Modře je vyznačen povel na hradle IGBT. Zelená cesta se šipkou ukazuje okamžitý proud. Oranžová větev ukazuje zpětnou diodu ve vedení. V každé větvi je povel pro dolní spínač opačný k povelu pro horní. Proud je kladný od vývodu do zátěže. Je-li vývod připojen k horní sběrnici, kladný proud vede horní tranzistor a záporný horní dioda. Na dolní sběrnici vede při kladném proudu dolní dioda a při záporném dolní tranzistor. Při nulovém proudu zůstane větev šedá.
+- Ponechte kurzor na místě a přepojte sondy vůči uzlu N. Uzel souměrné hvězdy není spojen se středem meziobvodu O. Když jsou dva vývody na kladné sběrnici a jeden na záporné, napětí na jejich zátěžích jsou  $+U_d/3,+U_d/3,-2U_d/3$ . Při stejném spínacím stavu všech tří větví je v ideálním režimu napětí všech zátěží nulové.
+- Ve spínacím diagramu najděte začátek oranžové čáry a posuňte kurzor těsně za jeho hranu. Porovnejte vodivou diodu s povelem na hradle. Proud v indukčnosti pokračuje původním směrem, takže jej může převzít zpětná dioda. Sledujte ji až do průchodu proudu nulou. Pak zaškrtněte R a porovnejte stejný okamžik. Při nulovém napětí na všech třech fázích může induktivní proud obíhat mezi větvemi po jedné sběrnici.
+- Napětí sond jsou ve společném grafu, pod nimi jsou proudy ve stejných barvách. V nabídce Grafy ponechte u obou veličin fázi 1 a porovnejte jejich průběhy. Přidejte fáze 2 a 3 a sledujte jejich časový posun. Pro porovnání napětí na témže vývodu zaškrtněte Napětí sond i Druhou referenci napětí. V tomto ideálním modelu se horní a dolní spínací povel překlápějí současně. Mrtvý čas, při němž jsou oba tranzistory krátce vypnuté, model neuvažuje.
+- V režimu Poměrné sepnutí jedné větve měřte vůči O. Měňte poměrné sepnutí. Tam, kde je modrá reference nad šedou trojúhelníkovou nosnou, dostává horní spínač první větve povel. Delší kladný pulz zvýší střední napětí větve podle  $\langle u_{1O}\rangle=(z-1/2)U_d$ . Poměrné sepnutí  $z=T_1/T_s$  je podíl doby sepnutí horního spínače na periodě nosné. V tomto samostatném pokusu jsou ostatní dvě větve připojené k záporné sběrnici.
+- Přepněte na sinusovou PWM. Časová osa ukazuje dvě výstupní periody. Tři sinusové reference mají stejnou amplitudu a jsou vzájemně posunuté o  $120^\circ$ . Změnou hloubky modulace měníte amplitudu reference vůči amplitudě nosné. Sledujte šířku pulzů a amplitudu proudu. Zvyšte pouze spínací frekvenci. Během téže periody přibudou pulzy a u induktivní zátěže se zmenší zvlnění proudu. Změňte pouze výstupní frekvenci a odečtěte novou periodu z časové osy. Pro srovnání se vraťte k obdélníkovému řízení.
+- $U_d=30\,\mathrm V$  je napětí mezi sběrnicemi. Pro fázi  $k$  značí  $s_k=1$  sepnutí horního spínače a  $s_k=0$  sepnutí dolního. O je střed stejnosměrného meziobvodu, N je plovoucí uzel tří shodných fázových zátěží. Následující vztahy platí pro ideální spínače. Posunutí N se při odečtení dvou napětí vyruší.
 - Sdružené napětí mezi prvními dvěma vývody získáte odečtením jejich fázových napětí. Při shodném stavu obou větví je nulové. Při opačném stavu má velikost napětí meziobvodu.
 - Při sinusové PWM v lineární oblasti je amplituda žádané základní harmonické fázového napětí  $\hat U_{1,\mathrm f}=m U_d/2$ . Hloubka  $m$  je údaj v procentech dělený 100. Při 80 % a 30 V tedy vychází 12 V. Okamžitá hodnota sondy může být na jiné hladině podle sepnutí větví. KEV/PVE2, Napěťový střídač, str. 18, 23 a 25–28.
-- V nabídce Grafy zapínejte komutaci, modulaci, napětí a proudy po skupinách. V komutačním diagramu mají dvojice tranzistoru a zpětné diody vlastní řádky podle čísel ve schématu. Horní úroveň znamená vedení. Barva rozlišuje tranzistor a diodu. V části Jednotlivé kanály lze vybrat proud konkrétním tranzistorem nebo diodou.
+- V nabídce Grafy zapínejte spínací diagram, modulaci, napětí a proudy po skupinách. V spínacím diagramu mají dvojice tranzistoru a zpětné diody vlastní řádky podle čísel ve schématu. Silná vodorovná čára vyznačuje interval vedení. Barva rozlišuje tranzistor a diodu. V části Jednotlivé kanály lze vybrat proud konkrétním tranzistorem nebo diodou.
 - Zvolte sinusovou PWM a sondy vůči N. U odporové zátěže sleduje proud každý napěťový skok podle  $i_k=u_{kN}/R$ . Přepněte na odpor a indukčnost. Napěťové pulzy se zachovají, proud je však spojitý. Zvětšete indukčnost a porovnejte zvlnění ve stejném časovém detailu.
+- Šipka u tranzistoru určuje kladnou polaritu napětí od kolektoru k emitoru. V nabídce Grafy zapněte napětí horního a dolního tranzistoru téže fáze. Posuňte kurzor přes spínací hranu a sledujte, který tranzistor přebírá napětí meziobvodu.
 - Pevná šipka vedle vodiče označuje kladný směr proudu od vývodu k uzlu N. Zelená šipka na vodiči ukazuje okamžitý směr proudu. Parametry  $R,L$  platí pro jednu fázi. Model předpokládá ideální spínače bez ochranných prodlev.
-- Zastavte kurzor na hraně napěťového pulzu a zvolte Dva pulzy. Zobrazí se dvě periody nosné. Tlačítky plus a minus nastavíte vlastní časové měřítko. Automěřítko zvětší i malý proud. Pro přímé srovnání různých zátěží při stejném odporu zvolte pevnou proudovou stupnici. Přesnou spínací frekvenci lze zadat po  $1\,\mathrm{Hz}$ . Přehrávání opakuje záznam dvou výstupních period. Při neceločíselném poměru frekvencí leží spínací hrany ve druhé periodě jinde než v první. Při zapnutí je proud induktivní zátěže nulový. Sledujte, jak se během první periody mění. Rychlost změny určuje časová konstanta zátěže  $L/R$ .
+- Zastavte kurzor na hraně napěťového pulzu a přibližte ji táhlem Časová základna. Odečet udává čas na hlavní dílek. Levá krajní poloha zobrazí dvě celé výstupní periody. Automěřítko zvětší i malý proud. Zvolte Zamrazit měřítko a změňte odpor. Výšku proudu pak porovnáte na stejné stupnici. Volba Přizpůsobené obnoví automatický rozsah. První index napětí označuje kladnou referenční svorku a druhý zápornou. Přesnou spínací frekvenci lze zadat po  $1\,\mathrm{Hz}$ . Kolečkem nad grafem přiblížíte nebo oddálíte průběh kolem času pod ukazatelem. Stejné měřítko nastavíte táhlem Časová základna. Přehrávání opakuje záznam dvou výstupních period. Při neceločíselném poměru frekvencí leží spínací hrany ve druhé periodě jinde než v první. Při zapnutí je proud induktivní zátěže nulový. Sledujte, jak se během první periody mění. Rychlost změny určuje časová konstanta zátěže  $L/R$ .
 - Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2.2 a 6.3–6.3.1, str. 65–68, obr. 6-3 až 6-7 (můstek, zpětné diody a zátěž motoru). Řízení výstupního napětí a PWM popisuje kap. 6.4, str. 69–72. Číslování součástek v pokusu odpovídá laboratornímu videu. Katalogový záznam
 - Tomáš Komrska, Luboš Streit a Bedřich Bednář. 3-fázový napěťový střídač. Západočeská univerzita v Plzni, Fakulta elektrotechnická, Katedra výkonové elektroniky a strojů. Hodnoty součástek zde slouží pro výpočtový pokus.
 

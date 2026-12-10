@@ -20,6 +20,6 @@ V trojfázovém uzlovém spojení mají oba napěťové grafy společné měří
 
 Ve všech devíti modulech Výkonových měničů ukazuje referenční polaritu napětí zátěže šipka. Úprava je ve společném rendereru menice/diagram.js a ve stridac/app.js. Kontrola v Edge ověřila šipky a odstranění redundantních znamének u zátěže. Znaménka u stejnosměrných zdrojů, referenčních měřicích bodů a tlumivky pulzního měniče vyznačují jiné veličiny.
 
-Spoluautorství je uvedeno pouze uvnitř sekce Výkonové měniče na její dlaždici. Jména a akademické tituly jsou sázeny jako běžný text. Tituly Ing. Jiří Fořt, Ph.D. a doc. Ing. Martin Pittermann, Ph.D. byly ověřeny 2. 12. 2026 na stránkách [Akademického senátu FEL](https://www.fel.zcu.cz/cs/Faculty/About-us/FEE_academic_senate.html) a [doktorského studia KEV](https://www.kev.zcu.cz/cs/Research/PhD/).
+Dlaždice Výkonové měniče je od 9. 12. 2026 na žádost autora bez řádku se spoluautorstvím.
 
 Test `node tools/test-converter-basics.cjs` ověřil analytické střední napětí všech tří zapojení, střední proud odporové zátěže, nezávislost průměru na rozsahu zobrazení, proud a napětí každé diody, úplné zablokování jednofázového můstku při nízkém napětí a pokrytí krajních kombinací pevnými rozsahy. Cílená kontrola v Edge ověřila komutaci, pohyblivé body v popředí při běhu a posunu kurzoru, pevné rozsahy grafů, polohu nuly, volbu diody, výklad a velikost písma položek nabídek 18 CSS px při rozlišení 1093 × 550. Kontrolou prošlo také ovládání ve zobrazení na celou obrazovku.

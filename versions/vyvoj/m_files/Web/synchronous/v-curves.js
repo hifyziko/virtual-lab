@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),M=SyncVCurves,T=SyncMath;
-const C={ink:'#19313b',axis:'#516a64',grid:'#dfe7e6',blue:'#346fc0',gold:'#ad701b',green:'#007e6c',red:'#b94730',muted:'#81969b',mu:'#bd4c6c'};
+const C={ink:'#19313b',axis:'#516a64',grid:'#e1e9e5',blue:'#346fc0',gold:'#ad701b',green:'#007e6c',red:'#b94730',muted:'#81969b',mu:'#bd4c6c'};
 const defaults={p:.6,ik:1.5,iaMax:1,ikMax:2.2,r:.03,type:'smooth',xq:.75};
 let state={...defaults},mode=1,expanded=null,animation=0,startTime=null,lastFrame=-Infinity,cacheKey='',cache=null,phasorKey='',manualScale=null;
 const fmt=(v,n=2)=>Number(v).toFixed(n).replace('-0.00','0.00').replace('.','{,}');
@@ -11,9 +11,9 @@ const dot=(x,y,c=C.blue,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" 
 const text=(x,y,value,c=C.muted,anchor='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="18" text-anchor="${anchor}">${value}</text>`;
 // Axis captions share one distance from the arrow tip and its centre line.
 const axisLabel=(tip,direction,tex)=>label(tip[0]+26*direction[0],tip[1]+26*direction[1],tex,C.axis,20,42);
-function path(points,c,width=2,dash=''){
+function path(points,c,width=2,dash='',underlight=false){
  let d='',prev=null;for(const p of points){if(!p){prev=null;continue;}d+=(prev?'L':'M')+p.join(',');prev=p;}
- return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+ return (underlight?ChartUnderlight.svg('v-current',d,c,515):'')+`<path d="${d}" fill="none" stroke="${c}" stroke-width="${width}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
 }
 function arrow(a,b,c,width=1.5){const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.2)return '';const h=Math.min(8,len*.6),nx=dx/len,ny=dy/len;return line(...a,...b,c,width)+`<path d="M${b} L${b[0]-h*nx+3*ny},${b[1]-h*ny-3*nx} M${b} L${b[0]-h*nx-3*ny},${b[1]-h*ny+3*nx}" fill="none" stroke="${c}" stroke-width="${width}"/>`;}
 function data(){
@@ -57,11 +57,11 @@ function vPlot(s,d,reference){
  for(let i=0;i<=ymax+.001;i+=ymax/6)a+=line(65,Y(i),right,Y(i))+label(30,Y(i)+3,fmt(i,1),C.muted,14,55);
  a+='<defs><clipPath id="vClip"><rect x="65" y="70" width="'+span+'" height="445"/></clipPath></defs><g clip-path="url(#vClip)">';
  a+=`<rect x="65" y="70" width="${span}" height="${Math.max(0,Y(state.iaMax)-70)}" fill="${C.red}" opacity=".05"/><rect x="${X(state.ikMax)}" y="70" width="${right-X(state.ikMax)}" height="445" fill="${C.gold}" opacity=".08"/>`;
- const curve=(samples,c,w,end=3)=>path(samples.map(s=>s&&s.ik<=end?[X(s.ik),Y(s.ia)]:null),c,w);
+ const curve=(samples,c,w,end=3,underlight=false)=>path(samples.map(s=>s&&s.ik<=end?[X(s.ik),Y(s.ia)]:null),c,w,'',underlight);
  for(const samples of d.curves.slice(0,6))a+=curve(samples,'#a7bbc1',1.5);
  const tracing=animation!==0||startTime!==null;
  if(tracing)a+=curve(d.curves[6],'#a7bbc1',1.2);
- a+=`<g class="glow-trace" color="${C.blue}">${curve(d.curves[6],C.blue,2.1,tracing?state.ik:3)}</g>`;
+ a+=curve(d.curves[6],C.blue,2.4,tracing?state.ik:3,true);
  const stability=d.boundary.filter(b=>b.p*mode>=-.001&&Math.abs(b.p)<=1.5&&b.selected).map(b=>[X(b.ik),Y(b.ia)]);
  a+='<g data-stability-boundary="true">'+path(stability,'#e0e4e9',5)+path(stability,'#374151',2,'7 4')+'</g>';
  const pfLine=M.equalPowerFactor(s,state);if(pfLine.length)a+='<g data-equal-pf="true">'+path(pfLine.map(v=>v?[X(v.ik),Y(v.ia)]:null),'#813ba0',2.1,'7 4')+'</g>';

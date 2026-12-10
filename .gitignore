@@ -117,6 +117,7 @@
 !/.project-intelligence/notes/em23-fazory.md
 !/.project-intelligence/notes/fu16-eccd.md
 !/.project-intelligence/tasks/SABLONA.md
+!/.project-intelligence/tasks/grafy-stroju-a-vinuti.md
 !/.project-intelligence/tasks/matematicke-pokusy.md
 !/.project-intelligence/tasks/menice-a-dc-motor.md
 !/.project-intelligence/tasks/odborna-revize.md
@@ -259,6 +260,7 @@
 !/versions/vyvoj/m_files/Web/build-sync-princip.cjs
 !/versions/vyvoj/m_files/Web/build-sync-schema.cjs
 !/versions/vyvoj/m_files/Web/build-vehicle.cjs
+!/versions/vyvoj/m_files/Web/chart-underlight.js
 !/versions/vyvoj/m_files/Web/conversion-module.js
 !/versions/vyvoj/m_files/Web/direct-current/armature-winding.js
 !/versions/vyvoj/m_files/Web/direct-current/armature.js
@@ -523,6 +525,7 @@
 !/versions/vyvoj/m_files/Web/synchronous/isolated.js
 !/versions/vyvoj/m_files/Web/synchronous/machine-art.js
 !/versions/vyvoj/m_files/Web/synchronous/math-typesetting.js
+!/versions/vyvoj/m_files/Web/synchronous/pmsm-angle-template.html
 !/versions/vyvoj/m_files/Web/synchronous/pmsm-drive.html
 !/versions/vyvoj/m_files/Web/synchronous/pmsm-model.js
 !/versions/vyvoj/m_files/Web/synchronous/pmsm-phasor.html

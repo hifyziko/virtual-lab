@@ -38,6 +38,7 @@ Závazné zadání vycházející z odsouhlasených úprav projektu. Platí pro 
 
 V sekci Teoretická elektrotechnika jsou pro Geometrii komplexních operací, Derivaci a integrál a Totální diferenciál závazným vzorem Souměrné složky. Všechny čtyři moduly používají společné styly a vykreslovací funkce v adresáři `teorie`. Úpravu společného prvku provést jednou ve společném zdroji.
 
+- V řádcích s táhly přidělit volnou šířku drahám posuvníků. Na užším notebooku zkracovat dráhy, zachovat počet řádků a výšku ovládání. Popisek a odečet se při pohybu táhla neposouvají.
 - Karty, nadpisy panelů, popisky, posuvníky, tlačítka a číselné odečty přebírají velikost písma a škálování podle své role. Matematický výraz vedle slovního popisku má stejnou základní velikost jako popisek. Indexy a exponenty mají vlastní matematickou sazbu.
 - Lišta karet sdílí písmo, řádkování, výšku a vzhled aktivní volby. Dvě řady ovládání sdílejí rozestupy a rozměry tlačítek. Sloupce se přizpůsobují veličinám pokusu. Při přepnutí karty nebo spuštění animace zůstávají grafy na místě.
 - Ovladač, křivka, vektor a jeho značka používají stejnou barvu. Pro stejnou interakci používat stejný způsob tažení, označení u hrotu a zvýraznění přehrávání. Pomocnou konstrukci zobrazit v okamžiku, kdy vysvětluje daný krok.

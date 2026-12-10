@@ -7,10 +7,10 @@
  .settings{gap:4px;padding:11px}.settings h2{font-size:14px}.settings h3{margin:6px 0 2px}.settings .control{margin:2px 0}.settings .control>span{font-size:11px}.settings input[type=range]{height:13px;margin:3px 0 0}.settings .small,.settings .muted{font-size:10px;margin:3px 0}.load-values{min-height:46px;padding:5px}.status{min-height:28px;font-size:11px}.settings button{padding:5px 8px}.chart-shell{max-width:500px}.metrics{margin:7px 0 0}.equations{min-height:110px;gap:4px;padding-top:6px;font-size:16px}#equation{min-height:28px}#powerEquation{min-height:45px}.plot-note{margin:5px 0;min-height:28px}.pictures{padding:11px}.pictures #phasor{max-height:220px}.pictures #machine{max-height:220px}.pictures .small{font-size:10px}.machine-box{margin-top:8px;padding-top:8px}#reaction{min-height:28px}
 }
 
-/* Three equal-height panels; equations share a compact full-width footer. */
+/* Three equal-height panels share the available workspace. */
 @media(min-width:1101px){
 main.uniform-module-layout{height:var(--module-host-height,1000px)!important;min-height:var(--module-host-height,1000px)!important;display:flex;flex-direction:column;gap:8px}
-main.uniform-module-layout>.layout{flex:1 1 0;min-height:0;grid-template-columns:260px minmax(0,1fr) 380px;align-items:stretch;gap:10px}
+main.uniform-module-layout>.layout{flex:1 1 0;min-height:0;grid-template-columns:260px minmax(0,1fr) 456px;align-items:stretch;gap:10px}
 main.uniform-module-layout>.layout>.panel{height:100%;min-height:0;padding:10px}
 main.uniform-module-layout .graph-panel{display:flex;flex-direction:column;gap:5px}
 main.uniform-module-layout .graph-panel>:not(.chart-shell){flex-shrink:0}
@@ -20,9 +20,6 @@ main.uniform-module-layout .pictures>section{min-height:0;display:flex;flex-dire
 main.uniform-module-layout .pictures section>:not(svg){flex-shrink:0}
 main.uniform-module-layout .pictures :is(#phasor,#machine){flex:1 1 0;min-height:0;height:0;max-height:none;max-width:none;width:100%;margin:4px 0}
 main.uniform-module-layout .machine-box{margin:0;padding-top:8px}
-main.uniform-module-layout>.equations{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;min-height:0;flex-shrink:0;font-size:17px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:visible}
-main.uniform-module-layout>.equations>:is(#equation,#powerEquation){min-height:44px;justify-content:center}
-main.uniform-module-layout>.equations>.small{grid-column:1/-1;text-align:center;min-height:0;margin:0}
 main.uniform-module-layout>.explanation{flex-shrink:0;margin:0;padding:7px 12px}
 main.uniform-module-layout .settings{gap:4px}
 main.uniform-module-layout .settings h3{margin:8px 0 2px}

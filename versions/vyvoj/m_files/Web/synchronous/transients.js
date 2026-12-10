@@ -47,6 +47,7 @@ function chart(){
   svg+=historyLabel((left+right)/2-24,bottom+30,48,'t');
   for(const [axis,color] of Object.entries(historyColors)){
    const d=histories[historyIndex].map((p,i)=>(i?'L':'M')+x(p.t).toFixed(2)+','+y(p[axis]).toFixed(2)).join('');
+   if(axis==='d')svg+=ChartUnderlight.svg('direct-reactance',d,color,y(0));
    svg+='<path data-history-axis="'+axis+'" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'+(axis==='q'?' stroke-dasharray="8 5"':'')+'/>';
   }
   historyPlot.innerHTML=svg+'<g data-history-cursor></g>';

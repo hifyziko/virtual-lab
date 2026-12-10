@@ -25,15 +25,17 @@
   chart+=label(20,38,'B_1/B_0',colors.ink,12);
   const angle=((state.angle%Math.PI)+Math.PI)%Math.PI;
   chart+=`<path d="M${x(angle)} ${top}V${bottom}" stroke="${colors.f}" stroke-dasharray="3 3"/>`;
+  let marker='';
   poleResponses.forEach(({type,color,name,d,q},index)=>{
    const amplitude=t=>state.amp*Math.hypot(d.bd*Math.cos(t)+q.bd*Math.sin(t),d.bq*Math.cos(t)+q.bq*Math.sin(t));
    const points=Array.from({length:61},(_,i)=>{const t=i*Math.PI/60;return x(t)+','+y(amplitude(t));}).join(' ');
+   if(type===state.type)chart+=ChartUnderlight.svg('dq-response','M'+points.replaceAll(' ','L'),color,bottom);
    chart+=`<polyline points="${points}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
-   if(type===state.type)chart+=`<circle cx="${x(angle)}" cy="${y(amplitude(angle))}" r="4.5" fill="${color}" stroke="white"/>`;
+   if(type===state.type)marker=`<circle cx="${x(angle)}" cy="${y(amplitude(angle))}" r="4.5" fill="${color}" stroke="white"/>`;
    chart+=text(left+index*125,14,name,color,12,'start');
   });
   chart+=label(left,155,'0^\\circ',colors.ink,11)+label(x(Math.PI/2),155,'90^\\circ',colors.ink,11)+label(right,155,'180^\\circ',colors.ink,11);
-  $('poleResponse').innerHTML=chart;
+  $('poleResponse').innerHTML=chart+marker;
  }
  function gapOverlay(){return '';}
  function drawMechanism(a){
@@ -100,8 +102,8 @@
   if(state.type==='salient')for(let k=0;k<360;k++){if(Math.abs(Math.cos(k*rad))>Math.cos(SyncFieldBasis.poleCoverage*Math.PI/2))h+=`<rect x="${left+width*k/360}" y="28" width="${width/360+.1}" height="385" fill="#f3ead7"/>`;}
   for(let j=0;j<2;j++){const y=centers[j];const tick=max>1.7?2:1;for(const v of [-tick,0,tick]){const yy=y-v*height/max;h+=`<path d="M${left} ${yy}H${left+width}" stroke="${v===0?'#b8c8c1':'#e2e9e5'}"/>`+text(left-9,yy+4,String(v),'#60747b',12,'end');}h+=label(26,y,j===0?'F/F_0':'B/B_0',j===0?colors.f:colors.ink,13);}
   for(const v of [0,90,180,270,360]){const x=left+width*v/360;h+=`<path d="M${x} 28V413" stroke="#cfdbd5" stroke-dasharray="3 4"/>`+text(x,437,v+'°','#60747b',12);}
-  const curve=(w,y,color,dash='')=>{const N=w.length,pt=k=>[left+width*k/N,y-height*w[(k%N+N)%N]/max],p0=pt(0);let d='M'+p0.join(' ');for(let k=0;k<N;k++){const p=pt(k),q=pt(k+1),before=pt(k-1),after=pt(k+2);d+='C'+[p[0]+(q[0]-before[0])/6,p[1]+(q[1]-before[1])/6,q[0]-(after[0]-p[0])/6,q[1]-(after[1]-p[1])/6,q[0],q[1]].join(' ');}return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;};
-  h+=curve(a.mmf,centers[0],colors.f)+curve(a.teachingWave,centers[1],colors.ink);
+  const curve=(w,y,color,highlight='')=>{const N=w.length,pt=k=>[left+width*k/N,y-height*w[(k%N+N)%N]/max],p0=pt(0);let d='M'+p0.join(' ');for(let k=0;k<N;k++){const p=pt(k),q=pt(k+1),before=pt(k-1),after=pt(k+2);d+='C'+[p[0]+(q[0]-before[0])/6,p[1]+(q[1]-before[1])/6,q[0]-(after[0]-p[0])/6,q[1]-(after[1]-p[1])/6,q[0],q[1]].join(' ');}return (highlight?ChartUnderlight.svg(highlight,d,color,y):'')+`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round"/>`;};
+  h+=curve(a.mmf,centers[0],colors.f,'dq-mmf')+curve(a.teachingWave,centers[1],colors.ink,'dq-field');
   if($('fundamental').checked)h+=curve(a.fundamental,centers[1],colors.b);
   // A small developed cross-section ties the shaded columns to real pole shoes.
   h+='<defs><clipPath id="pole-strip-clip"><rect x="'+left+'" y="466" width="'+width+'" height="72"/></clipPath></defs>';
@@ -115,7 +117,6 @@
   dirty=false;const a=model.at(state.type,state.angle,state.amp,state.source),full=model.at(state.type,state.angle,state.amp),ratio=a.lq/a.ld;
   $('angle').value=state.angle/rad;$('angleOut').textContent=fmt(state.angle/rad,0)+'°';$('amplitude').value=state.amp;$('amplitudeOut').textContent=fmt(state.amp);$('speedOut').textContent=state.speed+' °/s';$('type').value=state.type;
   $('play').textContent=state.playing?'Ⅱ Pozastavit':'▶ Animovat';$('play').setAttribute('aria-pressed',state.playing);$('motionState').textContent=state.playing?'Animace · táhnutím převezmete řízení':'Ruční pokus';
-  document.querySelector('[data-preset=compare]').textContent=state.type==='smooth'?'Vrátit vyniklé póly':'Porovnat hladký rotor';
   $('fValue').textContent=fmt(Math.hypot(a.cd,a.cq));$('bValue').textContent=fmt(a.b);$('ratioValue').textContent=fmt(ratio);
   $('waveCard').hidden=state.step!==2;$('sourceControls').hidden=state.step<3;
   $('mechanism').hidden=state.step!==1;$('vectors').style.display=state.step<3?'none':'';$('singleFailure').hidden=state.step!==3;$('branchFlow').hidden=state.step<3;
@@ -125,7 +126,6 @@
   document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.step===state.step));document.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.source===state.source));
   const titles=['Dvě polohy stejného buzení','Jak pólové nástavce tvarují pole','Dva příspěvky vytvoří celé pole'];
   $('panelTitle').textContent=state.type==='smooth'&&state.step>=3?'Hladký rotor: jeden přepočet stačí':titles[state.step-1];$('panelSubtitle').textContent=state.step>=3?'d: osa pólu · q: mezi póly · prostorové šipky':'Při stejném proudu porovnejte oba směry.';
-  $('hint').textContent=state.step===1?'Neměňte proud. Natočte magnetické napětí z osy pólu do směru mezi póly.':state.step===2?'Spusťte animaci a sledujte, jak se při stálém proudu mění tvar B i jeho základní harmonická.':'Nastavte 45° a přepněte Jen d, Jen q a Součet. Při stejném proudu porovnejte oba rotory.';
   drawMachine(full);drawVectors(a);if(state.step>=2)drawWaves(a);
  }
  function update(){dirty=true;}
@@ -135,7 +135,6 @@
  $('play').onclick=()=>{state.playing=!state.playing;lastTime=0;update();};$('reverse').onclick=()=>{state.direction*=-1;$('reverse').textContent=state.direction===1?'↺ Obrátit směr':'↻ Obrátit směr';update();};$('reset').onclick=()=>{reset();$('reverse').textContent='↺ Obrátit směr';};
  document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{state.step=+b.dataset.step;if(state.step<3)state.source='total';render();fitSoon();});
  document.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>{state.source=b.dataset.source;update();});
- document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{const p=b.dataset.preset;stop();state.source='total';if(p==='compare')state.type=state.type==='smooth'?'salient':'smooth';else if(p==='why'){state.step=3;state.angle=45*rad;state.type='salient';state.amp=1;}else state.angle=({d:0,q:90,diagonal:45}[p])*rad;update();});
  function bindDrag(id,cx,cy,scale,changeSize){const el=$(id);let active=null;const position=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse()),x=p.x-cx,y=cy-p.y;if(changeSize&&p.x>250)return;const r=Math.hypot(x,y);if(r>2)state.angle=SyncDQ.wrap(Math.atan2(y,x));if(changeSize)state.amp=Math.max(0,Math.min(1.5,r/scale));update();};el.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());if(changeSize&&p.x>250)return;stop();active=e.pointerId;el.setPointerCapture(active);el.classList.add('dragging');position(e);e.preventDefault();});el.addEventListener('pointermove',e=>{if(e.pointerId===active)position(e);});const release=()=>{active=null;el.classList.remove('dragging');};el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release);}
  bindDrag('machine',280,267,120,false);bindDrag('vectors',125,126,69,true);
  let fitFrame=0;

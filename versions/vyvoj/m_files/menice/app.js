@@ -7,14 +7,32 @@
   const tex = s => katex.renderToString(s,{output:'html',throwOnError:true});
   const decimal = (v,digits=2) => (Math.abs(v)<.5*10**(-digits)?0:v).toLocaleString('cs-CZ',{maximumFractionDigits:digits,useGrouping:false}).replace(',','{,}');
   const unit = s => s==='1'?'':s;
-  const isDiode=id==='diody';
+  const controlled=id==='tyristory',isRectifier=id==='diody'||controlled;
   const regulated=id==='aktivni';
-  const fixedLimits=lesson.axisLimits||({
-    tyristory:[[-350,350],[-450,450],[-200,200]],
-    jednofazovy:[[-1,1],[-450,450],[-160,160]],stridavy:[[-350,350],[-450,450],[-160,160]],
-    kmitocet:[[-500,500],[-500,500],[-160,160]],aktivni:[[640,800],[-15,15],[-15,15]]
-  })[id];
-  let enabled = lesson.signals.map((signal,k)=>signal[3]!=='diode'&&(id!=='kmitocet'||[2,8].includes(k)));
+  let showSwitchingStrip=true;
+  const fixedLimits=lesson.axisLimits;
+  const probeStart=lesson.signals.length;
+  const probes=ConverterModel.componentVoltages(id);
+  if(isRectifier){
+    // The two native diode slots are the V1 measurements. Other ports are sampled on demand.
+    for(const sig of lesson.signals.filter(sig=>sig[3]==='diode')){
+      sig[0]=sig[0][0]+'_{\\mathrm V1}';sig[4]=1;
+    }
+    for(let n=2;n<=6;n++)for(const [index,letter,unit,band] of [[0,'u','\\mathrm V',1],[1,'i','\\mathrm A',2]]){
+      probes.push({symbol:letter+'_{\\mathrm V'+n+'}',unit,band,diode:n,
+        available:p=>Object.values(ConverterModel.diodeGroups[p.mode]).some(group=>group.includes(n)),
+        read:(sample,p)=>ConverterModel.diodeReading(sample,p.mode,n,0)[index]});
+    }
+  }
+  lesson.signals=[...lesson.signals,...probes.map(probe=>[probe.symbol,probe.unit||'\\mathrm V',probe.band,probe.diode?'diode':'component',probe.diode])];
+  const pulse=id==='pulzni', hysteresis=()=>pulse&&p.controlMode==='hyst';
+  const bipolarSignals=()=>id==='pwm'||id==='jednofazovy'&&p.mode==='pwm'||pulse&&!hysteresis();
+  const pwmEnabled=[true,true], currentEnabled=[true,true];
+  let previousTopology='buck';
+  const pulseTargets={buck:10,boost:60};
+  let enabled = lesson.signals.map((signal,k)=>signal[3]!=='component'&&signal[3]!=='diode'&&(id!=='kmitocet'||[2,8].includes(k)));
+  if(pulse){enabled[4]=false;enabled[5]=false;}
+  if(pulse)enabled[lesson.signals.findIndex(sig=>sig[0]==='I_{\\max}')]=true;
   const outputSignals=lesson.signals;
   const outputEnabled=enabled;
   const linkSignals=outputSignals.map((signal,k)=>({
@@ -23,12 +41,8 @@
   }[k]||signal));
   const linkEnabled=linkSignals.map((_,k)=>[0,1,2,5,7].includes(k));
   const comparingLinks=()=>id==='kmitocet'&&p.view==='flow';
-  const signalColor=k=>({emf:'#a15b18',comparison:'#526c82',bridgeVoltage:'#b4650e'}[lesson.signals[k][3]]||colors[k%colors.length]);
-  const signalSymbol=k=>{
-    const [symbol,,,kind]=lesson.signals[k];
-    if(kind!=='diode'||!p.selectedDiode)return symbol;
-    return symbol[0]+'_{\\mathrm D'+p.selectedDiode+'}';
-  };
+  const signalColor=k=>lesson.signals[k][3]==='diode'?colors[lesson.signals[k][4]-1]:({emf:'#a15b18',comparison:'#526c82',bridgeVoltage:'#b4650e'}[lesson.signals[k][3]]||colors[k%colors.length]);
+  const signalSymbol=k=>lesson.signals[k][0];
   const channelName=k=>{
     const [symbol,, ,kind]=lesson.signals[k];
     if(kind==='emf')return 'Indukované napětí '+tex(symbol);
@@ -36,15 +50,18 @@
     return ['pwm','jednofazovy'].includes(id)?['Řídicí signál','Nosný signál','Spínací povel'][k]:'';
   };
   let model, start=0, end=2400, animation=0, lastState='';
-  let count=2400;
+  let count=2400, timeWindowStart=0, timeWindowWidth=0;
+  const timebase=$('timebase');
   let curveMarkers=[];
-  let autoScale=false, pulseFixedLimits;
+  let autoScale=true;
+  const ranges=new Map();
   const bandCount=3;
   const gains=Array(bandCount).fill(1);
   $('closeChannels').onclick=()=>{$('channelMenu').open=false;};
-  if(!$('scopeZero'))$('channelMenu').insertAdjacentHTML('afterend',"<select id=\"scopeZero\" aria-label=\"Poloha nuly\"><option value=\"default\">Nula podle grafu</option><option value=\"center\">Nula uprostřed</option></select><div class=\"scopeScale\" role=\"group\" aria-label=\"Svislé měřítko\"><button type=\"button\" id=\"scopeFixed\" aria-pressed=\"true\">Pevné</button><button type=\"button\" id=\"scopeScale\" aria-pressed=\"false\">Přizpůsobené</button></div>");
+  if(!$('scopeZero'))$('channelMenu').insertAdjacentHTML('afterend',"<select id=\"scopeZero\" aria-label=\"Poloha nuly\"><option value=\"default\">Nula podle grafu</option><option value=\"center\">Nula uprostřed</option></select><div class=\"scopeScale\" role=\"group\" aria-label=\"Svislé měřítko\"><button type=\"button\" id=\"scopeFixed\" aria-pressed=\"false\">Zamrazit měřítko</button><button type=\"button\" id=\"scopeScale\" aria-pressed=\"true\">Přizpůsobené</button></div>");
   $('scopeZero').onchange=plot;
   function setScopeScale(adaptive){
+    if(adaptive)ranges.clear();
     autoScale=adaptive;
     $('scopeFixed').setAttribute('aria-pressed',String(!adaptive));
     $('scopeScale').setAttribute('aria-pressed',String(adaptive));
@@ -52,11 +69,11 @@
   }
   $('scopeFixed').onclick=()=>setScopeScale(false);
   $('scopeScale').onclick=()=>setScopeScale(true);
-  setScopeScale(!isDiode&&!['pwm','pulzni'].includes(id));
+  setScopeScale(true);
   $('circuitTitle').textContent=lesson.title;
   $('diagram').setAttribute('viewBox',id==='kmitocet'?'-10 0 765 445':id==='aktivni'?'-12 -12 883 534':'0 0 510 370');
   $('diagram').insertAdjacentHTML('beforebegin','<div class="key" id="key"><i></i>Proudová cesta <i></i>Vodivá dioda</div>');
-  $('viewLabel').hidden=!['pwm','jednofazovy','pulzni'].includes(id);
+  if(controlled)$('key').innerHTML='<i></i>Proudová cesta <span style="color:#1266a0">━</span> Řídicí impulz';
   if(regulated){$('cursor').value=408;$('key').remove();$('loadSetup').remove();$('viewLabel').hidden=false;
     $('bridgeView').replaceChildren(new Option('Silové zapojení','power'),new Option('Regulace d a q','control'));setupSwitching();p.view='power';}
   if(id==='kmitocet'){
@@ -65,19 +82,16 @@
     p.view='flow';
     $('key').hidden=true;
   }
-  $('bridgeView').onchange=()=>{
+  if(regulated||id==='kmitocet')$('bridgeView').onchange=()=>{
     p.view=$('bridgeView').value;
-    if(id==='kmitocet'){update();return;}
-    if(regulated){lastState='';cursor();return;}
-    $('key').classList.toggle('commands',p.view==='commands');
-    $('key').innerHTML=p.view==='commands'?'<i></i>Povel zapnout <i></i>Povel vypnout':'<i></i>Proudová cesta <i></i>Vodivá dioda';
-    lastState='';cursor();
+    if(regulated){lastState='';cursor();}
+    else update();
   };
   $('diagram').setAttribute('aria-label',lesson.title);
   $('story').innerHTML='<h3>Základní teorie</h3><p>'+lesson.theory+'</p>'+
-    (isDiode?'<p>'+lesson.interpretation+'</p><p>Při vedení ideálních diod platí</p>':'<p>'+tex(lesson.formula)+'</p><p>'+lesson.meaning+'</p>')+
+    (id==='diody'?'<p>'+lesson.interpretation+'</p><p>Při vedení ideálních diod platí</p>':'<p>'+tex(lesson.formula)+'</p><p>'+lesson.meaning+'</p>')+
     '<p>'+tex(lesson.derivation)+'</p>'+
-    (isDiode?'<p>'+lesson.meaning+'</p><p>'+tex(lesson.formula)+'</p><p>'+tex('T')+' je perioda vstupu. '
+    (id==='diody'?'<p>'+lesson.meaning+'</p><p>'+tex(lesson.formula)+'</p><p>'+tex('T')+' je perioda vstupu. '
       +tex('u_a,u_b,u_c')+' jsou okamžitá napětí fází. V jednofázovém zapojení je '+tex('u_a')+' vstupní napětí. '
       +tex('u_d,i_d')+' jsou okamžité výstupní veličiny a '+tex('U_d,I_d')+' jejich střední hodnoty. '
       +'Když diody nevedou, platí '+tex('u_d=u_i')+'. U zátěže bez indukovaného napětí je '+tex('u_i=0')+'.</p>':'<p>'+lesson.interpretation+'</p>')+
@@ -105,65 +119,35 @@
     });
     fragment.append(references);intro.after(fragment);
   }
+  $('story').insertAdjacentHTML('beforeend','<p>Najděte v legendě značku napětí ze schématu. Kladná hodnota znamená vyšší potenciál na začátku napěťové šipky než u jejího hrotu. Zvolte Zamrazit měřítko, změňte parametr zátěže a porovnejte výšku průběhu na stejné stupnici.</p>');
+  if(id!=='kmitocet')$('story').insertAdjacentHTML('beforeend','<p>Ve spínacím diagramu posuňte kurzor na začátek silné čáry a sledujte ve schématu, který prvek přebírá proud. Čára trvá po dobu vedení prvku. U dvojice tranzistoru a zpětné diody porovnejte barvu čáry s označením V a D.</p>');
+  if(id==='diody')$('story').insertAdjacentHTML('beforeend','<p>V nabídce Kanály zaškrtněte napětí a proudy diod jednotlivě. Každý vybraný průběh má v grafu vlastní značku a jednotku. Při otevření vidíte napětí zdroje, výstupní napětí a proud zátěže. Volba diody zvýrazňuje součástku ve schématu. Šipky napětí zůstávají u všech diod při libovolném výběru kanálů. Napěťová šipka u diody míří od anody ke katodě. Posuňte kurzor přes začátek vedení a porovnejte napětí a proud této diody.</p>');
+  if(controlled)$('story').insertAdjacentHTML('beforeend','<p>V trojfázovém můstku zvolte odporovou zátěž a úhel 165°. Posuňte kurzor na řídicí impulz: přívod hradla zmodrá. Pokud má dvojice tyristorů v tomto okamžiku závěrné napětí, proud nevznikne a řádky spínacího diagramu zůstanou prázdné. Přepněte na jednofázový můstek. Při stejném úhlu ještě uvidíte krátký proudový pulz před koncem každé půlvlny.</p>');
   const recordings={
     pwm:'3f napěťový střídač – Teorie (KEV FEL ZČU), závěrečný snímek PWM.',
   };
   if(regulated)$('story').insertAdjacentHTML('beforeend','<h3>Laboratorní měření KEV</h3><p>Po zvýšení žádaného napětí přechodně vzroste obálka síťových proudů. <a href="https://www.youtube.com/watch?v=R8O4yQL7RK4&amp;t=1040s" target="_blank" rel="noopener noreferrer">Laboratorní měření KEV ve videu (17:20)</a></p>');
   const recording=lesson.recording||recordings[id];
   if(regulated)$('story').insertAdjacentHTML('beforeend','<p>Šipky v silovém schématu sledují znaménka vypočtených fázových proudů v čase kurzoru. V regulačním schématu ukazuje vektor okamžitý proud v souřadnicích '+tex('\\alpha,\\beta')+'. Napětí na vstupech transformace jsou průměrné požadované složky napětí můstku. Model je počítá z rozdílu síťového napětí a napětí na vstupní tlumivce.</p>');
+  if(regulated)$('story').insertAdjacentHTML('beforeend','<p>U vstupních tlumivek tento model zanedbává odpor vinutí, takže jeho napětí je nulové. V hlavním osciloskopu jsou napětí tranzistorů a antiparalelních diod střední hodnoty za spínací periodu. Jejich referenční šipky míří opačně. Přepněte na detail PWM a porovnejte je s okamžitým spínáním.</p>');
   if(recording)$('story').insertAdjacentHTML('beforeend','<h3>Výukové video KEV</h3><p>'+recording+'</p>');
-  const diodeDrop=$('diodeDrop');
-  const dropsButton=diodeDrop||document.createElement('button');
-  if(!diodeDrop&&!regulated){
-    dropsButton.id='diodeDrop';
-    dropsButton.type='button';
-    dropsButton.textContent='Úbytky polovodičů';
-    dropsButton.setAttribute('aria-pressed','false');
-    $('circuitTitle').after(dropsButton);
-  }
-  if(diodeDrop){
+  if(id==='diody'){
     const description=document.createElement('p');
     description.innerHTML='Osciloskop používá elektrický úhel '+tex('x=\\omega t')+', kde '+tex('\\omega=2\\pi/T')+
       '. Ve stupních tedy '+tex('x=360^\\circ\\,t/T')+'. Vstupní napětí '+tex('U_a')+
       ' je efektivní hodnota napětí fáze, u jednofázového můstku celého vstupu. Na diodě měříte '
-      +tex('u_{\\mathrm D}=u_{\\mathrm A}-u_{\\mathrm K}')+' a proud '+tex('i_{\\mathrm D}')+
-      ' od anody ke katodě. Stejným směrem míří šipka referenčního napětí u diody. V závěrném směru je '+tex('u_{\\mathrm D}<0')+
-      '. Při porovnávání zapojení použijte měřítko Pevné. Volba Přizpůsobené nastaví rozsah podle zapnutých kanálů. V trojfázovém uzlovém spojení mají oba napěťové grafy společné měřítko. Pokud závěrné napětí diody přesáhne pevný rozsah, použijte přizpůsobení. Ve výchozím nastavení je nula u napětí uprostřed a u proudu dole. Volba Nula uprostřed vystředí nulu ve všech grafech.';
-    const correction=document.createElement('p');
-    correction.innerHTML='Po zapnutí úbytků se při vedení od ideálního výstupního napětí odečte '+tex('nU_F')+
-      ', kde '+tex('U_F='+decimal(ConverterModel.diodeForwardDrop)+'\\,\\mathrm V')+' je propustný úbytek jedné diody a '+
-      tex('n')+' je počet vodivých diod (jedna v uzlovém spojení, dvě v můstkovém).';
-    $('story').querySelector('#loadTheory').before(description,correction);
-  }else if(!regulated){
-    const description=document.createElement('p');
-    const diode=tex('U_F='+decimal(ConverterModel.diodeForwardDrop)+'\\,\\mathrm V');
-    const thyristor=tex('U_T='+decimal(ConverterModel.thyristorForwardDrop)+'\\,\\mathrm V');
-    const resistance=tex('R_{\\mathrm{on}}='+decimal(ConverterModel.switchResistance)+'\\,\\Omega');
-    const onState='Ekvivalentní propustný odpor jednoho vodivého prvku je '+resistance+'. Úbytek roste s proudem.';
-    description.innerHTML={
-      tyristory:'Při započtení úbytků má každý vodivý tyristor konstantní úbytek '+thyristor+'. V uzlovém zapojení vede jeden tyristor.',
-      stridavy:'Při započtení úbytků má vodivý tyristor konstantní úbytek '+thyristor+'. V daném okamžiku vede jeden ze dvojice.',
-      pwm:onState,
-      jednofazovy:onState+' Proud teče dvěma prvky můstku.',
-      pulzni:'Dioda se modeluje konstantním úbytkem '+diode+'. '+onState,
-      kmitocet:'Vstupní můstek má dvě vodivé diody s úbytkem '+diode+' na diodu. Výstupní stupeň má na fázi ekvivalentní odpor '+resistance+'.',
-      aktivni:'V diodovém můstku vedou dvě diody s úbytkem '+diode+' na diodu. U pulzního vstupu se ztráta odhaduje z ekvivalentního odporu fáze '+resistance+' a efektivního proudu v ideálním modelu.'
-    }[id];
+      +tex('u_{\\mathrm V}=u_{\\mathrm A}-u_{\\mathrm K}')+' a proud '+tex('i_{\\mathrm V}')+
+      ' od anody ke katodě. Stejným směrem míří šipka referenčního napětí u diody. V závěrném směru je '+tex('u_{\\mathrm V}<0')+
+      '. Před změnou parametrů zvolte Zamrazit měřítko a porovnejte amplitudy při stejném rozsahu os. Volba Přizpůsobené nastaví rozsah podle zapnutých kanálů. V trojfázovém uzlovém spojení mají oba napěťové grafy společné měřítko. Pokud závěrné napětí diody přesáhne zamrazený rozsah, použijte přizpůsobení. Ve výchozím nastavení je nula u napětí uprostřed a u proudu dole. Volba Nula uprostřed vystředí nulu ve všech grafech.';
     $('story').querySelector('#loadTheory').before(description);
   }
-  dropsButton.onclick=()=>{
-    p.conductionDrops=!p.conductionDrops;
-    p.diodeDrop=id==='diody'&&p.conductionDrops;
-    dropsButton.setAttribute('aria-pressed',String(p.conductionDrops));
-    update();
-  };
   for(const c of lesson.controls){
     if(c.key==='mode'&&c.items.length===1){
       p.mode=c.items[0][0];
       continue;
     }
     const group=document.createElement('div');group.className='control';
-    const parameter={resistance:'R',inductance:'L',emf:'u_i',lag:'\\varphi_i',inputVoltage:'U_a'}[c.key];
+    const parameter={resistance:'R',inductance:'L',emf:'u_i',lag:'\\varphi_i',inputVoltage:'U_a',duty:'z'}[c.key];
     group.innerHTML='<span>'+c.label+(parameter?' '+tex(parameter):'')+'</span>';
     if(c.key==='load'){
       for(const [v,label] of c.items){
@@ -180,10 +164,24 @@
         p[c.key]=c.items[0][0];
       }else{
         Object.assign(el,{type:'range',min:c.min,max:c.max,step:c.step,value:c.value});
+        ConverterDiagram.addSliderStops(el);
         p[c.key]=c.value;
       }
       group.append(el);
       if(!c.items){const out=document.createElement('output');out.id=c.key+'Out';group.append(out);}
+      if(pulse&&['setpoint','band'].includes(c.key)){
+        const exact=document.createElement('input');
+        Object.assign(exact,{type:'number',id:c.key+'Exact',min:c.min,max:c.max,step:c.step,value:c.value});
+        exact.setAttribute('aria-label',c.label+' v ampérech');
+        el.after(exact);
+        exact.onchange=()=>{
+          if(Number.isFinite(exact.valueAsNumber)){
+            el.value=exact.value;
+            el.dispatchEvent(new Event('input'));
+          }
+          exact.value=el.value;
+        };
+      }
       el.oninput=()=>{
         p[c.key]=c.items?el.value:Number(el.value);
         if(regulated&&c.key==='mode'){p.view='control';$('bridgeView').value=p.view;}
@@ -272,7 +270,7 @@
   const title=header.querySelector('h1'),measure=document.createElement('canvas').getContext('2d');
   let lifted=null;
   function fitSettings(){
-    if(isDiode||settings.parentElement===header||['pwm','pulzni','jednofazovy','stridavy','kmitocet','aktivni'].includes(id))return;
+    if(isRectifier||settings.parentElement===header||['pwm','pulzni','jednofazovy','stridavy','kmitocet','aktivni'].includes(id))return;
     const style=getComputedStyle(settings),gap=parseFloat(style.columnGap)||0;
     const available=settings.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
     const widths=topControls.map(group=>group.offsetWidth);
@@ -289,15 +287,20 @@
     if(next)header.insertBefore(next,$('guide'));
     lifted=next;
   }
-  if(isDiode){
+  if(isRectifier){
     $('signals').before(Object.assign(document.createElement('label'),{className:'diodePicker',
-      innerHTML:'Vybraná dioda '+tex('D_k')+' <select id="selectedDiode" aria-label="Číslo vybrané diody"></select>'}));
+      innerHTML:(controlled?'Vybraný tyristor ':'Vybraná dioda ')+tex('V_k')+' <select id="selectedDiode" aria-label="Číslo vybraného ventilu"></select>'}));
+  }
+  if(isRectifier||id==='pwm'){
+    const stripChoice=document.createElement('label');
+    stripChoice.className='diodePicker';
+    stripChoice.innerHTML='<input type="checkbox" id="showConductionStrip" checked> Spínací diagram';
+    $('signals').before(stripChoice);
+    stripChoice.firstChild.onchange=()=>{showSwitchingStrip=stripChoice.firstChild.checked;plot();};
+  }
+  if(isRectifier){
     $('selectedDiode').onchange=()=>{
       p.selectedDiode=Number($('selectedDiode').value);
-      lesson.signals.forEach((s,k)=>{if(s[3]==='diode'){
-        enabled[k]=true;
-        $('signals').children[k].firstChild.checked=true;
-      }});
       update();
     };
     $('readings').before(Object.assign(document.createElement('div'),{id:'diodeTact'}));
@@ -306,11 +309,49 @@
     const el=document.createElement('label');el.style.setProperty('--signal',signalColor(k));
     el.innerHTML='<input type="checkbox"><i></i><span>'+(channelName(k)||tex(signalSymbol(k)+(unit(u)?'\\,/\\,'+u:'')))+'</span>';
     el.firstChild.checked=enabled[k];
-    el.firstChild.onchange=()=>{enabled[k]=el.firstChild.checked;plot();};$('signals').append(el);
+    el.firstChild.onchange=()=>{enabled[k]=el.firstChild.checked;if(pulse&&k<2)(hysteresis()?currentEnabled:pwmEnabled)[k]=enabled[k];lastState='';plot();};$('signals').append(el);
   });
-  const available=k=>comparingLinks()?[0,1,2,5,7].includes(k):regulated?(p.mode==='dq'?k>=1:k<7):lesson.signals[k][3]==='bridgeVoltage'?p.mode==='active':lesson.signals[k][3]==='average'?p.mode==='bridge':id==='aktivni'&&(k===1||k===2)?k===(p.mode==='active'?2:1):(!lesson.signals[k][3]||lesson.signals[k][3]==='diode'||p.load==='motor')&&!(isDiode&&p.mode==='single'&&(k===1||k===2))&&
-    !(id==='jednofazovy'&&p.mode!=='pwm'&&k<2);
-  function update(){
+  const available=k=>k>=probeStart?probes[k-probeStart].available(p):comparingLinks()?[0,1,2,5,7].includes(k):regulated?(p.mode==='dq'?k>=1:k<7):lesson.signals[k][3]==='bridgeVoltage'?p.mode==='active':lesson.signals[k][3]==='average'?['half','bridge'].includes(p.mode):id==='aktivni'&&(k===1||k===2)?k===(p.mode==='active'?2:1):(!lesson.signals[k][3]||lesson.signals[k][3]==='diode'||p.load==='motor')&&!(isRectifier&&p.mode==='single'&&(k===1||k===2))&&
+    !(id==='jednofazovy'&&p.mode!=='pwm'&&k<2)&&!(id==='pwm'&&k===2);
+  if(['pulzni','pwm','jednofazovy','aktivni'].includes(id)){
+    const label=document.createElement('label'), select=document.createElement('select');
+    label.textContent='Délka záznamu ';
+    select.id='recordLength';
+    const base=id==='aktivni'?500:40;
+    for(const factor of [1,4,12]){
+      const ms=base*factor;
+      select.add(new Option(ms<1000?ms+' ms':ms/1000+' s',String(factor)));
+    }
+    label.append(select);
+    document.querySelector('.transport').append(label);
+    select.onchange=()=>{p.recordFactor=Number(select.value);update();};
+    $('story').insertAdjacentHTML('beforeend','<p>Prodlužte délku záznamu a sledujte, kdy se obálka proudu nebo napětí přestane měnit. U spínaného měniče zůstává i po ustálení periodické zvlnění. Časovým kurzorem porovnejte stejnou část dvou pozdějších period.</p>');
+  }  function update(){
+    if(id==='pwm'){
+      const title=$('mode').selectedOptions[0].textContent+' s bipolární PWM';
+      $('circuitTitle').textContent=title;
+      $('diagram').setAttribute('aria-label',title);
+    }
+    if(pulse){
+      const boost=p.mode==='boost', feedback=boost?'i_L':'i_d';
+      if(previousTopology!==p.mode){
+        pulseTargets[previousTopology]=p.setpoint;
+        p.setpoint=pulseTargets[p.mode];
+        $('setpoint').value=p.setpoint;
+        previousTopology=p.mode;
+      }
+      $('inductance').previousElementSibling.innerHTML=(boost&&p.load==='r'?'Vstupní tlumivka ':'Indukčnost ')+tex(boost&&p.load==='r'?'L_d':'L');
+      for(const key of ['shape','duty','carrier','setpoint','band'])
+        $(key).parentElement.hidden=['setpoint','band'].includes(key)!==hysteresis();
+      const names=hysteresis()?[feedback,'I_{\\min}']:['u_r^*','u_{\\text{nos}}^*'];
+      for(let k=0;k<2;k++){
+        const sig=lesson.signals[k],label=$('signals').children[k];
+        sig[0]=names[k];sig[1]=hysteresis()?'\\mathrm A':'1';
+        label.lastElementChild.innerHTML=tex(sig[0]+(unit(sig[1])?'\\,/\\,'+sig[1]:''));
+        enabled[k]=(hysteresis()?currentEnabled:pwmEnabled)[k];
+        label.firstChild.checked=enabled[k];
+      }
+    }
     if(id==='kmitocet'){
       const links=comparingLinks();
       lesson.signals=links?linkSignals:outputSignals;enabled=links?linkEnabled:outputEnabled;
@@ -324,23 +365,25 @@
         el.insertAdjacentHTML('beforeend',tex(symbol+'\\,/\\,'+u));el.firstChild.checked=enabled[k];
       }
     }
-    if(isDiode){
+    if(isRectifier){
       const {upper,lower}=ConverterModel.diodeGroups[p.mode];
       const numbers=[...upper,...lower].sort((a,b)=>a-b);
       if(!numbers.includes(p.selectedDiode))p.selectedDiode=numbers[0];
       $('selectedDiode').replaceChildren(...numbers.map(n=>new Option(String(n),n)));
       $('selectedDiode').value=p.selectedDiode;
-      lesson.signals.forEach(([,u,,kind],k)=>{
+      lesson.signals.forEach(([,u,,kind,n],k)=>{
         if(kind!=='diode')return;
         const label=$('signals').children[k];
         label.lastElementChild.innerHTML=tex(signalSymbol(k)+'\\,/\\,'+u);
-        label.firstElementChild.setAttribute('aria-label',(u==='\\mathrm A'?'Proud diodou D':'Napětí na diodě D')+p.selectedDiode);
+        label.firstElementChild.setAttribute('aria-label',(u==='\\mathrm A'?(controlled?'Proud tyristorem V':'Proud diodou V'):(controlled?'Napětí na tyristoru V':'Napětí na diodě V'))+n);
       });
     }
     if($('emf')){
       const alternating=id==='kmitocet';
       const emfName='Indukované napětí';
-      $('emf').previousElementSibling.innerHTML=emfName+' '+tex(alternating?'\\hat U_i':'U_i');
+      const emfLabel=$('emf').previousElementSibling;
+      emfLabel.innerHTML='Napětí '+tex(alternating?'\\hat U_i':'U_i');
+      emfLabel.title=emfName;
       $('emf').setAttribute('aria-label',alternating?'Amplituda indukovaného napětí':emfName);
       const limit=id==='aktivni'&&p.mode==='active'?Math.ceil(2*52*ConverterModel.voltageScale(id,p.supply)):400;
       $('emf').min=alternating?0:-limit;$('emf').max=limit;
@@ -351,40 +394,50 @@
     for(const c of lesson.controls.filter(c=>!c.items)){
       if(id==='pwm'&&['depth','level','levelAfter'].includes(c.key)){
         const visible=c.key==='depth'?['sine','triangle'].includes(p.wave):
-          c.key==='level'?['step','constant'].includes(p.wave):p.wave==='step';
+          p.wave==='step';
         $(c.key).parentElement.style.display=visible?'':'none';
       }
       const inactive=(c.key==='boost'&&p.mode!=='boosted')||(c.key==='voltageStep'&&p.mode!=='voltage')||(['dStep','qStep'].includes(c.key)&&p.mode!=='dq')||(c.key==='phi'&&p.mode!=='active')||(c.key==='duty'&&id==='pwm'&&p.mode!=='fixed')||
         (c.key==='depth'&&['fixed','six'].includes(p.mode))||(c.key==='carrier'&&p.mode==='six')||
-        (c.key==='resistance'&&p.load==='l')||(c.key==='inductance'&&p.load==='r')||(c.key==='emf'&&p.load!=='motor')||
+        (c.key==='resistance'&&p.load==='l')||(c.key==='inductance'&&p.load==='r'&&!(pulse&&p.mode==='boost'))||(c.key==='emf'&&p.load!=='motor')||
         (c.key==='lag'&&(p.load!=='motor'||(id==='pwm'&&p.mode==='fixed')));
       if(id==='stridavy'&&c.key==='resistance')$(c.key).parentElement.hidden=p.load==='l';
       if(regulated)$(c.key).parentElement.hidden=['busC','gridL','loadPower'].includes(c.key)||inactive||(c.key==='loopMs'&&p.mode==='dq');
-      $(c.key).disabled=inactive;$(c.key+'Out').innerHTML=tex(decimal(p[c.key])+'\\,'+c.unit);
+      $(c.key).disabled=inactive;
+      const range=$(c.key), controls=range.parentElement.parentElement;
+      if(controls.id==='loadSetup'||pulse&&controls.id==='settings'){
+        range.style.setProperty('--fill',100*(range.valueAsNumber-Number(range.min))/(Number(range.max)-Number(range.min))+'%');
+      }
+      const exact=$(c.key+'Exact');
+      if(exact)exact.value=p[c.key];
+      $(c.key+'Out').innerHTML=tex(exact?c.unit:decimal(p[c.key])+'\\,'+c.unit);
     }
     [...$('signals').children].forEach((el,k)=>{
       el.firstChild.disabled=!available(k);
-      if(isDiode||['aktivni','kmitocet','pwm','jednofazovy'].includes(id)||lesson.signals[k][3]==='average')el.hidden=el.firstChild.disabled;
+      if(k>=probeStart||isRectifier||['aktivni','kmitocet','pwm','jednofazovy'].includes(id)||lesson.signals[k][3]==='average')el.hidden=el.firstChild.disabled;
     });
     if(regulated)$('circuitTitle').textContent='Napěťový pulzní usměrňovač';
+    const previousPeriod=model?.period;
     const oldPosition=Number($('cursor').value);
     const oldTime=model?timeAt(oldPosition):null;
     const timeFraction=model?oldTime/model.period:oldPosition/count;
-    model=ConverterModel.simulate(id,id==='jednofazovy'?{...p,startup:true}:p);
-    if(id==='pulzni'){
-      const peaks=[1,1], lows=[0,0];
-      for(const {values} of model.samples){
-        peaks[0]=Math.max(peaks[0],Math.abs(values[1]));
-        peaks[1]=Math.max(peaks[1],Math.abs(values[2]),Math.abs(values[3]));
-        lows[1]=Math.min(lows[1],values[2],values[3]);
+    if(controlled){
+      try{
+        const result=ConverterModel.simulate(id,{...p,selectedDiode:1});
+        if(!Number.isFinite(result.result)||!Number.isFinite(result.meanCurrent)||
+          !result.samples.every(sample=>sample.values.every((v,k)=>Number.isFinite(v)||
+            (k===7&&v===null&&p.mode!=='star'&&sample.state[0]<0))))throw Error('Neplatný výsledek');
+        model=result;
+        $('play').disabled=$('cursor').disabled=false;
+      }catch(error){
+        stop();model=null;lastState='';
+        for(const target of ['diagram','plot','diodeTact'])$(target).replaceChildren();
+        $('play').disabled=$('cursor').disabled=true;
+        const retry=document.createElement('button');retry.type='button';retry.textContent='Opakovat výpočet';retry.onclick=update;
+        $('readings').replaceChildren('Výpočet se nezdařil. ',retry);
+        return;
       }
-      const roundedLimit=peak=>{
-        const step=10**Math.floor(Math.log10(peak/2));
-        return Math.ceil(1.05*peak/step)*step;
-      };
-      const voltageLimit=roundedLimit(peaks[0]), currentLimit=roundedLimit(peaks[1]);
-      pulseFixedLimits=[[0,1],[-voltageLimit,voltageLimit],[lows[1]<0?-currentLimit:0,currentLimit]];
-    }
+    }else model=ConverterModel.simulate(id,isRectifier?{...p,selectedDiode:1}:id==='jednofazovy'?{...p,startup:true}:p);
     if(regulated){
       const limit=model.firstInfeasibleTime,notice=$('rectifierValidity');
       notice.classList.toggle('infeasible',limit!==null);
@@ -394,11 +447,15 @@
       const u=model.samples.map(s=>s.values[1]);
       $('readings').textContent='Zvlnění na C (max − min): '+(Math.max(...u)-Math.min(...u)).toLocaleString('cs-CZ',{maximumFractionDigits:1,minimumFractionDigits:1})+' V';
     }else if(id==='kmitocet')$('readings').textContent='Samostatný pokus U/f · konstantní napětí meziobvodu';
+    if(bipolarSignals())for(const {values} of model.samples){
+      values[0]=2*values[0]-1;
+      values[1]=2*values[1]-1;
+    }
     count=model.samples.length-1;
     $('cursor').max=count;
-    $('cursor').value=indexAt(isDiode&&oldTime!==null?oldTime:timeFraction*model.period);
+    $('cursor').value=indexAt(oldTime!==null&&(isRectifier||model.period!==previousPeriod)?Math.min(oldTime,model.period):timeFraction*model.period);
     fitSettings();
-    if(isDiode){
+    if(isRectifier){
       $('readings').innerHTML=tex('U_d='+decimal(model.result)+'\\,\\mathrm V')
         +tex('I_d='+decimal(model.meanCurrent)+'\\,\\mathrm A');
     }else if(lesson.reading){
@@ -408,6 +465,12 @@
         id==='aktivni'&&p.mode==='active'?['U_d',52]:['\\hat U_s',24];
       const sourceValue=input[0]+'='+decimal(input[1]*scale)+'\\,\\mathrm V';
       $('readings').innerHTML=tex(symbol+'='+decimal(model.result)+'\\,'+u)+'<small>'+tex(sourceValue)+'</small>';
+      if(id==='pulzni'&&model.offCurrent!=null){
+        const note=document.createElement('small');
+        note.textContent='Proud nad pásmem při vypnutém V₁';
+        note.title='Při trvale vypnutém tranzistoru směřuje vstupní proud k '+decimal(model.offCurrent)+' A. Zvyšte žádaný proud nebo odpor zátěže.';
+        $('readings').append(note);
+      }
     }
     lastState='';plot();
   }
@@ -424,7 +487,53 @@
     return lo;
   }
   function position(n){return (timeAt(n)-timeAt(start))/(timeAt(end)-timeAt(start));}
+  function conductionStrip(){
+    if(!showSwitchingStrip||regulated||id==='kmitocet')return {height:0,markup:''};
+    const paired=id==='pwm'||id==='jednofazovy';
+    const legs=id==='pwm'&&p.mode!=='bridge'?1:2;
+    const groups=ConverterModel.diodeGroups[isRectifier?p.mode:'star'];
+    const numbers=paired?Array.from({length:legs},(_,leg)=>[true,false].map(top=>ConverterModel.switchNumber(leg,top,2))).flat():
+      id==='pulzni'?(p.mode==='boost'&&p.load!=='r'?[1,1,2]:[1,1]):id==='stridavy'?[1,2]:[...groups.upper,...groups.lower];
+    numbers.sort((a,b)=>a-b);
+    const pitch=ConverterDiagram.switchingRows.pitch, colors=['#087a69','#b4650e'];
+    const pairedLabels=paired||id==='pulzni';
+    let markup='<g class="conduction-strip" data-height="'+(numbers.length*pitch+3)+'" aria-label="Spínací diagram">';
+    for(const [row,number] of numbers.entries()){
+      const y=pitch*(row+.5);
+      const leg=number===1||number===4?0:1, upper=number%2===1;
+      function conducting([a,b,freewheel]){
+        if(paired){
+          const selected=leg?!a:!!a,sign=leg?-b:b;
+          return !sign||selected!==upper?0:(upper?sign>0:sign<0)?1:2;
+        }
+        if(pulse)return row===2?(freewheel?2:0):b>0&&(row===0?!!a:!a)?row+1:0;
+        if(id==='stridavy')return a===(number===1?1:-1)?1:0;
+        return groups.upper[a]===number||groups.lower[b]===number?1:0;
+      }
+      const paths=['',''];
+      let from=start,previous=conducting(model.samples[start].state);
+      for(let n=start+1;n<=end;n++){
+        const next=n===end?0:conducting(model.samples[n].state);
+        if(next===previous)continue;
+        if(previous)paths[previous-1]+=ConverterDiagram.switchingRows.interval(76+740*position(from),76+740*position(n),y);
+        previous=next;from=n;
+      }
+      for(const [k,d] of paths.entries()){
+        if((k&&!pairedLabels)||(pulse&&Math.min(row,1)!==k))continue;
+        const x=pairedLabels&&!pulse?20+32*k:50;
+        markup+=ConverterDiagram.switchingRows.label(x,y,k?'D':'V',number,colors[k]);
+        if(d)markup+='<path d="'+d+'" fill="'+colors[k]+'"/>';
+      }
+    }
+    return {markup:markup+'</g>',height:numbers.length*pitch+3};
+  }
+  function scopeWidth(){
+    if(!timebase)return model.period/Number($('zoom')?.value??1);
+    const minimum=Math.min(model.period,Math.max(model.period*16/count,.25/(p.carrier||500)));
+    return model.period*(minimum/model.period)**(Number(timebase.value)/1000);
+  }
   function plot(){
+    if(!model)return;
     // Keep the time width constant in SVG units and give the traces the full
     // measured panel height. Both axes, labels and traces retain their proportions.
     const svg=$('plot');
@@ -437,20 +546,37 @@
     svg.setAttribute('viewBox',origin+' 0 '+vbox+' '+height);
     if(compact)svg.style.setProperty('--small-scope-ink',Math.min(23,Math.max(17,11/Math.max(.01,physicalScale)))+'px');
     else svg.style.removeProperty('--small-scope-ink');
-    const zoom=$('zoom')?.value??'1';
-    const width=zoom==='cycle'?1/p.carrier:model.period/Number(zoom);
-    const left=Math.min(model.period-width,Math.max(0,timeAt(+$('cursor').value)-width/2));
-    const pos=+$('cursor').value;
+    const width=scopeWidth();
+    const pos=+$('cursor').value, cursorTime=timeAt(pos);
+    const clampStart=value=>Math.max(0,Math.min(model.period-width,value));
+    if(timebase){
+      const offset=timeWindowWidth?(cursorTime-timeWindowStart)/timeWindowWidth:.5;
+      const anchor=offset>=0&&offset<=1?offset:.5;
+      timeWindowStart=clampStart(cursorTime-width*anchor);
+      timeWindowWidth=width;
+    }else timeWindowStart=clampStart(cursorTime-width/2);
+    const left=timeWindowStart;
     start=Math.min(pos,left===0?0:indexAt(left));
     end=Math.max(pos,start+1,left+width>=model.period-1e-14?count:indexAt(left+width));
     const span=end-start;
-    const ticks=isDiode?12*p.periods:4, gridDivisions=isDiode?ticks:8;
+    const ticks=isRectifier?12*p.periods:4, gridDivisions=isRectifier?ticks:8;
+    if(timebase){
+      const seconds=(timeAt(end)-timeAt(start))/gridDivisions, micro=seconds<.001;
+      const value=decimal(seconds*(micro?1e6:1000));
+      $('timebaseOut').innerHTML=tex(value+(micro?'\\,\\mu\\mathrm{s}':'\\,\\mathrm{ms}'))+ '<span> / díl.</span>';
+      timebase.setAttribute('aria-valuetext',seconds.toLocaleString('cs-CZ',{maximumSignificantDigits:3})+' sekundy na dílek');
+    }
     const centerZero=$('scopeZero').value==='center';
     let markup='', markerMarkup='', cursorPath='';
     curveMarkers=[];
     const keysByBand=Array.from({length:bandCount},()=>[]);
     lesson.signals.forEach((sig,k)=>{if(available(k)&&enabled[k])keysByBand[sig[2]].push(k);});
-    const shareVoltageScale=(isDiode&&p.mode==='star')||id==='kmitocet';
+    for(const keys of keysByBand)for(const k of keys){
+      if(k<probeStart||model.samples[0].values[k]!==undefined)continue;
+      const probe=probes[k-probeStart];
+      model.samples.forEach((s,n)=>{s.values[k]=probe.read(s,p,s.time??model.period*n/count);});
+    }
+    const shareVoltageScale=(isRectifier&&p.mode==='star')||id==='kmitocet';
     const sampleRange=keys=>{
       let min=Infinity,max=-Infinity;
       for(let n=start;n<=end;n++)for(const k of keys){
@@ -459,37 +585,49 @@
       }
       return [min,max];
     };
-    const voltageRange=shareVoltageScale&&(!isDiode||autoScale)?sampleRange(keysByBand[0].concat(keysByBand[1])):null;
+    const voltageRange=shareVoltageScale?sampleRange(keysByBand[0].concat(keysByBand[1])):null;
     const visibleBands=id==='kmitocet'?Math.max(1,keysByBand.findLastIndex(keys=>keys.length)+1):bandCount;
     const firstBand=regulated&&p.mode==='dq'&&!keysByBand[0].length?1:0;
-    const pitch=chartBottom/(visibleBands-firstBand);
-    for(let band=firstBand;band<visibleBands;band++){
+    const strip=conductionStrip();
+
+    const bands=Array.from({length:visibleBands-firstBand},(_,i)=>i+firstBand).filter(band=>!isRectifier||keysByBand[band].length);
+    const pitch=(chartBottom-strip.height)/Math.max(1,bands.length);
+    const stripAfterSignals=pulse||id==='pwm';
+    const stripY=stripAfterSignals?pitch:0;
+    markup+='<g transform="translate(0 '+stripY+')">'+strip.markup+'</g>';
+    if(strip.height)cursorPath+='M0 '+stripY+'v'+strip.height;
+    for(const [row,band] of bands.entries()){
       const keys=keysByBand[band],sharedVoltageBand=shareVoltageScale&&band<2;
-      const top=legendHeight+(band-firstBand)*pitch,height=pitch-legendHeight-8;
+      const legendSpace=isRectifier?legendHeight*Math.max(1,Math.ceil(keys.length/5)):legendHeight;
+      const top=(stripAfterSignals&&row===0?0:strip.height)+legendSpace+row*pitch,height=pitch-legendSpace-8;
       cursorPath+='M0 '+top+'v'+height;
-      let [min,max]=autoScale
-        ?(sharedVoltageBand?voltageRange:sampleRange(keys)):[Infinity,-Infinity];
-      if(isDiode||id==='pwm'){
-        const [limitMin,limitMax]=fixedLimits[sharedVoltageBand?1:band];
-        if(autoScale&&Number.isFinite(max)){
+      let [min,max]=sharedVoltageBand?voltageRange:sampleRange(keys);
+      if(bipolarSignals()&&band===0){
+        min=-1;max=1;
+      }else if(isRectifier||id==='pwm'){
+        const [limitMin]=fixedLimits[sharedVoltageBand?1:band];
+        if(Number.isFinite(max)){
           const peak=Math.max(Math.abs(min),Math.abs(max),.05);
           const step=10**Math.floor(Math.log10(peak/2));
-          max=Math.min(limitMax,Math.ceil(1.05*peak/step)*step);
+          max=Math.ceil(1.05*peak/step)*step;
           min=limitMin<0?-max:0;
         }else [min,max]=fixedLimits[sharedVoltageBand?0:band];
-        if(centerZero)min=-max;
+
       }else{
-        if(!autoScale)[min,max]=(pulseFixedLimits||fixedLimits)[band];
-        else if(!keys.length){min=0;max=1;}
-        if(centerZero){max=Math.max(.05,Math.abs(min),Math.abs(max));min=-max;}
+        if(!Number.isFinite(max)){min=0;max=1;}
+
         if(!centerZero&&keys.some(k=>lesson.signals[k][1]==='1')){min=Math.min(0,min);max=Math.max(1,max);}
       }
+      const rangeKey=(pulse&&band===0?p.controlMode:'')+(comparingLinks()?'link':'output')+band;
+      if(!autoScale&&ranges.has(rangeKey))[min,max]=ranges.get(rangeKey);
+      else ranges.set(rangeKey,[min,max]);
+      if(centerZero){max=Math.max(.05,Math.abs(min),Math.abs(max));min=-max;}
       const middle=(min+max)/2, radius=(max-min>1e-9?(max-min)*.5:Math.max(.05,Math.abs(middle)*.025))/gains[band];
       min=middle-radius;max=middle+radius;
       const y=v=>top+height-7-(height-14)*(v-min)/(max-min);
       markup+='<defs><clipPath id="bandClip'+band+'"><rect x="76" y="'+top+'" width="740" height="'+height+'"/></clipPath></defs>';
       markup+='<rect class="graticule" x="76" y="'+top+'" width="740" height="'+height+'" rx="4"/>';
-      markup+='<foreignObject x="76" y="'+(top-legendHeight)+'" width="740" height="'+legendHeight+'"><div class="plotLegend">'+keys.map(k=>{
+      markup+='<foreignObject x="76" y="'+(top-legendSpace)+'" width="740" height="'+legendSpace+'"><div class="plotLegend'+(isRectifier&&keys.length>5?' wrappedLegend':'')+'">'+keys.map(k=>{
         const [,u,,kind]=lesson.signals[k],symbol=signalSymbol(k),name=kind?tex(symbol):channelName(k)||tex(symbol);
         return '<span><i style="border-top:3px '+(kind==='comparison'?'dashed':'solid')+' '+signalColor(k)+'"></i>'+name+(unit(u)?' '+tex('['+u+']'):'')+'</span>';
       }).join('')+'</div></foreignObject>';
@@ -499,10 +637,10 @@
       }
       const digits=Math.min(8,Math.max(2,Math.ceil(-Math.log10(radius))+1));
       for(const val of [min,(max+min)/2,max])markup+='<path class="grid'+(val===0?' zero-line':'')+'" d="M76 '+y(val)+'h740"/>'+label(compact?-28:0,y(val)-(compact?14:11),decimal(val,digits),compact?100:70,axisHeight);
-      const outputVoltage=isDiode&&band===1?keys.find(k=>lesson.signals[k][0]==='u_d'):undefined;
+      const outputVoltage=isRectifier&&band===1?keys.find(k=>lesson.signals[k][0]==='u_d'):undefined;
       const drawOrder=outputVoltage===undefined?keys:keys.filter(k=>k!==outputVoltage).concat(outputVoltage);
       for(const k of drawOrder){
-        const step=(id==='pwm'&&p.wave==='step'&&k===0)||(['pwm','jednofazovy'].includes(id)&&(k===2||k===3))||(id==='pulzni'&&k===0)||
+        const step=(id==='pwm'&&p.wave==='step'&&k===0)||(['pwm','jednofazovy'].includes(id)&&(k===2||k===3))||(pulse&&k===2&&p.mode==='buck')||
           (id==='jednofazovy'&&p.mode!=='pwm'&&p.load==='r'&&k===4);
         const x=n=>(76+740*position(n)).toFixed(3);
         const value=n=>model.samples[n].values[k];
@@ -521,10 +659,7 @@
           data='M'+x(start)+' '+y(value(start)).toFixed(3);
           for(let n=start+1;n<=end;n++){
             if(value(n)!==value(n-1)){
-              const sameGate=model.samples[n].state[0]===model.samples[n-1].state[0];
-              data+=p.conductionDrops&&k===3&&p.load!=='r'&&sameGate
-                ?'L'+x(n)+' '+y(value(n)).toFixed(3)
-                :'H'+x(n)+'V'+y(value(n)).toFixed(3);
+              data+='H'+x(n)+'V'+y(value(n)).toFixed(3);
             }
           }
           data+='H'+x(end);
@@ -552,16 +687,17 @@
         curveMarkers.push({k,y});
       }
     }
+    if(isRectifier&&!showSwitchingStrip&&!keysByBand.some(keys=>keys.length))markup+='<text x="446" y="'+(height/2)+'" text-anchor="middle" fill="#49626a">Vyberte průběhy v nabídce Kanály.</text>';
     const microseconds=width<.001;
-    const tickLabelWidth=isDiode?(compact?52:30):72;
-    const skipLabels=compact&&isDiode?Math.max(1,Math.ceil(ticks/(Math.max(1,Math.floor(740*physicalScale/30))))):1;
+    const tickLabelWidth=isRectifier?(compact?52:30):72;
+    const skipLabels=compact&&isRectifier?Math.max(1,Math.ceil(ticks/(Math.max(1,Math.floor(740*physicalScale/30))))):1;
     for(let k=0;k<=ticks;k++){
       if(k!==ticks&&(k%skipLabels!==0||ticks-k<skipLabels))continue;
       const t=timeAt(start)+(timeAt(end)-timeAt(start))*k/ticks;
       markup+=label(76+740*k/ticks-tickLabelWidth/2,ticksY,
-        decimal(isDiode?angleDegrees(t):t*(microseconds?1e6:1000)),tickLabelWidth,axisHeight);
+        decimal(isRectifier?angleDegrees(t):t*(microseconds?1e6:1000)),tickLabelWidth,axisHeight);
     }
-    const xUnit=isDiode?'\\omega t\\;[{}^\\circ]':microseconds?'t\\,/\\,\\mu\\mathrm{s}':'t\\,/\\,\\mathrm{ms}';
+    const xUnit=isRectifier?'\\omega t\\;[{}^\\circ]':microseconds?'t\\,/\\,\\mu\\mathrm{s}':'t\\,/\\,\\mathrm{ms}';
 
     svg.innerHTML=markup+label(709,height-24,xUnit,110,axisHeight)+'<path id="marker" class="marker" d="'+cursorPath+'"/>'+markerMarkup;
     for(const entry of curveMarkers)entry.dot=$('curveMarker'+entry.k);
@@ -570,14 +706,13 @@
   function showDiodeTact([hi,lo]){
     if(hi<0){
       const voltage=p.load==='motor'?'u_d=u_i':'u_d=u_i=0';
-      $('diodeTact').innerHTML='Diody nevedou<span class="diodeTactVoltage">'+tex(voltage)+'</span>';
+      $('diodeTact').innerHTML=(controlled?'Tyristory nevedou':'Diody nevedou')+'<span class="diodeTactVoltage">'+tex(voltage)+'</span>';
       return;
     }
     const {upper,lower}=ConverterModel.diodeGroups[p.mode];
     const phase=['u_a','u_b','u_c'];
-    const devices='D_'+upper[hi]+(lo>=0?',\\,D_'+lower[lo]:'');
+    const devices='V_'+upper[hi]+(lo>=0?',\\,V_'+lower[lo]:'');
     let voltage=p.mode==='single'?(hi===0?'u_a':'-u_a'):phase[hi]+(lo>=0?'-'+phase[lo]:'');
-    if(p.conductionDrops)voltage+=lo>=0?'-2U_F':'-U_F';
     $('diodeTact').innerHTML='Vedení '+tex(devices)+'<span class="diodeTactVoltage">'+tex('u_d='+voltage)+'</span>';
   }
   let diagramLayout='',liveReadings=[];
@@ -585,9 +720,14 @@
     $('showSwitching').onchange=()=>{lastState='';cursor();};
     const panel=document.createElement('section');
     panel.id='switchDetail';panel.setAttribute('aria-label','Spínací povely a napětí větví');
-    panel.innerHTML='<div class="fast-controls"><label>Nosná <select id="fastHz"><option value="1000">1 kHz</option><option selected value="2000">2 kHz</option><option value="4000">4 kHz</option></select></label><label>Rychlý kurzor <input id="fastUs" type="range" min="0" max="1000" step="1" value="125"></label><output id="fastTime"></output></div><svg id="fastPlot" viewBox="0 0 720 338" role="img" aria-label="Trojúhelníková nosná, reference a tři pulzní napětí"></svg><div id="fastState"></div>';
+    panel.innerHTML='<div class="fast-controls"><label>Nosná <select id="fastHz"><option value="1000">1 kHz</option><option selected value="2000">2 kHz</option><option value="4000">4 kHz</option></select></label><label>Rychlý kurzor <input id="fastUs" type="range" min="0" max="1000" step="1" value="125"></label><output id="fastTime"></output></div><svg id="fastPlot" viewBox="0 0 720 427" role="img" aria-label="Trojúhelníková nosná, reference a tři pulzní napětí"></svg><div id="fastState"></div>';
     $('plot').after(panel);
     for(const id of ['fastHz','fastUs'])$(id).oninput=cursor;
+    bindPlotCursor($('fastPlot'),()=>[86,686],fraction=>{
+      if(animation)stop();
+      $('fastUs').value=Math.round(fraction*1000);
+      cursor();
+    });
   }
   function drawSwitching(sample,time){
     const hz=+$('fastHz').value,us=+$('fastUs').value;
@@ -618,8 +758,23 @@
         }
       }
       svg+=path(steps+'H686',colors[k])+path('M'+x(us)+' '+(mid-15)+'v30','#617781',1)+dot(x(us),d.gates[k]?high:low,colors[k]);
+      const sign=p.fastSigns[k];
+      for(const upper of [true,false]){
+        const number=ConverterModel.switchNumber(k,upper,3);
+        const row=312+ConverterDiagram.switchingRows.pitch*(number-1),transistor=upper?sign<0:sign>0;
+        const color=transistor?'#087a69':'#b4650e';
+        svg+=ConverterDiagram.switchingRows.label(34,row,sign?(transistor?'V':'D'):'V/D',number,color);
+        if(!sign)continue;
+        let intervals='';
+        const edge=(1+Math.max(-1,Math.min(1,ref)))*period/4;
+        for(let t=0;t<1000;t+=period){
+          const runs=upper?[[t,t+edge],[t+period-edge,t+period]]:[[t+edge,t+period-edge]];
+          for(const [a,b] of runs)if(b>a)intervals+=ConverterDiagram.switchingRows.interval(x(a),x(b),row);
+        }
+        svg+='<path d="'+intervals+'" fill="'+color+'"/>';
+      }
     });
-    svg+=dot(x(us),y(d.carrier),'#586976')+label(86,332,'0')+label(570,332,'1 000 µs');
+    svg+=path('M'+x(us)+' 302V402','#617781',1)+dot(x(us),y(d.carrier),'#586976')+label(86,422,'0')+label(570,422,'1 000 µs');
     $('fastPlot').innerHTML=svg;
     $('fastTime').textContent=us+' µs';
     const state=$('fastState');
@@ -636,6 +791,7 @@
     return d;
   }
   function cursor(){
+    if(!model)return;
     const pos=+$('cursor').value;
     if(pos<start||pos>end){plot();return;}
     const x=76+740*position(pos), {state:st,values}=model.samples[pos];
@@ -643,8 +799,9 @@
     if(regulated){p.showSwitching=switching;$('showSwitching').disabled=p.view!=='power';}
     if(regulated)document.body.classList.toggle('rectifier-switching',switching);
     const detail=switching?drawSwitching(model.samples[pos],timeAt(pos)):null;
-    const key=st.join(',')+(detail?' PWM '+detail.gates.join('')+p.fastSigns.join(',')+detail.feasible:'');
-    if(id==='pwm'&&p.mode==='bridge')$('readings').innerHTML=tex('\\langle u\\rangle_{T_s}='+decimal(values[7])+'\\,\\mathrm V');
+    if(controlled)p.gates=model.samples[pos].gates;
+    const key=st.join(',')+(controlled?'|'+p.gates.join(','):'')+(detail?' PWM '+detail.gates.join('')+p.fastSigns.join(',')+detail.feasible:'');
+    if(id==='pwm')$('readings').innerHTML=tex('\\langle u\\rangle_{T_s}='+decimal(values[7])+'\\,\\mathrm V');
     if(regulated){
       $('readings').innerHTML=tex('U_{dc}='+decimal(values[1])+'\\,\\mathrm V')+tex('i_d='+decimal(values[6])+'\\,\\mathrm A')+tex('i_q='+decimal(values[8])+'\\,\\mathrm A');
     }
@@ -657,22 +814,49 @@
         dot.setAttribute('cy',y(value));
       }
     }
-    if(isDiode)$('cursor').setAttribute('aria-valuetext',angleDegrees(timeAt(pos)).toLocaleString('cs-CZ',{maximumFractionDigits:1})+' stupňů');
+    if(isRectifier)$('cursor').setAttribute('aria-valuetext',angleDegrees(timeAt(pos)).toLocaleString('cs-CZ',{maximumFractionDigits:1})+' stupňů');
     if(key!==lastState){
       const diagram=$('diagram');
       diagram.innerHTML=ConverterDiagram.draw(id,st,p);lastState=key;
       liveReadings=Array.from(diagram.querySelectorAll('[data-value]'));
-      if(isDiode)showDiodeTact(st);
-      const layout=p.view+'-'+p.mode+'-'+p.load+'-'+!!p.conductionDrops;
-      if(!regulated&&id!=='kmitocet'&&layout!==diagramLayout){
+      if(isRectifier)showDiodeTact(st);
+      const layout=p.view+'-'+p.mode;
+      if(pulse){
+        diagram.setAttribute('viewBox',p.mode==='boost'?'-30 -6 704 380':'-30 -6 568 380');
+      }else if(id==='pwm'){
+        diagram.setAttribute('viewBox','-12 16 482 340');
+      }else if(!regulated&&id!=='kmitocet'&&layout!==diagramLayout){
         // Include the node labels (SVG foreignObjects) in the drawing bounds.
         // Holding the frame across switching states keeps the circuit stationary.
-        const box=diagram.getBBox(),padding=22;
-        if(box.width&&box.height){
-          diagram.setAttribute('viewBox',[box.x-padding,box.y-padding,box.width+2*padding,box.height+2*padding].join(' '));
+        const bounds=[diagram.getBBox()];
+        const loads=lesson.controls.find(control=>control.key==='load')?.items??[];
+        if(loads.length>1){
+          const current=diagram.innerHTML;
+          for(const [load] of loads){
+            if(load===p.load)continue;
+            diagram.innerHTML=ConverterDiagram.draw(id,st,{...p,load});
+            bounds.push(diagram.getBBox());
+          }
+          diagram.innerHTML=current;
+          liveReadings=Array.from(diagram.querySelectorAll('[data-value]'));
+        }
+        const padding=22;
+        const left=Math.min(...bounds.map(box=>box.x))-padding, top=Math.min(...bounds.map(box=>box.y))-padding;
+        const right=Math.max(...bounds.map(box=>box.x+box.width))+padding, bottom=Math.max(...bounds.map(box=>box.y+box.height))+padding;
+        if(right>left&&bottom>top){
+          diagram.setAttribute('viewBox',[left,top,right-left,bottom-top].join(' '));
           diagramLayout=layout;
         }
       }
+    }
+    if(hysteresis()){
+      const error=p.setpoint-model.samples[pos].feedback;
+      // The icon has no numbered axis. Compress the tails beyond the two
+      // switching thresholds so the loop stays stationary during startup.
+      const ratio=error/(p.band/2), magnitude=Math.abs(ratio);
+      const offset=magnitude<=1?22*magnitude:22*(2-1/magnitude);
+      $('hystDot').setAttribute('cx',340+Math.sign(error)*offset);
+      $('hystDot').setAttribute('cy',st[0]?118:150);
     }
     for(const node of liveReadings){
       const key=node.dataset.value;
@@ -697,12 +881,43 @@
     }
   }
   function stop(){cancelAnimationFrame(animation);animation=0;$('play').textContent='Spustit';}
+  function bindPlotCursor(svg,limits,seek){
+    function seekPointer(event,insideOnly){
+      const matrix=svg.getScreenCTM();
+      if(!model||!matrix)return false;
+      const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+      const [left,right]=limits();
+      if(insideOnly&&(point.x<left||point.x>right))return false;
+      seek(Math.max(0,Math.min(1,(point.x-left)/(right-left))));
+      return true;
+    }
+    svg.onpointerdown=event=>{
+      if(!event.isPrimary||event.button!==0||!seekPointer(event,true))return;
+      event.preventDefault();
+      svg.setPointerCapture(event.pointerId);
+    };
+    svg.onpointermove=event=>{
+      if(svg.hasPointerCapture(event.pointerId))seekPointer(event,false);
+    };
+    svg.onpointerup=event=>{
+      if(svg.hasPointerCapture(event.pointerId))seekPointer(event,false);
+    };
+  }
   $('cursor').oninput=cursor;
-  if(!isDiode)$('zoom').onchange=plot;
-  $('plot').onclick=e=>{
-    const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform($('plot').getScreenCTM().inverse());
-    $('cursor').value=indexAt(timeAt(start)+Math.min(1,Math.max(0,(pt.x-76)/740))*(timeAt(end)-timeAt(start)));cursor();
-  };
+  if(timebase){
+    timebase.oninput=plot;
+    ConverterDiagram.bindWheelTimebase($('plot'),timebase,()=>[76,816],fraction=>{
+      if(animation)stop();
+      $('cursor').value=indexAt(timeAt(start)+fraction*(timeAt(end)-timeAt(start)));
+    });
+  }
+  else if(!isRectifier)$('zoom').onchange=plot;
+  bindPlotCursor($('plot'),()=>[76,816],fraction=>{
+    if(animation)stop();
+    const time=timeAt(start)+fraction*(timeAt(end)-timeAt(start));
+    $('cursor').value=fraction===1?end:indexAt(time);
+    cursor();
+  });
   function slowdown(){
     const v=Number($('slow').value);
     if(id!=='pwm'||v<=10)return v;
@@ -721,13 +936,15 @@
     if(animation){stop();return;}
     let prev=performance.now(),time=timeAt(+$('cursor').value);
     function frame(now){
-      const duration=$('zoom')?.value==='cycle'?1/p.carrier:model.period;
+      const duration=timebase?timeWindowWidth:model.period;
       time=(time+Math.min(100,now-prev)*duration*.55/(2400*slowdown()))%model.period;
       prev=now;
       $('cursor').value=indexAt(time);cursor();animation=requestAnimationFrame(frame);
     }
     $('play').textContent='Pozastavit';animation=requestAnimationFrame(frame);
   };
+  $('story').insertAdjacentHTML('beforeend','<p>Kliknutím do grafu nastavíte časový kurzor. Podržením a tažením myši projdete průběhy a stejné okamžiky můžete vybrat i časovým táhlem.</p>');
+  if(timebase)$('story').insertAdjacentHTML('beforeend','<p>Posuňte časový kurzor na spínací hranu a táhlem Časová základna ji přibližte. Kolečkem nad grafem přiblížíte nebo oddálíte průběh kolem času pod ukazatelem. Odečet udává čas na jeden dílek vodorovné mřížky. Levá krajní poloha ukáže celý záznam.</p>');
   $('guide').onclick=()=>{
 
     const loadTheory={
@@ -735,7 +952,7 @@
       rl:'U zátěže s odporem a indukčností se část energie akumuluje v indukčnosti. Po změně napětí může proud dále téci původním směrem. '+tex("L\\,\\frac{\\mathrm di}{\\mathrm dt}=u-Ri")+'.',
       motor:'U motorické zátěže představuje zdroj '+tex('u_i')+' vnitřní indukované napětí stroje. Napětí na svorkách zátěže je součtem indukovaného napětí, úbytku napětí na odporu a napětí na indukčnosti. '+tex('u=Ri+L\\,\\mathrm di/\\mathrm dt+u_i')+'.'
     };
-    if(!regulated)$('loadTheory').innerHTML=id==='kmitocet'&&!comparingLinks()?loadTheory[p.load]:comparingLinks()?'Šipka u kondenzátoru sleduje jeho okamžitý proud. Při nabíjení míří od horního vodiče dolů, při vybíjení nahoru.':loadTheory[p.load]+(!lesson.source?'':isDiode?' <small>(Kůs, kap. 4.2.1.)</small>':' <small>(Kůs, kap. 4.1 a 6.2–6.3.1.)</small>');
+    if(!regulated)$('loadTheory').innerHTML=id==='kmitocet'&&!comparingLinks()?loadTheory[p.load]:comparingLinks()?'Šipka u kondenzátoru sleduje jeho okamžitý proud. Při nabíjení míří od horního vodiče dolů, při vybíjení nahoru.':loadTheory[p.load]+(!lesson.source?'':controlled?' <small>(Kůs, kap. 4.3.4–4.4.)</small>':isRectifier?' <small>(Kůs, kap. 4.2.1.)</small>':' <small>(Kůs, kap. 4.1 a 6.2–6.3.1.)</small>');
     $('story').closest('dialog').showModal();
   };
   update();

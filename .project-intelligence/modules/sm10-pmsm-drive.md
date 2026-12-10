@@ -32,9 +32,6 @@ Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model st
 - versions/vyvoj/m_files/Web/machine-window-layout.css
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/synchronous/dq-integration.cjs
-- versions/vyvoj/m_files/Web/synchronous/pmsm-drive.html
-- versions/vyvoj/m_files/Web/synchronous/pmsm-phasor.html
-- versions/vyvoj/m_files/Web/synchronous/pmsm.js
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 
 ## Stránka aparatury
@@ -53,7 +50,6 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Návaznosti
 
-- sm09-pmsm-phasor
 - 08-vozidla
 
 ## Sazba ve zdrojové stránce

@@ -279,4 +279,4 @@ html[data-compact-frame] body[data-fusion-page] main > header[data-fusion-headin
   font-size:13px!important;min-height:28px;padding:3px 6px;
 }
 
-input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-bottom:4px}
+input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-block:2px}

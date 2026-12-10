@@ -5,7 +5,7 @@ const c={window:null,console,document:{hidden:false,body:{classList:classes}},La
 const html=fs.readFileSync(path.join(base,'interaktivni-elektricke-stroje.html'),'utf8');
 const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 vm.runInContext(scripts.find(s=>s.startsWith('!function')&&s.includes('renderToString')),c);
-for(const f of ['synchronous/machine-art.js','direct-current/visuals.js','direct-current/commutation.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),c);
+for(const f of ['chart-underlight.js','synchronous/machine-art.js','direct-current/visuals.js','direct-current/commutation.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),c);
 const node=dataset=>({dataset,innerHTML:'',value:0,setAttribute(){}}),nodes={};
 const modes=['linear','delayed','assisted'].map(cmMode=>node({cmMode})),steps=[0,1,2,3].map(cmStep=>node({cmStep})),graphs=['coil','currents','density'].map(cmGraph=>node({cmGraph}));
 const app={classList:classes,innerHTML:'',querySelector:id=>nodes[id]??=node({}),querySelectorAll:s=>s.includes('mode')?modes:s.includes('step')?steps:graphs};

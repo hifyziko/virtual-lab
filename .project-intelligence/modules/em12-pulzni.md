@@ -8,17 +8,17 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Vyberte měnič pro snižování napětí.
-- Porovnejte proud v době sepnutí a v době vypnutí spínače. Zvětšete poměrnou dobu sepnutí a odečtěte výstupní napětí. Pokus zopakujte u měniče pro zvyšování napětí.
+- Zvolte Step-down se zátěží RL. Porovnejte okamžik překřížení nosné a řídicího napětí s počátkem vedení tranzistoru.
+- Přepněte na dvouhodnotové řízení a zúžte hysterezi. Sledujte pracovní bod a změnu spínacího kmitočtu.
 
 ## Princip a omezení podle výkladu
 
-- U snižujícího měniče při sepnutí napájí zátěž zdroj. U zvyšujícího měniče se při sepnutí nabíjí tlumivka ze zdroje a zátěž napájí kondenzátor.
-- Po vypnutí vede dioda. Přenosové vztahy platí při ustáleném spojitém proudu tlumivky a ideálních součástkách, u zvyšujícího měniče pro D < 1.
+- Step-down reguluje proud zátěže, Step-up proud vstupní tlumivky. Pro obě zapojení můžete zvolit R, RL nebo motor M s nastavitelným indukovaným napětím.
+- U Step-up s indukční zátěží se proud zátěže po sepnutí uzavírá přes volnoběžnou diodu D₂. Při vypnutí může přebytek proudu tlumivky protékat paralelním odporem.
 
 ## Vztah ve výkladu
 
-U_{2,\text{sniž}}=D U_1,\qquad U_{2,\text{zvyš}}=U_1/(1-D)
+e=I^*-i
 
 ## Odborný podklad
 
@@ -67,6 +67,7 @@ V evidenci nedoloženo.
 
 - `id="cursor" type="range" min="0" max="2400" value="310"`
 - `id="slow" type="range" min="1" max="10" value="3"`
+- `id="timebase" type="range" min="0" max="1000" value="0"`
 
 ## Odkazy stránky
 
@@ -74,7 +75,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

@@ -46,7 +46,7 @@ const ConverterModel = (() => {
     return 230*Math.SQRT2/24;
   }
   function solve(id, settings) {
-    const scale=id==='diody'&&settings.inputVoltage>0
+    const scale=(id==='diody'||id==='tyristory')&&settings.inputVoltage>0
       ?settings.inputVoltage*Math.SQRT2/24:voltageScale(id,settings.supply);
     // The ideal circuits are linear for fixed switching states. Solve at the
     // bench base voltage and refer volts, amps and watts to the selected source.
@@ -57,24 +57,25 @@ const ConverterModel = (() => {
     const diodeDrop=drops?diodeForwardDrop/scale:0;
     const thyristorDrop=drops?thyristorForwardDrop/scale:0;
     const deviceR=drops?switchResistance:0;
-    const bridgeR=(id==='jednofazovy'?2:1)*deviceR;
+    const bridgeR=(id==='jednofazovy'&&!p.splitSupply?2:1)*deviceR;
     const lagEmf=(p.lag??0)*Math.PI/180;
     const freq = p.freq || 50, carrier = p.carrier || 500, duty = (p.duty ?? 50) / 100;
     const sourcePeriod = id === 'kmitocet' ? 1 / freq : .02;
-    const periods = p.periods===2 ? 2 : 1;
+    const periods = (p.periods===2 ? 2 : 1)*(p.recordFactor??1);
     const period = periods*sourcePeriod;
     const switching = id==='pwm' || id==='pulzni' || (id==='jednofazovy' && p.mode==='pwm');
-    const count = switching ? Math.max(2400,Math.ceil(period*carrier*400)) : 2400*periods;
+    const count = switching ? Math.max(2400,Math.ceil(period*carrier*(p.recordFactor>1?100:400))) : 2400*periods;
     const dt = period / count;
     const decay = Math.exp(-dt * resistance / inductance);
     const bridgeDecay = bridgeR?Math.exp(-dt*(resistance+bridgeR)/inductance):decay;
     const samples = [];
     const hasEmf = p.load === 'motor';
     const emfAmplitude = hasEmf ? (p.emf ?? 6) : 0;
-    const boost = p.mode === 'boost', nominal = boost ? 24/(1-duty) : 24*duty;
-    let capacitor = Math.max(nominal,emfAmplitude), current = 0, thyristor = 0;
-    let inductor = Math.max(0,(capacitor-emfAmplitude)/resistance)/(boost?1-duty:1);
-    if(id==='pulzni')current=(capacitor-emfAmplitude)/resistance;
+    let current = 0, thyristor = 0;
+    const controlled=id==='tyristory';
+    const firingAngle=Math.max(0,Math.min(165,Number.isFinite(p.angle)?p.angle:0));
+    const firingStep=p.mode==='single'?180:p.mode==='three'?60:120;
+    let activeHi=-1,activeLo=-1;
     const direction = i => Math.abs(i)<1e-7 ? 0 : Math.sign(i);
     const startup=inductiveOnly||(id==='jednofazovy'&&p.startup);
     // Warm up loads shown in steady state before the displayed window.
@@ -84,7 +85,7 @@ const ConverterModel = (() => {
       const tri = id === 'pwm' ? cycle : 1 - Math.abs(2 * cycle - 1);
       const sine = Math.sin(theta);
       const grid = bridge(x), delay = p.angle || 0;
-      let values, state, metric;
+      let values, state, metric, gates;
       const loadCurrent = (voltage,emf=0) => {
         const target = (voltage-emf)/resistance;
         current = p.load === 'r' ? target : current * decay + target * (1 - decay);
@@ -92,48 +93,56 @@ const ConverterModel = (() => {
       };
       if (id === 'diody' || id === 'tyristory') {
         const single = p.mode === 'single';
-        const b = id === 'diody' ? grid : bridge(x, delay);
-        const midpoint = p.mode === 'star' || id === 'tyristory';
-        const halfCycle = mod(n,2400);
-        const input = single&&(halfCycle%1200===0) ? 0 : 24*sine;
-        const rectified = single ? Math.abs(input) : midpoint ? b.volts[b.hi] : b.out;
-        let v = rectified - (id==='tyristory'?thyristorDrop:diodeDrop*(midpoint?1:2));
-        current = Math.max(0,loadCurrent(v,emfAmplitude));
-        const i=current;
-        if(!i)v=emfAmplitude;
-        state = single ? (halfCycle<1200 ? [0,1] : [1,0]) : [b.hi,id==='diody'&&midpoint?-1:b.lo];
-        if(!i)state=[-1,-1];
-        values = [single ? input : b.volts[0], single ? 0 : b.volts[1], single ? 0 : b.volts[2], v, i];
+        const midpoint=p.mode==='star';
+        const halfCycle=mod(n,2400);
+        const input=single&&halfCycle%1200===0?0:24*sine;
+        const volts=single?[input,0,0]:grid.volts;
+        const b=controlled?bridge(x,firingAngle):grid;
+        const positive=mod(360*x-(controlled?firingAngle:0)+1e-9,360)<180;
+        const hi=single?(positive?0:1):b.hi;
+        const lo=midpoint?-1:single?1-hi:b.lo;
+        const drop=(controlled?thyristorDrop:diodeDrop)*(midpoint?1:2);
+        if(controlled){
+          // A short paired firing pulse also permits a bridge to restart from zero current.
+          const pulse=mod(360*x-(single?0:30)-firingAngle+1e-9,firingStep)<1;
+          gates=pulse?[hi,lo]:[-1,-1];
+          if(pulse){
+            if(activeHi>=0){
+              if(volts[hi]>=volts[activeHi]-1e-10)activeHi=hi;
+              if(!midpoint&&volts[lo]<=volts[activeLo]+1e-10)activeLo=lo;
+            }else if(volts[hi]-(midpoint?0:volts[lo])-drop>emfAmplitude){
+              activeHi=hi;activeLo=lo;
+            }
+          }
+        }else{activeHi=hi;activeLo=lo;}
+        let v=emfAmplitude;
+        if(activeHi>=0){
+          v=volts[activeHi]-(midpoint?0:volts[activeLo])-drop;
+          current=Math.max(0,loadCurrent(v,emfAmplitude));
+          if(!current){activeHi=-1;activeLo=-1;v=emfAmplitude;}
+        }
+        state=[activeHi,activeLo];
+        values=[...volts,v,current];
         metric = v;
       } else if (id === 'pwm' || id === 'jednofazovy') {
         const half = id === 'pwm';
         const wave=p.wave==='triangle'?2/Math.PI*Math.asin(sine):sine;
-        const modulation=p.wave==='step'?(t>=period/2?(p.levelAfter??50):(p.level??-50))/100:
+        const modulation=p.wave==='step'?(t>=(p.periods===2?.02:.01)?(p.levelAfter??50):(p.level??-50))/100:
           p.wave==='constant'?(p.level??0)/100:(p.depth??80)/100*wave;
         const ref=half&&p.mode==='fixed'?duty:.5+.5*modulation;
         const gate = ref > tri;
-        const ideal = half ? 30 * Number(gate) : gate ? 30 : -30;
+        const ideal = half ? 30 * Number(gate) : (gate ? 1 : -1)*(p.splitSupply?15:30);
         const emf = half && p.mode==='fixed' ? emfAmplitude : emfAmplitude*Math.sin(theta-lagEmf);
         const target = (ideal-emf)/(resistance+bridgeR);
         const nextCurrent = p.load==='r'?target:current*bridgeDecay+target*(1-bridgeDecay);
         const i = startup&&p.load!=='r'?current:nextCurrent, v = ideal-bridgeR*i;
         current = nextCurrent;
         values = [ref, tri, Number(gate), v, i]; state = [Number(gate),Math.sign(i)]; metric = v;
-      } else if (id === 'pulzni') {
-        const on = cycle < duty;
-        let vl = boost ? (on?24:24-capacitor) : (on?24:0)-capacitor;
-        vl-=on ? deviceR*inductor : diodeDrop;
-        if(inductor<=0 && vl<0)vl=0;
-        const i=loadCurrent(capacitor,emfAmplitude);
-        const ic=(boost&&on?0:inductor)-i;
-        capacitor+=dt*ic/.0022;
-        inductor=Math.max(0,inductor+dt*vl/.05);
-        values = [Number(on),vl,inductor,i]; state = [Number(on),direction(inductor),direction(ic),direction(i)]; metric = capacitor;
       } else if (id === 'stridavy') {
         const polarity = sine >= 0 ? 1 : -1;
         // Sustained firing command from alpha to the end of each half-cycle.
         const emf=emfAmplitude*Math.sin(theta-lagEmf);
-        if (!thyristor && polarity*(24*sine-emf)>thyristorDrop && mod(x, .5)*360+1e-9 >= delay) thyristor = polarity;
+        if (delay<180 && !thyristor && polarity*(24*sine-emf)>thyristorDrop && mod(x, .5)*360+1e-9 >= delay) thyristor = polarity;
         let v = thyristor ? 24*sine-thyristor*thyristorDrop : emf;
         let i = loadCurrent(v,emf);
         if (thyristor && i*thyristor <= 0) {
@@ -162,7 +171,7 @@ const ConverterModel = (() => {
         const rect = dcCurrent*(Number(grid.hi === 0)-Number(grid.lo === 0));
         values = [24*sine,rect,0,24*sine*rect]; state=[grid.hi,grid.lo]; metric=24*sine*rect;
       }
-      if (n >= 0) samples.push({values,state,metric});
+      if (n >= 0) samples.push(controlled?{values,state,metric,gates}:{values,state,metric});
     }
     const meanCount=count/periods;
     let result = id==='kmitocet' ? null : samples.slice(0,meanCount).reduce((sum,s) => sum+s.metric,0)/meanCount;
@@ -245,7 +254,7 @@ const ConverterModel = (() => {
     return {samples,period,result:(ud*onTime-dropArea)/period};
   }
   function squareBridge(p){
-    const cycle=.02, samplesPerCycle=2400, periods=p.periods===2?2:1;
+    const cycle=.02, samplesPerCycle=2400, periods=(p.periods===2?2:1)*(p.recordFactor??1);
     const period=cycle*periods, count=samplesPerCycle*periods, omega=tau/cycle;
     const u=30*voltageScale('jednofazovy',p.supply);
     const pathR=p.conductionDrops?2*switchResistance:0;
@@ -297,7 +306,7 @@ const ConverterModel = (() => {
     return {references,common,phaseV,carrier,gates,poles,bus,feasible:sample.requiredBus<=bus};
   }
   function regulatedRectifier(p){
-    const period=.5, count=5000, dt=period/count, peak=230*Math.SQRT2;
+    const period=.5*(p.recordFactor??1), count=Math.round(period*10000), dt=period/count, peak=230*Math.SQRT2;
     const c=(p.busC??4700)*1e-6, reactor=(p.gridL??1)/1000, loadPower=p.loadPower??1800, nominal=700, event=.08;
     // Fixed current-controller gain Kp = Lnom / tauNom, with ideal decoupling.
     const currentTau=(p.loopMs??3)/1000*reactor/.001;
@@ -356,11 +365,71 @@ const ConverterModel = (() => {
     }
     return {period,samples,result:null};
   }
+  function chopper(p){
+    const boost=p.mode==='boost', hysteresis=p.controlMode==='hyst';
+    const source=24*voltageScale('pulzni',p.supply), r=p.resistance??10, l=(p.inductance??5)/1000;
+    const resistive=!boost&&p.load==='r', emf=p.load==='motor'?(p.emf??0):0;
+    const parallelLoad=boost&&['rl','motor'].includes(p.load);
+    const inputInductance=parallelLoad?.080:l;
+    const duty=(p.duty??50)/100, peak=(p.shape??50)/100, frequency=p.carrier??500;
+    const target=p.setpoint??10, band=p.band??2;
+    const period=(p.periods===2?.04:.02)*(p.recordFactor??1), count=Math.max(8000,Math.ceil(period*frequency*200),Math.ceil(period*200000));
+    const dt=period/count, decay=-Math.expm1(-r*dt/l);
+    const switchR=p.conductionDrops?switchResistance:0, forward=p.conductionDrops?diodeForwardDrop:0;
+    const pathDecay=-Math.expm1(-(r+switchR)*dt/l);
+    let current=0,loadCurrent=0,on=true,sum=0,lastDecision=-1;
+    const samples=[];
+    for(let n=0;n<=count;n++){
+      const phase=mod(n*dt*frequency+1e-12,1);
+      const carrier=peak===0?1-phase:peak===1?phase:phase<peak?phase/peak:(1-phase)/(1-peak);
+      if(!hysteresis)on=duty>carrier;
+      else if(!resistive||Math.floor(n*dt*20000+1e-9)!==lastDecision){
+        if(current>=target+band/2)on=false;
+        else if(current<=target-band/2)on=true;
+        lastDecision=Math.floor(n*dt*20000+1e-9);
+      }
+      if(resistive)current=on?Math.max(0,(source-emf)/(r+switchR)):0;
+      const applied=on?source-switchR*current:-forward;
+      const injected=on?0:current;
+      const output=parallelLoad?loadCurrent:boost?injected:current;
+      // KCL at the output: D2 clamps negative voltage, the shunt takes
+      // surplus input-reactor current without forcing the load current to jump.
+      const voltage=parallelLoad?Math.max(-forward,40*(injected-loadCurrent)):
+        boost?r*output:current>0||on&&source>=emf?applied:Math.max(0,emf);
+      const freewheel=parallelLoad&&loadCurrent+voltage/40>injected+1e-9;
+      const offSlope=source-voltage-forward;
+      const inputL=boost?(on?applied:current>0?offSlope:Math.max(0,offSlope)):0;
+      samples.push({values:[hysteresis?current:duty,hysteresis?target-band/2:carrier,voltage,output,emf,0],state:[+on,+(current>0),+freewheel,Math.sign(output),parallelLoad?Math.sign(voltage):0],
+        metric:voltage,feedback:current,inputL});
+      if(n<count)sum+=voltage;
+      if(parallelLoad)loadCurrent+=((voltage-emf)/r-loadCurrent)*decay;
+      if(boost&&(on||parallelLoad))current=Math.max(0,current+dt*inputL/inputInductance);
+      else if(!resistive){
+        const target=boost?(source-forward)/r:on?(source-emf)/(r+switchR):(-forward-emf)/r;
+        current=Math.max(0,current+(target-current)*(on?pathDecay:decay));
+      }
+    }
+    // With V1 held off, the source still supplies the load through D1.
+    const offVoltage=Math.max(0,source-forward);
+    const offCurrent=Math.max(0,(offVoltage-emf)/r)+(parallelLoad?offVoltage/40:0);
+    const last=samples[samples.length-1];
+    const aboveBand=boost&&hysteresis&&!last.state[0]&&last.feedback>target+band/2&&last.inputL>0;
+    return {period,samples,result:sum/count,offCurrent:aboveBand?offCurrent:null};
+  }
   function simulate(id,p){
+    if(id==='pulzni'){
+      const model=chopper(p);
+      if(p.load==='motor'&&p.emf){
+        const baseline=chopper({...p,emf:0});
+        model.samples.forEach((s,n)=>s.values[5]=baseline.samples[n].values[3]);
+      }else model.samples.forEach(s=>s.values[5]=s.values[3]);
+      return model;
+    }
+    if(id==='tyristory'&&!Object.hasOwn(diodeGroups,p.mode))p={...p,mode:'star'};
     if(id==='kmitocet'&&p.view==='flow')return compareLinks(p);
     if(id==='aktivni'&&(p.mode==='voltage'||p.mode==='dq'))return regulatedRectifier(p);
-    if(id==='pwm'&&p.mode==='bridge'){
-      const model=simulate('jednofazovy',{...p,mode:'pwm'});
+    if(id==='pwm'&&['half','bridge'].includes(p.mode)){
+      const model=simulate('jednofazovy',{...p,mode:'pwm',splitSupply:p.mode==='half'});
       const n=model.samples.length-1, cycles=model.period*p.carrier;
       let first=0;
       while(first<n){
@@ -391,17 +460,87 @@ const ConverterModel = (() => {
       if(id==='aktivni')sample.values.push(sample.bridgeVoltage);
       if(id==='kmitocet')sample.values.push(24*voltageScale(id,p.supply)*phase(50*time,0));
     }
-    if(id==='diody'){
+    if(id==='diody'||id==='tyristory'){
       const mode=Object.hasOwn(diodeGroups,p.mode)?p.mode:'three';
       const {upper,lower}=diodeGroups[mode];
       const selected=[...upper,...lower].includes(p.selectedDiode)?p.selectedDiode:upper[0];
-      const drop=p.diodeDrop||p.conductionDrops?diodeForwardDrop:0;
+      const drop=p.diodeDrop||p.conductionDrops?(id==='tyristory'?thyristorForwardDrop:diodeForwardDrop):0;
       result.meanCurrent=result.samples.slice(0,2400).reduce((sum,s)=>sum+s.values[4],0)/2400;
       for(const sample of result.samples)
         sample.values.push(...diodeReading(sample,mode,selected,drop));
     }
     return result;
   }
-  return {simulate,rectifierPwm,bridge,linkSourceResistance,driveVoltageRatio,voltageScale,diodeGroups,diodeForwardDrop,thyristorForwardDrop,switchResistance};
+  // Voltage probes use the direction drawn at their component (start minus tip).
+  function switchNumber(leg,upper,legs){
+    return upper?2*leg+1:(legs===2?[4,2]:[4,6,2])[leg];
+  }
+  function componentVoltages(id){
+    const probes=[];
+    const add=(symbol,read,available=()=>true,band=1)=>probes.push({symbol,read,available,band});
+    const dc=p=>30*voltageScale(id,p.supply);
+    const links=p=>id==='kmitocet'&&p.view==='flow';
+    if(['diody','tyristory','pwm','jednofazovy','pulzni','stridavy','kmitocet'].includes(id)){
+      const indices={diody:[3,4,5],tyristory:[3,4,5],pwm:[3,4,5],jednofazovy:[3,4,5],stridavy:[1,2],pulzni:[2,3,4],kmitocet:[2,5,6]}[id];
+      const [u,i,e]=indices;
+      const resistance=p=>p.load==='l'?.001:(p.resistance??10);
+      const visibleLoad=p=>!links(p)&&(p.load!=='motor'||id==='kmitocet');
+      add('u_R',(s,p)=>resistance(p)*s.values[i],p=>visibleLoad(p)&&p.load!=='l');
+      add('u_L',(s,p)=>(u<0?s.metric:s.values[u])-resistance(p)*s.values[i]-(e===undefined?0:s.values[e]),p=>visibleLoad(p)&&p.load!=='r');
+    }
+    if(id==='stridavy'){
+      add('u_{V1}',s=>s.values[0]-s.values[1]);
+      add('u_{V2}',s=>s.values[1]-s.values[0]);
+    }
+    if(id==='pulzni'){
+      const input=p=>24*voltageScale(id,p.supply);
+      add('U_1',(s,p)=>input(p));
+      probes.push({symbol:'I_{\\max}',unit:'\\mathrm A',band:0,available:p=>p.controlMode==='hyst',read:(s,p)=>p.setpoint+p.band/2});
+      add('u_{L_d}',s=>s.inputL,p=>p.mode==='boost');
+      const parallel=p=>p.mode==='boost'&&['rl','motor'].includes(p.load);
+      add('u_{R_p}',s=>s.metric,parallel);
+      add('u_{D2}',s=>-s.metric,parallel);
+      add('u_{V1}',(s,p)=>p.mode==='boost'?input(p)-s.inputL:input(p)-s.metric);
+      add('u_{D1}',(s,p)=>p.mode==='boost'?input(p)-s.inputL-s.metric:-s.metric);
+    }
+    if(id==='pwm'||id==='jednofazovy'){
+      add('U_d',(s,p)=>dc(p));
+      for(const [leg,phase] of ['a','b'].entries())for(const upper of [true,false]){
+        const index=switchNumber(leg,upper,2);
+        const half=p=>id==='pwm'&&p.mode!=='bridge';
+        const exists=p=>leg===0||!half(p);
+        const drop=(s,p)=>{
+          const bus=dc(p),output=s.values[3],pole=p.mode==='half'?bus/2+output:half(p)?output:(bus+(leg?-output:output))/2;
+          return upper?bus-pole:pole;
+        };
+        add('u_{V'+index+'}',drop,exists);
+        add('u_{D'+index+'}',(s,p)=>-drop(s,p),exists);
+      }
+    }
+    if(id==='kmitocet'){
+      add('u_{L,I}',(s,p)=>s.values[0]-(linkSourceResistance+p.linkR)*s.values[5],links);
+      add('u_{L,LC}',s=>s.values[7]>0?s.values[0]-linkSourceResistance*s.values[7]-s.values[2]:0,links);
+      add('u_{R,I}',(s,p)=>p.linkR*s.values[5],links);
+    }
+    if(id==='aktivni')for(const [k,phaseName] of ['a','b','c'].entries()){
+      const angle=t=>tau*(50*t-k/3);
+      const grid=t=>230*Math.SQRT2*Math.cos(angle(t));
+      const terminal=(s,t)=>s.vd*Math.cos(angle(t))-s.vq*Math.sin(angle(t));
+      add('u_{s'+phaseName+'}',(s,p,t)=>grid(t),undefined,0);
+      add('u_{R'+phaseName+'}',()=>0,undefined,0); // Lossless grid reactors in the averaged model.
+      add('u_{L'+phaseName+'}',(s,p,t)=>grid(t)-terminal(s,t),undefined,0);
+      for(const upper of [true,false]){
+        const index=switchNumber(k,upper,3);
+        const drop=(s,p,t)=>{
+          const {common,bus}=rectifierPwm(s,t,1,0),pole=terminal(s,t)+common;
+          return bus/2+(upper?-pole:pole);
+        };
+        add('u_{V'+index+'}',drop,undefined,0);
+        add('u_{D'+index+'}',(s,p,t)=>-drop(s,p,t),undefined,0);
+      }
+    }
+    return probes;
+  }
+  return {simulate,diodeReading,switchNumber,componentVoltages,rectifierPwm,bridge,linkSourceResistance,driveVoltageRatio,voltageScale,diodeGroups,diodeForwardDrop,thyristorForwardDrop,switchResistance};
 })();
 if (typeof module !== 'undefined') module.exports = ConverterModel;

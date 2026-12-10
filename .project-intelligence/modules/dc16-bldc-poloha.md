@@ -50,7 +50,6 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 - dc03-schema
 - dc15-bldc
-- sm09-pmsm-phasor
 
 ## Sazba ve zdrojové stránce
 

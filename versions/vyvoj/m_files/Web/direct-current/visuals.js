@@ -134,7 +134,7 @@ function machineScene(s,kind,step){
  return {out,coeff,bgap};
 }
 function bridge(i){const colors=[C.red,C.blue,C.gold];let out='';
- out+=wire('M25 35H245M25 235H245',C.ink,2);for(let k=0;k<3;k++){const x=50+k*80,active=i[k];out+=wire(`M${x} 35V235`,C.line,1.6);for(const side of [0,1]){const on=side===0?active>0:active<0,y=side?181:76;out+=`<rect x="${x-13}" y="${y-16}" width="26" height="32" rx="3" fill="${on?colors[k]:'#f5f7f3'}" stroke="${on?colors[k]:C.line}" stroke-width="1.5"/>`+text(x-24,y+5,'T'+(side?[4,6,2][k]:[1,3,5][k]),C.ink,12,'end');}out+=dot(x,135,colors[k],4)+wire(`M${x} 135H${x+18}V${267+k*25}H285`,active?colors[k]:C.line,active?2.5:1)+math(x,15,['A','B','C'][k],colors[k],16,40);}
+ out+=wire('M25 35H245M25 235H245',C.ink,2);for(let k=0;k<3;k++){const x=50+k*80,active=i[k];out+=wire(`M${x} 35V235`,C.line,1.6);for(const side of [0,1]){const on=side===0?active>0:active<0,y=side?181:76;out+=`<rect x="${x-13}" y="${y-16}" width="26" height="32" rx="3" fill="${on?colors[k]:'#f5f7f3'}" stroke="${on?colors[k]:C.line}" stroke-width="1.5"/>`+text(x-24,y+5,'V'+(side?[4,6,2][k]:[1,3,5][k]),C.ink,12,'end');}out+=dot(x,135,colors[k],4)+wire(`M${x} 135H${x+18}V${267+k*25}H285`,active?colors[k]:C.line,active?2.5:1)+math(x,15,['A','B','C'][k],colors[k],16,40);}
  out+=math(12,33,'+',C.red,17,25)+math(12,240,'-',C.blue,17,25);return out;
 }
 
@@ -161,14 +161,14 @@ function bldcScene(s,step,kind,panels){const a=s.position*TAU,phase=bldcCurrents
  if(kind==='bldc-poloha'){
  const driveAngle=s.commutationAngle??a,code=bldcHall(a),held=s.commutationAngle!==null,positive=phase.findIndex(v=>v>0),negative=phase.findIndex(v=>v<0);
  out+=hallSensors(code,step===0);
- const gatePair='T'+[1,3,5][positive]+' + T'+[4,6,2][negative],phasePath=['A','B','C'][positive]+'+ → '+['A','B','C'][negative]+'−';
+ const gatePair='V'+[1,3,5][positive]+' + V'+[4,6,2][negative],phasePath=['A','B','C'][positive]+'+ → '+['A','B','C'][negative]+'−';
  sideLogic=frame(906,48,125,95,'Hallovy sondy')+text(968,100,code,C.blue,22)+math(968,128,'H_A H_B H_C',C.muted,13,106)
   +frame(906,177,125,95,'Logika')+text(968,226,held?'Podrženo':bldcHall(driveAngle),C.ink,17)+text(968,252,'6 stavů',C.muted,13)
   +frame(906,306,125,95,'Povely')+text(968,354,gatePair,C.green,17)+text(968,378,phasePath,C.muted,14)
   +arrow(968,143,0,33,C.ink,1.5)+arrow(968,272,0,33,C.ink,1.5)+arrow(906,354,-29,0,C.ink,1.5);
  circuit+=frame(535,440,104,96,'Hallovy sondy')+text(587,493,code,C.blue,22)+math(587,521,'H_A H_B H_C',C.muted,12,100);
  circuit+=frame(660,440,104,96,'Logika')+text(712,490,held?'Podrženo':bldcHall(driveAngle),C.ink,17)+text(712,517,'6 stavů',C.muted,13);
- circuit+=frame(785,440,105,96,'Povely')+text(837,491,'T'+[1,3,5][positive]+' + T'+[4,6,2][negative],C.green,17)+text(837,517,['A','B','C'][positive]+'+ → '+['A','B','C'][negative]+'−',C.muted,14);
+ circuit+=frame(785,440,105,96,'Povely')+text(837,491,'V'+[1,3,5][positive]+' + V'+[4,6,2][negative],C.green,17)+text(837,517,['A','B','C'][positive]+'+ → '+['A','B','C'][negative]+'−',C.muted,14);
  circuit+=arrow(640,487,19,0,C.ink,1.5)+arrow(765,487,19,0,C.ink,1.5)+arrow(837,440,0,-20,C.ink,1.5);
  }else circuit+=frame(535,440,340,96,'Sepnutá dvojice')+text(705,511,['A+ → B−','A+ → C−','B+ → C−','B+ → A−','C+ → A−','C+ → B−'][Math.floor(wrap(s.commutationAngle??a)/(Math.PI/3))],C.green,21);
 

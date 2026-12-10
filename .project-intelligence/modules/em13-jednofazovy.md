@@ -65,6 +65,7 @@ V evidenci nedoloženo.
 
 - `id="cursor" type="range" min="0" max="2400" value="310"`
 - `id="slow" type="range" min="1" max="10" value="3"`
+- `id="timebase" type="range" min="0" max="1000" value="0"`
 
 ## Odkazy stránky
 
@@ -72,7 +73,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, simulate
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

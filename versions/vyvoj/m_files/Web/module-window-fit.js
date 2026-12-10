@@ -577,7 +577,7 @@
     'sm04-transients':{angle:[0,30,60,90]},'sm05-isolated':{phi:[0,30,60,90],speed:[1]},
     'sm07-dq':{angle:[-180,-90,0,90,180],amplitude:[0,1]},
     'sm08-rotor-dq':{theta:[-180,-90,0,90,180],rho:[-180,-90,0,90,180],amp:[0,1]},
-    'sm09-pmsm-phasor':{controlB:[-45,0,45,90],speed:[0,1500,3000,6000,9000]},
+    // The PMSM angle lesson computes its MTPA stop from the rotor and current.
     'sm10-pmsm-drive':{speed:[0,1500,3000,6000,9000]},
     'sm12-synchronizing':{frequency:[50],angle:[-180,-90,0,90,180]},
     'am01-princip':{frequency:[0,50,60]},'am04-trakcni':{frequency:[25,50,60,100]},
@@ -596,7 +596,7 @@
     'em10-tyristory':{'Řídicí úhel':[0,30,60,90,120,150]},
     'em14-stridavy':{'Řídicí úhel':[0,30,60,90,120,150]},
     'em11-pwm':{'Kmitočet spínání':[500,1000,2000]},
-    'em12-pulzni':{'Poměrná doba sepnutí':[25,50,75],'Kmitočet spínání':[500,1000,2000]},
+    'em12-pulzni':{duty:[25,50,75],carrier:[500,1000,2000]},
     'em16-aktivni':{'Žádaný proud v ose q':[0],'Změna žádaného proudu v ose d':[0]}
   };
   const detentDocuments=new WeakMap();

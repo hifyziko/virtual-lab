@@ -271,7 +271,7 @@ html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)[data-lapt
   font-size:13px!important;min-height:28px;padding:3px 6px;
 }
 
-input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-bottom:4px}
+input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-block:2px}
 
 /* Compact control strips use intrinsic row heights. Hidden detail never reserves a row. */
 #app .lesson-control-strip:has(>#inrushAngleValue),
@@ -290,3 +290,54 @@ input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);
  display:grid;grid-template-columns:max-content minmax(3em,1fr) 4ch;align-items:center;gap:8px;
 }
 #inrushAngleValue{font-variant-numeric:tabular-nums;text-align:right}
+
+/* Flexible range controls share the free space on their existing line.
+   Grid-based settings keep their column sizing. */
+.uniform-module-layout :is(.controls,.lesson-control-group,.learning-controls,.control-panel,.rf-primary,.motor-control-row,.toolbar,.transport,.mini-controls) > :is(.control,label):has(input[type=range]),
+.uniform-module-layout :is(.controls,.lesson-control-group,.learning-controls,.control-panel,.toolbar,.transport,.mini-controls) > input[type=range] {
+  flex-grow:1;
+}
+.uniform-module-layout :is(.control,.controls,.lesson-control-group,label,.transport,.mini-controls) > .parameter-slider {
+  flex:1 1 8em;
+  max-width:none;
+}
+.uniform-module-layout :is(.control,.parameter-slider,.transport label,.mini-controls) > input[type=range] {
+  flex-grow:1;
+  max-inline-size:none;
+}
+#app .lesson-control-group output { white-space:nowrap; text-align:start; }
+#app .lesson-control-group #pitchValue { min-inline-size:15ch; }
+
+/* Keep the number next to the end of its track. Reserve the changing digits'
+   space on the far side of the number, towards the next control. */
+.uniform-module-layout .parameter-slider:has(> input[type=range]) {
+  column-gap:4px;
+}
+.uniform-module-layout .parameter-slider:has(> input[type=range]) > output {
+  box-sizing:border-box;
+  flex:0 0 var(--readout-width,4ch);
+  min-inline-size:0;
+  text-align:start;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#app > .workspace .control > input[type=range] + output,
+#app > .workspace .control.time > input[type=range] + output {
+  margin-inline-start:0;
+  text-align:start;
+}
+#app > .workspace :is(.controls,.lesson-control-group) > .control:has(input[type=range]) {
+  position:relative;
+  column-gap:4px;
+}
+#app > .workspace :is(.controls,.lesson-control-group) > .control:has(input[type=range]):not(:last-child)::after {
+  content:"";
+  position:absolute;
+  inset-inline-end:-5px;
+  inset-block:15%;
+  border-inline-end:1px solid #c9d8d3;
+  pointer-events:none;
+}
+
+/* Inherited by plotted traces, including individual dashes. */
+svg:is(.plot,.chart,#plot,#graph,#upper,#lower,#history,#historyPlot,#momentCurve,#fastPlot,#waves),svg:has([data-chart-underlight]){stroke-linecap:round}

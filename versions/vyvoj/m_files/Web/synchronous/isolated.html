@@ -7,10 +7,10 @@
  .settings{gap:4px;padding:11px}.settings h2{font-size:14px}.settings h3{margin:6px 0 2px}.settings .control{margin:2px 0}.settings .control>span{font-size:11px}.settings input[type=range]{height:13px;margin:3px 0 0}.settings .small,.settings .muted{font-size:10px;margin:3px 0}.load-values{min-height:46px;padding:5px}.status{min-height:28px;font-size:11px}.settings button{padding:5px 8px}.chart-shell{max-width:500px}.metrics{margin:7px 0 0}.equations{min-height:110px;gap:4px;padding-top:6px;font-size:16px}#equation{min-height:28px}#powerEquation{min-height:45px}.plot-note{margin:5px 0;min-height:28px}.pictures{padding:11px}.pictures #phasor{max-height:220px}.pictures #machine{max-height:220px}.pictures .small{font-size:10px}.machine-box{margin-top:8px;padding-top:8px}#reaction{min-height:28px}
 }
 
-/* Three equal-height panels; equations share a compact full-width footer. */
+/* Three equal-height panels share the available workspace. */
 @media(min-width:1101px){
 main.uniform-module-layout{height:var(--module-host-height,1000px)!important;min-height:var(--module-host-height,1000px)!important;display:flex;flex-direction:column;gap:8px}
-main.uniform-module-layout>.layout{flex:1 1 0;min-height:0;grid-template-columns:260px minmax(0,1fr) 380px;align-items:stretch;gap:10px}
+main.uniform-module-layout>.layout{flex:1 1 0;min-height:0;grid-template-columns:260px minmax(0,1fr) 456px;align-items:stretch;gap:10px}
 main.uniform-module-layout>.layout>.panel{height:100%;min-height:0;padding:10px}
 main.uniform-module-layout .graph-panel{display:flex;flex-direction:column;gap:5px}
 main.uniform-module-layout .graph-panel>:not(.chart-shell){flex-shrink:0}
@@ -20,9 +20,6 @@ main.uniform-module-layout .pictures>section{min-height:0;display:flex;flex-dire
 main.uniform-module-layout .pictures section>:not(svg){flex-shrink:0}
 main.uniform-module-layout .pictures :is(#phasor,#machine){flex:1 1 0;min-height:0;height:0;max-height:none;max-width:none;width:100%;margin:4px 0}
 main.uniform-module-layout .machine-box{margin:0;padding-top:8px}
-main.uniform-module-layout>.equations{display:grid;grid-template-columns:1fr 1fr;gap:3px 18px;min-height:0;flex-shrink:0;font-size:17px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:visible}
-main.uniform-module-layout>.equations>:is(#equation,#powerEquation){min-height:44px;justify-content:center}
-main.uniform-module-layout>.equations>.small{grid-column:1/-1;text-align:center;min-height:0;margin:0}
 main.uniform-module-layout>.explanation{flex-shrink:0;margin:0;padding:7px 12px}
 main.uniform-module-layout .settings{gap:4px}
 main.uniform-module-layout .settings h3{margin:8px 0 2px}
@@ -62,7 +59,6 @@ main.uniform-module-layout .settings #reset{margin-top:auto}
 <div class="flux-legend"><span class="gold" data-math="\Phi_b"></span> buzení <span class="blue" data-math="\Phi_a"></span> reakce kotvy <span class="green" data-math="\Phi"></span> výsledný</div>
 <p id="reaction" class="small"></p><p class="small">⊙ proud k pozorovateli · ⊗ od pozorovatele<br>Plné šipky: toky. Čárkované: indukovaná napětí. Tečkovaná: proud kotvy. Veličiny mají samostatná měřítka.</p></section></aside>
 </div>
-<div class="equations"><div id="equation"></div><div id="powerEquation"></div><p class="small" data-math="u=U_a/U_{ib},\quad i=|I_a|/I_k,\quad I_k=U_{ib}/\sqrt{R_a^2+X_s^2}"></p></div>
 <details class="panel explanation"><summary>Jak číst charakteristiku a co model zahrnuje</summary>
 <p class="muted">Symetrická třífázová zátěž · ustálený stav</p>
 <p class="small">Mění se velikost impedance při zvoleném účiníku. Levý kraj: naprázdno.</p>
@@ -71,8 +67,49 @@ main.uniform-module-layout .settings #reset{margin-top:auto}
 <p>Barevné oblasti odděluje odporová charakteristika, nikoli vodorovná čára napětí naprázdno. Čárkovaná vodorovná čára označuje napětí naprázdno. Kreslíme větev navazující na chod naprázdno v rozsahu do proudu nakrátko; srovnávací kapacitní charakteristiky zachycují i pokračování za tento rozsah.</p>
 <p>Lineární magnetický obvod, hladký rotor, konstantní synchronní reaktance při dané frekvenci. Nezahrnuje nasycení, přechodové jevy ani regulátory. Změna otáček mění frekvenci, indukované napětí i reaktanci. Při změně zátěže se otáčky nemění.</p>
 <p>V piktogramu používáme rozptylovou reaktanci <span data-math="X_{a\sigma}=0{,}15\,n/n_N"></span>. Budicí tok a reakce kotvy dávají výsledný hlavní tok. Piktogram ukazuje základní prostorovou harmonickou; nejde o výpočet místního rozložení indukce v zubech.</p>
+<div><div id="equation"></div><div id="powerEquation"></div><p class="small" data-math="u=U_a/U_{ib},\quad i=|I_a|/I_k,\quad I_k=U_{ib}/\sqrt{R_a^2+X_s^2}"></p></div>
 <p>Normalizovaný graf používá velikost proudu; fázor proudu má kladný směr do stroje.</p>
-</details></main><script>(function(root){'use strict';
+</details></main><script>// Paint a narrow band on the side of the trace facing the zero axis.
+window.ChartUnderlight=(()=>{
+  const strokeWidth=16,blur=7,opacity=.44;
+  function svg(id,d,color,zero,vertical=false){
+    if(!d)return '';
+    const areas=[];
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    for(const segment of d.trim().split('M')){
+      if(!segment.trim())continue;
+      const vertices=segment.trim().split(/[LC]/);
+      for(const vertex of vertices){
+        const coords=vertex.trim().split(/[ ,]+/).map(Number);
+        for(let i=0;i<coords.length;i+=2){
+          xmin=Math.min(xmin,coords[i]);xmax=Math.max(xmax,coords[i]);
+          ymin=Math.min(ymin,coords[i+1]);ymax=Math.max(ymax,coords[i+1]);
+        }
+      }
+      const first=vertices[0].trim().split(/[ ,]+/);
+      const last=vertices.at(-1).trim().split(/[ ,]+/).slice(-2);
+      const project=point=>vertical?[zero,point[1]]:[point[0],zero];
+      areas.push('M'+segment+'L'+project(last)+'L'+project(first)+'Z');
+    }
+    const pad=strokeWidth/2+3*blur;
+    return `<g data-chart-underlight="${id}" pointer-events="none"><defs><clipPath id="${id}-area"><path d="${areas.join('')}"/></clipPath><filter id="${id}-light" filterUnits="userSpaceOnUse" x="${xmin-pad}" y="${ymin-pad}" width="${xmax-xmin+2*pad}" height="${ymax-ymin+2*pad}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><g clip-path="url(#${id}-area)"><path d="${d}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}-light)"/></g></g>`;
+  }
+  function canvas(plot,xs,ys,color){
+    if(xs.length<2)return;
+    const {c,X,Y}=plot,line=new Path2D();
+    line.moveTo(X(xs[0]),Y(ys[0]));
+    for(let i=1;i<xs.length;i++)line.lineTo(X(xs[i]),Y(ys[i]));
+    const area=new Path2D(line);
+    area.lineTo(X(xs.at(-1)),Y(0));area.lineTo(X(xs[0]),Y(0));area.closePath();
+    c.save();c.clip(area);c.lineCap='round';c.strokeStyle=color;c.lineJoin='round';c.setLineDash([]);
+    c.lineWidth=strokeWidth;c.globalAlpha=opacity;
+    c.filter='blur('+(blur*Math.abs(c.getTransform().a))+'px)';
+    c.stroke(line);
+    c.restore();
+  }
+  return {svg,canvas};
+})();
+</script><script>(function(root){'use strict';
 function solve(s, fraction=s.load, phi=s.phi){
  const angle=phi*Math.PI/180,c=Math.cos(angle),sn=Math.sin(angle),X=s.x*s.speed,E=s.e*s.speed,r=s.r,Ik=E/Math.hypot(r,X),I=fraction*Ik,A=r*c+X*sn,B=X*c-r*sn;
  const U=Math.max(0,Math.sqrt(Math.max(0,E*E-B*B*I*I))-A*I),Ig=[I*c,-I*sn],emf=[U+r*Ig[0]-X*Ig[1],r*Ig[1]+X*Ig[0]],xs=.15*s.speed,Ui=[U+r*Ig[0]-xs*Ig[1],r*Ig[1]+xs*Ig[0]];
@@ -397,7 +434,8 @@ function graph(s,a){
  for(let k=0;k<=8;k++){const i=limits.x*k/8,u=limits.y*k/8;h+=path('M'+x(i)+','+top+'V'+bottom,'#e3eae7',.7)+path('M'+left+','+y(u)+'H'+right,'#e3eae7',.7);}
  h+=path('M'+left+','+y(1)+'H'+right,'#94a5a0',1,'5 5');
  for(const [phi,color] of [[90,C.L],[0,C.R],[-90,C.C]])h+=path(draw(characteristic(s,phi)),color,1.7);
- h+=path(draw(characteristic(s,s.phi)),C.selected,2.5);
+ const active=draw(characteristic(s,s.phi));
+ h+=ChartUnderlight.svg('isolated-load',active,C.selected,y(0))+path(active,C.selected,2.5);
  h+=path('M'+x(s.load)+','+bottom+'V'+y(a.U/a.Eabs)+'H'+left,C.selected,1,'3 5');
  h+='<circle cx="'+x(s.load)+'" cy="'+y(a.U/a.Eabs)+'" r="5.5" fill="'+C.selected+'" stroke="white" stroke-width="2"/></g>';
  h+=arrow([left,bottom],[right+13,bottom],'#748884',1.1)+arrow([left,bottom],[left,top-15],'#748884',1.1);

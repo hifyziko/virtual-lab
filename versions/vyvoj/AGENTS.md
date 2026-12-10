@@ -39,3 +39,5 @@ Pro další ladění modulů dodržuj také [PRAVIDLA_LADENI_MODULU.md](../PRAVI
 - Výchozí standard pro všechny moduly: obsah je vodorovně vystředěný od prvního vykreslení. Odkaz zpět do rozcestníku/skupiny i celá hlavička jsou od začátku zarovnané s levou hranou zobrazeného modulu a sledují ji při změně měřítka, velikosti okna i celé obrazovky. Nesmí nejprve vzniknout zarovnání vlevo a následný skok doprostřed. Zachovat automatické zvětšování i zmenšování podle dostupné šířky a výšky.
 
 - Označení vydání 1.0 je součástí metadat sestavení. V rozhraní ani v patičce se text verze nezobrazuje.
+
+- Ve schématech značit samostatné polovodiče písmenem V. U tranzistoru s diodou značit tranzistor V a diodu D. Stejné označení a číslo součástky používat v legendách napětí i proudů. Napěťová šipka míří od kladné referenční svorky k záporné.

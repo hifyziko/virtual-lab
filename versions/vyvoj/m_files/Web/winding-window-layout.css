@@ -249,3 +249,18 @@
 
 #app>.rf-workspace[data-winding-viewport][data-compact-frame] #rotation-legend .rf-pole-order{margin-inline-start:auto;white-space:nowrap}
 #app>.rf-workspace[data-winding-viewport][data-compact-frame] #pole-legend{display:inline-flex;flex-wrap:wrap;gap:2px 6px}
+
+/* These rows group the winding geometry, excitation and time controls.
+   Keep the grouping fixed; only the tracks absorb changes in row width. */
+#app .grouped-lesson-controls > .lesson-control-group { flex-wrap:nowrap; }
+#app .lesson-control-group > .control:has(input[type=range]) {
+  flex:1 1 auto;
+  min-inline-size:min-content;
+}
+#app .lesson-control-group > .control > :is(input[type=range],.parameter-slider) {
+  flex:1 1 7em;
+  min-inline-size:0;
+  inline-size:7em;
+}
+#app .lesson-control-group .parameter-slider > input[type=range] { min-inline-size:0; }
+#app .lesson-control-group .control > :is(label,output) { flex-shrink:0; }

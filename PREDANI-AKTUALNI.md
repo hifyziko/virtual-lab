@@ -1,4 +1,16 @@
 # Aktuální stav předání
+
+## Měřítka a napětí součástek – 9. prosince 2026
+
+V místním sestavení mají osciloskopy měničů volby Zamrazit měřítko a Přizpůsobené. V nabídce kanálů lze zapnout napětí jednotlivých součástek. Samostatné polovodiče nesou V, dvojice tranzistoru a diody V a D. Označení odpovídá legendám a komutačním diagramům včetně obou pokusů BLDC. Brzdná větev v blokovém přehledu měniče kmitočtu zůstává schematická.
+
+V Edge prošly kontroly obou měřítek v devíti osciloskopech, vykreslení volitelných kanálů napříč zapojeními a označení v obou pokusech BLDC otevřených z místního rozcestníku. Kontrola vydání ověřila všech 469 souborů manifestu.
+
+## Místní obnovení balíčku – 9. prosince 2026
+
+- Obnoven soukromý ZIP z commitu `70dec339` včetně historie Git a dat Git LFS. Pro místní sestavení zůstala aktivní větev `prace/kompaktni-pages`. Soubory nahrazené při obnově a původní historie Git jsou v sousední složce `interaktivni_vyuka_TES-pred-nasazenim-20261209`.
+- Na žádost autora je dlaždice Výkonové měniče bez řádku se spoluautorstvím. Ověřeno v nově sestaveném místním rozcestníku. Prošly kontroly odloženého načítání, přímých odkazů i úplná sada `node tools/project/check.cjs`.
+
 ## Předání pro domácí počítač – 9. prosince 2026
 
 - Veřejné zdroje jsou na GitHubu ve větvi `main` od commitu `287342e`. GitHub Pages stále podávají starší web. Tři pokusy skončily časovým limitem po úspěšném sestavení a testech. Poslední běh je https://github.com/hifyziko/virtual-lab/actions/runs/48331053692

@@ -28,8 +28,9 @@ window.SkewWholeRod={render({Q,p,a,nu,position}){
  }
  for(const [x,y,label] of [[xA,top,'A'],[xC,top+height,'C']])h+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="white" stroke="#506d77" stroke-width="2"/><text x="'+x+'" y="'+(y+(label==='A'?-12:20))+'" text-anchor="middle" font-weight="650" style="paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round">'+label+'</text>';
  h+='<path d="M515 '+top+'V'+(top+height)+'" stroke="#aebfc5" stroke-dasharray="4 5"/>';
- for(const v of [-1,0,1]){const x=515+v*90;h+='<path d="M'+x+' '+top+'V'+(top+height)+'" stroke="#e1e9e9"/><text x="'+x+'" y="127" text-anchor="middle">'+v+'</text>'}
+ for(const v of [-1,0,1]){const x=515+v*90;h+='<path d="M'+x+' '+top+'V'+(top+height)+'" stroke="#e1e9e5"/><text x="'+x+'" y="127" text-anchor="middle">'+v+'</text>'}
  let d='';for(let j=0;j<=200;j++){const z=j/200;d+=(j?'L':'M')+(515+90*cumulative(z))+' '+(top+height*z)}
+ h+=ChartUnderlight.svg('rod-voltage',d,'#007e6c',515,true);
  h+='<path data-cumulative d="'+d+'" fill="none" stroke="#007e6c" stroke-width="3"/><circle data-terminal-result="'+result+'" cx="'+(515+90*result)+'" cy="'+(top+height)+'" r="5" fill="#007e6c"/>';
  h+=tex(425,536,180,'u_i(0,z)/\\widehat U_{i0}')+tex(20,590,640,'u_i(A,C)/\\widehat U_{i0}='+((Math.abs(result)<.00005?0:result).toFixed(3).replace('.','{,}')));
  h+="<path d=\"M155 654h24\" stroke=\"#168e9a\" stroke-width=\"3\"/><text x=\"188\" y=\"659\" style=\"font-size:15px\">Kladný příspěvek</text><path d=\"M370 654h24\" stroke=\"#a24e9d\" stroke-width=\"3\"/><text x=\"403\" y=\"659\" style=\"font-size:15px\">Záporný příspěvek</text><text x=\"340\" y=\"700\" text-anchor=\"middle\" style=\"font-size:14px;fill:#60747b\">Svorky voltmetru zůstávají na obou koncích tyče.</text>";

@@ -5,7 +5,8 @@ const C={i:'#007e6c',d:'#a76914',q:'#346fc0',u:'#8754a0',limit:'#c45e48',muted:'
 const fmt=(x,n=1)=>(Math.abs(x)<1e-8?0:x).toFixed(n).replace('.','{,}'),val=(x,unit,n=1)=>fmt(x,n)+(unit?'\\,\\mathrm{'+unit+'}':''),put=(id,t)=>SyncMath.set($(id),t);
 let s=F.parameters(),step=drive?2:0,amp=80,angle=25,speed=1000,demand=60,target=9000,load=5,J=.5,ramp=800,torque=60,torqueLimit=100,torqueRamp=400,run=F.createRun(),playing=false,history=[],curves=[],extendedCurves=[],last=0,paint=0,dirty=true,incoming=null,mapStep=0;
 try{const saved=parent.__pmsmTransfer;if(saved){s=F.parameters(saved.s.type,saved.s);incoming=saved.a;if(drive)step=0;amp=Math.min(s.Imax,saved.a.I);angle=Math.atan2(-saved.a.d,saved.a.q)*180/Math.PI;speed=saved.a.n;demand=Math.max(0,saved.a.M);delete parent.__pmsmTransfer;}}catch{}
-const path=(pts,color,width=2,dash='')=>pts.length?`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join('')}" fill="none" stroke="${color}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''} stroke-linejoin="round"/>`:'';
+const plotPath=pts=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(2)+' '+p[1].toFixed(2)).join('');
+const path=(pts,color,width=2,dash='')=>pts.length?`<path d="${plotPath(pts)}" fill="none" stroke="${color}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''} stroke-linejoin="round"/>`:'';
 const dot=(x,y,color,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="white" stroke-width="2"/>`;
 function arrow(a,b,color,width=3){const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<.1)return '';const ux=dx/len,uy=dy/len,h=Math.min(10,len*.5);return path([a,[b[0]-h*.65*ux,b[1]-h*.65*uy]],color,width)+`<path d="M${b[0]} ${b[1]}L${b[0]-h*ux+h*.45*uy} ${b[1]-h*uy-h*.45*ux}L${b[0]-h*ux-h*.45*uy} ${b[1]-h*uy+h*.45*ux}Z" fill="${color}"/>`;}
 function legend(id,rows){$(id).innerHTML=rows.map(([color,t])=>`<span><i style="--c:${color}"></i>${t}</span>`).join('');}
@@ -150,20 +151,13 @@ function graph(id,{xmin=0,xmax=9000,ymin=0,ymax=100,xtex='n\\;[\\mathrm{min}^{-1
  for(let i=0;i<=3;i++){const v=xmin+(xmax-xmin)*i/3,x=X(v);h+=path([[x,T],[x,B]],'#e5ece8',1)+label(x,B+19,fmt(v,0),C.muted,12);}
  h+=path([[L,T],[L,B],[R,B]],'#9ab1a7',1)+label(125,16,ytex,C.ink,14,225)+label(570,250,xtex,C.ink,14,245);
  h+=`<g clip-path="url(#${clip})">`;if(vertical!==null)h+=path([[X(vertical),T],[X(vertical),B]],'#bdc9c2',1,'4 3');
- let fills='',curves='';
+ let light='',curves='',partIndex=0;
  for(const row of series){let part=[];const flush=()=>{
   const points=part.map(([x,y])=>[X(x),Y(y)]);
-  if(row.area&&points.length>1){
-   const base=Y(0),gradient=id+'-area';
-   fills+=`<polygon points="${points[0][0]},${base} ${points.join(' ')} ${points.at(-1)[0]},${base}" fill="url(#${gradient})"/>`;
-  }
+  if(row.highlight&&points.length>1)light+=ChartUnderlight.svg(id+'-light-'+partIndex++,plotPath(points),row.color,Y(0));
   curves+=path(points,row.color,row.width||2,row.dash||'');part=[];
  };for(const p of row.points){if(!p||!p.every(Number.isFinite)){flush();continue;}part.push(p);}flush();}
- if(fills){
-  const color=series.find(row=>row.area).color;
-  h+=`<defs><linearGradient id="${id}-area" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".24"/><stop offset="1" stop-color="${color}" stop-opacity=".012"/></linearGradient></defs>`+fills;
- }
- h+=curves;
+ h+=light+curves;
  for(const p of dots)h+=dot(X(p.x),Y(p.y),p.color||C.i);h+='</g>';$(id).innerHTML=h;
 }
 function limitPlots(a){
@@ -189,7 +183,7 @@ function limitPlots(a){
 function plots(a){
  if(drive&&a.limit){limitPlots(a);return;}
  if(!drive){const pts=Array.from({length:166},(_,i)=>{const e=(-75+i)*Math.PI/180;return {e:-75+i,...F.point(s,-amp*Math.sin(e),amp*Math.cos(e),speed)};}),max=Math.max(10,...pts.flatMap(v=>[v.M,v.mag,v.rel])),min=Math.min(0,...pts.flatMap(v=>[v.M,v.mag,v.rel]));
- graph('upper',{xmin:-75,xmax:90,ymin:Math.floor(min/10)*10,ymax:Math.ceil(max/10)*10,xtex:'\\varepsilon\\;[{}^\\circ]',series:[['mag',C.d],['rel',C.u],['M',C.i]].map(([key,color])=>({color,points:pts.map(v=>[v.e,v[key]])})),dots:[{x:angle,y:a.M}],vertical:angle});
+ graph('upper',{xmin:-75,xmax:90,ymin:Math.floor(min/10)*10,ymax:Math.ceil(max/10)*10,xtex:'\\varepsilon\\;[{}^\\circ]',series:[['mag',C.d],['rel',C.u],['M',C.i]].map(([key,color])=>({color,highlight:key==='M',points:pts.map(v=>[v.e,v[key]])})),dots:[{x:angle,y:a.M}],vertical:angle});
  legend('upperLegend',[[C.i,'Celkový moment'],[C.d,'Magnetický'],[C.u,'Reluktanční']]);
  const st=SyncPrinciple.create();Object.assign(st,{type:s.type==='spm'?'spm4':'ipm4',rotor:Math.PI/2,field:Math.PI/2+Math.atan2(a.q,a.d)/s.p,excitation:false,damper:false});
  $('machine').innerHTML=SyncMachineArt(st,false,{axes:false,forces:false,currentScale:a.I/s.Imax,driveLabel:''},'').replace(/<g class="drive-marker">[\s\S]*?<\/g>/,'');
@@ -197,27 +191,27 @@ function plots(a){
  put('machineParams','L_d='+val(s.Ld*1000,'mH')+String.raw`,\quad L_q=`+val(s.Lq*1000,'mH')+String.raw`\quad p=`+s.p);
  $('lowerLegend').innerHTML=math('M_{\\mathrm{PM}}='+val(a.mag,'N\\,m'))+math('M_{\\mathrm{rel}}='+val(a.rel,'N\\,m'));
  }else if(step===2){const rows=run.history,xmax=Math.max(12,Math.ceil(run.t/6)*6),xmin=Math.max(0,xmax-30);
- graph('upper',{xmin,xmax,ymax:Math.max(3000,target*1.15,run.n*1.1),xtex:'t\\;[\\mathrm{s}]',ytex:'n\\;[\\mathrm{min}^{-1}]',series:[{color:C.muted,dash:'5 4',points:rows.map(r=>[r.t,r.ref])},{color:C.i,area:true,points:rows.map(r=>[r.t,r.n])}]});
+ graph('upper',{xmin,xmax,ymax:Math.max(3000,target*1.15,run.n*1.1),xtex:'t\\;[\\mathrm{s}]',ytex:'n\\;[\\mathrm{min}^{-1}]',series:[{color:C.muted,dash:'5 4',points:rows.map(r=>[r.t,r.ref])},{color:C.i,highlight:true,points:rows.map(r=>[r.t,r.n])}]});
  const forecast=preview?.rows||[],maxTorque=Math.max(100,...curves.map(p=>p.M),...curves.map(p=>F.loadTorque(p.n,load,$('loadKind').value)+.002*p.n*Math.PI/30));
  graph('lower',{ymax:maxTorque*1.12,series:[
   {color:C.muted,dash:'3 5',points:curves.map(p=>p.feasible?[p.n,p.M]:null)},
   {color:C.limit,points:curves.map(p=>[p.n,F.loadTorque(p.n,load,$('loadKind').value)])},
   {color:C.limit,dash:'3 4',points:curves.map(p=>[p.n,F.loadTorque(p.n,load,$('loadKind').value)+.002*p.n*Math.PI/30])},
   {color:C.q,dash:'6 4',points:forecast.map(p=>[p.n,p.M])},
-  {color:C.i,width:3,points:rows.map(p=>[p.n,p.M])}
+  {color:C.i,width:3,highlight:true,points:rows.map(p=>[p.n,p.M])}
  ],dots:[...(a.feasible?[{x:run.n,y:a.M}]:[]),...(preview?.equilibrium&&forecast.length?[{x:forecast.at(-1).n,y:forecast.at(-1).M,color:C.q}]:[])],vertical:target});
  legend('upperLegend',[[C.i,'Skutečné otáčky'],[C.muted,runMode()==='torque'?'Mez otáček':'Otáčkový požadavek']]);
  legend('lowerLegend',[[C.muted,'Maximum motoru'],[C.limit,'Zátěž · čárkovaně včetně tření'],[C.q,preview?.done?(preview.equilibrium?(preview.state.n<1?'Náhled: motor zůstane stát':'Náhled a ustálený bod'):preview.state.finished?'Náhled do konce ukázky':'Náhled: omezený časový horizont'):'Náhled se dopočítává'],[C.i,'Skutečný rozjezd']]);
  }else{
  const trail=step===1?curves:history,maxM=Math.ceil(Math.max(50,...curves.map(v=>v.M))*1.15/20)*20,maxP=Math.ceil(Math.max(5,...curves.filter(v=>v.feasible).map(v=>v.P/1000))*1.2/5)*5;
- graph('upper',{ymax:maxM,series:[{color:C.muted,dash:'6 4',points:curves.map(v=>v.feasible?[v.n,v.M]:null)},{color:C.i,points:trail.map(v=>v.feasible?[v.n,v.M]:null)},...(step===0?[{color:C.q,dash:'3 4',points:[[0,demand],[9000,demand]]}]:[])],dots:a.feasible?[{x:a.n,y:a.M}]:[],vertical:a.n});
- graph('lower',{ymax:maxP,ytex:'P\\;[\\mathrm{kW}]',series:[{color:C.muted,dash:'6 4',points:curves.map(v=>v.feasible?[v.n,v.P/1000]:null)},{color:C.i,points:trail.map(v=>v.feasible?[v.n,v.P/1000]:null)}],dots:a.feasible?[{x:a.n,y:a.P/1000}]:[],vertical:a.n});
+ graph('upper',{ymax:maxM,series:[{color:C.muted,dash:'6 4',points:curves.map(v=>v.feasible?[v.n,v.M]:null)},{color:C.i,highlight:true,points:trail.map(v=>v.feasible?[v.n,v.M]:null)},...(step===0?[{color:C.q,dash:'3 4',points:[[0,demand],[9000,demand]]}]:[])],dots:a.feasible?[{x:a.n,y:a.M}]:[],vertical:a.n});
+ graph('lower',{ymax:maxP,ytex:'P\\;[\\mathrm{kW}]',series:[{color:C.muted,dash:'6 4',points:curves.map(v=>v.feasible?[v.n,v.P/1000]:null)},{color:C.i,highlight:true,points:trail.map(v=>v.feasible?[v.n,v.P/1000]:null)}],dots:a.feasible?[{x:a.n,y:a.P/1000}]:[],vertical:a.n});
  legend('upperLegend',[[C.muted,'Dovolená obálka'],[C.i,step===1?'Maximum pohonu':'Dosažený moment'],...(step===0?[[C.q,'Požadavek']]:[])]);legend('lowerLegend',[[C.muted,'Dovolený výkon'],[C.i,'Pracovní výkon']]);
  }
 }
 function render(){
  preparePreview();
- const a=getPoint();$('transfer').disabled=a.limit||!drive&&a.M<0;$('transfer').title=a.limit?'Mez pro nekonečné otáčky není konečný pracovní bod.':!drive&&a.M<0?'Druhý modul řeší motorický provoz. Zvolte kladný moment.':'';drawMap(a);plots(a);put('controlAOut',drive?(step===3?val(a.I,'A'):step===2?(runMode()==='torque'?val(torque,'N\\,m'):val(target,'min^{-1}',0)):val(step===1?a.M:demand,'N\\,m')):val(amp,'A',0));put('controlBOut',drive?val(step===2?load:s.Imax,step===2?'N\\,m':'A',0):fmt(angle,1)+'^\\circ');put('speedOut',a.limit?'n\\to\\infty':val(drive&&step===2?run.n:speed,'min^{-1}',0));
+ const a=getPoint();drawMap(a);plots(a);put('controlAOut',drive?(step===3?val(a.I,'A'):step===2?(runMode()==='torque'?val(torque,'N\\,m'):val(target,'min^{-1}',0)):val(step===1?a.M:demand,'N\\,m')):val(amp,'A',0));put('controlBOut',drive?val(step===2?load:s.Imax,step===2?'N\\,m':'A',0):fmt(angle,1)+'^\\circ');put('speedOut',a.limit?'n\\to\\infty':val(drive&&step===2?run.n:speed,'min^{-1}',0));
  if(drive&&step===2){put('runLimitOut',runMode()==='torque'?val(target,'min^{-1}',0):val(torqueLimit,'N\\,m',0));put('runRampOut',runMode()==='torque'?val(torqueRamp,'N\\,m\\,s^{-1}',0):val(ramp,'min^{-1}\\,s^{-1}',0));}
  if(drive&&step===1)$('controlA').value=a.M;
  const rows=[['i_d',a.d,'A'],['i_q',a.q,'A'],['M',a.M,'N\\,m'],['|\\overline i|',a.I,'A'],['|\\overline U_a|',a.U,'V'],['P',a.P/1000,'kW']];$('values').innerHTML=rows.map(([t,v,u])=>'<div><span>'+math(t)+'</span><strong>'+math(a.limit&&!a.feasible&&t==='P'?'\\text{nedosažitelné}':(a.limit?'\\to ':'')+val(v,u))+'</strong></div>').join('');
@@ -253,7 +247,6 @@ $('mtpvDemo').hidden=true;$('mtpvDemo').onclick=()=>{incoming=null;s=F.parameter
 $('play').onclick=()=>{if(!playing&&startProblem())return;if(run.finished)run=F.createRun();playing=!playing;last=0;render();};$('restart').onclick=()=>{stop();render();};
 $('startMode').onchange=()=>{stop();configure();render();};$('loadKind').onchange=()=>{stop();configure();render();};
 $('runLimit').oninput=()=>{if(runMode()==='torque')target=+$('runLimit').value;else torqueLimit=+$('runLimit').value;render();};$('runRamp').oninput=()=>{if(runMode()==='torque')torqueRamp=+$('runRamp').value;else ramp=+$('runRamp').value;render();};
-$('transfer').onclick=()=>{const dest=drive?'sm09-pmsm-phasor':'sm10-pmsm-drive';try{parent.__pmsmTransfer={s:{...s},a:getPoint()};if(parent!==window){parent.location.hash=dest;return;}}catch{}location.href=(drive?'pmsm-phasor':'pmsm-drive')+'.html';};
 let dragging=false;
 function drag(e){if(drive||!mapTransform)return;const p=$('map').createSVGPoint();p.x=e.clientX;p.y=e.clientY;const v=p.matrixTransform($('map').getScreenCTM().inverse()),{k,ox,oy}=mapTransform,d=(oy-v.y)/k,q=Math.max(0,(ox-v.x)/k);angle=F.clamp(Math.atan2(-d,q)*180/Math.PI,-75,90);if(!selected('lock'))amp=F.clamp(Math.hypot(d,q),0,s.Imax);$('controlA').value=amp;$('controlB').value=angle;render();}
 $('map').onpointerdown=e=>{if(drive)return;dragging=true;$('map').setPointerCapture(e.pointerId);drag(e);};$('map').onpointermove=e=>{if(dragging)drag(e);};$('map').onpointerup=$('map').onpointercancel=()=>{dragging=false;};

@@ -1,5 +1,5 @@
 (()=>{'use strict';
- const $=id=>document.getElementById(id),M=SyncStability,K=SyncMath,deg=180/Math.PI,colors={blue:'#346fc0',gold:'#a76914',green:'#007e6c',red:'#b94730',grid:'#d9e2e1'},fmt=(x,n=2)=>x.toFixed(n).replace('.','{,}');
+ const $=id=>document.getElementById(id),M=SyncStability,K=SyncMath,deg=180/Math.PI,colors={blue:'#346fc0',gold:'#a76914',green:'#007e6c',red:'#b94730',grid:'#e1e9e5'},fmt=(x,n=2)=>x.toFixed(n).replace('.','{,}');
  let run,t=0,playing=false,last=0,lastDraw=0,graphView=false;
  const tex=(id,s)=>K.set($(id),s),label=(x,y,s,c='#19313b',size=15,w=160)=>K.label(x,y,s,c,size,w);
  const compact=()=>document.documentElement.hasAttribute('data-compact-lesson');
@@ -48,6 +48,7 @@
    const Y=v=>bottom-(v-min)/(max-min)*(bottom-top);out+=plotLabel(100,top-10,name,color,15,190);
    for(const v of [min,(max+min)/2,max])out+=line(left,Y(v),right,Y(v))+plotLabel(35,Y(v)+7,fmt(v,0),'#60747b',13,65);
    for(const time of [0,2,4,6,8,10,12]){out+=line(X(time),top,X(time),bottom);if(min<0)out+=plotLabel(X(time),bottom+25,fmt(time,0),'#60747b',14,45);}
+   if(min===0)out+=ChartUnderlight.svg('rotor-angle',shown.map((s,i)=>(i?'L':'M')+X(s.t)+','+Y(value(s))).join(''),color,Y(0));
    out+=line(X(M.stepTime),top,X(M.stepTime),bottom,colors.red,'4 4')+line(X(t),top,X(t),bottom,'#19313b')+path(shown.map(s=>[X(s.t),Y(value(s))]),color);
    if(min===0&&run.a.b2)out+=line(left,Y(run.a.b2*deg),right,Y(run.a.b2*deg),colors.green,'4 4');
   }

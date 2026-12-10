@@ -29,6 +29,7 @@ function characteristic(s,t){
  h+='<text x="'+((left+center)/2)+'" y="34" text-anchor="middle" font-size="13" fill="#56746a">Motor</text><text x="'+((center+right)/2)+'" y="34" text-anchor="middle" font-size="13" fill="#75687f">Generátor</text>';
  h+=label(center,14,130,'M@,[ @mathrm{N@,m}]','#374f56')+label(right+22,zero,40,'@beta','#374f56');
  const curve=samples.map((p,i)=>(i?'L':'M')+x(p.beta).toFixed(2)+','+y(p.m).toFixed(2)).join('');
+ h+=window.ChartUnderlight.svg('origin-moment-light',curve,'#007e6c',zero);
  h+='<path data-moment-curve="true" clip-path="url(#origin-moment-clip)" d="'+curve+'" fill="none" stroke="#007e6c" stroke-width="2.2" stroke-linejoin="round"/>';
  h+='<path d="M'+x(t.beta)+' '+zero+'V'+y(t.torque)+'" stroke="#ba497d" stroke-width="1" stroke-dasharray="3 3"/><circle data-working-point="true" data-beta="'+t.beta+'" data-moment="'+t.torque+'" cx="'+x(t.beta)+'" cy="'+y(t.torque)+'" r="5" fill="#ba497d" stroke="white" stroke-width="1.5"/>';
  el.innerHTML=h;el.setAttribute('data-limit',limit);

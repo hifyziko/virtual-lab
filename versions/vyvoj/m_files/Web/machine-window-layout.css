@@ -635,7 +635,7 @@ html[data-compact-lesson] main[data-machine-viewport="sm03-torque"] .preset-row{
 }
 html[data-compact-lesson] main[data-machine-viewport="sm03-torque"] .preset-row button{min-width:0;padding-inline:5px}
 html[data-compact-lesson] main[data-machine-viewport="sm05-isolated"]>.layout{
- grid-template-columns:minmax(0,.92fr) minmax(0,1.39fr) minmax(0,1fr);
+ grid-template-columns:minmax(0,.92fr) minmax(0,1.19fr) minmax(0,1.2fr);
 }
 html[data-laptop-frame] main[data-machine-viewport="sm08-rotor-dq"] .sliders{padding-inline-end:14px}
 html[data-laptop-frame] main[data-machine-viewport="sm08-rotor-dq"] .sliders input{min-width:0}

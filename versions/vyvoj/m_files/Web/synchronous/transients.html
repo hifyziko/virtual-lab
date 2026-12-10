@@ -419,6 +419,46 @@ function at(angle,mode,t=0,damper=true){const p=limits(angle);let currents=mode=
 return {at,limits,L,rr,res};}
 const api={create,inverse,mul};if(typeof module==='object')module.exports=api;else root.SyncTransients=api;
 })(typeof window==='object'?window:globalThis);
+</script><script>// Paint a narrow band on the side of the trace facing the zero axis.
+window.ChartUnderlight=(()=>{
+  const strokeWidth=16,blur=7,opacity=.44;
+  function svg(id,d,color,zero,vertical=false){
+    if(!d)return '';
+    const areas=[];
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    for(const segment of d.trim().split('M')){
+      if(!segment.trim())continue;
+      const vertices=segment.trim().split(/[LC]/);
+      for(const vertex of vertices){
+        const coords=vertex.trim().split(/[ ,]+/).map(Number);
+        for(let i=0;i<coords.length;i+=2){
+          xmin=Math.min(xmin,coords[i]);xmax=Math.max(xmax,coords[i]);
+          ymin=Math.min(ymin,coords[i+1]);ymax=Math.max(ymax,coords[i+1]);
+        }
+      }
+      const first=vertices[0].trim().split(/[ ,]+/);
+      const last=vertices.at(-1).trim().split(/[ ,]+/).slice(-2);
+      const project=point=>vertical?[zero,point[1]]:[point[0],zero];
+      areas.push('M'+segment+'L'+project(last)+'L'+project(first)+'Z');
+    }
+    const pad=strokeWidth/2+3*blur;
+    return `<g data-chart-underlight="${id}" pointer-events="none"><defs><clipPath id="${id}-area"><path d="${areas.join('')}"/></clipPath><filter id="${id}-light" filterUnits="userSpaceOnUse" x="${xmin-pad}" y="${ymin-pad}" width="${xmax-xmin+2*pad}" height="${ymax-ymin+2*pad}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><g clip-path="url(#${id}-area)"><path d="${d}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}-light)"/></g></g>`;
+  }
+  function canvas(plot,xs,ys,color){
+    if(xs.length<2)return;
+    const {c,X,Y}=plot,line=new Path2D();
+    line.moveTo(X(xs[0]),Y(ys[0]));
+    for(let i=1;i<xs.length;i++)line.lineTo(X(xs[i]),Y(ys[i]));
+    const area=new Path2D(line);
+    area.lineTo(X(xs.at(-1)),Y(0));area.lineTo(X(xs[0]),Y(0));area.closePath();
+    c.save();c.clip(area);c.lineCap='round';c.strokeStyle=color;c.lineJoin='round';c.setLineDash([]);
+    c.lineWidth=strokeWidth;c.globalAlpha=opacity;
+    c.filter='blur('+(blur*Math.abs(c.getTransform().a))+'px)';
+    c.stroke(line);
+    c.restore();
+  }
+  return {svg,canvas};
+})();
 </script><script>(()=>{'use strict';const $=id=>document.getElementById(id),B=SyncTransientBasis,M=SyncTransients.create(B),math=s=>katex.renderToString(s.replaceAll('@',String.fromCharCode(92)),{throwOnError:false}),fmt=x=>x.toFixed(3).replace('.',','),limitsD=M.limits(0),limitsQ=M.limits(90);
 const timeSlider=$('time'),timeOffset=.0002,maxTime=5,logSpan=Math.log1p(maxTime/timeOffset);
 const timeAt=value=>timeOffset*Math.expm1(value/100*logSpan);
@@ -468,6 +508,7 @@ function chart(){
   svg+=historyLabel((left+right)/2-24,bottom+30,48,'t');
   for(const [axis,color] of Object.entries(historyColors)){
    const d=histories[historyIndex].map((p,i)=>(i?'L':'M')+x(p.t).toFixed(2)+','+y(p[axis]).toFixed(2)).join('');
+   if(axis==='d')svg+=ChartUnderlight.svg('direct-reactance',d,color,y(0));
    svg+='<path data-history-axis="'+axis+'" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'+(axis==='q'?' stroke-dasharray="8 5"':'')+'/>';
   }
   historyPlot.innerHTML=svg+'<g data-history-cursor></g>';

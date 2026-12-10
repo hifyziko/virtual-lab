@@ -1,4 +1,5 @@
 require('./build-am-resistance.cjs');
+require('./build-am-torque.cjs');
 require('./build-am-princip.cjs');
 require('./build-am-traction.cjs');
 require('./build-sync-princip.cjs');
@@ -18,7 +19,7 @@ const modules=[
  {id:'sm12-synchronizing',group:'sync',num:'08',title:'Fázování generátoru k síti',file:'../synchronous/synchronizing.html',draft:false,description:'Napětí, frekvence, sled fází a okamžik sepnutí. Fázory, třípólový spínač a zpomalený proudový i mechanický přechod.'},
  {id:'sm11-v-curves',group:'sync',num:'07',title:'V-křivky a PQ diagram',file:'../synchronous/v-curves.html',draft:false,description:'Výkon a buzení přepočtené na kotvu. Proudový trojúhelník, V-křivky, PQ diagram, proudové meze a statická stabilita.'},
  {id:'09-synchronni',group:'sync',num:'11',title:'Dynamická stabilita synchronního generátoru',file:'../synchronous/stability.html',description:'Skok mechanického výkonu, kývání rotoru, setrvačnost a tlumení. Propojený pokus, časové průběhy a metoda stejných ploch.'},
- {id:'sm09-pmsm-phasor',group:'sync',num:'07',title:'PMSM: proud, tok a moment',file:'../synchronous/pmsm-phasor.html',draft:false,description:'Natočte proud, najděte maximum momentu a objevte odbuzování. Povrchové a vnořené magnety, napěťový polygon a MTPA.'},
+ {id:'sm09-pmsm-phasor',group:'sync',num:'07',title:'PMSM – MTPA',file:'../synchronous/pmsm-phasor.html',draft:false,description:'Najděte největší moment při zvoleném proudu a vyznačte vlastní stopu MTPA pro oba typy rotoru.'},
  {id:'sm10-pmsm-drive',group:'sync',num:'08',title:'PMSM: limity měniče a rozjezd',file:'../synchronous/pmsm-drive.html',draft:false,description:'Proudová kružnice, napěťové meze, moment a výkon. MTPA, odbuzování, MTPV a rozjezd zatíženého pohonu.'},
  {id:'sm04-transients',draft:false,group:'sync',num:'04',title:'Přechodové a rázové reaktance',file:'../synchronous/transients.html',description:'Změnové pole vyniklého stroje, budicí obvod a tlumicí klec. Rázový, přechodný a ustálený stav v osách d a q.'},
  {id:'sm05-isolated',draft:false,group:'sync',num:'05',title:'Samostatně pracující generátor',file:'../synchronous/isolated.html',description:'Buzení, rychlost a zátěž: napětí a frekvence generátoru mimo tvrdou síť.'},

@@ -15,7 +15,7 @@ if(mmfStart<0||mmfEnd<mmfStart)throw Error('MMF module anchors');
 // Strip dependencies injected by the previous build together with the module.
 const depMarker='/* winding-field-dependencies:start */',oldDeps=html.lastIndexOf(depMarker,mmfStart);
 const replaceStart=oldDeps>=0&&mmfStart-oldDeps<100000?oldDeps:mmfStart;
-const mmfSources=['magnetic-field/polar-slots.js','magnetic-field/contours.js','synchronous/machine-art.js','mmf-field.js','mmf-module.js'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+const mmfSources=['chart-underlight.js','magnetic-field/polar-slots.js','magnetic-field/contours.js','synchronous/machine-art.js','mmf-field.js','mmf-module.js'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 html=html.slice(0,replaceStart)+depMarker+'\n'+mmfSources+html.slice(mmfEnd);
 const chartFn=html.indexOf('Lab.chart=function'),chartMarker='/* Canvas presentation shared by the original modules; no model parameters. */';
 let chartStart=chartFn;while(chartStart>0){const before=html.slice(0,chartStart).trimEnd();if(!before.endsWith(chartMarker))break;chartStart=before.length-chartMarker.length;}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PMSM – MTPA</title><!--KATEX-->
+<style>
+*{box-sizing:border-box}body{margin:0;color:#19313b;background:#eaf2ee;font:18px system-ui}
+main.uniform-module-layout.angle-lab,main.angle-lab{height:var(--module-host-height,1000px)!important;max-height:var(--module-host-height,1000px)!important;display:flex;flex-direction:column;gap:8px;padding:8px}
+.angle-bar,.angle-card{background:white;border:1px solid #bbcec8;border-radius:12px;padding:12px}
+.angle-bar,.angle-control{display:flex;align-items:center;gap:8px;white-space:nowrap}.angle-control,.angle-control input{flex:1;min-width:0}.angle-control output{min-width:4ch;font-variant-numeric:tabular-nums}.trace-legend button{font-size:inherit;padding:.2em .5em}
+input{accent-color:#007e6c}button,select{font:inherit;border:1px solid #9dbbb4;border-radius:6px;padding:6px 12px;background:white;color:inherit}button[aria-pressed=true]{background:#087868;color:white}
+.angle-panels{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+.angle-card{display:flex;flex-direction:column;min-width:0;min-height:0}.angle-card h2{margin:0;font-size:1.12em}.angle-card svg{contain:size;flex:1 1 0;height:0;min-height:0;width:100%;stroke-linecap:round}.angle-card svg text{font:18px system-ui;fill:#37535b}
+.angle-key{display:flex;gap:1em;align-items:center;flex-wrap:wrap;margin:.45em 0}.angle-key span::before{content:'';display:inline-block;width:1em;border-top:3px solid var(--series);margin-right:.3em;vertical-align:middle}
+.trace-tools{display:flex;align-items:center;gap:8px;margin:.45em 0;white-space:nowrap}.trace-tools button,.trace-tools select{font-size:.92em;padding:.25em .5em}.trace-legend{display:flex;align-items:center;gap:.5em;min-height:2.4em;font-size:.95em;color:#75451f}.angle-readout{min-height:2em;text-align:center;font-variant-numeric:tabular-nums}
+</style></head><body><main class="angle-lab">
+<div class="angle-bar"><label>Rotor <select id="type"><option value="ipm">Vnořené magnety (IPMSM)</option><option value="spm">Povrchové magnety (SPMSM)</option></select></label>
+<label class="angle-control">Velikost proudu <input id="amps" type="range" min="10" max="80" step="10" value="80"><output id="ampsOut" for="amps">80 A</output></label>
+<label class="angle-control">Úhel proudu <span data-tex="\varepsilon"></span> <input id="controlB" type="range" min="-90" max="90" value="25" step="0.1"><output id="angleOut" for="controlB"></output></label>
+<button id="optimum" type="button" aria-pressed="false">Ukázat optimum</button></div>
+<div class="angle-panels"><section class="angle-card"><h2>Při jakém úhlu proudu je moment největší?</h2>
+<div class="angle-key"><span style="--series:#007e6c">Celkový</span><span style="--series:#a76914">Magnetický</span><span style="--series:#8754a0">Reluktanční</span></div>
+<svg id="upper" role="img" aria-label="Moment podle úhlu proudu"></svg><div class="angle-readout" id="reading"></div></section>
+<section class="angle-card"><h2>Proudový vektor a stopa MTPA</h2><div class="trace-tools"><button id="savePoint">Uložit bod</button><button id="clearTrace" disabled>Smazat stopu</button></div><svg id="vector" viewBox="0 0 360 360" role="img" aria-label="Proudový vektor v osách d a q">
+<circle cx="180" cy="180" r="127" fill="none" stroke="#cfddda"/><path d="M22 180H335 M180 339V20" fill="none" stroke="#80968f"/><g id="axes"></g>
+<circle id="currentRing" cx="180" cy="180" fill="none" stroke="#cfddda"/><g id="manualTrace" fill="#9a531c"></g><path id="projection" fill="none" stroke="#849992" stroke-dasharray="4 5"/><g id="current"><path d="M180 177.8H69V172L53 180L69 188V182.2H180Z" fill="#007e6c"/></g><g id="mtpa" visibility="hidden"><title>Optimální proudové vektory od 0 do 80 A</title><path id="mtpaTrace" fill="none" stroke="#19313b" stroke-width="2.3" stroke-dasharray="4 4"/><circle id="mtpaEnd" r="6" fill="none" stroke="#19313b" stroke-width="2.3"/><g id="mtpaCaption"></g></g></svg><div class="trace-legend"><span id="traceCount" aria-live="polite"></span> <button type="button" id="nextCurrent" hidden></button></div><div class="angle-readout" id="components"></div></section></div>
+</main><script>/*MATH*/</script><script>/*MODEL*/</script><script>/*UNDERLIGHT*/</script><script>
+'use strict';
+const byId=id=>document.getElementById(id), rotor=byId('type'), slider=byId('controlB'), optimum=byId('optimum'), graph=byId('upper');
+const fullScale=80, saved={spm:new Map(),ipm:new Map()};
+let current=fullScale,angle=+slider.value,keyboardAngle=false;
+const rad=Math.PI/180, format=v=>(Math.abs(v)<.05?0:v).toLocaleString('cs-CZ',{maximumFractionDigits:1});
+function stateAt(s,angle){return PMSM.point(s,-current*Math.sin(angle*rad),current*Math.cos(angle*rad));}
+const math=SyncMath.set, label=SyncMath.label, tex=SyncMath.html;
+const num=v=>format(v).replace(',','{,}'), amps=v=>num(v)+'\\,\\mathrm{A}', degrees=v=>num(v)+'^{\\circ}', torque=v=>num(v)+'\\,\\mathrm{N\\,m}';
+byId('axes').innerHTML=label(334,165,'+d',undefined,17,45)+label(202,27,'+q',undefined,17,45);
+function vectorPoint(point){return [180+127*point.d/fullScale,180-127*point.q/fullScale];}
+function renderMtpa(s,best,show){
+ byId('mtpa').setAttribute('visibility',show?'visible':'hidden');
+ if(!show)return;
+ const path=Array.from({length:fullScale+1},(_,amps)=>{
+  const [x,y]=vectorPoint(PMSM.mtpa(s,amps));
+  return (amps?'L':'M')+x.toFixed(2)+','+y.toFixed(2);
+ }).join('');
+ const [x,y]=vectorPoint(best);
+ byId('mtpaTrace').setAttribute('d',path);
+ byId('mtpaEnd').setAttribute('cx',x);
+ byId('mtpaEnd').setAttribute('cy',y);
+ byId('mtpaCaption').innerHTML=label(Math.max(53,x-60),y-6,'\\mathrm{MTPA}\\;'+amps(current),undefined,14,110);
+}
+function drawSaved(){
+ const points=[...saved[rotor.value]].sort(([a],[b])=>a-b).map(([,point])=>vectorPoint(point));
+ const line=points.length?'<polyline points="180,180 '+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#9a531c" stroke-width="2"/>':'';
+ byId('manualTrace').innerHTML=line+points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3.8"/>').join('');
+ byId('clearTrace').disabled=!points.length;
+ const remaining=[80,70,60,50,40,30,20,10].find(amps=>!saved[rotor.value].has(amps));
+ const recorded=saved[rotor.value].has(current);
+ const message=remaining===undefined?'Stopa je hotová. Porovnejte ji s optimem.':recorded?'Uloženo '+tex(String(points.length))+' z '+tex('8')+' bodů.':'Při '+tex(amps(current))+' najděte největší moment a uložte bod.';
+ if(byId('traceCount').dataset.message!==message){byId('traceCount').innerHTML=message;byId('traceCount').dataset.message=message;}
+ const next=byId('nextCurrent');
+ next.hidden=!recorded||remaining===undefined;
+ if(!next.hidden){next.value=remaining;next.innerHTML='Další proud → '+tex(amps(remaining));}
+}
+function render(){
+ const s=PMSM.parameters(rotor.value), a=stateAt(s,angle);
+ const w=Math.max(360,graph.clientWidth),h=Math.max(250,graph.clientHeight),left=57,right=w-35,top=32,bottom=h-66;
+ graph.setAttribute('viewBox','0 0 '+w+' '+h);
+ const X=v=>left+(v+90)/180*(right-left),Y=m=>bottom-(m*fullScale/current+32)/102*(bottom-top);
+ let svg='<rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" fill="#f6faf8"/>';
+ for(const m of [-20,0,20,40,60].map(t=>t*current/fullScale))svg+='<path d="M'+left+' '+Y(m)+'H'+right+'" stroke="'+(m===0?'#889d97':'#dce7e3')+'"/>'+label(left/2,Y(m)+2,num(m),undefined,15,left-3);
+ for(const deg of [-90,-60,-30,0,30,60,90])svg+='<path d="M'+X(deg)+' '+top+'V'+bottom+'" stroke="#dce7e3"/>'+label(X(deg),bottom+22,num(deg),undefined,15,54);
+ svg+=label(left+38,21,'M\\;[\\mathrm{N\\,m}]',undefined,16,96)+label(right-12,h-13,'\\varepsilon\\;[{}^{\\circ}]',undefined,16,70);
+ const rows=Array.from({length:181},(_,i)=>stateAt(s,i-90));
+ const trace=key=>rows.map((p,i)=>(i?'L':'M')+X(i-90).toFixed(2)+','+Y(p[key]).toFixed(2)).join('');
+ const total=trace('M');
+ svg+=ChartUnderlight.svg('pmsm-total',total,'#007e6c',Y(0));
+ for(const [d,color,width] of [[trace('mag'),'#a76914',2],[trace('rel'),'#8754a0',2],[total,'#007e6c',3]])svg+='<path d="'+d+'" stroke="'+color+'" stroke-width="'+width+'" fill="none"/>';
+ const best=PMSM.mtpa(s,current),bestAngle=Math.atan2(-best.d,best.q)/rad,show=optimum.getAttribute('aria-pressed')==='true';
+ svg+='<circle cx="'+X(angle)+'" cy="'+Y(a.M)+'" r="5" fill="#007e6c" stroke="white" stroke-width="2"/>';
+ if(show)svg+='<circle cx="'+X(bestAngle)+'" cy="'+Y(best.M)+'" r="9" fill="none" stroke="#19313b" stroke-width="2"/>';
+ graph.innerHTML=svg;
+ byId('current').setAttribute('transform','translate(180 180) rotate('+(90-angle)+') scale('+current/fullScale+') translate(-180 -180)');
+ byId('currentRing').setAttribute('r',current===fullScale?0:127*current/fullScale);
+ drawSaved();
+ renderMtpa(s,best,show);
+ const [vx,vy]=vectorPoint(a);
+ byId('projection').setAttribute('d','M180 '+vy+'H'+vx+'V180');
+ math(byId('angleOut'),degrees(angle));
+ slider.setAttribute('aria-valuetext',format(angle)+'°');
+ math(byId('ampsOut'),amps(current));
+ byId('reading').innerHTML='Moment při zvoleném úhlu '+tex(torque(a.M))+(show?'　·　Maximum '+tex(torque(best.M))+' při '+tex(degrees(bestAngle)):'');
+ math(byId('components'),'i_d='+num(a.d)+'\\,\\mathrm{A},\\qquad i_q='+num(a.q)+'\\,\\mathrm{A}');
+}
+function estimate(){optimum.setAttribute('aria-pressed','false');render();}
+slider.addEventListener('keydown',()=>{keyboardAngle=true;});
+slider.addEventListener('pointerdown',()=>{keyboardAngle=false;});
+slider.oninput=()=>{
+ const raw=+slider.value;
+ const best=PMSM.mtpa(PMSM.parameters(rotor.value),current);
+ const target=Math.atan2(-best.d,best.q)/rad;
+ const distance=Math.abs(raw-target);
+ const approaching=distance<Math.abs(angle-target);
+ // Dragging holds the detent; arrow keys can move away by one normal step.
+ if(distance<=1 && (!keyboardAngle||approaching)){
+  angle=target;
+  slider.value=target.toFixed(1);
+ }else angle=raw;
+ estimate();
+};
+rotor.onchange=()=>{angle=+slider.value;estimate();};
+const ampsSlider=byId('amps');
+ampsSlider.oninput=()=>{current=+ampsSlider.value;angle=+slider.value;estimate();};
+byId('nextCurrent').onclick=()=>{ampsSlider.value=byId('nextCurrent').value;ampsSlider.dispatchEvent(new Event('input',{bubbles:true}));slider.focus();};
+byId('savePoint').onclick=()=>{
+ saved[rotor.value].set(current,stateAt(PMSM.parameters(rotor.value),angle));
+ drawSaved();
+};
+byId('clearTrace').onclick=()=>{saved[rotor.value].clear();drawSaved();};
+optimum.onclick=()=>{optimum.setAttribute('aria-pressed',String(optimum.getAttribute('aria-pressed')!=='true'));render();};
+new ResizeObserver(render).observe(graph);render();
+</script></body></html>

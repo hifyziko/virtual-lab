@@ -19,7 +19,7 @@ for(const [id,lesson] of Object.entries(lessons)){
     const params={...p,mode:mode[0]};
     const result=simulate(id,params);
     assert.ok(result.samples.every(s=>s.values.length===lesson.signals.length && s.values.every((v,k)=>
-      Number.isFinite(v)||(id==='diody'&&params.mode!=='star'&&s.state[0]===-1&&k===7&&v===null))),id);
+      Number.isFinite(v)||(['diody','tyristory'].includes(id)&&params.mode!=='star'&&s.state[0]===-1&&k===7&&v===null))),id);
     for(const sample of result.samples.filter((_,i)=>i%61===0)){
       const svg=diagram.draw(id,sample.state,params);
       assert.ok(svg.includes('<path'),id);
@@ -39,7 +39,30 @@ const mean = (id,p) => simulate(id,p).result;
 for(const duty of [10,25,50,90]) {
   near(mean('pwm',{mode:'fixed',carrier:500,duty}),30*duty/100,.12);
   near(mean('pulzni',{mode:'buck',duty}),24*duty/100,.05);
-  near(mean('pulzni',{mode:'boost',duty}),24/(1-duty/100),.008*24/(1-duty/100));
+  const boost=simulate('pulzni',{mode:'boost',duty,load:'r',resistance:10});
+  for(const s of boost.samples){
+    near(s.metric,10*s.values[3],1e-10);
+    near(s.values[3],s.state[0]?0:s.feedback,1e-10);
+    near(s.inputL,24-s.metric,1e-10);
+  }
+}
+for(const controlMode of ['pwm','hyst']){
+  for(const load of ['rl','motor']){
+    const r=10,l=.005,emf=load==='motor'?80:0;
+    const model=simulate('pulzni',{mode:'boost',controlMode,load,emf,resistance:r,inductance:l*1000,
+      setpoint:32.05,band:2.01,supply:'drive',periods:2});
+    const dt=model.period/(model.samples.length-1);
+    let conducts=false;
+    for(let n=0;n<model.samples.length-1;n++){
+      const s=model.samples[n], next=model.samples[n+1], [on,,freewheel]=s.state;
+      const loadI=s.values[3], diodeI=loadI+s.metric/40-(on?0:s.feedback);
+      assert(diodeI>=-1e-8);
+      if(freewheel){near(s.metric,0,1e-10);conducts=true;}else near(diodeI,0,1e-8);
+      near(next.values[3],loadI+((s.metric-emf)/r-loadI)*(-Math.expm1(-r*dt/l)),1e-8);
+      near(next.feedback,Math.max(0,s.feedback+dt*s.inputL/.080),1e-8);
+    }
+    assert(conducts);
+  }
 }
 const ud0=36*Math.sqrt(3)/Math.PI;
 for(const angle of [0,45,90,150])near(mean('tyristory',{angle,load:'motor',emf:-24,inductance:100}),ud0*Math.cos(angle*Math.PI/180),.05);
@@ -88,6 +111,22 @@ assert.equal(cutoff.result,0);
 assert.equal(cutoff.meanCurrent,0);
 assert.ok(cutoff.samples.every(s=>s.values.at(-2)===null&&s.values.at(-1)===0));
 const diodeLesson=lessons.diody;
+// Check controlled commutation, including blocked loads and inversion at the upper stop.
+for(const [mode,factor] of [['star',3*Math.sqrt(3)/2],['three',3*Math.sqrt(3)],['single',2]]){
+  for(const angle of [0,45,90,120,150,165]){
+    const settings={mode,angle,resistance:5,inductance:100};
+    const continuous=simulate('tyristory',{...settings,load:'motor',emf:-100});
+    near(continuous.result,factor*24/Math.PI*Math.cos(angle*Math.PI/180),.08);
+    for(const load of ['r','rl','motor']){
+      const m=simulate('tyristory',{...settings,load,emf:30,conductionDrops:true});
+      assert(m.samples.every(({values,state})=>values[4]>=0&&values.every((v,k)=>
+        Number.isFinite(v)||(v===null&&k===7&&state[0]<0&&mode!=='star'))));
+    }
+    const ohmic=simulate('tyristory',{...settings,load:'r'});
+    if(mode==='single')near(ohmic.result,24/Math.PI*(1+Math.cos(angle*Math.PI/180)),.04);
+    else if(angle===165)assert(ohmic.samples.every(s=>s.state[0]===-1&&s.values[4]===0));
+  }
+}
 const limitCases=diodeLesson.controls.filter(c=>['inputVoltage','emf','resistance','inductance'].includes(c.key));
 let settingsCases=[{}];
 for(const {key,min,max} of limitCases)
@@ -275,4 +314,24 @@ console.log('PASS configurable DC capacitance, reactor energy and constant-power
   near(s.requiredBus/s.values[1],1.61,.01);
   assert.equal(simulate('aktivni',{mode:'dq'}).firstInfeasibleTime,null);
   console.log('PASS attainable voltage at default and flagged ideal continuation at 281.5 ms.');
+}
+{
+  const parameters={mode:'pwm',supply:'drive',carrier:500,depth:70,load:'rl',resistance:12,inductance:8,periods:2,conductionDrops:true};
+  const probes=ConverterModel.componentVoltages('jednofazovy');
+  const model=simulate('jednofazovy',parameters);
+  for(const sample of model.samples.filter((_,k)=>k%53===0)){
+    const read=symbol=>probes.find(p=>p.symbol===symbol).read(sample,parameters);
+    assert(Math.abs(read('u_R')+read('u_L')-sample.values[3])<1e-8);
+    assert(Math.abs(read('u_{V1}')+read('u_{V4}')-read('U_d'))<1e-8);
+    assert.equal(read('u_{D1}'),-read('u_{V1}'));
+  }
+  for(const id of ['diody','tyristory','pwm','pulzni','jednofazovy','stridavy','kmitocet','aktivni']){
+    const p={...parameters,mode:({pulzni:'boost',diody:'three',pwm:'bridge',aktivni:'dq',kmitocet:'vf'})[id]??parameters.mode,view:'overview'};
+    const m=simulate(id,p), channels=ConverterModel.componentVoltages(id).filter(c=>c.available(p));
+    for(const n of [0,Math.floor(m.samples.length/3),m.samples.length-1]){
+      const sample=m.samples[n],t=sample.time??m.period*n/(m.samples.length-1);
+      for(const channel of channels)assert(Number.isFinite(channel.read(sample,p,t)),id+' '+channel.symbol);
+    }
+  }
+  console.log('PASS component voltage channels, R-L sum, bridge rail sum and antiparallel polarity.');
 }
