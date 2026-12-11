@@ -8,7 +8,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Vyber etapu na časové ose a otáčej modelem vlevo. Měň podmínky pokusu a sleduj odečet v grafu.
+- Vyber etapu na časové ose a otáčej modelem vlevo.
 - V rozptylu porovnej dva způsoby rozložení kladného náboje. U dvojštěrbiny přidávej jednotlivé zásahy na detektoru.
 
 ## Princip a omezení podle výkladu

@@ -88,3 +88,9 @@ Převzatý handoff zůstává jediným aktivním základem. Ve `mathematics-inst
 Inventura ID předchozího místního indexu vůči handoffu: 97 proti 105. V handoffu nechybí žádné ID z místní verze; handoff obsahuje navíc `em04-pohybove-napeti`, `fu02-jadra`, `fu03-atomy`, `fu04-castice`, `fu05-rovnovaha`, `fu08-ostrovy`, `mat-operace` a `mat-slozky`.
 
 Rozvržení bylo ověřeno v Edge při 1280 × 600 a 1366 × 620. Všech pět karet Derivace a integrálu, všech šest karet Geometrie komplexních operací a všech sedm karet Souměrných složek při 1280 × 600: dokument bez přetékání, viditelné panely bez vnitřních posuvníků, nejmenší běžný ovládací text 14 px. Totální diferenciál se v obou rozlišeních vejde bez přetečení; vizuální snímky potvrdily čitelné odečty, grafy a scénu. Všechny čtyři samostatné moduly byly vizuálně zkontrolovány při 1366 × 620. Nevyžadovaly další změnu rozložení. Místní web je sestaven a projektová mapa i její kontrola jsou aktualizovány.
+
+11. 12. 2026 – Geometrie komplexních operací a Souměrné složky se registrují také na GitHub Pages. Sestavený rozcestník má při otevření ze souboru i na adrese Pages 103 registrovaných ID a 97 katalogových karet. Test průvodců a kontrola stránek pro vyhledávače prošly.
+
+Při přípravě GitHub Pages se celý registr a pořadí, názvy, skupiny a cílové stránky karet kontrolují proti otevření ze souboru a přes localhost. Regresní test ověřil odmítnutí modulu registrovaného jen lokálně i samostatně chybějící karty. Test kanonických stránek prošel pro 115 adres.
+FFT propojuje sloupec spektra s rozloženou harmonickou. Při složeném signálu se příspěvek dočasně zobrazí pro odečet. Kliknutí nadále vybírá trvalý odečet.
+FFT: tenké průběhy harmonických, vybraná složka se kreslí jako poslední sytě černou barvou s bílým lemem. Stejná barva označuje odpovídající čáru amplitudového spektra.

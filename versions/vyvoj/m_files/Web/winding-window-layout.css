@@ -264,3 +264,6 @@
 }
 #app .lesson-control-group .parameter-slider > input[type=range] { min-inline-size:0; }
 #app .lesson-control-group .control > :is(label,output) { flex-shrink:0; }
+
+#app>.workspace[data-module="12-krok"] #viewPitch{inline-size:17em;min-inline-size:17em}
+#app>.workspace[data-module="12-krok"] #pitchSigned{inline-size:12em;min-inline-size:12em}

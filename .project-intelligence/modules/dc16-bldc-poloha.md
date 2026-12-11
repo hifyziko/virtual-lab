@@ -8,7 +8,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Otočte rotorem a sledujte Hallovy sondy. Kroužky označí polohy tří sond ve statoru. Vyplněná značka uvnitř kroužku znamená logickou jedničku. V grafu sledujte změnu signálů.
+- Otočte rotorem a sledujte Hallovy sondy. Kroužky označí polohy tří sond ve statoru. Vyplněná značka uvnitř kroužku znamená logickou jedničku. Otáčejte rotorem a v grafu odečtěte, která sonda se přepne.
 - Při otáčení sledujte sepnuté tranzistory v můstku, proudovou cestu a graf fázových proudů. Podržte dvojici fází a otočte rotorem. Kód sond se dál mění, sepnutá dvojice zůstává stejná.
 
 ## Princip a omezení podle výkladu

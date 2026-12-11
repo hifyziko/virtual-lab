@@ -161,6 +161,13 @@
  function update(){
   const moduleOpen=Lab.modules.has(location.hash.slice(1));
   const footer=document.getElementById('app-project-credit');
+  const id=location.hash.slice(1);
+  const converter=id==='group-converters'||Lab.catalog.some(item=>item.id===id&&item.group==='converters');
+  const credit=footer?.querySelector('.credit-name');
+  if(credit&&converter&&!credit.querySelector('.converter-authors')){
+   const authors=document.createElement('span');authors.className='converter-authors';
+   authors.textContent=' · Spoluautoři: Jiří Fořt a Martin Pittermann';credit.append(authors);
+  }else if(!converter){credit?.querySelector('.converter-authors')?.remove();}
   if(moduleOpen&&footer){if(toggle.parentElement!==footer)footer.prepend(toggle);}
   else if(toggle.parentElement!==document.body)document.body.append(toggle);
   if(dialog.open)dialog.close();

@@ -8,23 +8,26 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-V evidenci nedoloženo.
+- Zvol součin a sleduj polohu výsledku v komplexní rovině.
+- Změň argument druhého činitele a sleduj otočení výsledku.
 
 ## Princip a omezení podle výkladu
 
-V evidenci nedoloženo.
+- Při násobení se moduly činitelů násobí a jejich argumenty sčítají.
+- Při dělení nenulovým číslem se moduly dělí a argument dělitele se odečítá.
 
 ## Vztah ve výkladu
 
-Průvodce neuvádí samostatný vztah.
+|zw|=|z|\,|w|
 
 ## Odborný podklad
 
-Zdroj v průvodci neurčen.
+Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických strojů toto téma nepokrývají.
 
 ## Místa s odkazem na ID
 
 - tools/em-wave-navigation.js
+- tools/module-guide-data.js
 - versions/vyvoj/m_files/teorie/mathematics.css
 - versions/vyvoj/m_files/teorie/operace.html
 
@@ -60,7 +63,8 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Návaznosti
 
-V evidenci nedoloženo.
+- em23-fazory
+- mat-slozky
 
 ## Sazba ve zdrojové stránce
 

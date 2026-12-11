@@ -85,3 +85,66 @@ Princip PWM má výchozí půlmůstek s ideálním děleným zdrojem a voliteln�
 Půlmůstek PWM má dělený zdroj vlevo, větev V1/V4 vpravo a zátěž mezi oběma středy. Kladné u i i jsou orientovány od spínané větve ke středu zdroje, stejně jako úbytky na R a L. Zdrojové šipky Ud/2 míří od plus k minus. Při výuce přesuňte kurzor mezi horním a dolním sepnutím a porovnejte znaménko napětí s přetrvávajícím směrem proudu RL.
 V půlmůstku PWM se vodorovná zátěž čte zleva jako R, L. Oblouky cívky směřují nad vodič. Šipky dílčích napětí nad prvky mají shodnou referenci s proudem zprava doleva.
 Obě zapojení v Principu PWM sdílejí kresbu pravé větve V1/V4, zátěže, komparátoru a pevný výřez. V H-můstku doplňuje pravou větev vlevo protitaktně řízená větev V3/V2.
+Odchylka při dvouhodnotovém řízení se značí i_d^* − i_d pro Step-down a i_L^* − i_L pro Step-up. Hvězdička označuje žádanou hodnotu proudu příslušné větve.
+V em12 se při PWM zobrazuje nosná od 0 do 1 a reference odpovídá poměrnému sepnutí. V čase 10 ms se přepne přímo zadávaná hodnota před/po: u PWM poměrné sepnutí, u dvouhodnotového řízení žádaný proud. Při shodných hodnotách zůstane zadání konstantní.
+Hystereze má přechod do Zap. na pravé a do Vyp. na levé svislé větvi. V em13 jednofázový H-můstek skrývá kanál spínacího povelu v režimu bipolární PWM; místo něj lze v Kanálech zapnout proud stejnosměrného zdroje.
+V jednofázovém můstku lze zapnout průběhy proudů V1–V4 a D1–D4. Jejich vodivé intervaly určuje stejná funkce jako spínací diagram, velikost odpovídá absolutní hodnotě okamžitého proudu zátěže.
+Intervaly vedení ve všech spínacích diagramech mají hranatá čela přesně v časových hranicích intervalu. Společný renderer používají výkonové měniče i třífázový střídač.
+Jednofázový H-můstek podporuje unipolární PWM se dvěma opačnými sinusovými referencemi a společnou nosnou. Výstupní napětí a proud ze zdroje závisejí na rozdílu stavů obou větví. Ve stavech 00 a 11 může proud RL zátěže volně obíhat.
+Třífázový střídač má lineární posuvník výstupní frekvence 0–100 Hz po 0,1 Hz. Pod 25 Hz je délka plného záznamu 80 ms; i při stojící referenci běží nosná PWM a výpočet proudu v čase.
+Střídavý měnič napětí označuje napětí celé zátěže ve schématu, osciloskopu a výkladu jako u_z. Efektivní hodnota má stejný index z.
+Ve volbě zátěže měničů používat sériové RLuᵢ s nastavitelným zdrojem, zobrazit všechny tři prvky. Interní klíč motor zachovává kompatibilitu.
+Kanály osciloskopů měničů jsou v nabídce seskupené podle měřicího místa, součástky nebo regulační smyčky.
+Unipolární PWM v H-můstku má komparátor větve a nad zátěží a komparátor větve b pod ní, mimo šipku výstupního napětí.
+Skoky zadání v PWM, pulzním měniči a aktivním usměrňovači mají nastavitelný čas v ms od začátku záznamu. Při prodloužení záznamu zůstává čas zachován.
+Obvod_A v STR_1f_2f_3f.slx porovnává referenci >= nosná. Přímý povel jde na V1/V2 a negovaný na V3/V4. Obě schémata bipolárního H-můstku zobrazují rozdělení signálu a negaci.
+Bipolární PWM nabízí pokus obvodu A se změnou frekvence 50 → 0 Hz, čas 42 ms, modulace 90 %, nosná 1 kHz. Fáze po skoku drží dosažený úhel.
+Křivky grafů výkonových měničů jsou o 25 % tenčí, včetně nosné, charakteristiky U/f a detailu PWM. Pruhy spínacích diagramů mají původní rozměry.
+Čas skoku je v měničích posuvník přímo u zadání, v regulátoru také v dialogu příslušné osy. Rozsah odpovídá délce záznamu.
+Proud před a po skoku i šířka hystereze mají u táhla jen odečet hodnoty s jednotkou.
+Unipolární PWM nabízí shodný frekvenční skok jako bipolární. Obě reference i povely vycházejí ze stejné spojité fáze.
+U komparátoru bipolární PWM jsou značky povelů nad vodiči a dvojice tranzistorů jako samostatné jednořádkové popisky.
+V ovládání a výkladu měničů používat spínací frekvence, výstupní frekvence a frekvence reference.
+Samostatné řídicí bloky PWM mají společné měřítko 80 % a světlý modrošedý podklad. Kontrola v Edge při šířce 1280 a 1920 px prošla pro oba bipolární můstky. V podkladu STR_1f_2f_3f.slx vedou na první vstup Osc_A sinusová reference a pila, další vstupy jsou napětí a proud z Obvod_A.
+Jednofázový můstek zobrazuje povel přímo u horního hradla ve všech režimech: g pro obdélníkové řízení a bipolární PWM, g_a a g_b pro unipolární větve. Přepnutí pěti režimů ověřeno při šířkách 1280 a 1920 px.
+Ovládání skoku v měničích používá pořadí Výchozí veličina, Cílová veličina, Čas skoku. Táhla s jednotkami sdílejí vzhled v hlavním ovládání i v dialogu regulátoru. Přepnutí sedmi režimů a ovládání klávesnicí ověřeno při šířkách 1280 a 1920 px.
+
+11. 12. 2026 – Řízený třífázový můstek má rozsah indukovaného napětí ±600 V. Step-up uzavírá výstup přes samostatný napěťový zdroj U₂. Při sepnutí je na vstupní tlumivce U₁, při vedení D₁ ideálně U₁ − U₂. Obě PWM jednofázového střídače mění hloubku a frekvenci se spojitou fází. U RL vychází první zobrazené ustálení z pěti časových konstant. Rozběh zůstává v záznamu. Prošel test měničů a ověření přepínání v bezokenním Edge.
+V Edge při 1366 × 768 a 1920 × 1080 ověřeno přepnutí obou PWM, hystereze Step-up a tažení grafu zpět ke startu u obou střídačů. Číselný test před a po skoku kontroluje fázi i hloubku modulace.
+
+Výchozí pohled při skoku v modulech PWM, pulzního měniče, 1f střídače a napěťového pulzního usměrňovače nastavuje kurzor na okamžik změny. Šířka okna zohledňuje periodu spínání či reference a dobu odezvy. Běžné režimy střídače dále otevírají ustálený průběh.
+V Edge ověřeno osm výchozích pohledů: půlmůstek a H-můstek PWM, Step-down a Step-up, oba jednofázové PWM skoky a obě regulační smyčky aktivního usměrňovače. Kurzor byl ve všech případech uvnitř okna.
+
+Při změně času skoku ve stejném režimu osciloskop zachová ruční výřez, časovou základnu a čas měřicího kurzoru. Výchozí pohled na skok se použije při otevření a změně režimu. V Edge bylo porovnáno pět popisků časové osy před posunem a po posunu skoku v osmi režimech. Největší rozdíl odečtu způsobený výběrem vzorku byl 0,01 ms.
+Step-up má v panelu vedle nastavení vstupní tlumivky ovladač Výstupní napětí se značkou U₂.
+
+Při nastavování času skoku se zobrazí dočasná čárkovaná značka oddělená od měřicího kurzoru. Výstupní frekvence je nastavitelná i při obdélníkovém řízení. Ověřena délka půlperiody pro 1, 25, 37, 80 a 100 Hz. V Edge ověřena značka ve čtyřech modulech a geometrie táhel při přechodu mezi jednou a třemi číslicemi u obou střídačů a Step-up na 1366 a 1920 px.
+V modulačních grafech je řídicí signál vykreslen nad nosnou, včetně referencí třífázového střídače.
+Ovladač, dočasná značka a společný návod používají označení Čas změny.
+
+Párová táhla reference, střídy, žádaného proudu, hloubky modulace a frekvence jsou ve změnových režimech svisle zarovnaná. Výchozí hodnota má modrou, následná purpurovou. V Edge ověřena poloha, délka a barva při šířkách 1366 a 1920 px. Ruční časová základna se zachovává při přepočtu parametrů i u obdélníkového řízení a třífázového střídače. Ověřeno porovnáním popisků osy před změnou a po ní v pěti konfiguracích.
+
+Jednofázový střídač používá úvodní pohled jen při otevření režimu. Při tažení výstupní frekvence nebo indukčnosti nyní drží časový výřez a čas kurzoru i bez předchozího ručního přiblížení. Ověřeno skutečným tažením v Edge ve všech pěti režimech včetně samostatného ovládání časové základny. Táhlo času změny má také využitelný rozsah při dlouhém ustálení.
+
+Pulzní měnič používá pro Step-down i Step-up shodnou polohu vstupní a výstupní větve i napájecích sběrnic, společný viewBox a zarovnání k dolní hraně. V Edge shodná transformace schématu v PWM i hysterezi při 1366 × 768 a 1920 × 1080. U jednofázového střídače během tažení frekvence myší zůstává vykreslený graf na místě a číselný odečet se mění průběžně. Nový výpočet proběhne po uvolnění. Ověřeno všech pět režimů v obou rozlišeních.
+
+Při prvním otevření jednofázového střídače bylo frequencyStep neurčené. classList.toggle tak při přepočtu střídal rozložení místo jednoznačného nastavení. Inicializováno na false; běžné režimy ponechávají frekvenci vlevo i při živém překreslování. Ověřen první skutečný tah bez předchozího výběru režimu v Edge při šířkách 1366, 1920 a 3840 px. Párová nastavení vyhrazují oběma popiskům jen šířku delšího názvu; zbytek mezi popiskem a pevným odečtem dostává táhlo. Ověřeno odsazení a zarovnání dvojic.
+
+Časový kurzor jednofázového střídače lze uchopit v toleranci 12 obrazových pixelů. O druhu tažení rozhoduje místo stisku: kurzor se pohybuje po stejné ose, pozadí posouvá výřez. Ruční časové táhlo zastaví přehrávání. V Edge ověřeno sledování myši, stejná osa po tažení čáry, posun pozadí a ruční odečet během přehrávání při šířkách 1366 a 3840 px.
+
+Gesto osciloskopů sdílí všech devět modulů výkonových měničů. Uchopení do 12 obrazových pixelů od časové čáry mění odečet. Tažení pozadí posouvá přiblíženou osu a prosté kliknutí volí nový okamžik. Stejné rozpoznání čáry používá rychlý PWM detail. V Edge ověřen pohyb kurzoru při nezměněné ose v devíti modulech a posun okna v sedmi přiblížených grafech.
+Čas změny dovoluje ruční nastavení od 0 ms. Automatická výchozí hodnota nadále zohledňuje ustálení; explicitní nula se při přepočtu zachovává.
+V Edge ověřen kladný výchozí čas, přesun na 0 ms klávesou Home a zachování nuly po změně délky záznamu u všech osmi skokových režimů.
+Diskrétní přepnutí zapojení, řízení nebo modulačního signálu u měničů používá přechod panelů 160 ms; hlavička a zbytek okna zůstávají na místě. Omezení pohybu v systému přechod vypíná.
+V Edge ověřen přechod 160 ms v obou směrech mezi obdélníkovým řízením a PWM pro oba střídače a okamžité přepnutí při systémové volbě omezit pohyb.
+
+Při přepnutí jednofázového střídače do skokové PWM se rozsah a hodnota Času změny nastavují před společným vykreslením výplně a odečtu. V Edge u obou PWM ověřeno 80 ms ze 160 ms = 50 %, změna zátěže s novým maximem a ruční nula.
+Dvojice frekvenčních táhel jednofázového střídače má krátké popisky f₂ před změnou a f₂ po změně. Index sw označuje spínací frekvenci. Plný význam zůstává v nápovědě a přístupném názvu.
+
+U třífázového střídače tvoří číslo a Hz jeden matematický odečet. Při šířkách 1280, 1366 a 1920 px v Edge ověřeny hodnoty 0, 60,4, 99,9 a 100 Hz bez změny délky táhla.
+
+Párová táhla používají plné slovní názvy veličin s krátkým „před“ a „po“. Čas změny je vypsán celý.
+Osciloskop výkonových měničů rozděluje dostupnou výšku mezi pásma se zapnutými kanály. Při vypnutí všech křivek může celou výšku využít samotný spínací diagram. V Edge u šesti modulů ověřen přechod 3 → 2 → 1 → 0 grafů a obnovení původních výšek při šířkách 1366 a 1920 px.
+Výběr ventilu ve schématu dočasně zvýrazní dostupný řádek spínacího diagramu a zapnutou křivku jeho proudu. Při výběru cívky nebo lamely pod kartáčem se zobrazí odpovídající proud; opuštěním schématu se vrací ruční volba.
+Výkonové měniče používají původní fialové zvýraznění ventilu, řádku a křivky. Spoluautory této skupiny jsou Jiří Fořt a Martin Pittermann.
+Čas změny se podle ustálení inicializuje jednou při prvním použití režimu. Další změny indukčnosti, odporu a frekvence zachovají nastavený okamžik i rozsah jeho táhla.

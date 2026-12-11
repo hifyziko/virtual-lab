@@ -64,13 +64,6 @@
  const home=Lab.home;
  Lab.home=function(...args){
   const template=document.createElement('template');template.innerHTML=home.apply(this,args);
-  const tiles=template.content.querySelectorAll('.physics-area-link[href="#group-area-plasma"], .physics-area-link[href="#group-area-drives"]');
-  for(const tile of tiles){
-   const notice=document.createElement('span');
-   notice.className='fusion-review-notice';
-   notice.textContent='Pracovní verze – odborná revize dosud neproběhla.';
-   tile.append(notice);
-  }
   const area=template.content.querySelector('#group-area-plasma');
   if(area){
    const group=document.createElement('section');group.className='fusion-topic-groups';group.id='group-fusion';group.setAttribute('aria-label','Témata plazmatu a fúze');const openTopic=['','#group-area-plasma','#group-fusion','#home'].includes(location.hash)?returnTopic:null;const gallery=entries.find(entry=>entry.id==='fu02-galerie');

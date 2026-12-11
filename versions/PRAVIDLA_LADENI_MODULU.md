@@ -58,6 +58,7 @@ V sekci Teoretická elektrotechnika jsou pro Geometrii komplexních operací, De
 - Používat čistou technickou kresbu, konzistentní tloušťky a barvy. Osy a konstrukční čáry jemnější než zobrazované průběhy; vyhnout se hrubé nebo deformované kresbě.
 - Zachovat rozumný poměr stran konstrukce. Široký monitor není důvod graf vodorovně roztáhnout.
 - Názvy os centrovat k hrotům šipek s jednotným odstupem. Číselné popisky umístit čitelně; značky průběhů blízko příslušnému signálu.
+- Svislý název osy Y umístit těsně vedle nejširšího odečtu stupnice s malou čitelnou mezerou. Uvolněnou šířku využít pro kresbu grafu.
 - Související osy zarovnat geometricky. V převodním grafu zapínacího proudu je časová osa proudu přesně pod osou B.
 - Napěťové šipky v náhradních schématech vázat ke svorkám. Popisky držet v jednotné vzdálenosti; odpor a další prvky nesmějí kolidovat s popisy ani přívody.
 - Magnetický tok kreslit siločarami. Směrové značky jsou samotné trojúhelníčky bez dříků, na každé druhé siločáře podle schváleného vzoru.
@@ -95,6 +96,7 @@ Po úpravě společných hlaviček použít kromě statických snímků samostat
 
 ## Výkonové měniče a referenční osciloskop
 
+- Křivky osciloskopů měničů používají o čtvrtinu tenčí tah oproti původnímu provedení. Spínací diagramy si ponechávají původní tloušťku. Časové průběhy proudů polovodičových součástek kreslit čárkovaně nad ostatními průběhy, se stejnou čárkovanou značkou v legendě. Intervaly vedení ve spínacích diagramech mají hranatá čela přesně v časových hranicích intervalu.
 - Vzorem je schválený první modul Diodové usměrňovače (em09-diody). Platí při vzniku i při úpravě pokusu. Hlavičky, názvy panelů, legendy, osy, živé odečty, tlačítka a volby mají při stejném okně odpovídat stejné textové roli ve vzoru. Používat společné module-ui.css a menice/style.css. Zavřený seznam má typografii sousedního tlačítka. Položky otevřených nabídek a nabídka kanálů přebírají čitelnou velikost vzoru s korekcí měřítka.
 - Osciloskop sdílí vykreslení z menice/app.js. Čárkovaný kurzor má pro každou kreslicí plochu samostatný svislý úsek. Končí u hrany grafu. Legendám, popiskům os, názvům a mezerám mezi grafy zůstává volný prostor.
 - Každá zobrazená křivka má v čase kurzoru barevný bod shodný s barvou průběhu, se světlým obrysem a před čárou kurzoru. Změna času, přehrávání i přiblížení posouvají body společně. Vypnutí kanálu nebo nedefinovaná hodnota bod skryje. Bod se ořezává na příslušnou kreslicí oblast.
@@ -106,3 +108,7 @@ Ve výkonové elektronice vykreslit spojovací uzly schématu v poslední vrstv�
 Ve všech modulech výkonové elektroniky používat pro otevřené rozbalovací nabídky společný styl s písmem 20 px. Kontrolovat otevřené položky i při zvětšení modulu. Referenční směr napětí vyznačuje šipka se značkou veličiny, bez přidaných znamének plus a minus na jejích koncích.
 
 Při úpravě schématu podle výuky KEV porovnat každý pohled se skutečným snímkem přednášky. Zkontrolovat větvení, připojení akumulačních prvků, pořadí převodů souřadnic a zpětné vazby. V části Ovládání a výklad uvést autory, název a čas v záznamu. Původní měření odlišit od vypočtených průběhů. Při změně parametru, režimu regulace a času zachovat polohu společných bloků.
+
+Při změně číselného odečtu musí dráha táhla zachovat polohu i délku. Odečtu vyhraďte stabilní šířku pro celý rozsah včetně jednotky a znaménka.
+
+V časových grafech s měřicím kurzorem určuje gesto místo prvního stisku. Tažením ukazatele se volí okamžik odečtu při pevné ose. Tažením pozadí se posouvá přiblížený časový výřez. Kliknutím bez tažení lze přímo vybrat okamžik.

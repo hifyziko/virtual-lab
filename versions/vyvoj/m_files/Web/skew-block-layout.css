@@ -30,7 +30,7 @@
 .sk-blocks>.learning-lead{margin:4px 0 6px}
 .sk-blocks>.learning-presets{align-items:center;margin:6px 0;gap:6px}
 .sk-live-pitch{display:grid;grid-template-columns:1fr auto;gap:2px 8px;flex:1;min-width:230px;font-size:13px;color:#23434a}
-.sk-live-pitch input{grid-column:1/-1;width:100%;margin:0;accent-color:#007c69}.sk-live-pitch output{font-weight:700}
+.sk-live-pitch input{grid-column:1/-1;width:100%;margin:0;box-sizing:border-box;padding-block:2px;accent-color:#007c69}.sk-live-pitch output{font-weight:700}
 .sk-settings{margin:2px 0 5px}.sk-settings>.learning-stats{max-width:700px}
 .sk-blocks .learning-panel{padding:12px}
 .sk-blocks .learning-panel h2{font-size:17px;margin-bottom:4px}

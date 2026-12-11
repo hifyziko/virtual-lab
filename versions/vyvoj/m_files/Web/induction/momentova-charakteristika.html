@@ -623,6 +623,8 @@ function graph(){if(!data.length)return;const el=$('torquePlot'),w=Math.max(270,
  </g>
  <rect x="${L}" y="${T}" width="${width}" height="${height}" rx="9" fill="none" stroke="#d5e2df"/>`;
  const ticks=manualScale||physicalIncluded?[-negativeLimit,-negativeLimit/2,0,limit/2,limit]:[-negativeLimit,-100,-50,0,50,limit];
+ const tickChars=Math.max(...ticks.map(value=>String(Math.round(value)).length));
+ const titleX=Math.max(13,L-23-4.5*tickChars-13);
  for(const value of ticks){
   if(value&&y(value)>T&&y(value)<bottom)svg+=line(L,y(value),right,y(value),'#dce6e7');
   svg+=plotMath(tickTex(value,0),L-23,y(value),38,21,'tick y-tick');
@@ -657,7 +659,7 @@ function graph(){if(!data.length)return;const el=$('torquePlot'),w=Math.max(270,
  svg+=line(L,y0,right,y0,'#526c74');
  if(x0>=L&&x0<=right)svg+=line(x0,T,x0,bottom,'#526c74');
  svg+=plotMath(String.raw`\text{Skluz}\quad s\;[-]`,(L+right)/2,bottom+36,170,25,'axis');
- svg+=`<g transform="rotate(-90 13 ${midY})">${plotMath(String.raw`\text{Moment}\quad M/M_{\max,\text{př}}\;[\%]`,13,midY,240,26,'axis')}</g>`;
+ svg+=`<g transform="rotate(-90 ${titleX} ${midY})">${plotMath(String.raw`\text{Moment}\quad M/M_{\max,\text{př}}\;[\%]`,titleX,midY,240,26,'axis')}</g>`;
  if(spaceOrders.length){
   for(const nu of spaceOrders){
    const pos=xs(spaceSlip(nu));

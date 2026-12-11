@@ -168,7 +168,6 @@ body[data-fusion-page] header[data-fusion-heading] > details > summary:hover{bac
 /* Tight gutters between the main experiment panels. */
 body[data-fusion-page] :is(.layout,.workspace,.experiment,.analysisRail):has(> :is(.panel,.card,.scene,.controlRail,.analysisRail)){gap:5px!important}
 
-.physics-area-link .fusion-review-notice{display:block;grid-column:1/-1;font-size:14px;font-weight:650;line-height:1.35;color:#714c20}
 
 
 /* Shared spacing for the heading and the experiment rows below it. */
@@ -243,3 +242,12 @@ html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading]>.bac
 html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading]>.back span{font-size:16px}
 html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading] > [data-header-control]{flex:0 0 auto;white-space:nowrap;margin-inline:0}
 html[data-compact-frame] body[data-fusion-page] header[data-fusion-heading] > :is(button,[data-header-control] select){min-height:28px;padding-block:3px}
+/* Keep the shell stationary while the converter's controls and panels change. */
+html.converter-mode-transition :is(#settings,.controls){view-transition-name:converter-controls}
+html.converter-mode-transition .workspace>.panel:first-child{view-transition-name:converter-circuit}
+html.converter-mode-transition .workspace>.scope{view-transition-name:converter-scope}
+html.converter-mode-transition::view-transition-old(root){display:none}
+html.converter-mode-transition::view-transition-new(root){animation:none}
+html.converter-mode-transition::view-transition-group(*),
+html.converter-mode-transition::view-transition-old(*),
+html.converter-mode-transition::view-transition-new(*){animation-duration:160ms;animation-timing-function:ease-out}

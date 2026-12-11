@@ -740,7 +740,9 @@
         native.style.setProperty('height',logicalHeight+'px','important');
         native.style.setProperty('--native-viewport-height',logicalHeight+'px');
       }else native.style.removeProperty('height');
-      const naturalHeight=Math.max(native.offsetHeight,native.scrollHeight);
+      // The winding stage already has a viewport-derived height. A changing
+      // legend or readout must not feed scroll overflow back into its scale.
+      const naturalHeight=fill&&winding?native.offsetHeight:Math.max(native.offsetHeight,native.scrollHeight);
       const result=layoutScale(width,naturalHeight,availableHeight(heading),heading,naturalWidth,naturalWidth-inset);
       native.style.zoom=String(result.scale);
       setModuleTextScale(native,result.scale);

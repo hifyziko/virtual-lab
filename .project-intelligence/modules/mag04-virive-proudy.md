@@ -8,7 +8,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-- Porovnejte proudové smyčky v plném a děleném jádře pomocí dostupných voleb.
+- Porovnejte proudové smyčky v plném a děleném jádře.
 - Měňte frekvenci a sledujte velikost ztrát.
 
 ## Princip a omezení podle výkladu
@@ -31,6 +31,7 @@ Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové v
 - versions/vyvoj/m_files/Web/foundation-window-layout.css
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/transformator/nahradni_schema.html
+- versions/vyvoj/m_files/Web/transformator/schema-preview.js
 - versions/vyvoj/m_files/Web/unify-module-presentation.cjs
 
 ## Stránka aparatury

@@ -34,6 +34,7 @@ Vlastní analytické jádro HF1/HF2; předpoklady a ověření v hf-core/README.
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/transformator/nahradni_schema.html
+- versions/vyvoj/m_files/Web/transformator/schema-preview.js
 
 ## Stránka aparatury
 

@@ -102,7 +102,7 @@ function toroidalTick(index,turns){
 }
 function map(id="map",Q=q(),turns=2){const bounds=$(id).getBoundingClientRect();
  const width=640, height=bounds.width>0?Math.max(160,Math.round(width*bounds.height/bounds.width)):235;
- let A=amp(),L=58,T=18,W=548,H=height-T-43,X=f=>L+W*f/(turns*TAU),Y=t=>T+H*(1-t/TAU),out=`<defs><clipPath id="${id}Clip"><rect x="${L}" y="${T}" width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#${id}Clip)"><rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#f4f7f8"/>`;
+ let A=amp(),L=50,T=18,W=556,H=height-T-43,X=f=>L+W*f/(turns*TAU),Y=t=>T+H*(1-t/TAU),out=`<defs><clipPath id="${id}Clip"><rect x="${L}" y="${T}" width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#${id}Clip)"><rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#f4f7f8"/>`;
 // Exact phase direction in screen coordinates. Continuous periodic SVG gradient.
 const ax=turns*TAU*n/W,ay=TAU*m/H,k2=ax*ax+ay*ay;
 const stops=Array.from({length:129},(_,i)=>`<stop offset="${i/128}" stop-color="${mix(A*Math.cos(TAU*i/128))}"/>`).join('');

@@ -13,16 +13,16 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Princip a omezení podle výkladu
 
-- Odraz vzniká Lorentzovou integrací v poli konečných kruhových závitů odvozeném z vektorového potenciálu. Částice ve ztrátovém kuželu unikají.
+- Bez elektrického pole platí: Protože si pohybující částice přibližně zachovává magnetický moment μ, roste při pohybu do oblasti silnějšího magnetického pole kolmá složka její rychlosti. Aby byla zachována celková kinetická energie částice, klesá přitom její podélná rychlost. V bodě odrazu klesne podélná složka rychlosti na nulu a poté změní znaménko. Částice ve ztrátovém kuželu unikají.
 - Toroid odstraní otevřené konce, samotné toroidální pole však neodstraní drifty. Helicita magnetických siločar označuje lokální sklon; není to globální magnetická helicita.
 
 ## Vztah ve výkladu
 
-\mathbf B=\mathbf B_{\mathrm T}+\mathbf B_{\mathrm P}
+\mu=\frac{m v_\perp^2}{2B},\qquad \mathbf B=\mathbf B_{\mathrm T}+\mathbf B_{\mathrm P}
 
 ## Odborný podklad
 
-Entler, Kindl: Jaderná fúze a fúzní elektrárny, kap. 2.2, s. 32–35; kap. 7.5–7.6, s. 148–151 (šroubovitost, bezpečnostní faktor a magnetické zrcadlení).
+Entler, Kindl: Jaderná fúze a fúzní elektrárny, kap. 2.2, s. 32–35; kap. 7.5–7.6, s. 148–151 (zejména oddíl Banánová trajektorie a obr. 7.12).
 
 ## Místa s odkazem na ID
 

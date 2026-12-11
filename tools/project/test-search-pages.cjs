@@ -57,6 +57,10 @@ const added = html.replace('</body>', () => `<script>
   Lab.catalog.push(fixture);
 </script></body>`);
 const updated = createSearchPages(added);
+const localOnly = added.replace("Lab.register({...fixture", "if(location.protocol==='file:') Lab.register({...fixture");
+assert.throws(() => createSearchPages(localOnly), /Registrace modulu.*future-test/);
+const hiddenCard = added.replace('Lab.catalog.push(fixture)', "if(location.hostname!=='localhost') Lab.catalog.push(fixture)");
+assert.throws(() => createSearchPages(hiddenCard), /Katalog se liší.*future-test/);
 assert(!updated.get('index.html').includes('name="google-site-verification"'));
 assert(updated.get('sitemap.xml').includes('/pokus-future-test.html'));
 assert(updated.get('tema-future-group.html').includes('href="pokus-future-test.html"'));

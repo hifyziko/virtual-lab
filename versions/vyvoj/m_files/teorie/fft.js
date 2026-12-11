@@ -3,6 +3,7 @@
   const el=id=>document.getElementById(id);
   const N=64, tau=2*Math.PI, fundamental=50;
   const palette=['#89724c','#177e82','#426aa3','#ad6436','#8763a1','#357685','#b27426','#875268'];
+  const highlight="#000000";
   const color=k=>palette[k%palette.length];
   const format=n=>(Math.abs(n)<.00005?0:n).toLocaleString('cs-CZ',{maximumFractionDigits:3,useGrouping:false}).replace(',','{,}');
   const formulas=new Map();
@@ -71,6 +72,7 @@
   }
   // The two upright planes meet at the end of the measured time interval.
   // Time runs along the left face, frequency along the right face, volts upwards.
+  let hoverBin=null;
   function spatialScene(progress,selected){
     const highest=Math.max(5,...active.map(c=>c.k));
     const included=active;
@@ -87,11 +89,11 @@
     function trace(k,fn,stroke,width,opacity=1,halo=false,bin=null){
       const pts=Array.from({length:321},(_,i)=>point(i/320,k,fn(i/320)).map(v=>v.toFixed(2)).join(','));
       const geometry='points="'+pts.join(' ')+'" fill="none" stroke-linejoin="round" stroke-linecap="round"';
-      const glow=halo?'<polyline '+geometry+' stroke="'+stroke+'" stroke-width="'+(width+6)+'" opacity=".09"/>':'';
+      const outline=halo?'<polyline '+geometry+' stroke="white" stroke-width="'+(width+2.4)+'" pointer-events="none"/>':'';
       const hit=bin===null?'':'<polyline '+geometry+' data-bin="'+bin+'" stroke="transparent" stroke-width="14" pointer-events="stroke"/>';
-      return glow+'<polyline '+geometry+' stroke="'+stroke+'" stroke-width="'+width+'" opacity="'+opacity+'"/>'+hit;
+      return outline+'<polyline '+geometry+' stroke="'+stroke+'" stroke-width="'+width+'" opacity="'+opacity+'"/>'+hit;
     }
-    let drawing='';
+    let drawing='',foreground='';
     const timePoint=(t,u)=>point(t,0,u),freqPoint=(k,a)=>point(1,k,a);
     drawing+=axis(timePoint(0,-1.65),timePoint(0,1.88));
     drawing+=axis(timePoint(0,-1.65),timePoint(1.04,-1.65));
@@ -123,7 +125,10 @@
       const c=active[i],weight=weights[i],ink=color(c.k);
       drawing+=edge(freqPoint(c.k,0),freqPoint(c.k,c.amplitude),'#c5ceca',2,'2 4');
       drawing+='<g data-bin="'+c.k+'">'+edge(freqPoint(c.k,0),freqPoint(c.k,c.amplitude),'transparent',15)+'</g>';
-      if(weight===0)continue;
+      if(weight===0){
+        if(hoverBin===c.k)foreground=trace(c.k,t=>value(c,t),highlight,2.4,1,true,c.k);
+        continue;
+      }
       const depth=weight*c.k;
       const released=t=>weight*value(c,t);
       if(weight<1){
@@ -134,15 +139,15 @@
         drawing+=trace(0,released,ink,1.5,.38);
       }
       drawing+=edge(point(0,depth,0),point(1,depth,0),'#adbdb7',1,'3 5');
-      drawing+=trace(depth,released,ink,selected===c.k?3.8:2.9,1,true,c.k);
-      drawing+=edge(freqPoint(c.k,0),freqPoint(c.k,c.amplitude*weight),ink,4);
+      if(selected===c.k)foreground=trace(depth,released,highlight,2.4,1,true,c.k);
+      else drawing+=trace(depth,released,ink,1.35,.85,false,c.k);
+      drawing+=edge(freqPoint(c.k,0),freqPoint(c.k,c.amplitude*weight),selected===c.k?highlight:ink,selected===c.k?2.8:1.6);
       const [x,y]=freqPoint(c.k,c.amplitude*weight);
-      drawing+='<circle cx="'+x+'" cy="'+y+'" data-bin="'+c.k+'" r="4" fill="'+ink+'"/>';
+      drawing+='<circle cx="'+x+'" cy="'+y+'" data-bin="'+c.k+'" r="3" fill="'+(selected===c.k?highlight:ink)+'"/>';
     }
     const original=t=>active.reduce((sum,c)=>sum+value(c,t),0);
-    if(progress>0)drawing+=trace(0,original,'#8e495e',2.8,.85);
-    drawing+=trace(0,remaining,'#fffdf4',8,.92);
-    drawing+=trace(0,remaining,'#075e5b',5.4,1,true);
+    if(progress>0)drawing+=trace(0,original,'#8e495e',1.45,.8);
+    drawing+=trace(0,remaining,'#075e5b',2.1,1);
     samples.forEach((v,i)=>{
       const [x,y]=timePoint(i/N,v);
       drawing+='<circle cx="'+x+'" cy="'+y+'" r="1.9" fill="#89485f"/>';
@@ -150,7 +155,7 @@
     const current=included[Math.floor(position)];
     const caption=!included.length?'Žádná složka ve zvoleném rozsahu':progress===0?'Složený signál · '+included.length+(included.length===1?' složka':included.length<5?' složky':' složek'):progress===1?(included.length===active.length?'Úplný rozklad':'Zbytek po odečtení složek'):'Odděluje se '+current.k*fundamental+' Hz';
     el('separation').textContent=caption;
-    return drawing;
+    return drawing+foreground;
   }
 
   function draw(){
@@ -165,7 +170,7 @@
     }
     bins.forEach(c=>{
       const X=barX(c.k),top=baseline-barScale*c.amplitude;
-      if(active.includes(c))spectrum+=line(X,baseline,X,top,color(c.k),c.k===selected?6:4)+`<circle cx="${X}" cy="${top}" r="4.5" fill="${color(c.k)}"/>`;
+      if(active.includes(c))spectrum+=`<g data-spectrum-order="${c.k}" color="${c.k===selected?highlight:color(c.k)}">`+line(X,baseline,X,top,'currentColor',3)+`<circle cx="${X}" cy="${top}" r="4" fill="currentColor"/></g>`;
       if(c.k%4===0)spectrum+=label(X,124,String(c.k*fundamental),64);
       if(active.includes(c))spectrum+=`<rect data-bin="${c.k}" x="${X-16}" y="5" width="32" height="112" fill="transparent"/>`;
     });
@@ -196,8 +201,24 @@
     tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,e.clientX+14))+'px';
     tip.style.top=(e.clientY+18+tip.offsetHeight<innerHeight?e.clientY+18:Math.max(4,e.clientY-tip.offsetHeight-8))+'px';
   }
-  scene.onpointerleave=el('spectrum').onpointerleave=hideTip;
-  el('spectrum').onpointermove=hover;
+  function previewBin(event){
+    const hit=event.target.closest('[data-bin]');
+    const bin=hit?Number(hit.dataset.bin):null;
+    if(bin!==hoverBin){
+      hoverBin=bin;
+      const focused=bin??+el('component').value;
+      scene.innerHTML=spatialScene(+el('fold').value/1000,focused);
+      el('spectrum').querySelectorAll('[data-spectrum-order]').forEach(node=>{
+        const k=Number(node.dataset.spectrumOrder);node.setAttribute('color',k===focused?highlight:color(k));
+      });
+      el('spectrum').querySelectorAll('[data-bin]').forEach(node=>{
+        node.setAttribute('fill',Number(node.dataset.bin)===bin?'rgba(0,0,0,.10)':'transparent');
+      });
+    }
+    hover(event);
+  }
+  el('spectrum').onpointermove=previewBin;
+  scene.onpointerleave=el('spectrum').onpointerleave=()=>{if(hoverBin!==null){hoverBin=null;draw();}else hideTip();};
   function turn(dx,dy){
     yaw-=dx*.006;
     elevation=Math.max(-1.15,Math.min(1.15,elevation+dy*.005));
@@ -205,12 +226,12 @@
   }
   scene.onpointerdown=e=>{
     if(e.button!==0||drag)return;
-    hideTip();
+    if(hoverBin!==null){hoverBin=null;draw();}else hideTip();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY};
     scene.setPointerCapture(e.pointerId);
   };
   scene.onpointermove=e=>{
-    if(!drag){hover(e);return;}
+    if(!drag){previewBin(e);return;}
     if(drag.id!==e.pointerId)return;
     turn(e.clientX-drag.x,e.clientY-drag.y);
     drag.x=e.clientX;drag.y=e.clientY;
@@ -235,6 +256,6 @@
   el('wave').onchange=()=>{el('fold').value=0;analyze();};
   el('delay').oninput=analyze;
   el('guide').onclick=()=>document.querySelector('dialog').showModal();
-  el('story').innerHTML=String.raw`<h3>Jak vznikl průběh vlevo?</h3><p>Začněte obdélníkovým průběhem. Tažením myši otáčejte scénu. Tlačítkem Výchozí pohled obnovíte počáteční natočení. Vlevo jsou vzorky napětí za jednu periodu. Čas běží po časové ose směrem ke společné hraně. Směrem do hloubky roste frekvence. Každá sinusoida leží na hloubce své frekvence a probíhá rovnoběžně s časovou osou. Na frekvenční ose odečtete její amplitudu jako výšku barevné čáry. Spočítejte její kmity a najděte odpovídající čáru ve spektru. Za $20\,\mathrm{ms}$ vykoná složka $150\,\mathrm{Hz}$ tři kmity. Ukázáním na sinusoidu nebo její spektrální čáru odečtete amplitudu a fázi pro kosinový zápis.</p><h3>Oddělte složku a sledujte zbytek</h3><p>Táhněte doprava. Jak barevná sinusoida vystupuje z přední roviny, její příspěvek současně ubývá ze zeleného průběhu. V každém okamžiku je původní napětí součtem zbytku a oddělených složek. Táhněte zpět a sledujte jejich návrat. U obdélníku nastavte nejvyšší řád na pět. Výsledný průběh se skládá z první, třetí a páté harmonické. Přechod na šestý řád jej nezmění, sedmý řád přidá další sinusoidu. Při úplném rozkladu klesne zbytek na nulu.</p><h3>Co ovlivňuje tvar?</h3><p>U obdélníku sledujte, jak vyšší liché harmonické zpřesňují hranu. Mezi vzorky vidíte součet konečného počtu sinusoid. U trojúhelníku začněte prvním řádem. Uvidíte jedinou sinusoidu. Přidejte třetí a pátou harmonickou a sledujte, jak se narovnávají boky a zostřují vrcholy. Sudý řád průběh nezmění. Zvolte sinus s posunutou nulou: čára při $0\,\mathrm{Hz}$ představuje střední hodnotu. Nakonec změňte časový posun. Výšky čar zůstanou stejné, ale fáze jednotlivých harmonických i časový průběh se změní.</p><h3>Co počítá FFT?</h3><p>Z jedné periody bereme $N=64$ rovnoměrných vzorků, tedy $f_s=3200\,\mathrm{Hz}$. FFT je rychlý algoritmus pro diskrétní Fourierovu transformaci. Její komplexní koeficienty určují amplitudy a fáze. Rozteč čar je $f_s/N=50\,\mathrm{Hz}$. Pro reálné napětí stačí jednostranné spektrum až do $f_s/2$. Výšky čar udávají špičkové amplitudy ve voltech. Složka řádu $\mu$ přispívá napětím $A_\mu\cos(2\pi\mu f_1t+\varphi_\mu)$.</p><p>Prostorové zobrazení podle <a href="https://www.nti-audio.com/en/support/know-how/fast-fourier-transformation-fft" target="_blank" rel="noopener">NTi Audio · Fast Fourier Transformation FFT</a>. Další interaktivní výklad: <a href="https://www.jezzamon.com/fourier/" target="_blank" rel="noopener">Jez Swanson · An Interactive Introduction to Fourier Transforms</a>.</p>`.replace(/\$([^$]+)\$/g,(_,tex)=>math(tex));
+  el('story').innerHTML=String.raw`<h3>Jak vznikl průběh vlevo?</h3><p>Začněte obdélníkovým průběhem. Tažením myši otáčejte scénu. Tlačítkem Výchozí pohled obnovíte počáteční natočení. Vlevo jsou vzorky napětí za jednu periodu. Čas běží po časové ose směrem ke společné hraně. Směrem do hloubky roste frekvence. Každá sinusoida leží na hloubce své frekvence a probíhá rovnoběžně s časovou osou. Na frekvenční ose odečtete její amplitudu jako výšku barevné čáry. Spočítejte její kmity a najděte odpovídající čáru ve spektru. Za $20\,\mathrm{ms}$ vykoná složka $150\,\mathrm{Hz}$ tři kmity. Ukázáním na sinusoidu nebo její spektrální čáru odečtete amplitudu a fázi pro kosinový zápis.</p><h3>Oddělte složku a sledujte zbytek</h3><p>Najeďte na sloupec spektra a porovnejte frekvenci s počtem period příslušné složky v rozkladu. Kliknutím uložíte výběr pro odečet.</p><p>Táhněte doprava. Jak barevná sinusoida vystupuje z přední roviny, její příspěvek současně ubývá ze zeleného průběhu. V každém okamžiku je původní napětí součtem zbytku a oddělených složek. Táhněte zpět a sledujte jejich návrat. U obdélníku nastavte nejvyšší řád na pět. Výsledný průběh se skládá z první, třetí a páté harmonické. Přechod na šestý řád jej nezmění, sedmý řád přidá další sinusoidu. Při úplném rozkladu klesne zbytek na nulu.</p><h3>Co ovlivňuje tvar?</h3><p>U obdélníku sledujte, jak vyšší liché harmonické zpřesňují hranu. Mezi vzorky vidíte součet konečného počtu sinusoid. U trojúhelníku začněte prvním řádem. Uvidíte jedinou sinusoidu. Přidejte třetí a pátou harmonickou a sledujte, jak se narovnávají boky a zostřují vrcholy. Sudý řád průběh nezmění. Zvolte sinus s posunutou nulou: čára při $0\,\mathrm{Hz}$ představuje střední hodnotu. Nakonec změňte časový posun. Výšky čar zůstanou stejné, ale fáze jednotlivých harmonických i časový průběh se změní.</p><h3>Co počítá FFT?</h3><p>Z jedné periody bereme $N=64$ rovnoměrných vzorků, tedy $f_s=3200\,\mathrm{Hz}$. FFT je rychlý algoritmus pro diskrétní Fourierovu transformaci. Její komplexní koeficienty určují amplitudy a fáze. Rozteč čar je $f_s/N=50\,\mathrm{Hz}$. Pro reálné napětí stačí jednostranné spektrum až do $f_s/2$. Výšky čar udávají špičkové amplitudy ve voltech. Složka řádu $\mu$ přispívá napětím $A_\mu\cos(2\pi\mu f_1t+\varphi_\mu)$.</p><p>Prostorové zobrazení podle <a href="https://www.nti-audio.com/en/support/know-how/fast-fourier-transformation-fft" target="_blank" rel="noopener">NTi Audio · Fast Fourier Transformation FFT</a>. Další interaktivní výklad: <a href="https://www.jezzamon.com/fourier/" target="_blank" rel="noopener">Jez Swanson · An Interactive Introduction to Fourier Transforms</a>.</p>`.replace(/\$([^$]+)\$/g,(_,tex)=>math(tex));
   analyze();
 })();

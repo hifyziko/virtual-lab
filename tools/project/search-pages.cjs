@@ -78,6 +78,23 @@ function createSearchPages(html, verification = '') {
     throw Error('GOOGLE_SITE_VERIFICATION must contain only the content value of the verification tag');
   }
   const {Lab, ModuleGuideData} = readCatalog(html);
+  for (const address of ['file:///lab/index.html', 'http://localhost/']) {
+    const local = readCatalog(html, address).Lab;
+    for (const id of new Set([...local.modules.keys(), ...Lab.modules.keys()])) {
+      if (local.modules.has(id) !== Lab.modules.has(id)) {
+        throw Error('Registrace modulu se liší mezi ' + address + ' a Pages: ' + id);
+      }
+    }
+    const card = ({id, group, title, page, directPage}) => [id, group, title, page, !!directPage];
+    const localCards = Array.from(local.catalog, card);
+    const publicCards = Array.from(Lab.catalog, card);
+    for (let i = 0; i < Math.max(localCards.length, publicCards.length); i++) {
+      if (JSON.stringify(localCards[i]) !== JSON.stringify(publicCards[i])) {
+        throw Error('Katalog se liší mezi ' + address + ' a Pages na pozici ' + (i + 1)
+          + ': ' + JSON.stringify(localCards[i]) + ' / ' + JSON.stringify(publicCards[i]));
+      }
+    }
+  }
   const {areas, groupTitles} = Lab.directory;
   const modules = Array.from(Lab.catalog);
   if (!modules.length) throw Error('The publication catalog is empty');

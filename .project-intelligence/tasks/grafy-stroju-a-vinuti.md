@@ -24,3 +24,28 @@ Rozcestníky úvod, oblast a skupina sdílejí vystředěný čitelný sloupec. 
 Rozcestníky mají hlavní nadpis nejvýše 48 CSS px, úvodní mezititulek 30 px a nadpisy oborových karet 22 px. V Edge prošlo porovnání šířky pěti pohledů při šesti velikostech okna od 1280 × 720 do 3834 × 1908.
 Úvodní dlaždice mají kratší ilustrace podle výšky okna a menší odsazení. Galerie začíná nadpisem Oblasti laboratoře, partnerská loga a odkaz na YouTube sdílejí řádek podle dostupné šířky.
 Podsekce rozcestníku sdílejí s úvodem velikost nadpisu, výšku ilustrace a odsazení hlavičky. Karty modulů rostou podle textu, záhlaví tematických skupin podle popisu a ikony.
+11. 12. 2026: Spektrum schodovitého magnetického napětí v 07-vinuti se počítá integrací přes interval každé drážky. Ověřeno 5175 amplitud proti analytickému činiteli vinutí, 17313 činitelů proti součtu cívkových stran a 180 případů směru vlny proti součtu tří fází. Testy činitele kroku a UI numerického pole aktualizovány pro současné ovládání.
+
+## 11. 12. 2026: Realizovatelné zapojení v sekci Vinutí
+
+- Třífázové vinutí a MMF: krok se vybírá z úplně spárovatelných konstrukcí se shodným počtem cívek na fázi. Při změně vrstev nepřípustný krok nahradí plný krok. Hvězda má vyvedený neutrál N, který dává cestu předepsaným nesouměrným a soufázovým proudům.
+- Spektrum integruje MMF po celém mechanickém obvodu a zahrne i necelé relativní řády m/p. Normalizace zůstává k pracovní složce. Ověřovací příklad: q = 1, p = 2, jedna vrstva, krok 2 a základní buzení dávají ν = 0,5 s amplitudou 81,65 % pracovní složky. Při plném kroku 3 tato složka zmizí, krok 4 se pro jednu vrstvu nenabízí.
+- Činitel vinutí volí celé kroky v drážkách; samotný Činitel kroku výslovně zůstává modelem cívky bez drážek. Od drážek k MMF v jednofázovém uspořádání nenabízí F1 + F2.
+- Regrese: node tools/test-winding-spectrum.cjs prověřuje 1 411 přípustných kombinací a porovnává spektrum s nezávislou numerickou integrací.
+V pokusu 07-vinuti ukazatel myši propojuje stejnou drážku v rozvinutém zapojení, výsledný skok MMF a proudy cívkových stran. První drážka má v grafu MMF společný výběr na 0° a 360°.
+Zvýraznění v rozvinutém vinutí je omezené na tělo drážky. V grafu MMF čitelný štítek uvádí číslo drážky a mechanický úhel.
+Popisky fázových svorek jsou pod svorkami s odstupem 6 px. Značka N je vedle konce vývodu společného uzlu.
+Vybraná drážka ve vinutí má kontrastní číslo přímo v řadě drážek, vodicí čáru a dvoubarevný obrys vodičů.
+Číslo a mechanický úhel vybrané drážky patří v grafu MMF do legendy s fialovou značkou.
+V grafu MMF vyznačuje fialový pás polohu drážky a tmavě oranžový tah s bílým lemem samotný vybraný skok.
+Schváleno všech 11 vazeb z galerie. Výběr v řezu statoru sleduje skutečný prostorový elektrický úhel drážky. U činitele rozlohy se páruje příspěvek podle fáze a pořadí drážky ve skupině, u činitele vinutí podle prostorového řádu. Činitel kroku označuje obě strany zvolené cívky; zešikmení používá axiální souřadnici řezu. Komutace a vinutí spojují vodiče, lamely a odpovídající proudy.
+V místní sestavě ověřeny myší všechny návrhy v 17 modulech v Edge. U transformátoru má detail odporu nebo reaktance samostatný obrázek relativní fáze úbytku vůči proudu prvkem. Kontroly činitelů vinutí, kroku, spektra, komutace a základních funkcí měničů prošly.
+Činitel rozlohy používá u vybrané drážky a jejího fázoru tmavě modrý tah s bílým lemem kvůli čitelnosti na červené fázi.
+V Činiteli rozlohy lze řád prostorové harmonické vybrat nabídkou i kliknutím na čáru nebo bod ve spektru. Nabídka a graf používají stejný seznam lichých řádů harmonických jedné fáze do ν = 49, včetně lichých násobků tří. Spodní grafy tohoto modulu odvozují levý okraj od šířky údajů na ose Y.
+Činitel kroku používá „Řád prostorové harmonické ν“ na ovladači i na ose spektra. Kompaktní umístění svislých názvů os Y bylo schváleno plošně.
+Činitel zešikmení – polohu řezu určuje táhlo z/L, přejetí nad scénou ji nemění. Předvolby sousedních drážkových harmonických zobrazují číselné řády Q/p − 1 a Q/p + 1 pro aktuální stroj.
+Prostřední předvolba v Činiteli zešikmení vybírá řád drážkové periodicity ν = Q/p. Všechny tři předvolby řádu zachovávají nastavené zešikmení.
+Činitel zešikmení má stálé svislé odsazení táhla i před inicializací značek rozteče. Spodní odkazy Další moduly vinutí a Elektromechanická přeměna byly na žádost odstraněny.
+Smyčkové vinutí: čísla stran jsou výškově zarovnána s kroužky obou vrstev, čísla lamel jsou uprostřed segmentů. V obou schématech má výběr cívky širší průhlednou oblast a při křížení přednost právě sledovaná cívka. Kontrola modelu ověřila 1601 poloh.
+TR03: nadpis náhledu má vlastní řádek, kresba prvku a fázory vlastní plochy, úhel je pod fázory a rovnice pod obrázky.
+SM02: součástku lze vybrat uvnitř obrysu nebo v okolí 15 pixelů od značky či matematického popisku. V mezeře rozhoduje vzdálenost k nejbližšímu prvku.

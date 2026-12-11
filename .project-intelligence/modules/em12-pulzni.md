@@ -9,16 +9,16 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 ## Výukový pokus
 
 - Zvolte Step-down se zátěží RL. Porovnejte okamžik překřížení nosné a řídicího napětí s počátkem vedení tranzistoru.
-- Přepněte na dvouhodnotové řízení a zúžte hysterezi. Sledujte pracovní bod a změnu spínacího kmitočtu.
+- Přepněte na dvouhodnotové řízení a zúžte hysterezi. Sledujte pracovní bod a změnu spínací frekvence.
 
 ## Princip a omezení podle výkladu
 
-- Step-down reguluje proud zátěže, Step-up proud vstupní tlumivky. Pro obě zapojení můžete zvolit R, RL nebo motor M s nastavitelným indukovaným napětím.
-- U Step-up s indukční zátěží se proud zátěže po sepnutí uzavírá přes volnoběžnou diodu D₂. Při vypnutí může přebytek proudu tlumivky protékat paralelním odporem.
+- Step-down reguluje proud zátěže, Step-up proud vstupní tlumivky. U Step-down můžete zvolit R, RL nebo motor M.
+- U Step-up nastavte napětí výstupního zdroje U₂ nad U₁. Při sepnutí proud tlumivky roste, při vypnutí protéká přes D₁ do zdroje U₂ a klesá.
 
 ## Vztah ve výkladu
 
-e=I^*-i
+e=i_x^*-i_x,\quad x=d\;(\text{Step-down}),\;x=L\;(\text{Step-up})
 
 ## Odborný podklad
 
@@ -75,7 +75,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, componentVoltages
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, referencePhase, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, conductingValve, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

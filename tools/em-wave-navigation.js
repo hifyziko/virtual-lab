@@ -6,6 +6,8 @@
   {id:'em20-stredni',group:'obvody',num:'02',title:'Střední hodnota',description:'Najděte stálý proud, který za zvolenou dobu přenese stejný náboj jako proměnný proud.',page:'teorie/stredni.html',kind:'Interaktivní experiment'},
   {id:'em19-hodnoty',group:'obvody',num:'03',title:'Efektivní hodnota',description:'Od okamžitého výkonu přes energii za periodu ke stejnému ohřevu.',page:'teorie/hodnoty.html',kind:'Interaktivní experiment'},
   {id:'em23-fazory',group:'obvody',num:'04',title:'Komplexní čísla a fázory',description:'Součet sinusových napětí v časovém grafu, pomocí komplexorů a ve fázorovém diagramu.',page:'teorie/fazor.html',kind:'Interaktivní experiment'},
+  {id:'mat-operace',group:'obvody',num:'04a',title:'Geometrie komplexních operací',description:'Sledujte posunutí, otáčení a změny měřítka v komplexní rovině.',page:'teorie/operace.html',kind:'Interaktivní experiment',directPage:true},
+  {id:'mat-slozky',group:'obvody',num:'04b',title:'Souměrné složky',description:'Rozložte trojici fázorů a sestavte ji zpět z jejích složek.',page:'teorie/slozky.html',kind:'Interaktivní experiment',directPage:true},
   {id:'em21-fft',group:'obvody',num:'06',title:'FFT · Rozklad a skládání signálu',description:'Rozložte napětí na harmonické složky a složte z nich původní průběh.',page:'teorie/fft.html',kind:'Interaktivní experiment'},
   {id:'em22-tok',group:'obvody',num:'07',title:'Spřažený magnetický tok',description:'Posouvejte a natáčejte tři cívky, měňte jejich proudy a sledujte na mapách snímače, jak se příspěvky ke spřaženému toku sčítají nebo ruší.',page:'teorie/tok.html',kind:'Interaktivní experiment'},
   {id:'em06-vlna',group:'electromagnetism',num:'12',title:'Anténa a elektromagnetická vlna',description:'Od střídavého proudu v anténě k vyzařování a prostorové elektromagnetické vlně.',page:'em-vlna/index.html',kind:'Interaktivní experiment'},
@@ -19,19 +21,6 @@
   {id:'em08-stridac',group:'converters',num:'06',title:'Třífázový napěťový střídač',description:'Spínání můstku, měření fázových napětí a proudu při obdélníkovém řízení a sinusové PWM.',page:'stridac/index.html',kind:'Interaktivní experiment'},
   {id:'em14-stridavy',group:'converters',num:'07',title:'Střídavý měnič napětí',description:'Fázové řízení a zánik proudu odporové a induktivní zátěže.',page:'menice/stridavy.html',kind:'Interaktivní experiment'},
  ];
- const {protocol,hostname}=globalThis.location||{};
- if(protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(hostname)){
-  const previews=[
-   ['operace','Geometrie komplexních operací','Sledujte posunutí, otáčení a změny měřítka v komplexní rovině.'],
-   ['slozky','Souměrné složky','Rozložte trojici fázorů a sestavte ji zpět z jejích složek.']
-  ];
-  previews.forEach(([slug,title,description],i)=>entries.push({id:'mat-'+slug,group:'obvody',num:['04a','04b'][i],title,description,page:'teorie/'+slug+'.html',kind:'Interaktivní experiment',directPage:true}));
- }
- const afterSequences=entries.some(e=>e.id==='mat-slozky')?'mat-slozky':'em23-fazory';
- if(afterSequences==='mat-slozky'){
-  const operations=entries.splice(entries.findIndex(e=>e.id==='mat-operace'),2);
-  entries.splice(entries.findIndex(e=>e.id==='em23-fazory')+1,0,...operations);
- }
  for(const entry of entries){
  Lab.register({...entry,mount(app){
   const shell=document.createElement('section');shell.className='fusion-module-shell imported-workspace';
@@ -52,7 +41,7 @@
  const park=Lab.catalog.find(entry=>entry.id==='sm08-rotor-dq');
  if(park){
   Lab.catalog.splice(Lab.catalog.indexOf(park),1);
-  Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id===afterSequences)+1,0,park);
+  Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id==='mat-slozky')+1,0,park);
  }
  const videos={
   electricPower:['Hi! Fyziko','TRPdQ8eZvvk','P=U·I: proč je výkon součin napětí a proudu?'],
@@ -116,7 +105,7 @@
  Lab.home=function(...args){
   const template=document.createElement('template');template.innerHTML=home.apply(this,args);
   const cardsInOrder=[...entries];
-  if(park)cardsInOrder.splice(cardsInOrder.findIndex(entry=>entry.id===afterSequences)+1,0,{...park,kind:'Interaktivní experiment'});
+  if(park)cardsInOrder.splice(cardsInOrder.findIndex(entry=>entry.id==='mat-slozky')+1,0,{...park,kind:'Interaktivní experiment'});
   for(const entry of cardsInOrder){
    const cards=template.content.querySelector('#group-'+entry.group+' .cards');
    if(cards&&!cards.querySelector('[href="#'+entry.id+'"]'))cards.insertAdjacentHTML('beforeend','<a class="card ready" href="#'+entry.id+'"><div class="cardfoot"><span class="num">'+entry.num+'</span><span class="badge">'+entry.kind+'</span></div><h3>'+entry.title+'</h3><p>'+entry.description+'</p><div class="cardfoot"><span>Otevřít modul</span><span>↗</span></div></a>');

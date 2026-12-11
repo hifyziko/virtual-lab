@@ -630,6 +630,12 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
 
  for(const [key,color,dash] of series){el('path',{'data-series':key,d:line.map((q,i)=>(i?'L':'M')+px(q.x)+' '+py(value(q,key))).join(' '),fill:'none',stroke:color,'stroke-width':key==='J'||key==='B'?2.5:1.8,'stroke-dasharray':dash},ps)}
  const yTitle=svgText(ps,18,150,isB?(instant?'|B(t)| [µT]':'B RMS [µT]'):(instant?'Jz(t)':'|Jz| RMS')+' [A/mm²]',15,'#355662','middle');yTitle.setAttribute('transform','rotate(-90 18 150)');svgText(ps,70,py(peak)+4,fmt(peak,peak>=100?0:2),13,'#355662','end');svgText(ps,70,py(0)+4,'0',13,'#355662','end');if(bipolar)svgText(ps,70,py(-peak),'-'+fmt(peak,2),13,'#355662','end');
+ const ordinateTicks=Array.from(ps.querySelectorAll('text[x="70"][text-anchor="end"]'));
+ const tickFont=document.documentElement.hasAttribute('data-laptop-frame')?19:15;
+ const numberWidth=Math.max(...ordinateTicks.map(node=>node.getComputedTextLength()*tickFont/13));
+ const titleX=Math.max(13,70-numberWidth-10);
+ yTitle.setAttribute('x',titleX);yTitle.setAttribute('transform','rotate(-90 '+titleX+' 150)');
+
  for(const t of [0,.5,1])svgText(ps,78+t*375,297,fmt((b.xmin+t*(b.xmax-b.xmin))*1000,1),13);svgText(ps,265,323,view?'x [mm] · y = '+fmt(cutY*1000,2)+' mm':'x [mm] · řez středy vodičů',14);
  if(ps.closest('.hf-embedded') && (!view || document.documentElement.hasAttribute('data-laptop-frame'))){
   // Fit the scalar plot to its wide panel. Keep text upright while rescaling the ordinate.

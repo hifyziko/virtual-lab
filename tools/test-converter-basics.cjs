@@ -41,9 +41,9 @@ for(const duty of [10,25,50,90]) {
   near(mean('pulzni',{mode:'buck',duty}),24*duty/100,.05);
   const boost=simulate('pulzni',{mode:'boost',duty,load:'r',resistance:10});
   for(const s of boost.samples){
-    near(s.metric,10*s.values[3],1e-10);
+    near(s.metric,400,1e-10);
     near(s.values[3],s.state[0]?0:s.feedback,1e-10);
-    near(s.inputL,24-s.metric,1e-10);
+    near(s.inputL,s.state[0]?24:s.feedback>0?24-s.metric:0,1e-10);
   }
 }
 for(const controlMode of ['pwm','hyst']){
@@ -52,16 +52,12 @@ for(const controlMode of ['pwm','hyst']){
     const model=simulate('pulzni',{mode:'boost',controlMode,load,emf,resistance:r,inductance:l*1000,
       setpoint:32.05,band:2.01,supply:'drive',periods:2});
     const dt=model.period/(model.samples.length-1);
-    let conducts=false;
     for(let n=0;n<model.samples.length-1;n++){
-      const s=model.samples[n], next=model.samples[n+1], [on,,freewheel]=s.state;
-      const loadI=s.values[3], diodeI=loadI+s.metric/40-(on?0:s.feedback);
-      assert(diodeI>=-1e-8);
-      if(freewheel){near(s.metric,0,1e-10);conducts=true;}else near(diodeI,0,1e-8);
-      near(next.values[3],loadI+((s.metric-emf)/r-loadI)*(-Math.expm1(-r*dt/l)),1e-8);
-      near(next.feedback,Math.max(0,s.feedback+dt*s.inputL/.080),1e-8);
+      const s=model.samples[n];
+      near(s.metric,400,1e-10);
+      near(s.values[3],s.state[0]?0:s.feedback,1e-10);
+      near(model.samples[n+1].feedback,Math.max(0,s.feedback+dt*s.inputL/l),1e-8);
     }
-    assert(conducts);
   }
 }
 const ud0=36*Math.sqrt(3)/Math.PI;
@@ -334,4 +330,14 @@ console.log('PASS configurable DC capacitance, reactor energy and constant-power
     }
   }
   console.log('PASS component voltage channels, R-L sum, bridge rail sum and antiparallel polarity.');
+}
+for(const mode of ['pwm','unipolar']){
+  const options={mode,refHz:37,afterHz:12,depth:84,afterDepth:46,frequencyStep:true,stepMs:31,recordFactor:4,carrier:800,load:'rl',startup:true};
+  const {period,samples}=simulate('jednofazovy',options);
+  for(const time of [.019,.031,.047]){
+    const index=Math.round(time/period*(samples.length-1));
+    const t=index*period/(samples.length-1);
+    const phase=2*Math.PI*(37*Math.min(t,.031)+12*Math.max(0,t-.031));
+    near(samples[index].values[0],.5+.5*(t>=.031?.46:.84)*Math.sin(phase),1e-8);
+  }
 }

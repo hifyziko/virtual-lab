@@ -18,7 +18,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Vztah ve výkladu
 
-U_{\mathrm{ef}}=\sqrt{\langle u^2\rangle},\quad P_R=R I_{\mathrm{ef}}^2
+U_{z,\mathrm{ef}}=\sqrt{\langle u_z^2\rangle},\quad P_R=R I_{\mathrm{ef}}^2
 
 ## Odborný podklad
 
@@ -74,7 +74,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, componentVoltages
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, referencePhase, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, conductingValve, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

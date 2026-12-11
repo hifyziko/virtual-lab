@@ -326,8 +326,8 @@ window.DCMachineArt={
  const m=(x,y,f,c='#284747',z=19,w=160)=>V.math(x,y,f,c,z,w),a=(x,y,dx,dy,c)=>V.arrow(x,y,dx,dy,c,2.4);
  let h='<defs><linearGradient id="cm-copper" x2="0" y2="1"><stop stop-color="#ffdfaa"/><stop offset=".5" stop-color="#dbac69"/><stop offset="1" stop-color="#b7803f"/></linearGradient><linearGradient id="cm-carbon" x2="1" y2="0"><stop stop-color="#263e38"/><stop offset=".5" stop-color="#647b71"/><stop offset="1" stop-color="#304b41"/></linearGradient></defs><rect x="15" y="20" width="610" height="390" rx="14" fill="#f7faf8" stroke="#d5e2da"/>';
  h+='<path d="M35 280H605" stroke="#aebfb7" stroke-width="18"/>';
- for(let j=-2;j<=2;j++){const x=edge+j*180;h+=`<rect x="${x}" y="220" width="180" height="44" fill="url(#cm-copper)" stroke="#a58a5b" stroke-width="1.3"/>`;}
- h+=`<path d="M${left} 220V160Q${edge} 40 ${right} 160V220" fill="none" stroke="${CC}" stroke-width="5"/>`;
+ for(let j=-2;j<=2;j++){const x=edge+j*180;h+=`<rect data-comm-part="${j===-1?'one':j===0?'two':''}" x="${x}" y="220" width="180" height="44" fill="url(#cm-copper)" stroke="#a58a5b" stroke-width="1.3"/>`;}
+ h+=`<path data-comm-part="coil" d="M${left} 220V160Q${edge} 40 ${right} 160V220" fill="none" stroke="${CC}" stroke-width="5"/>`;
  h+=`<path d="M${left-180} 220V160Q${left-90} 40 ${left} 160V220M${right} 220V160Q${right+90} 40 ${right+180} 160V220" fill="none" stroke="#718780" stroke-width="2"/>`;
  h+=a(left-110,77,40,0,'#718780')+a(right+110,77,-40,0,'#718780')+m(left-90,48,'i_a')+m(right+90,48,'i_a');
  if(Math.abs(s.i)>1e-5){const len=54*Math.min(1,Math.abs(s.i));h+=a(edge-Math.sign(s.i)*len/2,77,Math.sign(s.i)*len,0,CC);}
@@ -646,7 +646,44 @@ function phasor(a,{merged=false,twoReaction=false,step=4,showDQ=false,showMMF=tr
  h+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="2" fill="#748780"/>';
  return {html:h,geometry:g,voltageScale:sv,currentScale:si,labelBoxes:placements,segments,layoutSolved:!!solution,missingPrimary:active.filter(l=>!l.dropLabel&&!l.angleLabel&&!placements.some(p=>p.label===l)).length,layoutOptions:solution?[]:active.map(l=>({text:l.t,count:options(l,true).length}))};
 }
-window.SyncSchemaDrawing={circuit,phasor};
+function linkCircuit(circuitView,phasorView){
+ const parts=['r','x','d','leak','e','ui','u'];
+ const sheet=document.createElement('style');document.head.append(sheet);
+ function part(el){
+   const color=el?.getAttribute('stroke')||el?.querySelector('[style]')?.getAttribute('style')?.match(/color:\s*(#[\da-f]+)/i)?.[1];
+   return parts.find(k=>colors[k]===color);
+ }
+ function nearbyPart(event){
+   let nearest=null,best=15;
+   for(const node of circuitView.querySelectorAll('path[stroke],rect[stroke],circle[stroke],foreignObject')){
+     const key=part(node);
+     if(!key)continue;
+     const bounds=(node.querySelector('.katex-html')||node).getBoundingClientRect();
+     if(!bounds.width&&!bounds.height)continue;
+     const dx=Math.max(bounds.left-event.clientX,0,event.clientX-bounds.right);
+     const dy=Math.max(bounds.top-event.clientY,0,event.clientY-bounds.bottom);
+     const distance=Math.hypot(dx,dy);
+     if(distance<best){nearest=key;best=distance;}
+   }
+   return nearest;
+ }
+ function select(event){
+   const direct=part(event.target.closest('[stroke],foreignObject'));
+   const key=direct||(event.currentTarget===circuitView?nearbyPart(event):null);
+   if(!key){sheet.textContent='';return;}
+   const selectors=['#circuit','#phasor'].map(id=>id+' [stroke="'+colors[key]+'"]');
+   if(circuitView.querySelector('[data-two-reaction-model]')){
+     if(event.currentTarget===circuitView&&key==='x')selectors.push('#phasor [data-vector="direct"]');
+     if(event.currentTarget===phasorView&&key==='d')selectors.push('#circuit [data-armature-coil]');
+   }
+   const rule=selectors.join(',')+'{filter:drop-shadow(0 0 2px #743f98);stroke-width:3.8}';
+   if(sheet.textContent!==rule)sheet.textContent=rule;
+ }
+ for(const view of [circuitView,phasorView]){
+   view.addEventListener('pointermove',select);view.addEventListener('pointerleave',()=>sheet.textContent='');
+ }
+}
+window.SyncSchemaDrawing={circuit,phasor,linkCircuit};
 })();
 </script><script>/* Shared two-reaction model; terminal power and passive current convention. */
 (function(root){

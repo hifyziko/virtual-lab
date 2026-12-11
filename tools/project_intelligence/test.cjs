@@ -59,7 +59,7 @@ try{
  const verify=()=>cp.spawnSync(process.execPath,['tools/project_intelligence/lab.cjs','check'],{
   encoding:'utf8',env:{...process.env,HIFYZIKO_RELEASE_STAGE:staged}
  });
- const broken=html.replace("['localhost','127.0.0.1','[::1]'].includes(hostname)",'false');
+ const broken=html.replace('</body>', "<script>Lab.catalog=Lab.catalog.filter(item=>item.id!=='mat-slozky');</script></body>");
  assert.notEqual(broken,html);
  fs.writeFileSync(path.join(web,'index.html'),broken);
  fs.writeFileSync(path.join(staged,'current/manifest.json'),JSON.stringify(manifest));

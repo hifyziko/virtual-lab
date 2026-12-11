@@ -8,23 +8,26 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 ## Výukový pokus
 
-V evidenci nedoloženo.
+- Nastav tři souměrné fázory se stejnou velikostí a posunem o třetinu periody.
+- Změň velikost jednoho fázoru a sleduj změnu jednotlivých složek.
 
 ## Princip a omezení podle výkladu
 
-V evidenci nedoloženo.
+- Souměrná trojice s kladným sledem má pouze souslednou složku.
+- Po změně jediného fázoru vzniknou také zpětná a netočivá složka.
 
 ## Vztah ve výkladu
 
-Průvodce neuvádí samostatný vztah.
+\overline U_a=\overline U_0+\overline U_1+\overline U_2
 
 ## Odborný podklad
 
-Zdroj v průvodci neurčen.
+Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických strojů toto téma nepokrývají.
 
 ## Místa s odkazem na ID
 
 - tools/em-wave-navigation.js
+- tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/teorie/mathematics.css
@@ -62,7 +65,8 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Návaznosti
 
-V evidenci nedoloženo.
+- em23-fazory
+- mat-operace
 
 ## Sazba ve zdrojové stránce
 

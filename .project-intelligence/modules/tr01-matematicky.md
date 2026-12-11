@@ -38,6 +38,7 @@ Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradn�
 - versions/vyvoj/m_files/Web/transformator/index.html
 - versions/vyvoj/m_files/Web/transformator/lesson-frame.css
 - versions/vyvoj/m_files/Web/transformator/nahradni_schema.html
+- versions/vyvoj/m_files/Web/transformator/schema-preview.js
 - versions/vyvoj/m_files/Web/transformator/zkratovy-proud.html
 
 ## Stránka aparatury

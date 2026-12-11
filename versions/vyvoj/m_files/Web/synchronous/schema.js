@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id),M=SyncSchema,C={u:'#007e6c',e:'#ad701b',i:'#346fc0',x:'#50898a',d:'#8661b1',ui:'#243b91',leak:'#687cad',load:'#ba497d',r:'#b35e44',gray:'#a8b9b7'},zero=[0,0];
 const tex=s=>katex.renderToString(s,{throwOnError:false}),fmt=(n,d=2)=>(Math.abs(n)<.5*10**-d?0:n).toFixed(d).replace('.',','),math=(id,s)=>$(id).innerHTML=tex(s);
 document.querySelectorAll('[data-math]').forEach(el=>el.innerHTML=tex(el.dataset.math));
+SyncSchemaDrawing.linkCircuit($('circuit'),$('phasor'));
 let step=4,target=null,last=null,diagramFit=null;
 function params(){window.SyncReactanceControls();const s={type:$('type').value,beta:+$('beta').value,e:+$('e').value,xd:+$('xd').value,xq:+$('xq').value,r:$('rEnabled').checked?+$('r').value:0,xsigma:+$('xsigma').value};return s;}
 

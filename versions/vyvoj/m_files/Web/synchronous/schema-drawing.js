@@ -201,5 +201,42 @@ function phasor(a,{merged=false,twoReaction=false,step=4,showDQ=false,showMMF=tr
  h+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="2" fill="#748780"/>';
  return {html:h,geometry:g,voltageScale:sv,currentScale:si,labelBoxes:placements,segments,layoutSolved:!!solution,missingPrimary:active.filter(l=>!l.dropLabel&&!l.angleLabel&&!placements.some(p=>p.label===l)).length,layoutOptions:solution?[]:active.map(l=>({text:l.t,count:options(l,true).length}))};
 }
-window.SyncSchemaDrawing={circuit,phasor};
+function linkCircuit(circuitView,phasorView){
+ const parts=['r','x','d','leak','e','ui','u'];
+ const sheet=document.createElement('style');document.head.append(sheet);
+ function part(el){
+   const color=el?.getAttribute('stroke')||el?.querySelector('[style]')?.getAttribute('style')?.match(/color:\s*(#[\da-f]+)/i)?.[1];
+   return parts.find(k=>colors[k]===color);
+ }
+ function nearbyPart(event){
+   let nearest=null,best=15;
+   for(const node of circuitView.querySelectorAll('path[stroke],rect[stroke],circle[stroke],foreignObject')){
+     const key=part(node);
+     if(!key)continue;
+     const bounds=(node.querySelector('.katex-html')||node).getBoundingClientRect();
+     if(!bounds.width&&!bounds.height)continue;
+     const dx=Math.max(bounds.left-event.clientX,0,event.clientX-bounds.right);
+     const dy=Math.max(bounds.top-event.clientY,0,event.clientY-bounds.bottom);
+     const distance=Math.hypot(dx,dy);
+     if(distance<best){nearest=key;best=distance;}
+   }
+   return nearest;
+ }
+ function select(event){
+   const direct=part(event.target.closest('[stroke],foreignObject'));
+   const key=direct||(event.currentTarget===circuitView?nearbyPart(event):null);
+   if(!key){sheet.textContent='';return;}
+   const selectors=['#circuit','#phasor'].map(id=>id+' [stroke="'+colors[key]+'"]');
+   if(circuitView.querySelector('[data-two-reaction-model]')){
+     if(event.currentTarget===circuitView&&key==='x')selectors.push('#phasor [data-vector="direct"]');
+     if(event.currentTarget===phasorView&&key==='d')selectors.push('#circuit [data-armature-coil]');
+   }
+   const rule=selectors.join(',')+'{filter:drop-shadow(0 0 2px #743f98);stroke-width:3.8}';
+   if(sheet.textContent!==rule)sheet.textContent=rule;
+ }
+ for(const view of [circuitView,phasorView]){
+   view.addEventListener('pointermove',select);view.addEventListener('pointerleave',()=>sheet.textContent='');
+ }
+}
+window.SyncSchemaDrawing={circuit,phasor,linkCircuit};
 })();

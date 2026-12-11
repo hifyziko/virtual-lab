@@ -10,17 +10,16 @@ for(const m of html.matchAll(/const entry=\{id:'([^']+)',group:'([^']+)'[^;]*?ti
 const c={Lab,EnergyExperiments:{},location:{search:'',hash:''},document:{readyState:'loading'}};c.window=c;vm.createContext(c);
 for(const file of ['versions/vyvoj/m_files/Web/direct-current/lessons.js','versions/vyvoj/m_files/Web/energy-experiments/ui.js','tools/particle-library-navigation.js','tools/em-wave-navigation.js','tools/module-guide-data.js'])vm.runInContext(fs.readFileSync(file,'utf8'),c);
 const {entries,sources,aliases}=c.ModuleGuideData;
-for(const [url,local] of [
- ['file:///lab/index.html',true],['http://127.0.0.1:8765/',true],
- ['http://localhost:8765/',true],['http://[::1]:8765/',true],
- ['https://hifyziko.github.io/virtual-lab/',false]
+for(const url of [
+ 'file:///lab/index.html','http://127.0.0.1:8765/',
+ 'http://localhost:8765/','http://[::1]:8765/',
+ 'https://hifyziko.github.io/virtual-lab/'
 ]){
  const location=new URL(url),Lab={catalog:[],groupArt:{},register(){},route(){}};
  vm.runInNewContext(fs.readFileSync('tools/em-wave-navigation.js','utf8'),{Lab,location});
  const ids=Lab.catalog.filter(e=>e.group==='obvody').map(e=>e.id);
  const first=ids.indexOf('em23-fazory');
- if(local)assert.deepEqual(Array.from(ids.slice(first+1,first+3)),['mat-operace','mat-slozky'],url);
- else assert(!ids.some(id=>id==='mat-operace'||id==='mat-slozky'),url);
+ assert.deepEqual(Array.from(ids.slice(first+1,first+3)),['mat-operace','mat-slozky'],url);
 }
 assert(!/STEJNOSMERNE|SYNCHRONNI_|prezentac|TEs|TES kni/i.test(Object.values(sources).join(' ')),'no presentation or working scan-folder citations in the guide');
 assert(Object.values(sources).some(s=>s.includes('Bartoš: Teorie elektrických strojů')),'use the correct book identity');
