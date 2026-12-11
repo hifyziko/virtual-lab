@@ -4663,3 +4663,7 @@ Jedenácté sestavení `fab1f7574302d661379ad5f9c4adeb82ef8c98fd6e9eea6ea9a95a72
 
 - Druhé kolo: galerie `http://127.0.0.1:8771/aktualni-kontrola.html?druhe=1` (snímky sestavení `42ba8cb01771`). Opravené rozvržení Točivého pole, využití lišt v magnetizaci a transformační indukci, vyčkání na výsledky v matici vodičů a zkrácené popisy v pohybovém napětí. Šest pohledů při 1280 × 600 a 1366 × 620.
 - Třetí kolo: jediný namítaný modul, magnetizace, v galerii `http://127.0.0.1:8771/aktualni-kontrola.html?treti=1`. Stabilní místní sestavení `a3ed16ebf5f9`, sestavení i závěrečná kontrola mapy prošly (105 modulů, 676 souborů). Řádky rozkladu indukce a dlaždice odečtů při obou malých velikostech zkompaktněny, bez změny modelu. Edge: krajní kladné pole, přepnutí zvýraznění × 1000 a reset ve 1280 × 600, 1366 × 620 i 1920 × 1080; samostatná galerie a živá cesta ověřeny. Skutečný fyzický notebook stále nebyl ověřován. GitHub beze změn.
+
+11. 12. 2026 — Drážkové harmonické: směr 6k ± 1 nyní určuje řád, ostatní přidané řády jsou stojící zkušební vzorky. U modulů vinutí měřítko vychází z přidělené výšky a Činitel kroku má stabilní šířky přepínačů. Vizuální ověření zbývá.
+
+11. 12. 2026 — Drážkové harmonické: přidaný řád se vybírá z rozbalovací nabídky lichých řádů 1 až 199. Místní sestavení prošlo.

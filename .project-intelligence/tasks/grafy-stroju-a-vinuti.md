@@ -24,3 +24,11 @@ Rozcestníky úvod, oblast a skupina sdílejí vystředěný čitelný sloupec. 
 Rozcestníky mají hlavní nadpis nejvýše 48 CSS px, úvodní mezititulek 30 px a nadpisy oborových karet 22 px. V Edge prošlo porovnání šířky pěti pohledů při šesti velikostech okna od 1280 × 720 do 3834 × 1908.
 Úvodní dlaždice mají kratší ilustrace podle výšky okna a menší odsazení. Galerie začíná nadpisem Oblasti laboratoře, partnerská loga a odkaz na YouTube sdílejí řádek podle dostupné šířky.
 Podsekce rozcestníku sdílejí s úvodem velikost nadpisu, výšku ilustrace a odsazení hlavičky. Karty modulů rostou podle textu, záhlaví tematických skupin podle popisu a ikony.
+11. 12. 2026: Spektrum schodovitého magnetického napětí v 07-vinuti se počítá integrací přes interval každé drážky. Ověřeno 5175 amplitud proti analytickému činiteli vinutí, 17313 činitelů proti součtu cívkových stran a 180 případů směru vlny proti součtu tří fází. Testy činitele kroku a UI numerického pole aktualizovány pro současné ovládání.
+
+## 11. 12. 2026: Realizovatelné zapojení v sekci Vinutí
+
+- Třífázové vinutí a MMF: krok se vybírá z úplně spárovatelných konstrukcí se shodným počtem cívek na fázi. Při změně vrstev nepřípustný krok nahradí plný krok. Hvězda má vyvedený neutrál N, který dává cestu předepsaným nesouměrným a soufázovým proudům.
+- Spektrum integruje MMF po celém mechanickém obvodu a zahrne i necelé relativní řády m/p. Normalizace zůstává k pracovní složce. Ověřovací příklad: q = 1, p = 2, jedna vrstva, krok 2 a základní buzení dávají ν = 0,5 s amplitudou 81,65 % pracovní složky. Při plném kroku 3 tato složka zmizí, krok 4 se pro jednu vrstvu nenabízí.
+- Činitel vinutí volí celé kroky v drážkách; samotný Činitel kroku výslovně zůstává modelem cívky bez drážek. Od drážek k MMF v jednofázovém uspořádání nenabízí F1 + F2.
+- Regrese: node tools/test-winding-spectrum.cjs prověřuje 1 411 přípustných kombinací a porovnává spektrum s nezávislou numerickou integrací.

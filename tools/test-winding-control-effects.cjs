@@ -30,7 +30,7 @@ function signature(c,state){trace=[];c.draw(context(state));return crypto.create
 const cases={
  '02-rozloha':[{q:2},{n:5}],
  '03-pohyb':[{q:2,y:5},{p:2},{y:8},{orders:[1,5]},{normal:false},{t:75},{mode:1}],
- '04-cinitel':[{q:2},{t:.8},{mode:1}],
+ '04-cinitel':[{q:2,t:5},{t:8},{mode:1}],
  '05-drazkove':[{q:2},{choice:1},{extraOn:true},{t:75}],
  '06-casoprostor':[{stage:2},{on:true},{mode:1},{mode:2}]
 };
@@ -113,3 +113,18 @@ for(const [id,changes]of Object.entries(cases)){
  console.log('PASS renderer control effects:',id);
 }
 console.log('PASS: no pole selectors in factor-only modules; optional harmonic disabled until enabled; remaining tested controls change visible drawing commands. Browser rendering not exercised.');
+
+ // Compare the slot-field spectrum with the analytical three-phase winding factors.
+for(const q of [1,2,4,6])for(const p of [1,3])for(const y of [1,2*q,3*q]){
+ const W=env.WMath,winding=W.winding(q,p,y);
+ for(const angle of [0,.37,1.9]){
+  const field=W.mmf(winding,angle,1);
+  assert(field.percent);
+  field.spectrum.forEach((value,k)=>{
+   const nu=k+1;
+   const expected=W.seq(nu)?100*Math.abs(W.kw(q,y/(3*q),nu)/(nu*W.kw(q,y/(3*q),1))):0;
+   assert(Math.abs(value-expected)<1e-9,JSON.stringify({q,p,y,angle,nu,value,expected}));
+  });
+ }
+}
+console.log('PASS: slot MMF spectrum agrees with analytical winding factors.');
