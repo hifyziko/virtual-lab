@@ -64,10 +64,14 @@
  const home=Lab.home;
  Lab.home=function(...args){
   const template=document.createElement('template');template.innerHTML=home.apply(this,args);
+  const reviewNotice='Rozpracováno. Texty zatím neprošly korekturou.';
+  for(const card of template.content.querySelectorAll('.physics-area-link[href="#group-area-plasma"]')){
+   const notice=document.createElement('p');notice.className='fusion-review-notice';notice.textContent=reviewNotice;card.append(notice);
+  }
   const area=template.content.querySelector('#group-area-plasma');
   if(area){
    const group=document.createElement('section');group.className='fusion-topic-groups';group.id='group-fusion';group.setAttribute('aria-label','Témata plazmatu a fúze');const openTopic=['','#group-area-plasma','#group-fusion','#home'].includes(location.hash)?returnTopic:null;const gallery=entries.find(entry=>entry.id==='fu02-galerie');
-   group.innerHTML=topics.map(topic=>topicMarkup(topic,openTopic)).join('')+
+   group.innerHTML='<p class="fusion-review-notice">'+reviewNotice+'</p>'+topics.map(topic=>topicMarkup(topic,openTopic)).join('')+
     '<a class="fusion-gallery-link" href="#'+gallery.id+'">'+gallery.title+'</a>';
    area.querySelector('.physics-area-heading').after(group);
    const proposed=area.querySelector('.physics-proposals');

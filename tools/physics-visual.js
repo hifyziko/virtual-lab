@@ -166,7 +166,7 @@
   const credit=footer?.querySelector('.credit-name');
   if(credit&&converter&&!credit.querySelector('.converter-authors')){
    const authors=document.createElement('span');authors.className='converter-authors';
-   authors.textContent=' · Spoluautoři: Jiří Fořt a Martin Pittermann';credit.append(authors);
+   authors.textContent=' · Spoluautoři: '+Lab.directory.converterAuthors;credit.append(authors);
   }else if(!converter){credit?.querySelector('.converter-authors')?.remove();}
   if(moduleOpen&&footer){if(toggle.parentElement!==footer)footer.prepend(toggle);}
   else if(toggle.parentElement!==document.body)document.body.append(toggle);

@@ -10,7 +10,8 @@
   ];
   const groupTitles = {electrostatics:'Elektrostatika',electromagnetism:'Základní elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony vozidel',fusion:'Jaderná fúze a tokamaky'};
   groupTitles.obvody='Výkon, časové průběhy, transformace a magnetický tok';
-  Lab.directory = {areas, groupTitles};
+  const converterAuthors = 'Jiří Fořt a Martin Pittermann';
+  Lab.directory = {areas, groupTitles, converterAuthors};
   const areaForGroup = group => areas.find(a => a.groups.includes(group)) || areas.find(a=>a.id==='electricity');
   const esc = text => String(text).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function context() {
@@ -46,7 +47,7 @@
     const nav = document.createElement('nav');
     nav.className = 'physics-areas';
     nav.setAttribute('aria-label', 'Oblasti fyziky');
-    nav.innerHTML = areas.map(area => `<a class="physics-area-link area-${area.id}" href="#group-area-${area.id}"><span class="eyebrow">Dostupné moduly</span><h2>${area.title}</h2><p>${area.topics}</p><strong>Prozkoumat oblast →</strong></a>`).join('');
+    nav.innerHTML = areas.map(area => `<a class="physics-area-link area-${area.id}" href="#group-area-${area.id}"><span class="eyebrow">Dostupné moduly</span><h2>${area.title}</h2><p>${area.topics}</p>${area.id === 'drives' ? '<p>Spoluautoři výkonových měničů: ' + converterAuthors + '</p>' : ''}<strong>Prozkoumat oblast →</strong></a>`).join('');
     home.querySelector('.hero').after(nav);
     nav.hidden = !!current.area;
     if (current.area) {
@@ -74,7 +75,7 @@
         const converters=document.createElement('details');
         converters.id='group-converters';converters.className='group-block topic-group';converters.name='home-topic';
         converters.open=current.group==='converters'||(!current.group&&current.area===area);
-        converters.innerHTML='<summary class="group-banner"><svg class="topic-heading-art" viewBox="0 0 112 80" aria-hidden="true" focusable="false"><rect x="11" y="11" width="90" height="58" rx="12" fill="#fff8eb" stroke="#dfc69e"/><path d="M21 40c6-17 12-17 18 0s12 17 18 0" fill="none" stroke="#ac6525" stroke-width="3" stroke-linecap="round"/><path d="M62 50V31h12v19h12V31h5" fill="none" stroke="#286d62" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>Výkonové měniče</h2></div><span class="topic-count"></span></summary><div class="cards"></div>';
+        converters.innerHTML='<summary class="group-banner"><svg class="topic-heading-art" viewBox="0 0 112 80" aria-hidden="true" focusable="false"><rect x="11" y="11" width="90" height="58" rx="12" fill="#fff8eb" stroke="#dfc69e"/><path d="M21 40c6-17 12-17 18 0s12 17 18 0" fill="none" stroke="#ac6525" stroke-width="3" stroke-linecap="round"/><path d="M62 50V31h12v19h12V31h5" fill="none" stroke="#286d62" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>Výkonové měniče</h2><p>Spoluautoři: '+converterAuthors+'</p></div><span class="topic-count"></span></summary><div class="cards"></div>';
         const count=Lab.catalog.filter(m=>m.group==='converters').length;
         converters.querySelector('.topic-count').textContent=count+(count===1?' modul':count<5?' moduly':' modulů');
         section.append(converters);
