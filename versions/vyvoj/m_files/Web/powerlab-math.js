@@ -51,6 +51,7 @@ function inductionRich(text,plainMMF,vector){
  const tail=text.slice(last);return out+(richSymbols(tail,plainMMF,vector)||esc(tail));
 }
 function rich(text,plainMMF=false,vector=false){
+ if(window.PowerLabMath?.formatLabel)return window.PowerLabMath.formatLabel(text);
  if(/^(?:(?:Motorové|Generátorové) )?V-křivky(?: a PQ diagram| při stálém činném výkonu| motoru i generátoru)?$/.test(text.trim()))return null;
  if(document.querySelector('[data-module="10-asynchronni"]'))return inductionRich(text,plainMMF,vector);
  return document.querySelector('main[data-transformer-lesson],.gridplots.transformer')?transformerRich(text,plainMMF,vector):richSymbols(text,plainMMF,vector);
@@ -77,13 +78,35 @@ const observer=new MutationObserver(records=>{for(const r of records){if(r.targe
 // Canvas labels are real KaTeX DOM overlays in the canvas coordinate system.
 if(typeof CanvasRenderingContext2D!=='undefined'){
  const proto=CanvasRenderingContext2D.prototype,nativeFill=proto.fillText,nativeClear=proto.clearRect,states=new WeakMap();
- function layer(ctx){let state=states.get(ctx.canvas);if(state)return state;const parent=ctx.canvas.parentElement;if(!parent)return null;if(getComputedStyle(parent).position==='static')parent.style.position='relative';const root=document.createElement('div');root.className='pl-canvas-math';root.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none';parent.appendChild(root);state={root,nodes:[],index:0};states.set(ctx.canvas,state);return state;}
- proto.clearRect=function(...args){const state=states.get(this.canvas);if(state){state.index=0;for(const n of state.nodes)n.style.display='none';}return nativeClear.apply(this,args);};
+ function layer(ctx){let state=states.get(ctx.canvas);if(state)return state;const parent=ctx.canvas.parentElement;if(!parent)return null;if(getComputedStyle(parent).position==='static')parent.style.position='relative';const root=document.createElement('div');root.className='pl-canvas-math';root.style.cssText='position:absolute;inset:0;overflow:hidden;pointer-events:none';parent.appendChild(root);state={root,nodes:[],index:0,batch:ctx.canvas.hasAttribute?.('data-batch-labels')};states.set(ctx.canvas,state);return state;}
+ // Opt-in for plots which repaint the entire canvas synchronously and keep
+ // its geometry fixed while drawing a frame. Only hide labels left unused.
+ proto.clearRect=function(...args){
+  const state=states.get(this.canvas);
+  if(state){
+   state.index=0;state.box=null;
+   if(state.batch)queueMicrotask(()=>{
+    for(let i=state.index;i<state.nodes.length;i++)state.nodes[i].style.display='none';
+   });
+   else for(const n of state.nodes)n.style.display='none';
+  }
+  return nativeClear.apply(this,args);
+ };
  proto.fillText=function(value,x,y,maxWidth){const originalFont=this.font;const fontMatch=originalFont.match(/([\d.]+)px/);if(fontMatch&&+fontMatch[1]<14)this.font=originalFont.replace(fontMatch[0],'14px');try{return drawLabel.call(this,value,x,y,maxWidth);}finally{this.font=originalFont;}};
- function drawLabel(value,x,y,maxWidth){const text=String(value),html=rich(text);if(!html)return nativeFill.apply(this,arguments);const state=layer(this);if(!state)return nativeFill.apply(this,arguments);let node=state.nodes[state.index++];if(!node){node=document.createElement('span');node.style.cssText='position:absolute;white-space:nowrap;transform-origin:0 0;line-height:1.2';state.root.appendChild(node);state.nodes.push(node);}if(node.innerHTML!==html)node.innerHTML=html;
- const size=parseFloat(this.font.match(/([\d.]+)px/)?.[1]||11),dim=dimensions(html,size),m=this.getTransform(),sx=this.canvas.clientWidth/this.canvas.width,sy=this.canvas.clientHeight/this.canvas.height;
+ function drawLabel(value,x,y,maxWidth){const text=String(value),html=rich(text);if(!html)return nativeFill.apply(this,arguments);const state=layer(this);if(!state)return nativeFill.apply(this,arguments);let node=state.nodes[state.index++];if(!node){node=document.createElement('span');node.style.cssText='position:absolute;white-space:nowrap;transform-origin:0 0;line-height:1.2';state.root.appendChild(node);state.nodes.push(node);}if(state.batch){
+  if(node.lastLabel!==html){node.innerHTML=html;node.lastLabel=html;}
+  if(!state.box){
+   const {clientWidth,clientHeight,offsetLeft,offsetTop}=this.canvas;
+   state.box={clientWidth,clientHeight,offsetLeft,offsetTop};
+  }
+ }else if(node.innerHTML!==html)node.innerHTML=html;
+ // If the plot has no text-width constraint, use the actual label box
+ // for alignment and avoid measuring a second copy of each live value.
+ const box=state.box||this.canvas,relative=state.batch&&!maxWidth;
+ const size=parseFloat(this.font.match(/([\d.]+)px/)?.[1]||11),dim=relative?{w:100,h:100}:dimensions(html,size),m=this.getTransform(),sx=box.clientWidth/this.canvas.width,sy=box.clientHeight/this.canvas.height;
  let dx=this.textAlign==='center'?-dim.w/2:['right','end'].includes(this.textAlign)?-dim.w:0;let dy=this.textBaseline==='middle'?-dim.h/2:['top','hanging'].includes(this.textBaseline)?0:-dim.h*.8;
- const scale=maxWidth&&dim.w>maxWidth?maxWidth/dim.w:1;node.style.display='block';node.style.fontSize=size+'px';node.style.color=typeof this.fillStyle==='string'?this.fillStyle:'#193741';node.style.opacity=this.globalAlpha;node.style.left=this.canvas.offsetLeft+'px';node.style.top=this.canvas.offsetTop+'px';node.style.transform='matrix('+[m.a*sx,m.b*sy,m.c*sx,m.d*sy,m.e*sx,m.f*sy].join(',')+') translate('+x+'px,'+y+'px) translate('+dx+'px,'+dy+'px) scaleX('+scale+')';
+ const unit=relative?'%':'px';
+ const scale=maxWidth&&dim.w>maxWidth?maxWidth/dim.w:1;node.style.display='block';node.style.fontSize=size+'px';node.style.color=typeof this.fillStyle==='string'?this.fillStyle:'#193741';node.style.opacity=this.globalAlpha;node.style.left=box.offsetLeft+'px';node.style.top=box.offsetTop+'px';node.style.transform='matrix('+[m.a*sx,m.b*sy,m.c*sx,m.d*sy,m.e*sx,m.f*sy].join(',')+') translate('+x+'px,'+y+'px) translate('+dx+unit+','+dy+unit+') scaleX('+scale+')';
  };
 }
 window.addEventListener('resize',()=>{requestAnimationFrame(()=>{for(const text of document.querySelectorAll('svg text'))svgText(text);});});

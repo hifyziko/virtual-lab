@@ -1,5 +1,11 @@
 # Výukové grafy strojů a vinutí
 
+Rozhodnutí 12. 12. 2026 pro celou laboratoř. Zachovat původní plynulé slábnutí směrem k nule. Aby nevznikaly viditelné pruhy, používá Web/chart-underlight.js jediný rozostřený tah oříznutý mezi křivkou a osou. V SVG i na plátně je šířka tahu 16 px, směrodatná odchylka 7 px a výchozí krytí 44 %. V SVG se jednotlivé úseky uzavírají samostatně, aby mezera v datech nebyla vyplněna. V trakci a při integraci napětí podél tyče je referenční osa svislá. Záporné hodnoty mají stejný průběh intenzity jako kladné. Plochy zrychlující a brzdné práce, šrafy, vzorky a časové intervaly spínání zůstávají samostatné.
+
+Kontrola 12. 12. 2026 proběhla na místním sestavení. Při měření napříč podsvícením klesalo krytí bez schodů až na nulu. U obou znamének bylo naměřeno 25 různých hodnot krytí na 35 pixelech v SVG vodorovně i svisle a na plátně s filtrem i v náhradním režimu. Kontrolou prošly komutace, napětí celé tyče, oba grafy d–q a šest matematických stránek při třech rozměrech okna. Starší společný test matematiky předpokládá původní ovladače diferenciálu a stejnou výšku grafů ve všech kartách Souměrných složek. Samostatné porovnání sedmi karet s předchozím zdrojem potvrdilo nezměněné rozměry. Úprava staršího testu zůstává samostatnou prací.
+
+## Vývoj a ověření
+
 Místní pilot 10. 12. 2026 používá společný jednostranný pás pod aktivní křivkou. Vykreslení SVG a Canvas sdílí odstupňování intenzity v souboru Web/chart-underlight.js. Výpočet veličin a referenční orientace se nemění.
 
 Pilot zahrnuje momentové charakteristiky AM a synchronního stroje, V-křivku, časový průběh úhlu při dynamické stabilitě, komutaci pod kartáčem, schodovitou MMF, výslednici třífázového vinutí a integraci napětí celé tyče A–C. Student může porovnat například změnu výsledné MMF při změně uspořádání vinutí s jednotlivými fázemi. Další rozšíření závisí na schválení vzhledu.

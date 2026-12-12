@@ -192,20 +192,58 @@ main{max-width:1500px;padding:10px 16px}.controls{grid-template-columns:1fr 1fr 
   if(typeof module==='object')module.exports=api;
   root.Traction=api;
 })(typeof window==='object'?window:globalThis);
-</script><script>(()=>{'use strict';const $=id=>document.getElementById(id),T=Traction;let saved=null,savedWithoutR1=false,savedCompensation=true,withoutR1=false,compensation=true,running=true,last=0,n=1488;const fmt=x=>x.toLocaleString('cs-CZ',{maximumFractionDigits:1}),tex=x=>fmt(x).replace(/\s/g,'').replace(',','{,}');function math(id,s){katex.render(s,$(id),{throwOnError:false})}const label=(x,y,s,w=120)=>`<foreignObject x="${x-w/2}" y="${y-13}" width="${w}" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="math-label">${katex.renderToString(s,{throwOnError:false})}</div></foreignObject>`;
+</script><script>// Jediný měkký stín na straně křivky přivrácené k nulové ose.
+window.ChartUnderlight=(()=>{
+  const strokeWidth=16,blur=7,opacity=.44;
+  function svg(id,d,color,zero,vertical=false){
+    if(!d)return '';
+    const areas=[];
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+    // Úseky oddělené příkazem M mají každý vlastní návrat k ose.
+    for(const segment of d.trim().split('M')){
+      if(!segment.trim())continue;
+      const coords=segment.trim().split(/[LC ,\s]+/).map(Number);
+      if(coords.length<4)continue;
+      for(let i=0;i<coords.length;i+=2){
+        xmin=Math.min(xmin,coords[i]);xmax=Math.max(xmax,coords[i]);
+        ymin=Math.min(ymin,coords[i+1]);ymax=Math.max(ymax,coords[i+1]);
+      }
+      const project=i=>vertical?[zero,coords[i+1]]:[coords[i],zero];
+      areas.push('M'+segment+'L'+project(coords.length-2)+'L'+project(0)+'Z');
+    }
+    if(!areas.length)return '';
+    const pad=strokeWidth/2+3*blur;
+    return `<g data-chart-underlight="${id}" pointer-events="none"><defs><clipPath id="${id}-area"><path d="${areas.join('')}"/></clipPath><filter id="${id}-light" filterUnits="userSpaceOnUse" x="${xmin-pad}" y="${ymin-pad}" width="${xmax-xmin+2*pad}" height="${ymax-ymin+2*pad}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${blur}"/></filter></defs><g clip-path="url(#${id}-area)"><path d="${d}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round" filter="url(#${id}-light)"/></g></g>`;
+  }
+  function canvasArea(c,trace,left,right,zero,color,strength=1){
+    if(!strength||right===left)return;
+    const area=new Path2D(trace);
+    area.lineTo(right,zero);area.lineTo(left,zero);area.closePath();
+    c.save();c.clip(area);c.setLineDash([]);c.lineJoin='round';c.lineCap='round';
+    c.strokeStyle=color;c.lineWidth=strokeWidth;c.globalAlpha=opacity*strength;
+    const scale=c.getTransform().a,sigma=blur*Math.abs(scale);
+    if('filter' in c)c.filter='blur('+sigma+'px)';
+    else if(scale){
+      // Bez podpory filtrů ponechat na plátně jen rozostřený stín tahu.
+      const offset=2*c.canvas.width+Math.ceil(4*sigma);
+      c.shadowBlur=2*sigma;c.shadowColor=color;c.shadowOffsetX=offset;c.shadowOffsetY=0;
+      c.translate(-offset/scale,0);
+    }
+    c.stroke(trace);c.restore();
+  }
+  function canvas(plot,xs,ys,color){
+    if(xs.length<2)return;
+    const {c,X,Y}=plot,line=new Path2D();
+    line.moveTo(X(xs[0]),Y(ys[0]));
+    for(let i=1;i<xs.length;i++)line.lineTo(X(xs[i]),Y(ys[i]));
+    canvasArea(c,line,X(xs[0]),X(xs.at(-1)),Y(0),color);
+  }
+  return {svg,canvas,canvasArea};
+})();
+
+(()=>{'use strict';const $=id=>document.getElementById(id),T=Traction;let saved=null,savedWithoutR1=false,savedCompensation=true,withoutR1=false,compensation=true,running=true,last=0,n=1488;const fmt=x=>x.toLocaleString('cs-CZ',{maximumFractionDigits:1}),tex=x=>fmt(x).replace(/\s/g,'').replace(',','{,}');function math(id,s){katex.render(s,$(id),{throwOnError:false})}const label=(x,y,s,w=120)=>`<foreignObject x="${x-w/2}" y="${y-13}" width="${w}" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="math-label">${katex.renderToString(s,{throwOnError:false})}</div></foreignObject>`;
 const path=(pts,color,width=2,dash='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''} stroke-linejoin="round"/>`;
 const line=(x1,y1,x2,y2,color,dash='')=>path([[x1,y1],[x2,y2]],color,1,dash);const dot=(x,y,c,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="white" stroke-width="2"/>`;
-// Same clipped, Gaussian-faded underlight as the traces in the theory lessons.
-function shadeTrace(id,color,points,start,end,bounds){
-  const geometry=points.map(point=>point.join(',')).join(' ');
-  const area=[start.join(','),geometry,end.join(',')].join(' ');
-  const [x,y,width,height]=bounds;
-  return '<defs><polyline id="'+id+'" points="'+geometry+'"/>'+
-    '<clipPath id="'+id+'-area"><polygon points="'+area+'"/></clipPath>'+
-    '<filter id="'+id+'-fade" filterUnits="userSpaceOnUse" x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" color-interpolation-filters="sRGB">'+
-    '<feGaussianBlur stdDeviation="7"/></filter></defs>'+
-    '<g clip-path="url(#'+id+'-area)"><use href="#'+id+'" fill="none" stroke="'+color+'" stroke-width="16" stroke-opacity=".44" filter="url(#'+id+'-fade)"/></g>';
-}
 const signed=x=>Math.abs(x)<.05?'0':(x>0?'+':'')+tex(x);
 const familyMarkup=new Map();
 const mainPlot=$('tractionPlot');
@@ -253,7 +291,7 @@ function curve(freq,color,weight=2,zeroR=withoutR1,compensate=compensation,under
   const stableMax=center+30*(direction>0?c.brakingDfk:c.dfk);
   const at=speed=>[X(T.point(freq,speed,zeroR,compensate).m),Y(speed)];
   const all=Array.from({length:801},(_,i)=>at(center+(i-400)*reach/400));
-  if(underlight)return shadeTrace('traction-underlight',color,all,[X(0),all[0][1]],[X(0),all.at(-1)[1]],[left,55,span,625]);
+  if(underlight)return ChartUnderlight.svg('traction-underlight','M'+all.join('L'),color,X(0),true);
   const stable=Array.from({length:121},(_,i)=>at(stableMin+(stableMax-stableMin)*i/120));
   return path(all,color,weight,'4 5')+path(stable,color,weight+1);
 }
@@ -290,7 +328,7 @@ for(const [lo,hi,c]of [[frequencyMin,-fk,'url(#frequencyLimitLight)'],[-fk,-T.FN
     return [ex(x),ey(T.envelope(x,withoutR1,compensation)[key])];
   })
 }));
-for(const {key,color,points} of frequencyTraces)e+=shadeTrace('frequency-underlight-'+key,color,points,[envelopeLeft,bottom],[end,bottom],[envelopeLeft,envelopeTop,plotSpan,height]);
+for(const {key,color,points} of frequencyTraces)e+=ChartUnderlight.svg('frequency-underlight-'+key,'M'+points.join('L'),color,bottom);
 for(const {color,points} of frequencyTraces)e+=path(points,color,2.5);
 e+=line(ex(f),envelopeTop,ex(f),bottom,'#718b82','4 4');
 for(const [center,title] of [[frequencyMin/2,'← Záporný směr otáčení pole'],[frequencyMax/2,'Kladný směr otáčení pole →']]){

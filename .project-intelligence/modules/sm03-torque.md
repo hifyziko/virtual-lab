@@ -36,6 +36,7 @@ Bartoš: Teorie elektrických strojů, str. 124–125 (synchronizační moment);
 - versions/vyvoj/m_files/Web/synchronous/rotor-dq-integration.cjs
 - versions/vyvoj/m_files/Web/synchronous/schema-template.html
 - versions/vyvoj/m_files/Web/synchronous/schema.html
+- versions/vyvoj/m_files/cviceni/motory.js
 
 ## Stránka aparatury
 
@@ -47,6 +48,7 @@ Bartoš: Teorie elektrických strojů, str. 124–125 (synchronizační moment);
 
 ## Testy odkazující na ID
 
+- tools/test-exercises-browser.cjs
 - versions/vyvoj/m_files/Web/test-sync-window-fit.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.

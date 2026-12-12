@@ -1,6 +1,7 @@
 /* Presentation-only experiment: the lesson renderers and physics stay intact. */
 (() => {
   const home = Lab.home;
+  Lab.exerciseLinks = /*EXERCISE_LINKS*/[];
   // The area sets the background; scientific colours remain unchanged.
   function applyAreaPalette(){
     const id=location.hash.slice(1),group=Lab.catalog.find(m=>m.id===id)?.group||(id.startsWith('group-')?id.slice(6):'');
@@ -121,6 +122,13 @@
       card.prepend(visual);
       card.querySelector('strong').innerHTML = 'Vstoupit do oblasti <span aria-hidden="true">↗</span>';
     }
+    if (!area) {
+      const exercises = document.createElement('a');
+      exercises.className = 'physics-area-link area-cviceni';
+      exercises.href = 'cviceni.html';
+      exercises.innerHTML = "__EXERCISE_CARD__";
+      root.querySelector('.physics-areas').append(exercises);
+    }
     const comparison = document.createElement('p');
     comparison.className = 'wow-comparison';
     comparison.innerHTML = 'Vizuální experiment · <a href="../../1.8.0-fyzika-preview/web/index.html">Porovnat s předchozím rozcestníkem</a>';
@@ -156,6 +164,10 @@
   const available=(Lab.catalog||[]).filter(m=>Lab.modules.has(m.id));const selected=available.find(m=>m.id===id)?.group||opened;
   for(const [area,groups]of areas){const section=document.createElement('section'),heading=document.createElement('h3');heading.textContent=area;section.append(heading);let count=0;for(const group of groups){const items=available.filter(m=>m.group===group);if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=titles[group]||group;details.append(summary);details.name='module-tree-topic';details.open=group===selected;details.addEventListener('toggle',()=>{if(details.open){for(const other of nav.querySelectorAll('details'))if(other!==details)other.open=false;opened=group;}else if(opened===group)opened='';});for(const m of items){const link=document.createElement('a');link.href='#'+m.id;link.textContent=m.title;if(m.id===id)link.setAttribute('aria-current','page');link.onclick=()=>dialog.close();details.append(link);}section.append(details);count+=items.length;}if(count){nav.append(section);found+=count;}}
   if(!found){const p=document.createElement('p');p.textContent='Žádný dostupný modul.';nav.append(p);}
+  const exercises=document.createElement('a');
+  exercises.href='cviceni.html';exercises.className='lab-tree-exercises';
+  exercises.textContent='Cvičení · Rozpracováno';
+  exercises.onclick=()=>dialog.close();nav.append(exercises);
  }
  toggle.onclick=()=>{render();dialog.showModal();dialog.querySelector('button').focus();};dialog.querySelector('button').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog&&e.clientX>dialog.getBoundingClientRect().right)dialog.close();});dialog.addEventListener('close',()=>toggle.focus());
  function update(){

@@ -55,6 +55,8 @@ V sekci Teoretická elektrotechnika jsou pro Geometrii komplexních operací, De
 
 ## 4. Technická grafika a grafy
 
+- Podsvícení grafu tvoří hladká barevná plocha, nejsilnější těsně u křivky. Směrem k nulové ose plynule mizí do průhledna. Použít jeden rozostřený tah oříznutý na straně osy podle `Web/chart-underlight.js`. Neskládat viditelné pásy různé šířky. Šrafy, vzorky, spínací intervaly a pracovní oblasti mají vlastní význam.
+
 - Používat čistou technickou kresbu, konzistentní tloušťky a barvy. Osy a konstrukční čáry jemnější než zobrazované průběhy; vyhnout se hrubé nebo deformované kresbě.
 - Zachovat rozumný poměr stran konstrukce. Široký monitor není důvod graf vodorovně roztáhnout.
 - Názvy os centrovat k hrotům šipek s jednotným odstupem. Číselné popisky umístit čitelně; značky průběhů blízko příslušnému signálu.

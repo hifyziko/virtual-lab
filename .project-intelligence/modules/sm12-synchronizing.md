@@ -31,6 +31,7 @@ Vlastní výukový model fázování generátoru k síti a jeho metodika.
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
 - versions/vyvoj/m_files/Web/module-window-fit.js
+- versions/vyvoj/m_files/cviceni/sit.js
 
 ## Stránka aparatury
 

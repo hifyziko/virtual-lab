@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cvičení · Virtuální laboratoř</title>
+<link rel="stylesheet" href="shared/particles/vendor/katex.css"><script src="shared/particles/vendor/katex.js"></script>
+<style>/*COMMON*/
+:root{--ink:#172f40;--teal:#007665;--muted:#4a6771;--edge:#c9dbd5;--fs:clamp(16px,min(1.16vw,2.1vh),21px);--heading:clamp(21px,1.68vw,30px);--lesson-screen-growth:1;--module-scene-scale:1}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:var(--fs)/1.32 "Segoe UI",system-ui,sans-serif;background:linear-gradient(180deg,#f5f7f2,#e9f3ed 6%,#e9f3ed 93%,#f6f7f2);font-variant-numeric:tabular-nums}
+body.machine{background:linear-gradient(180deg,#f1f5f7,#eaf1fb 7%,#eaf1fb 94%,#f2f5f8)}
+#lab{width:min(97vw,2240px);height:100dvh;margin:0 auto;padding:10px 0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--lesson-header-gap);--lesson-text:var(--fs);--lesson-heading:calc(var(--fs) * 1.14)}
+button,select,.goBack{display:inline-flex;align-items:center;justify-content:center;gap:.45em;font:500 .94em/1.26 "Segoe UI",sans-serif;border:1px solid #c1d5ce;background:#fff;color:var(--ink);border-radius:7px;min-height:2em;padding:.26em .68em;white-space:nowrap;cursor:pointer;text-decoration:none}
+button:enabled:hover,select:hover,.goBack:hover{background:#e2f1e9;border-color:#96b9ac}
+button.primary{color:#fff;background:var(--teal);border-color:var(--teal)}button.primary:enabled:hover{background:#005e50}
+button:disabled{opacity:.52;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid #326bba;outline-offset:1px}
+input[type="range"]{accent-color:var(--teal);cursor:pointer;height:1.75em;margin:0;min-width:60px}
+@supports selector(input::-webkit-slider-thumb){
+ .ex-tools input[type=range]{appearance:none;background:transparent}
+ .ex-tools input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:4px;background:linear-gradient(to right,currentColor var(--pos),#dce7e5 var(--pos))}
+ .ex-tools input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-6px;background:currentColor;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px currentColor}
+ .ex-tools input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 1px currentColor,0 0 0 5px #20486b15}
+}
+h1,h2,h3,p{margin:0}a{color:var(--teal);text-underline-offset:.2em}
+#labHeader,#taskBar,#statusLine,.guideTop{display:flex;align-items:center;gap:.5em;min-width:0}
+#labHeader{min-height:36px;flex-wrap:wrap}
+.draft{font-size:.8em;font-weight:600;letter-spacing:.015em;color:#88411d;background:#fff3ec;border:1px solid #e6c6b1;border-radius:6px;padding:.18em .55em}
+#labHeader .goBack{font-weight:650;font-size:.95em;background:#e6f1eb;border-color:#8bbcae;color:#006458}
+#labHeader h1{font-size:var(--heading);font-weight:700;line-height:1.15;letter-spacing:-.025em;white-space:nowrap}
+#no{color:var(--teal);font:500 .88em ui-monospace,Consolas,monospace}
+#jump{width:10.35em;max-width:23vw}#headSpace{flex:1}
+#doneCount{font-size:.92em;color:#406268}
+.theoryLink{position:relative;display:inline-flex;align-items:center;width:fit-content;max-width:100%;gap:.36em;font-weight:600;font-size:.88em;color:#18527e;text-decoration:none;line-height:1.28;padding:.28em .42em;border-radius:5px;background:#edf5fc}
+.theoryLink svg{flex:none;width:1.17em;height:1.17em}
+.theoryLink span{font-weight:450;text-decoration:underline;text-underline-offset:.18em;text-decoration-color:#8eb3ce}
+.theoryLink:hover,.theoryLink:focus-visible{color:#0a3b63;background:#d9ecfb}
+.theoryLink:hover span,.theoryLink:focus-visible span{text-decoration-color:currentColor}
+#sourceLink{flex:none;font-size:.92em;padding:.35em .6em}
+#workbench{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:var(--lesson-gap);min-height:0}
+#taskBar,#stage,#statusLine{background:white;border:1px solid #d5e4de;border-radius:12px}
+#taskBar,#statusLine{padding:var(--lesson-control-padding);min-height:2.8em}
+#taskBar{gap:.65em}
+#steps{display:flex;align-items:center;gap:.4em;flex:none;color:#006859;font-weight:650;white-space:nowrap;padding:.2em .25em}
+#task{font-size:1.09em;font-weight:600;flex:1;text-wrap:pretty;line-height:1.22}
+#stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr);padding:.5em .7em;position:relative}
+#stage>.surface{position:relative;width:100%;height:100%;min-height:0;min-width:0}
+#msg{flex:1;min-width:0;line-height:1.24;font-size:1em}
+#sign{font-size:1.15em;text-align:center;width:1.35em;color:var(--teal);font-weight:700;flex:none}
+#statusLine[data-done=true]{background:#e6f7ed;border-color:#aacfbf;color:#085949}
+#statusLine[data-done=true] #msg{font-weight:600}
+#contents{--lesson-heading:17px;display:grid;grid-template-columns:repeat(auto-fill,minmax(293px,1fr));grid-auto-rows:clamp(206px,calc((100dvh - 96px)/3),268px);align-content:start;gap:12px;padding:2px 1px 5px;min-height:0;overflow-y:auto;font-size:15px}
+.lessonCard{position:relative;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px;padding:10px 12px;color:var(--ink);background:white;border:1px solid #c9ddd6;border-radius:12px;min-height:0;box-shadow:0 2px 6px #14372a05}
+.lessonCard:has(.lessonLink:is(:hover,:focus-visible)){border-color:#62a898;box-shadow:0 4px 14px #14372a10}
+.lessonCard .upper{display:flex;gap:.52em;align-items:center;font-size:.85em;color:#3e616a;font-weight:500}
+.lessonLink{color:var(--ink);text-decoration:none}
+.lessonLink::after{content:"";position:absolute;inset:0;border-radius:13px}
+.lessonLink:hover{color:#006458}
+.lessonCard .theoryLink{z-index:1;font-size:13px;padding-block:.21em}
+.upper .num{color:#007361;font:600 1.04em ui-monospace,Consolas,monospace}
+.lessonCard h2{font-size:17px;font-weight:700;line-height:1.22;letter-spacing:-.015em}
+.lessonCard .thumb{width:100%;height:100%;min-height:0;object-fit:contain;display:block;align-self:center}
+.lessonCard .short{border-top:1px solid #e2ece9;padding-top:5px;display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:.5em;line-height:1.22;color:#294654}
+.short i{color:var(--teal);font-style:normal;font-size:1.35em}
+.doneFlag{margin-left:auto;color:var(--teal);font-weight:600;white-space:nowrap}
+#guide{padding:1.25em 1.45em;background:white;color:var(--ink);width:min(48em,88vw);max-height:85vh;border:1px solid #aecdc2;border-radius:14px;box-shadow:0 12px 50px #102f3940;line-height:1.5}
+#guide::backdrop{background:#18334160}
+.guideTop{justify-content:space-between;margin-bottom:.75em}
+.guideTop h2{font-size:1.3em}#guide p{margin:.65em 0}#guide h3{margin-top:.74em;font-size:1.1em;color:#066b60}#guide summary{color:#006959;font-weight:600;cursor:pointer;margin-top:.7em}
+#guide .katex{font-size:1.08em}
+#lab .pl-math .katex{font-size:1.03em}
+#lab .pl-math,#guide .pl-math{white-space:nowrap;line-height:1}
+.pl-canvas-math{z-index:1}
+@media(max-width:1190px){#lab{width:98vw;padding:7px 0}#labHeader h1{font-size:20px}#jump{max-width:20vw}#taskBar button,#labHeader button,#statusLine button,#labHeader select{font-size:14px!important;padding-inline:8px}#sourceLink{font-size:14px}#task{font-size:16px}#stage{padding:6px 8px}#contents{gap:7px}.lessonCard{padding:.7em}.lessonCard .theoryLink{font-size:13px}#steps{font-size:15px}#statusLine{min-height:3.18em}}
+@media(max-width:980px){#lab{min-width:940px}#doneCount{display:none}#jump{max-width:170px}}
+@media(max-height:700px){#lab{min-height:640px;padding-block:5px}}
+</style></head>
+<body><main id="lab" class="uniform-module-layout">
+<header id="labHeader">
+  <a class="goBack" id="back" href="index.html">← Laboratoř</a>
+  <span id="no" hidden></span><h1 id="name">Cvičení</h1>
+  <span class="draft">Rozpracováno</span>
+  <span id="headSpace"></span><span id="doneCount"></span>
+  <select id="jump" aria-label="Vybrat cvičení" hidden><option disabled value="">Změnit cvičení</option></select>
+  <button id="explain">Ovládání a výklad</button><button id="full">Celá obrazovka</button>
+</header>
+<section id="contents" aria-label="Výběr cvičení"></section>
+<section id="workbench" hidden>
+<div id="taskBar"><span id="steps"></span><span id="task"></span><button id="difficulty" hidden>Těžší zadání</button><button id="again">Znovu</button><button id="variant">Jiné zadání</button></div>
+<div id="stage"></div>
+<div id="statusLine" data-done="false"><span id="sign">→</span><span id="msg" aria-live="polite"></span><a class="theoryLink" id="sourceLink" target="_blank" rel="noopener"></a><button id="next">Další cvičení →</button></div>
+</section>
+</main>
+<dialog id="guide"><div class="guideTop"><h2 id="modalTitle"></h2><button id="closeHelp">Zavřít ×</button></div><div id="bodyHelp"></div></dialog>
+<!--EXERCISES-->
+</body></html>

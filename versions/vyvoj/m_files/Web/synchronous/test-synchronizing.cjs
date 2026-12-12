@@ -15,4 +15,18 @@ assert.ok(tailAmplitude(damped)<tailAmplitude(undamped)*.05,'Damper must remove 
 const disabled=M.simulate(M.create({delta:.3,df:0,damper:false,damping:40}),.1),zero=M.simulate(M.create({delta:.3,df:0,damper:true,damping:0}),.1);assert.equal(M.at(disabled,.1).delta,M.at(zero,.1).delta);
 console.log('PASS: exact match, interlock API, phase drift, continuous current, torque sign, phase sum, reversed sequence, voltage mismatch, convergence, replay, averaged quantities, damping decay and disabled-damper equivalence.');
 
+// Stejné sepnutí ve výkladu i cvičení. Změní se pouze délka záznamu.
+const slipStart=M.create({delta:-170*Math.PI/180,df:0,damper:false});
+const short=M.simulate(slipStart,2),full=M.simulate(slipStart,2,{continueAfterSlip:true});
+assert.equal(short.endReason,'pole-slip');assert.ok(short.end>.34&&short.end<.35);
+assert.equal(full.firstSlip,short.end);assert.equal(full.endReason,'duration');assert.equal(full.end,2);
+assert.deepEqual(full.samples.slice(0,short.samples.length),short.samples);
+const before=short.samples.at(-1),after=full.samples[short.samples.length];
+assert.notEqual(after.delta,before.delta);
+assert.ok(Math.abs((after.delta-before.delta)/.0005-Math.PI*(before.df+after.df))<.001);
+assert.ok(full.samples.every(q=>Number.isFinite(q.current+q.moment+q.delta+q.df)));
+assert.notEqual(M.at(full,1.9).delta,M.at(full,2).delta);
+const limit=M.simulate(M.create({df:21}),2,{continueAfterSlip:true});
+assert.equal(limit.endReason,'speed-limit');
+console.log('PASS: optional continuous replay after pole slip, intact trajectory and speed bound.');
 const reversed=M.simulate(M.create({delta:0,df:0,sequence:-1}));assert.equal(reversed.end,.12);assert.equal(reversed.endReason,'sequence-window');assert.equal(reversed.lost,false);assert.ok(reversed.samples.every(q=>50+q.df>0));assert.ok(reversed.samples.at(-1).current>1);console.log('PASS: reversed sequence limited to first periods; true rotor speed stays forward.');

@@ -28,6 +28,7 @@ Jiří Muška, KEP FEL ZČU: Střídavý harmonický signál, Úvod do fázorov�
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/cviceni/fazory.js
 - versions/vyvoj/m_files/teorie/fazor.css
 - versions/vyvoj/m_files/teorie/fazor.html
 

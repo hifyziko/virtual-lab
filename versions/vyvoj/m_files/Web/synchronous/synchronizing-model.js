@@ -9,10 +9,21 @@ function shifted(s,d,h){return {...s,theta:s.theta+h*d.theta,delta:s.delta+h*d.d
 function step(s,dt){const n=Math.ceil(dt/.0001),h=dt/n;for(let j=0;j<n;j++){const a=derivative(s),b=derivative(shifted(s,a,h/2)),c=derivative(shifted(s,b,h/2)),d=derivative(shifted(s,c,h));for(const key of ['theta','delta','df'])s[key]+=h*(a[key]+2*b[key]+2*c[key]+d[key])/6;for(let k=0;k<3;k++)s.i[k]+=h*(a.i[k]+2*b.i[k]+2*c.i[k]+d.i[k])/6;s.t+=h;s.theta%=2*Math.PI;s.peak=Math.max(s.peak,...s.i.map(Math.abs));}return s;}
 // A complete record fixes graph limits and lets students scrub back through the same event.
 // Trailing one-period RMS / torque averages include the zero-current prehistory.
-function simulate(initial,duration=4){const sequenceFault=initial.sequence!==1;duration=sequenceFault?Math.min(duration,.12):duration;const s=create({...initial,i:[...initial.i],closed:false,closedAt:null});close(s,true);const samples=[],window=40,dt=.0005,squares=Array(window).fill(0),moments=Array(window).fill(0);let sumI=0,sumM=0,index=0,lost=false,endReason=sequenceFault?'sequence-window':'duration';
+function simulate(initial,duration=4,{continueAfterSlip=false}={}){const sequenceFault=initial.sequence!==1;duration=sequenceFault?Math.min(duration,.12):duration;const s=create({...initial,i:[...initial.i],closed:false,closedAt:null});close(s,true);const samples=[],window=40,dt=.0005,squares=Array(window).fill(0),moments=Array(window).fill(0);let sumI=0,sumM=0,index=0,lost=false,endReason=sequenceFault?'sequence-window':'duration';
 function record(t){const v=values(s),square=s.i.reduce((a,i)=>a+i*i,0)/3,moment=-(v.pe+(s.damper?s.damping:0)*s.df/50)/(1+s.df/50);sumI+=square-squares[index];sumM+=moment-moments[index];squares[index]=square;moments[index]=moment;index=(index+1)%window;samples.push({t,delta:s.delta,df:s.df,i:[...s.i],current:Math.sqrt(Math.max(0,sumI/window)),moment:sumM/window,peak:s.peak});}
-record(0);for(let n=1;n<=Math.round(duration/dt);n++){step(s,dt);record(n*dt);if(Math.abs(s.delta-initial.delta)>=2*Math.PI||Math.abs(s.df)>20){lost=true;endReason=Math.abs(s.df)>20?'speed-limit':'pole-slip';break;}}
-return {samples,end:samples.at(-1).t,lost,endReason,checks:conditions(initial),initial:{...initial,i:[...initial.i]}};}
+let firstSlip=null;
+record(0);
+for(let n=1;n<=Math.round(duration/dt);n++){
+ step(s,dt);record(n*dt);
+ if(Math.abs(s.df)>20){lost=true;endReason='speed-limit';break;}
+ if(firstSlip===null&&Math.abs(s.delta-initial.delta)>=2*Math.PI){
+  firstSlip=n*dt;lost=true;
+  // Výklad končí prvním prokluzem. Cvičení sleduje obě varianty klece
+  // po stejnou dobu bez přerušení integrace nebo resetu klouzavých průměrů.
+  if(!continueAfterSlip){endReason='pole-slip';break;}
+ }
+}
+return {samples,end:samples.at(-1).t,lost,firstSlip,endReason,checks:conditions(initial),initial:{...initial,i:[...initial.i]}};}
 function at(run,t){const index=Math.max(0,Math.min(run.samples.length-1,Math.round(t/.0005)));return run.samples[index];}
 const api={create,values,conditions,close,step,simulate,at,wrap,constants:{W,X,R,H,D}};if(typeof module==='object')module.exports=api;else root.Synchronizing=api;
 })(globalThis);

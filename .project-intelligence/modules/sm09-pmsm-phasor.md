@@ -1,24 +1,25 @@
 # PMSM – MTPA
 
-U povrchových magnetů jsou obě indukčnosti v modelu stejné. Reluktanční moment je nulový a největší moment vzniká při proudu v ose q.
+Úhel proudu ε měříme od osy +q směrem k −d. Zátěžný úhel β se měří od svorkového napětí k budicímu. Nulový úhel proudu tedy neznamená nulový moment.
 
 ID `sm09-pmsm-phasor` · skupina `neurčeno`
 
-Odborná kontrola implementace v samostatné poznámce zatím neevidována.
+[Ověřený rozbor implementace](../notes/sm09-pmsm-phasor.md)
 
 ## Výukový pokus
 
-- Začněte s vnořenými magnety při 80 A. Měňte úhel proudu a hledejte největší celkový moment při stálé velikosti proudu. Těsně u maxima se táhlo úhlu přichytí k vypočtenému optimu. Šipkami můžete úhel jemně doladit. Úhel se měří od kladné příčné osy q směrem k záporné podélné ose d.
-- Pro ruční trasování zvolte menší proud, najděte maximum a stiskněte Uložit bod. Zvolte Další proud a hledání opakujte. Uložením můžete bod opravit. Volba Ukázat optimum označí maximum v obou grafech. Přerušovaná stopa MTPA v diagramu d–q spojuje konce optimálních proudových vektorů pro proudy od 0 do 80 A. Přepněte na povrchové magnety a pokus opakujte.
+- Zvolte vnořené magnety a proud 80 A. Táhněte za bod v grafu nebo za hrot šipky vpravo. Mění se úhel, velikost proudu zůstává stejná. Bod se u maxima přichytí. Úhel lze doladit šipkami na klávesnici.
+- Stiskněte Uložit bod. Kroužek označí uloženou polohu. Při stejném proudu ji dalším uložením opravíte. Postupně snižujte proud, ukládejte maxima a nakonec zvolte Ukázat optimum.
 
 ## Princip a omezení podle výkladu
 
-- U povrchových magnetů jsou obě indukčnosti v modelu stejné. Reluktanční moment je nulový a největší moment vzniká při proudu v ose q.
-- U vnořených magnetů je příčná indukčnost větší. Natočením proudu k záporné ose d získáte reluktanční moment. Maximum celkového momentu při daném proudu se označuje MTPA.
+- Úhel proudu ε měříme od osy +q směrem k −d. Zátěžný úhel β se měří od svorkového napětí k budicímu. Nulový úhel proudu tedy neznamená nulový moment.
+- Pro vnořené magnety je příčná indukčnost větší. Při natočení doleva jsou rozdíl indukčností i podélný proud záporné. Reluktanční moment je proto při kladném příčném proudu kladný. Magnetický moment přitom klesá. MTPA hledá maximum jejich součtu při daném proudu.
+- Přepněte na povrchové magnety. Obě indukčnosti jsou 3 mH. Reluktanční moment je nulový a maximum leží v ose q.
 
 ## Vztah ve výkladu
 
-Průvodce neuvádí samostatný vztah.
+\begin{gathered}i_d=-I\sin\varepsilon,\quad i_q=I\cos\varepsilon\\ M=\tfrac32 p\left[\Psi_{\mathrm{PM}}i_q+(L_d-L_q)i_di_q\right]\\ \mathrm{IPMSM}\quad L_q=6\,\mathrm{mH}>L_d=3\,\mathrm{mH}\end{gathered}
 
 ## Odborný podklad
 
@@ -43,13 +44,14 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
+- versions/vyvoj/m_files/Web/synchronous/test-pmsm-browser.cjs
 - versions/vyvoj/m_files/Web/test-sync-window-fit.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Návaznosti
 
-V evidenci nedoloženo.
+- sm03-torque
 
 ## Sazba ve zdrojové stránce
 

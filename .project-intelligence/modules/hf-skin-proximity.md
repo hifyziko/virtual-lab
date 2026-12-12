@@ -26,6 +26,7 @@ Vlastní analytické jádro HF1/HF2; předpoklady a ověření v hf-core/README.
 
 ## Místa s odkazem na ID
 
+- tools/em-wave-navigation.js
 - tools/module-guide-data.js
 - tools/module-guide.js
 - versions/vyvoj/m_files/Web/foundation-window-layout.css
@@ -46,7 +47,7 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- tools/test-module-guide.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -103,7 +104,7 @@ V evidenci nedoloženo.
 
 ## Výuková videa
 
-V evidenci nedoloženo.
+- Hi! Fyziko — Skin efekt: Co se děje uvnitř vodiče? https://www.youtube.com/watch?v=Ih4qNOzUVRg
 
 ## Podrobný výklad ze společného dialogu stránky
 

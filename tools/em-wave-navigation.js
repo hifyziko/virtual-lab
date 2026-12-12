@@ -44,6 +44,8 @@
   Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id==='mat-slozky')+1,0,park);
  }
  const videos={
+  skinEffect:['Hi! Fyziko','Ih4qNOzUVRg','Skin efekt: Co se děje uvnitř vodiče?'],
+  waveEnergy:['Hi! Fyziko','zmusHqMUzTs','Jak se k nám dostane energie ze Slunce?'],
   electricPower:['Hi! Fyziko','TRPdQ8eZvvk','P=U·I: proč je výkon součin napětí a proudu?'],
   effectiveValue:['Hi! Fyziko','qg5NEnb1tIY','Efektivní hodnota: Jak ji počítat z hlavy!'],
   ac:['FEL','HXBZv-t9tEI','Jednofázový střídavý měnič napětí'],
@@ -69,6 +71,8 @@
   heating:['Hi! Fyziko','4YmiUwEbErg','Ohřev plazmatu']
  };
  const related={
+  'hf-skin-proximity':['skinEffect'],
+  'em06-vlna':['waveEnergy'],
   'em18-vykon':['electricPower'],
   'em20-stredni':['effectiveValue'],
   'em19-hodnoty':['effectiveValue'],
@@ -152,6 +156,24 @@
     link.append(label,preview);
     links.append(link);
    }
+  }
+  // Keep the experiment and the exercise as independent keyboard targets.
+  for(const {id,source,title} of Lab.exerciseLinks||[]){
+   const card=template.content.querySelector('.cards a.card[href="#'+source+'"]');
+   if(!card)continue;
+   let tile=card.closest('.card-with-video');
+   if(!tile){
+    tile=document.createElement('div');
+    card.before(tile);tile.append(card);
+   }
+   tile.classList.add('card-with-exercise');
+   const exercise=document.createElement('a');
+   exercise.className='practice-link';
+   exercise.href='cviceni.html#'+id;
+   exercise.title='Cvičení · '+title;
+   exercise.setAttribute('aria-label',exercise.title);
+   exercise.innerHTML='<svg data-plain-svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 15 16 3 21 8 9 20 3 21Z M13 6 18 11 M4 15 9 20"/></svg>Cvičení';
+   tile.append(exercise);
   }
   return template.innerHTML;
  };

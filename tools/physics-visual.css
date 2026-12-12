@@ -120,6 +120,55 @@ html[data-tone] body{background:var(--tone-paper)}
   .discovery-home.wow-home{zoom:min(1.65,calc(100vw / 1600px),calc(100vh / 900px))}
 }
 .wow-home .physics-area-link.area-theory{background:#edf5f5;border-color:#cddfe1}
+.wow-home .physics-area-link.area-cviceni{
+  background:linear-gradient(125deg,#11535b,#103746 87%);
+  border-color:#0f4550;color:#fff;
+}
+.wow-home .area-cviceni .wow-card-art{
+  position:relative;isolation:isolate;
+}
+.wow-home .area-cviceni .wow-card-art::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle,#afe9de35 1px,transparent 1.4px) center/16px 16px;
+  mask-image:linear-gradient(#000 60%,transparent);
+}
+.wow-home .physics-area-link.area-cviceni>.eyebrow{color:#ffda8c}
+.wow-home .physics-area-link.area-cviceni h2{color:#fff}
+.wow-home .physics-area-link.area-cviceni p{color:#d8edee}
+.wow-home .physics-area-link.area-cviceni strong{color:#8bf1dc;border-color:#94d4ca55}
+.lab-tree-dialog a.lab-tree-exercises{margin:16px 0 0;padding:12px;background:#103e4b;color:#fff;font-weight:650}
+.lab-tree-dialog a.lab-tree-exercises:hover{color:#fff;background:#11535b}
+.card-with-exercise{position:relative;display:grid;min-width:0}
+.card-with-exercise>.card>.cardfoot:last-child{justify-content:flex-start;gap:6px;padding-right:98px}
+.card-with-exercise>.practice-link{
+  position:absolute;bottom:10px;right:13px;
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;
+  font-size:13px;line-height:1.35;font-weight:600;color:#fff;text-decoration:none;
+  border-radius:7px;background:#103e4b
+}
+.card-with-exercise>.practice-link svg{width:15px;height:15px;color:#ffda8c}
+.card-with-exercise>.practice-link:is(:hover,:focus-visible){background:#115b63;color:#fff}
+.card-with-exercise>.practice-link:focus-visible{outline:2px solid #007465;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+  .area-cviceni .exercise-pencil{animation:mark-solution 5.8s ease-in-out infinite}
+  .area-cviceni .exercise-mark{stroke-dasharray:1;animation:draw-solution 5.8s ease-in-out infinite}
+}
+@keyframes mark-solution{
+  0%,12%,100%{transform:translate(-24px,13px)}
+  17%{transform:translate(-16px,21px)}
+  26%{transform:translate(0,0)}
+  35%,82%{transform:translate(11px,-6px)}
+}
+@keyframes draw-solution{
+  0%,12%,100%{stroke-dashoffset:1;opacity:0}
+  13%{opacity:1}
+  17%{stroke-dashoffset:.7}
+  26%,84%{stroke-dashoffset:0;opacity:1}
+  95%{stroke-dashoffset:0;opacity:0}
+}
+.wow-home .area-plasma>.fusion-review-notice{flex:none}
+.wow-home .area-plasma>strong{order:1}
+@media(min-width:1000px){.wow-home .physics-areas{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .theory-cursor{animation:theory-sweep 4s linear infinite}
 @keyframes theory-sweep{to{transform:translateX(320px)}}
 @media(prefers-reduced-motion:reduce){.theory-cursor{animation:none}}

@@ -32,6 +32,7 @@ Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor roto
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
 - versions/vyvoj/m_files/Web/unify-module-presentation.cjs
+- versions/vyvoj/m_files/cviceni/motory.js
 
 ## Stránka aparatury
 
@@ -43,7 +44,7 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- tools/test-exercises-browser.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

@@ -44,6 +44,7 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
+- versions/vyvoj/m_files/Web/synchronous/test-pmsm-browser.cjs
 - versions/vyvoj/m_files/Web/test-sync-window-fit.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.

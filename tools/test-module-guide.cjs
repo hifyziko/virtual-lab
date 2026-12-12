@@ -10,6 +10,11 @@ for(const m of html.matchAll(/const entry=\{id:'([^']+)',group:'([^']+)'[^;]*?ti
 const c={Lab,EnergyExperiments:{},location:{search:'',hash:''},document:{readyState:'loading'}};c.window=c;vm.createContext(c);
 for(const file of ['versions/vyvoj/m_files/Web/direct-current/lessons.js','versions/vyvoj/m_files/Web/energy-experiments/ui.js','tools/particle-library-navigation.js','tools/em-wave-navigation.js','tools/module-guide-data.js'])vm.runInContext(fs.readFileSync(file,'utf8'),c);
 const {entries,sources,aliases}=c.ModuleGuideData;
+// Antenna has a standalone guide instead of the shared lesson dialog.
+const antennaGuide=fs.readFileSync('versions/vyvoj/m_files/electromagnetic-wave/index.html','utf8').split('<dialog id="explanation">')[1].split('</dialog>')[0];
+for(const [author,key,title] of Lab.lessonVideos('em06-vlna')){
+ assert(antennaGuide.includes('href="https://www.youtube.com/watch?v='+key+'"')&&antennaGuide.includes(author+' – '+title),'antenna card and standalone guide videos must match');
+}
 for(const url of [
  'file:///lab/index.html','http://127.0.0.1:8765/',
  'http://localhost:8765/','http://[::1]:8765/',
@@ -17,6 +22,9 @@ for(const url of [
 ]){
  const location=new URL(url),Lab={catalog:[],groupArt:{},register(){},route(){}};
  vm.runInNewContext(fs.readFileSync('tools/em-wave-navigation.js','utf8'),{Lab,location});
+ for(const [id,key] of [['hf-skin-proximity','Ih4qNOzUVRg'],['em06-vlna','zmusHqMUzTs']]){
+  assert(Lab.lessonVideos(id).some(([author,video,title])=>author==='Hi! Fyziko'&&video===key&&title),url+' '+id);
+ }
  const ids=Lab.catalog.filter(e=>e.group==='obvody').map(e=>e.id);
  const first=ids.indexOf('em23-fazory');
  assert.deepEqual(Array.from(ids.slice(first+1,first+3)),['mat-operace','mat-slozky'],url);

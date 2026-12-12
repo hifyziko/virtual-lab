@@ -66,7 +66,6 @@
       if(area.id==='theory'){
         const topic=document.createElement('details');
         topic.id='group-obvody';topic.name='home-topic';topic.className='group-block topic-group';
-        topic.open=current.area===area;
         const count=Lab.catalog.filter(m=>m.group==='obvody').length;
         topic.innerHTML='<summary class="group-banner"><h2>'+groupTitles.obvody+'</h2><span class="topic-count">'+count+' modulů</span></summary><div class="cards"></div>';
         section.append(topic);
@@ -94,6 +93,9 @@
     home.querySelector('.sectionline h2').textContent = current.area ? 'Témata oblasti' : 'Vyberte oblast';
     // Keep only the selected area's groups in its topic view.
     if (current.area) for (const section of home.querySelectorAll('.physics-area')) if (section.hidden) section.remove();
+    // A previously open <details name="home-topic"> in another area would
+    // close this group on insertion. Open it after the other areas are gone.
+    if (current.area?.id === 'theory') home.querySelector('#group-obvody').open = true;
     return template.innerHTML;
   };
   const route = Lab.route;

@@ -26,7 +26,10 @@ if(activate){
  }
 }
 if(visual){
- let visualJS=fs.readFileSync(path.join(__dirname,'physics-visual.js'),'utf8');
+ const exercises=require('./build-exercises.cjs');
+ let visualJS=fs.readFileSync(path.join(__dirname,'physics-visual.js'),'utf8')
+   .replace('"__EXERCISE_CARD__"',()=>JSON.stringify(exercises.card()))
+   .replace('/*EXERCISE_LINKS*/[]',()=>JSON.stringify(exercises.links()));
  let iterJS=fs.readFileSync(path.join(__dirname,'iter-card.js'),'utf8');
  // Embed compact ITER sections and one flux surface. The hub does not load the lesson data.
  const cadContext={window:{}};
@@ -51,6 +54,7 @@ if(visual){
 }
 fs.mkdirSync(dest,{recursive:true});
 if(!activate)fs.cpSync(path.join(source,'web'),path.join(dest,'web'),{recursive:true});
+if(visual)fs.writeFileSync(path.join(dest,'web/cviceni.html'),require('./build-exercises.cjs').page());
 fs.writeFileSync(path.join(dest,'web/index.html'),html);
 fs.mkdirSync(path.join(dest,'preview-source'),{recursive:true});
 for(const name of ['physics-preview.js','physics-preview.css','build-physics-preview.cjs',...(visual?['physics-visual.js','physics-visual.css','iter-card.js']:[])])fs.copyFileSync(path.join(__dirname,name),path.join(dest,'preview-source',name));

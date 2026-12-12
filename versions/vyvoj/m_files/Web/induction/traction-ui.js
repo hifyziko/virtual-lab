@@ -1,17 +1,6 @@
 (()=>{'use strict';const $=id=>document.getElementById(id),T=Traction;let saved=null,savedWithoutR1=false,savedCompensation=true,withoutR1=false,compensation=true,running=true,last=0,n=1488;const fmt=x=>x.toLocaleString('cs-CZ',{maximumFractionDigits:1}),tex=x=>fmt(x).replace(/\s/g,'').replace(',','{,}');function math(id,s){katex.render(s,$(id),{throwOnError:false})}const label=(x,y,s,w=120)=>`<foreignObject x="${x-w/2}" y="${y-13}" width="${w}" height="32"><div xmlns="http://www.w3.org/1999/xhtml" class="math-label">${katex.renderToString(s,{throwOnError:false})}</div></foreignObject>`;
 const path=(pts,color,width=2,dash='')=>`<path d="${pts.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''} stroke-linejoin="round"/>`;
 const line=(x1,y1,x2,y2,color,dash='')=>path([[x1,y1],[x2,y2]],color,1,dash);const dot=(x,y,c,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="white" stroke-width="2"/>`;
-// Same clipped, Gaussian-faded underlight as the traces in the theory lessons.
-function shadeTrace(id,color,points,start,end,bounds){
-  const geometry=points.map(point=>point.join(',')).join(' ');
-  const area=[start.join(','),geometry,end.join(',')].join(' ');
-  const [x,y,width,height]=bounds;
-  return '<defs><polyline id="'+id+'" points="'+geometry+'"/>'+
-    '<clipPath id="'+id+'-area"><polygon points="'+area+'"/></clipPath>'+
-    '<filter id="'+id+'-fade" filterUnits="userSpaceOnUse" x="'+x+'" y="'+y+'" width="'+width+'" height="'+height+'" color-interpolation-filters="sRGB">'+
-    '<feGaussianBlur stdDeviation="7"/></filter></defs>'+
-    '<g clip-path="url(#'+id+'-area)"><use href="#'+id+'" fill="none" stroke="'+color+'" stroke-width="16" stroke-opacity=".44" filter="url(#'+id+'-fade)"/></g>';
-}
 const signed=x=>Math.abs(x)<.05?'0':(x>0?'+':'')+tex(x);
 const familyMarkup=new Map();
 const mainPlot=$('tractionPlot');
@@ -59,7 +48,7 @@ function curve(freq,color,weight=2,zeroR=withoutR1,compensate=compensation,under
   const stableMax=center+30*(direction>0?c.brakingDfk:c.dfk);
   const at=speed=>[X(T.point(freq,speed,zeroR,compensate).m),Y(speed)];
   const all=Array.from({length:801},(_,i)=>at(center+(i-400)*reach/400));
-  if(underlight)return shadeTrace('traction-underlight',color,all,[X(0),all[0][1]],[X(0),all.at(-1)[1]],[left,55,span,625]);
+  if(underlight)return ChartUnderlight.svg('traction-underlight','M'+all.join('L'),color,X(0),true);
   const stable=Array.from({length:121},(_,i)=>at(stableMin+(stableMax-stableMin)*i/120));
   return path(all,color,weight,'4 5')+path(stable,color,weight+1);
 }
@@ -96,7 +85,7 @@ for(const [lo,hi,c]of [[frequencyMin,-fk,'url(#frequencyLimitLight)'],[-fk,-T.FN
     return [ex(x),ey(T.envelope(x,withoutR1,compensation)[key])];
   })
 }));
-for(const {key,color,points} of frequencyTraces)e+=shadeTrace('frequency-underlight-'+key,color,points,[envelopeLeft,bottom],[end,bottom],[envelopeLeft,envelopeTop,plotSpan,height]);
+for(const {key,color,points} of frequencyTraces)e+=ChartUnderlight.svg('frequency-underlight-'+key,'M'+points.join('L'),color,bottom);
 for(const {color,points} of frequencyTraces)e+=path(points,color,2.5);
 e+=line(ex(f),envelopeTop,ex(f),bottom,'#718b82','4 4');
 for(const [center,title] of [[frequencyMin/2,'← Záporný směr otáčení pole'],[frequencyMax/2,'Kladný směr otáčení pole →']]){

@@ -53,6 +53,7 @@ Feynman, Leighton, Sands: The Feynman Lectures on Physics, I, kap. 28; II, kap. 
 ## Testy odkazující na ID
 
 - tools/test-conductivity.cjs
+- tools/test-module-guide.cjs
 - tools/test-plasma.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
@@ -115,6 +116,7 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 - https://www.feynmanlectures.caltech.edu/II_21.html
 - https://www.feynmanlectures.caltech.edu/II_20.html
+- https://www.youtube.com/watch?v=zmusHqMUzTs
 
 ## Implementační symboly připojených modelů
 
@@ -127,7 +129,7 @@ V evidenci nedoloženo.
 
 ## Výuková videa
 
-V evidenci nedoloženo.
+- Hi! Fyziko — Jak se k nám dostane energie ze Slunce? https://www.youtube.com/watch?v=zmusHqMUzTs
 
 ## Podrobný výklad ze společného dialogu stránky
 
