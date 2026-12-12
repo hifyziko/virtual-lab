@@ -3,7 +3,14 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=path.resolve(__dirname,'../versions/vyvoj/m_files');
 const folder=path.join(source,'cviceni');
-const read=file=>fs.readFileSync(file,'utf8').replace(/^\uFEFF/,'');
+// I lokálně musí jít všechna cvičení sestavit jen z veřejných zdrojů.
+const sources=new Set(require('../config/project-files.json').sourceFiles);
+function asset(file){
+  const rel=path.relative(path.resolve(__dirname,'..'),file).split(path.sep).join('/');
+  if(!sources.has(rel))throw Error('Zdroj cvičení chybí ve veřejném výběru: '+rel);
+  return fs.readFileSync(file);
+}
+const read=file=>asset(file).toString('utf8').replace(/^\uFEFF/,'');
 const shared=file=>read(path.join(source,file));
 const local=file=>read(path.join(folder,file));
 const topics=['jizda','fft','sit','vodice','fazory','krok','posuv','motory'];
@@ -41,7 +48,7 @@ function page(){
   const pictures={};
   links(lessons);
   for(const id of topics){
-    const data=fs.readFileSync(path.join(folder,'karta-'+id+'.png'));
+    const data=asset(path.join(folder,'karta-'+id+'.png'));
     if(data.readUInt32BE(0)!==0x89504e47)throw Error('Chybný náhled cvičení '+id);
     pictures[id]='data:image/png;base64,'+data.toString('base64');
   }

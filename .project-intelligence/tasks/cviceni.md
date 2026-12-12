@@ -4,6 +4,8 @@
 
 Rozpracovaná galerie má osm témat a 34 zadání. Registrace v tools/build-exercises.cjs spojuje cvičení s devíti výkladovými moduly. Obě nové karty mají obrázky zachycené z vykreslených grafů. Zpětný odkaz na cvičení z karty synchronního stroje otevírá přímo druhé zadání. Následuje společná korektura s autorem. Návrh PWM nebyl přijat.
 
+Při publikaci chyběl v seznamu veřejných zdrojů výpočet force-core/core.js, který cvičení s vodiči používá přímo. Sestavení cvičení teď při každém čtení ověřuje, že použitý zdroj i obrázek je součástí výběru v config/project-files.json. Zkušební vynechání výpočtu vyvolalo chybu s přesnou cestou. Po jeho zařazení prošlo čisté sestavení z 887 veřejných souborů a všech 470 položek v manifestu webu mělo stejnou délku a SHA-256 jako původní místní sestavení. Při vkládání pořadí synchronních strojů se spolu s původním blokem odstraní jeho oddělovač, aby opakované sestavení neměnilo kontrolní součet rozcestníku.
+
 ### Fázový posuv proudu
 
 V posuv.js se přepíná mezi třemi samostatnými obvody s ideálním prvkem a sinusovým zdrojem o amplitudě 12 V a frekvenci 50 Hz. Pro tuto úlohu autor výslovně zvolil Re doprava a Im nahoru. Napětí je referenční, fáze proudu je kladná proti směru hodinových ručiček. Hodnoty 0°, −90°, +90° pro R, L, C jsou řešením při sinusové konvenci. Reaktance určuje velikost proudu, student mění jen jeho fázi. V čase 20 ms má napětí největší kladnou derivaci. Porovnejte svislý průmět hrotu s proudem na časové značce. U induktoru se mění znaménko derivace proudu ze záporného na kladné. U kondenzátoru je proud úměrný derivaci napětí. Každý prvek drží vlastní úhel, dokončení vyžaduje všechna tři správná nastavení najednou.

@@ -280,8 +280,9 @@ html=html.replace('</body>',()=>script+'</body>');{const mathStart=html.indexOf(
 require('./integrate-machine-fields.cjs');
 require('./build-learning-release.cjs');
 
+// Remove the old separator as well so repeated builds do not grow the hub.
 // Keep the agreed teaching sequence in every rebuilt delivery.
-{const page=fs.readFileSync(file,'utf8');fs.writeFileSync(file,page.replace(/<script id="sync-module-order">[\s\S]*?<\/script>/g,'').replace('</body>',()=>"\n<script id=\"sync-module-order\">(()=>{const order=[\"sm01-princip\",\"sm07-dq\",\"sm02-schema\",\"sm06-torque-origin\",\"sm03-torque\",\"sm11-v-curves\",\"sm05-isolated\",\"sm12-synchronizing\",\"sm04-transients\",\"09-synchronni\",\"sm09-pmsm-phasor\",\"sm10-pmsm-drive\"];for(const [i,id] of order.entries()){const item=Lab.catalog.find(m=>m.id===id);if(item)item.num=String(i+1).padStart(2,'0');}const items=order.map(id=>Lab.catalog.find(m=>m.id===id)).filter(Boolean);items.push(...Lab.catalog.filter(m=>m.group==='sync'&&!order.includes(m.id)));let i=0;Lab.catalog=Lab.catalog.map(m=>m.group==='sync'?items[i++]:m);Lab.route();})();</script>\n"+'</body>'));}
+{const page=fs.readFileSync(file,'utf8');fs.writeFileSync(file,page.replace(/<script id="sync-module-order">[\s\S]*?<\/script>\s*/g,'').replace('</body>',()=>"\n<script id=\"sync-module-order\">(()=>{const order=[\"sm01-princip\",\"sm07-dq\",\"sm02-schema\",\"sm06-torque-origin\",\"sm03-torque\",\"sm11-v-curves\",\"sm05-isolated\",\"sm12-synchronizing\",\"sm04-transients\",\"09-synchronni\",\"sm09-pmsm-phasor\",\"sm10-pmsm-drive\"];for(const [i,id] of order.entries()){const item=Lab.catalog.find(m=>m.id===id);if(item)item.num=String(i+1).padStart(2,'0');}const items=order.map(id=>Lab.catalog.find(m=>m.id===id)).filter(Boolean);items.push(...Lab.catalog.filter(m=>m.group==='sync'&&!order.includes(m.id)));let i=0;Lab.catalog=Lab.catalog.map(m=>m.group==='sync'?items[i++]:m);Lab.route();})();</script>\n"+'</body>'));}
 
 // Apply the common presentation after all lesson builders and integrations.
 require('./unify-module-presentation.cjs').update(file);
