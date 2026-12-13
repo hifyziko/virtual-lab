@@ -199,12 +199,20 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
  const doc=graph.ownerDocument,win=doc.defaultView;
  const userAgent=win.navigator.userAgent;
  if(webKitOnly&&(!/AppleWebKit/.test(userAgent)||/Chrome|Chromium|Edg\//.test(userAgent)))return;
+ if(!graph.parentElement||graph.dataset.phoneLabels)return;
+ graph.dataset.phoneLabels='true';
  // WebKit can paint HTML in a scaled foreignObject outside its SVG position.
  // Position the same KaTeX markup in the coordinate system of the SVG.
  const parent=graph.parentElement,layer=doc.createElement('div');
- if(win.getComputedStyle(parent).position==='static')parent.style.position='relative';
+ if(win.getComputedStyle(parent).position==='static')parent.dataset.phoneLabelParent='';
  layer.setAttribute('aria-hidden','true');
+ layer.dataset.phoneLabelLayer='';
  layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+ if(!doc.getElementById('phone-svg-label-style')){
+  const styles=doc.createElement('style');styles.id='phone-svg-label-style';
+  styles.textContent='html.telefon [data-phone-label-parent]{position:relative}html.telefon [data-phone-label-source]{visibility:hidden!important}html:not(.telefon) [data-phone-label-layer]{display:none!important}';
+  doc.head.append(styles);
+ }
  parent.append(layer);
  let pending=false;
  const draw=()=>{
@@ -212,34 +220,46 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
   pending=true;
   win.requestAnimationFrame(()=>{
    pending=false;
+   if(!graph.isConnected||!doc.documentElement.classList.contains('telefon'))return;
    const fragment=doc.createDocumentFragment(),origin=layer.getBoundingClientRect();
+   const viewport=graph.getBoundingClientRect();
+   layer.style.clipPath='inset('+[viewport.top-origin.top,origin.right-viewport.right,origin.bottom-viewport.bottom,viewport.left-origin.left].map(value=>Math.max(0,value)+'px').join(' ')+')';
    for(const box of graph.querySelectorAll('foreignObject')){
     const label=box.firstElementChild, matrix=box.getScreenCTM();
-    if(!label||!matrix)continue;
+    const interactive='input,select,button,a[href],[tabindex]';
+    if(!label||!matrix||label.matches(interactive)||label.querySelector(interactive))continue;
     const scale=Math.hypot(matrix.a,matrix.b);
     if(scale<=0)continue;
     const point=new win.DOMPoint(box.x.baseVal.value,box.y.baseVal.value).matrixTransform(matrix);
     const style=win.getComputedStyle(label),copy=label.cloneNode(true);
+    copy.removeAttribute('id');
+    for(const child of copy.querySelectorAll('[id]'))child.removeAttribute('id');
     copy.style.cssText+=';position:absolute;transform-origin:top left;margin:0';
     Object.assign(copy.style,{
      left:(point.x-origin.left)+'px',top:(point.y-origin.top)+'px',
      width:box.width.baseVal.value+'px',height:box.height.baseVal.value+'px',
      transform:'matrix('+[matrix.a,matrix.b,matrix.c,matrix.d,0,0].join(',')+')',
-     fontFamily:style.fontFamily,lineHeight:style.lineHeight,gap:style.gap,color:style.color
+     fontFamily:style.fontFamily,fontWeight:style.fontWeight,lineHeight:style.lineHeight,
+     textAlign:style.textAlign,gap:style.gap,color:style.color
     });
     copy.style.setProperty('font-size',Math.max(parseFloat(style.fontSize),minimumFontSize/scale)+'px','important');
-    label.style.setProperty('visibility','hidden','important');
-    copy.style.setProperty('visibility','visible','important');
+    copy.removeAttribute('data-phone-label-source');
+    label.dataset.phoneLabelSource='';
     fragment.append(copy);
    }
    layer.replaceChildren(fragment);
   });
  };
- new win.MutationObserver(draw).observe(graph,{childList:true});
+ new win.MutationObserver(changes=>{
+  const includesLabel=n=>n.nodeType===1&&(n.matches('foreignObject')||n.querySelector('foreignObject'));
+  if(changes.some(change=>change.target.closest?.('foreignObject')
+    ||[...change.addedNodes,...change.removedNodes].some(includesLabel)))draw();
+ }).observe(graph,{childList:true,subtree:true});
  new win.ResizeObserver(draw).observe(graph);
  doc.fonts.ready.then(draw);
  draw();
 }
+window.phoneSvgLabels=alignSvgLabels;
 function mount(doc,id,frame){
  const root=doc.documentElement;
  if(doc.querySelector('#phone-lesson'))return;

@@ -19,6 +19,9 @@ U měničů porovnej výřezy stejného zapojení na PC a v obou telefonních pr
 - Souvislý výklad zůstává pod tlačítkem Výklad. Zadání cvičení a odezva, bez níž žák nemůže pokračovat, zůstávají viditelné.
 - Mobilní režim se rozhoduje podle šířky do 700 CSS px. Otočený dotykový telefon zůstane v režimu do šířky 980 při výšce nejvýše 540 px. Široké PC používá původní rozložení.
 - Měř šířku dokumentu, každého vnořeného dokumentu, přesahy jednotlivých prvků a vnitřní rolování. Nepoužívej skrytí přetečení jako opravu. Kontroluj také skutečnou kresbu. V první zkoušce měly fázory nulovou výšku plátna a u některých jinak správně širokých pláten se překrývaly legendy.
+- Při skládání karet pod sebe nech výšku podle obsahu i v obalech vnořených grafů. Zkontroluj zděděné pevné výšky, smršťování flex položek a `container-type: size`. Pokud se jednotky odvozují jen od šířky karty, použij `inline-size`. Měř dolní hranu grafu proti hraně jeho karty a začátku následující karty.
+- Svislé přejetí zahájené přímo na interaktivní kresbě má posunout stránku bez změny hodnoty. U ovládání rotoru převezmi dotyk až po jasném vodorovném pohybu, bod grafu vyber klepnutím po uvolnění. Zkoušej skutečnou sekvenci událostí dotyku a porovnej posun i hodnotu před gestem a po něm.
+- Pokud WebKit přesune HTML popisek ze SVG `foreignObject`, umísti existující sazbu podle `getScreenCTM()` do vrstvy omezené rozměry konkrétní kresby. Aktualizuj ji po změně velikosti nebo obsahu popisku. Ověř polohu po změně vstupu i po otočení telefonu.
 - Na file:// vstupují některé lekce přes srcdoc a jiné přes vlastní HTML. Přímé stránky potřebují vlastní načtení mobilní vrstvy. Přizpůsobuj velikost přes skutečný prostor uvnitř rámce, zachovej matematiku a přepočet souřadnic ukazatele.
 - Při hodnocení rozlišuj otevření, automatickou geometrii, dotyk se změnou, vizuální kontrolu snímku a fyzické zařízení. Stejně široké okno na PC bez emulace dotyku nestačí.
 

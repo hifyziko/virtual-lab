@@ -17,7 +17,18 @@ function metrics(){
   if(r.right>w+2||r.left< -2)out.push([name(e),Math.round(r.left),Math.round(r.right)]);
   if(e.scrollWidth>e.clientWidth+3&&e.clientWidth>10&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&!e.matches('input,select')) scroll.push([name(e),e.scrollWidth-e.clientWidth]);
   if(e.matches('input[type=range]')&&r.width<39)tiny.push([name(e),Math.round(r.width)]);
-  if(e.matches('canvas,svg')&&r.width>w*.4)draw.push([name(e),Math.round(r.width),Math.round(r.height)]);
+  if(e.matches('canvas,svg')&&r.width>w*.4){
+   draw.push([name(e),Math.round(r.width),Math.round(r.height)]);
+   for(let owner=e.parentElement;owner&&owner!==b;owner=owner.parentElement){
+    if(!owner.matches('main,.card,.panel,.plotcard,.wave-panel,.right-inner,.right-result'))continue;
+    const box=owner.getBoundingClientRect();
+    if(!box.width||getComputedStyle(owner).display==='contents')continue;
+    if(r.top<box.top-2||r.bottom>box.bottom+2){
+     out.push([name(e),name(owner),Math.round(r.top-box.top),Math.round(r.bottom-box.bottom)]);
+     break;
+    }
+   }
+  }
  }
  return {width:w,view:innerWidth,overflow:Math.max(d.scrollWidth,b.scrollWidth)-w,height:Math.round(Math.max(d.scrollHeight,b.scrollHeight)),out:out.slice(0,12),scroll:scroll.slice(0,10),tiny:tiny.slice(0,8),draw:draw.slice(0,16)};
 }

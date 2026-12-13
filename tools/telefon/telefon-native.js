@@ -27,6 +27,8 @@ html.telefon #app#app>.workspace:not(.imported-workspace){
   & select{flex:1 1 36%;min-width:0!important;max-width:100%!important}
   & :is(label,.control,.check,.dc-field-control) {font-size:14px!important;line-height:1.25!important;white-space:normal!important;min-width:0!important}
   & input[type=range]{margin:0!important;min-width:0!important;max-width:100%!important;min-height:28px!important;touch-action:pan-y;flex:1 1 0;accent-color:#007e6c}
+  /* The same surface offers horizontal rotor gestures and vertical page scroll. */
+  & :is(.dc-rotor-hit,#simple-scene,#arm-scene,#dc-scene,#dd-plot){touch-action:pan-y!important}
   & input[type=checkbox]{flex:none;width:17px!important;height:17px!important;margin:3px;accent-color:#007e6c}
   & :is(.check,.dc-field-control){display:flex;align-items:center;min-height:31px;gap:4px!important}
   & output{font-size:14px!important;min-width:0!important;max-width:100%;height:auto!important;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.35!important;color:#006e60;font-weight:600;flex:0 0 auto!important}
@@ -225,6 +227,34 @@ html:not(.telefon) :is([data-phone-options],[data-phone-split],[data-phone-value
     observer.observe(svg,{childList:true});
     splits.set(svg,layout);layout();
   }
+  function allowVerticalSwipe(ws){
+    for(const surface of ws.querySelectorAll('#simple-scene,#arm-scene,#dc-scene,#dd-plot')){
+      if(!surface.onpointerdown)continue;
+      let touchStart=null;
+      const mobileTouch=e=>root.classList.contains('telefon')&&e.pointerType==='touch';
+      surface.addEventListener('pointerdown',e=>{
+        if(!mobileTouch(e)||!e.isPrimary)return;
+        touchStart=e;
+        e.stopImmediatePropagation();
+      },true);
+      surface.addEventListener('pointermove',e=>{
+        if(!touchStart||e.pointerId!==touchStart.pointerId)return;
+        const dx=Math.abs(e.clientX-touchStart.clientX),dy=Math.abs(e.clientY-touchStart.clientY);
+        if(surface.id!=='dd-plot'&&dx>=8&&dx>1.3*dy){
+          const start=touchStart;touchStart=null;
+          surface.onpointerdown?.(start);
+        }else if(dy>=8&&dy>dx){
+          touchStart=null;
+        }
+      },true);
+      surface.addEventListener('pointerup',e=>{
+        if(!touchStart||e.pointerId!==touchStart.pointerId)return;
+        const start=touchStart;touchStart=null;
+        if(surface.id==='dd-plot'&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<8)surface.onpointerdown?.(e);
+      },true);
+      surface.addEventListener('pointercancel',()=>{touchStart=null},true);
+    }
+  }
   // Keep the entire winding, but do not print adjacent slot numbers on top
   // of one another. Coordinates here are in CSS pixels, independent of DPR.
   const lastSlot=new WeakMap();
@@ -272,6 +302,14 @@ html:not(.telefon) :is([data-phone-options],[data-phone-split],[data-phone-value
     if(ws.dataset.phoneLayout===id)return true;
     ws.dataset.phoneLayout=id;
     splitScene(ws,id);
+    if(/^dc\d/.test(id)){
+      allowVerticalSwipe(ws);
+      requestAnimationFrame(()=>{
+        for(const svg of ws.querySelectorAll('svg:has(foreignObject)')){
+          if(!svg.ownerSVGElement)window.phoneSvgLabels?.(svg,0);
+        }
+      });
+    }
     addReading(ws,id);
     if(id==='tocive-pole')ws.querySelector('.plotcard:has(#plot2)')?.setAttribute('data-compact-frame','true');
     if(id==='dc17-rozvinuti'){

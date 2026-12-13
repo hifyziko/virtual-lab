@@ -22,6 +22,14 @@ html[data-telefon] body,html[data-telefon] body main.uniform-module-layout{
   font-size:14px!important;line-height:1.28!important;
 }
 html[data-telefon] body main.uniform-module-layout{padding-bottom:8px!important}
+/* Desktop foundation layouts can set the main height with a more specific
+   important rule. Keep the mobile document as tall as the stacked panels. */
+:is(html[data-telefon],#tel#tel#tel) body main.uniform-module-layout{
+  height:auto!important;min-height:0!important;max-height:none!important;flex:0 0 auto!important;
+}
+/* Size containment keeps the desktop column steady but discards the height
+   of the two stacked cards. Width-based typography still needs its container. */
+main.angle-lab.uniform-module-layout{container-type:inline-size!important}
 main :where(section,article,aside,header,footer,nav,div,p,h2,h3,label,button,select,input,output,table,details,summary):not(.katex *):not(svg *){
   box-sizing:border-box;min-width:0!important;max-width:100%!important;
 }
@@ -110,6 +118,22 @@ main #torquePlot,main #tractionPlot,main #map,main.angle-lab #upper,main #plot.p
 main .machine-view>.machine,main .angle-card #vector,main #circuit,main #machine,main #rotorView,main #statorView,main #res,main #phasor,main #relativeMachine {max-height:420px!important}
 main .field-toolbar>label,main .controls>label,main .controls>.control,.controlunit>label,main .tools>label,main .ctrl>label{flex-wrap:wrap!important}
 main[data-foundation-module="hf-skin-proximity"] #ctrlGrid {display:flex!important;align-items:flex-start!important}
+/* On phones each card takes the height of its contents. The desktop rules
+   give these wrappers only the spare height left inside a fixed-height card. */
+main[data-foundation-module="mag04-virive-proudy"] :is(.wave-panel,.right-inner,.right-result){
+ flex:0 0 auto!important;height:auto!important;min-height:0!important;
+}
+main[data-foundation-module="mag04-virive-proudy"] :is(#waveform,#compChart,#section){
+ flex:0 0 auto!important;height:auto!important;min-height:0!important;
+}
+main[data-foundation-module="mag04-virive-proudy"] :is(.wave-heading,.wave-legend,.diagram-header,.core-legend){
+ flex-wrap:wrap!important;gap:4px 8px;white-space:normal!important;
+}
+main[data-foundation-module="mag04-virive-proudy"] .wave-heading>span{white-space:normal!important}
+/* The note below the lamination repeats information in the legend and guide. */
+main[data-foundation-module="mag04-virive-proudy"] #layerAnnotation{display:none!important}
+main[data-foundation-module="mag04-virive-proudy"] #lossValue+.sub{display:inline!important}
+main[data-foundation-module="em01-indukovane-napeti"] #chartGrid text[fill="#c64d35"][text-anchor="start"]{font-size:18px!important}
 main[data-foundation-module="hf-skin-proximity"]>.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;align-items:stretch!important}
 main[data-foundation-module="hf-skin-proximity"]>.tabs>button{width:100%;min-height:40px!important;white-space:normal!important}
 main[data-foundation-module="hf-skin-proximity"] .ctrl:has(.selector){flex:1 0 auto!important}
@@ -347,6 +371,11 @@ main[data-foundation-module="mag02-hystereze"] #sample{max-height:400px!importan
     // Added after the lessons' individual desktop styles and their fixed grid dimensions.
     style.textContent=base.replace(/(^|\n)(main[^{]+)\{/g,'$1:is(html[data-telefon],#tel#tel#tel) body :where($2){');
     doc.head.append(style);
+    if(['mag02-hystereze','mag03-hysterezni-ztraty','mag04-virive-proudy','em01-indukovane-napeti','sm09-pmsm-phasor'].includes(id)){
+      for(const svg of doc.querySelectorAll('main svg:has(foreignObject)')){
+        window.phoneSvgLabels?.(svg,id==='mag04-virive-proudy'&&svg.id==='section'?10:0);
+      }
+    }
     secondary(doc,id);
     if(id==='mag02-hystereze'){
       const count=doc.getElementById('contactCount');
