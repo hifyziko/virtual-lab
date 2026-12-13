@@ -84,4 +84,6 @@ Automatická kontrola otevřela všech 97 pokusů v Chromu při 1536 a 360 px a 
 
 V Točivém poli se vodorovná osa proudových průběhů jmenuje „Čas [T₁]“ a táhlo „Čas v periodě“. Graf ukazuje poslední základní periodu. Nulu jako okamžik odečtu vysvětluje Výklad.
 
-Po prohlédnutí náhledu autor pro Skin a Proximity zvolil původní výchozí režim RMS a ruční spouštění animace. Stejnosměrné napájení má stálé pole. Mapa efektivních hodnot používá původní vícebarevnou stupnici. Okamžitá proudová hustota používá modrou a oranžovou pro opačná znaménka se světlým středem v nule. Obě barevné lišty se odvozují přímo z palety odpovídající mapy.
+Skin a Proximity spouštějí animaci po vykreslení střídavého pole. Ruční zastavení nebo odečet fáze se pamatují samostatně pro každou kartu po dobu otevření pokusu. Stejnosměrné napájení má stálé pole. Mapa efektivních hodnot používá původní vícebarevnou stupnici. Okamžitá proudová hustota používá modrou a oranžovou pro opačná znaménka se světlým středem v nule. Obě barevné lišty se odvozují přímo z palety odpovídající mapy.
+
+Automatický start, zastavení, přepnutí AC/DC a shoda obou barevných stupnic s mapou byly ověřeny v sestaveném webu v Chromu a WebKitu při 1536 px a ve WebKitu v emulaci telefonu při 390 px. Test účinků ovladačů vinutí ověřuje i přepnutí popisku řádů na μ v režimu časových harmonických.

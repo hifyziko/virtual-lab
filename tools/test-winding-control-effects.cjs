@@ -25,7 +25,11 @@ function load(id){
  }
  registered.mount({});return cfg;
 }
-function context(state){const nodes={};return {state,$:id=>nodes[id]??={classList:{toggle(){}},setAttribute(){}},canvases:Array.from({length:4},()=>({clientWidth:700,clientHeight:400})),chart:(i,...a)=>chart(i,...a),equal:(i,...a)=>chart(i,...a)};}
+function context(state){
+ const nodes={};
+ const node=id=>nodes[id]??={classList:{toggle(){}},setAttribute(){}};
+ return {state,app:{querySelector:node},$:node,canvases:Array.from({length:4},()=>({clientWidth:700,clientHeight:400})),chart:(i,...a)=>chart(i,...a),equal:(i,...a)=>chart(i,...a)};
+}
 function signature(c,state){trace=[];c.draw(context(state));return crypto.createHash('sha256').update(JSON.stringify(trace)).digest('hex');}
 const cases={
  '02-rozloha':[{q:2},{n:5}],
@@ -97,6 +101,7 @@ for(const [id,changes]of Object.entries(cases)){
   const ctx=context({...base,t:73,orders:[1,3,7]});
   c.change(ctx,'mode',{value:'1'});trace=[];c.draw(ctx);
   assert.equal(ctx.state.t,73);
+  assert.equal(ctx.app.querySelector('label[for="orders"]').innerHTML,'Řády '+env.katex.renderToString(String.raw`\mu`,{throwOnError:true}));
   assert.deepEqual(Array.from(trace.find(row=>row[0]==='bar')[1]),[3000,0,21000]);
  }
  if(['02-rozloha','04-cinitel'].includes(id)){

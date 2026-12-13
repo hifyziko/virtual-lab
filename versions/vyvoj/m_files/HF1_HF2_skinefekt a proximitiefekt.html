@@ -413,11 +413,15 @@ function el(tag,attrs={},p=null,txt=null){const t=document.createElementNS(SVG,t
 function svgText(p,x,y,s,size=13,color='#3c6470',anchor='middle',weight=600){return el('text',{x,y,fill:color,'font-size':size,'text-anchor':anchor,'font-family':'system-ui,Arial,sans-serif','font-weight':weight},p,s)}
 // Offline teaching UI: bounded sliders, complex-field interpolation, progressive worker results.
 let solved=null,job=null,jobUrl=null,requestId=0,phase=0,playing=false,lastFrame=0,animationId=0;
+const autoplay={HF1:true,HF2:true};
 function stopAnimation(){playing=false;cancelAnimationFrame(animationId);phase=0;$('instantCtl').checked=false;$('playPhase').textContent='▶ Animovat periodu'}
 function startAnimation(){
  if(playing)return;
  playing=true;$('playPhase').textContent='■ Zastavit · RMS';$('instantCtl').checked=true;
  lastFrame=performance.now();animationId=requestAnimationFrame(tick);
+}
+function resumeHFAutoplay(){
+ if(solved?.parameters.f&&autoplay[S.mode]&&!document.body.classList.contains('hfMatrixOpen'))startAnimation();
 }
 function tick(t){
  if(!playing)return;
@@ -567,7 +571,7 @@ function drawAll(previewOnly=false,preserve=false){
  function accept(data){if(request!==requestId)return;if(data.error){if(!previewOnly)fieldFailed(data.error);return}solved=data;if(data.stage==='final')cache.set(key,data);if(cache.size>2)cache.delete(cache.keys().next().value);
  const r=data.stats[0];setResistanceLabel('m1label',String.raw`R_{\mathrm{AC}}/R_{\mathrm{DC}}`);$('m1').textContent=data.stats.map(v=>fmt(v.ratio,3)).join(' / ');setResistanceLabel('m2label',p.pair?String.raw`R_{\mathrm{AC}1}/R_{\mathrm{AC}2}`:String.raw`R_{\mathrm{AC}}\ \text{na vodič}`);$('m2').textContent=data.stats.map(v=>fmt(v.Rac*1000,3)).join(' / ')+' mΩ/m';$('lossValue').textContent=fmt(data.stats.reduce((s,r)=>s+r.loss,0)*1000,3)+' mW/m';
  $('status').textContent=({coarse:'Náhled při nastavování · ',preview:'Náhled · zjemňuji mapu… · ',final:'Pole připraveno · '})[data.stage]+(p.f?'1 A RMS v každém vodiči':'1 A DC v každém vodiči');
- renderFields();fieldReady();$('status').dataset.state=({coarse:'preview',preview:'refining',final:'ready'})[data.stage];}
+ resumeHFAutoplay();renderFields();fieldReady();$('status').dataset.state=({coarse:'preview',preview:'refining',final:'ready'})[data.stage];}
  if(!previewOnly&&cache.has(key)){accept(cache.get(key));return}
  try{
   jobUrl=URL.createObjectURL(new Blob([$('hfCoreSource').textContent,'\n',$('hfWorkerSource').textContent],{type:'text/javascript'}));
@@ -802,12 +806,12 @@ function setupResults(){
  const layout=figures,toolbar=document.createElement('div');toolbar.className='periodToolbar';layout.after(toolbar);const instantLabel=$('instantCtl').closest('label');instantLabel.classList.add('instant-control');toolbar.append(instantLabel);document.querySelectorAll('.phaseControls,#periodNote').forEach(e=>toolbar.append(e));const notes=document.createElement('div');notes.className='modelNotes';toolbar.after(notes);for(const id of ['conceptNote','solverNote'])notes.append($(id));$('conceptMotion').style.display='none';cards[2].querySelector('.equation').style.display='none';
  $('conceptMotion').textContent='▶ Animovat celkový proud';$('conceptMotion').onclick=()=>$('playPhase').click();
  for(const id of ['mapKind','instantCtl','fieldStyle','decomposeCtl'])$(id).onchange=()=>{
-  if(id==='instantCtl'&&!$('instantCtl').checked)stopAnimation()
+  if(id==='instantCtl'&&!$('instantCtl').checked){autoplay[S.mode]=false;stopAnimation()}
   renderFields();
  };
  rangeAnchors($('phaseCtl'),phaseAnchors);
- $('phaseCtl').oninput=e=>{stopAnimation();phase=+e.target.value*Math.PI/180;$('instantCtl').checked=true;renderFields()};
- $('playPhase').onclick=()=>{if(playing)stopAnimation();else startAnimation();renderFields()};
+ $('phaseCtl').oninput=e=>{autoplay[S.mode]=false;stopAnimation();phase=+e.target.value*Math.PI/180;$('instantCtl').checked=true;renderFields()};
+ $('playPhase').onclick=()=>{autoplay[S.mode]=!playing;if(playing)stopAnimation();else startAnimation();renderFields()};
 }
 setupResults();
 const axisFontObserver=new ResizeObserver(()=>matchMapAxisFont($('field'),$('profile')));
@@ -815,7 +819,7 @@ axisFontObserver.observe($('field'));
 axisFontObserver.observe($('profile'));
 
 
-$('tab1').onclick=()=>{S.mode='HF1';ctrlRenderer()};$('tab2').onclick=()=>{S.mode='HF2';ctrlRenderer()};
+$('tab1').onclick=()=>{stopAnimation();S.mode='HF1';ctrlRenderer()};$('tab2').onclick=()=>{stopAnimation();S.mode='HF2';ctrlRenderer()};
 
 ctrlRenderer();
 function setResistanceLabel(id,tex){const el=$(id);if(el.dataset.tex===tex)return;el.dataset.tex=tex;if(window.katex)katex.render(tex,el,{output:'html'})}
@@ -1269,9 +1273,9 @@ onmessage = ({data:p}) => {
  function dimensions(){const rows=num('rows'),cols=num('cols');if(!Number.isInteger(rows)||!Number.isInteger(cols)||rows<1||cols<1||rows>6||cols>6)throw Error('Zadejte 1 až 6 řádků a sloupců.');return {rows,cols};}
  function fill(alternate){stopPeriod();cancel();dirty=true;try{const {rows,cols}=dimensions();el('currents').value=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>alternate&&(r+c)%2?-1:1).join(' ')).join('\n');el('error').textContent='';}catch(e){el('error').textContent=e.message;}}
  fill(false);profileRows();
- for(const id of ['tab1','tab2']){const tab=document.getElementById(id);if(!tab?.addEventListener)continue;tab.addEventListener('click',()=>{stopPeriod();cancel();panel.hidden=true;document.body.classList.remove('hfMatrixOpen');launch.setAttribute('aria-selected','false');});}
+ for(const id of ['tab1','tab2']){const tab=document.getElementById(id);if(!tab?.addEventListener)continue;tab.addEventListener('click',()=>{stopPeriod();cancel();panel.hidden=true;document.body.classList.remove('hfMatrixOpen');launch.setAttribute('aria-selected','false');resumeHFAutoplay();});}
  launch.onclick=()=>{launch.setAttribute('aria-selected','true');for(const id of ['tab1','tab2'])document.getElementById(id)?.setAttribute?.('aria-selected','false');const heading=document.getElementById('heroTitle');if(heading)heading.textContent='Proximity efekt v matici vodičů';if(typeof stopAnimation==='function')stopAnimation();document.body.classList.add('hfMatrixOpen');panel.hidden=false;if(dirty||!lastResult||el('results').hidden)el('run').onclick();else redraw();};
- el('back').onclick=()=>{stopPeriod();cancel();panel.hidden=true;document.body.classList.remove('hfMatrixOpen');};
+ el('back').onclick=()=>{stopPeriod();cancel();panel.hidden=true;document.body.classList.remove('hfMatrixOpen');resumeHFAutoplay();};
  el('uniform').onclick=()=>{fill(false);el('run').onclick();};el('alternate').onclick=()=>{fill(true);el('run').onclick();};
  for(const id of ['rows','cols'])el(id).onchange=()=>{fill(false);profileRows();scheduleCalculation();};
  function cancel(){clearTimeout(calculationTimer);calculationTimer=0;if(worker)worker.terminate();worker=null;el('cancel').disabled=true;el('run').disabled=false;}
