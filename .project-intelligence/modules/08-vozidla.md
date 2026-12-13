@@ -27,6 +27,7 @@ Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických 
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/build-vehicle.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/uniform-module-layout.css

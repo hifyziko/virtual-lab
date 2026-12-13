@@ -28,6 +28,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 9.5.2, s. 195–
 
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/telefon-fuze.js
 - versions/vyvoj/m_files/fusion/scattering/index.html
 
 ## Stránka aparatury

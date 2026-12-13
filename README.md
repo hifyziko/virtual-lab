@@ -3,6 +3,8 @@ Interactive laboratory for physics and electrical engineering
 
 Virtuální laboratoř fyziky — aplikace 1.0.
 
+[Telefonní zobrazení a jeho testy](tools/telefon/README.md) jsou součástí vývoje. Telefonní kopie se odvozuje z aktuálního sestavení a zachovává nabídku pokusů a cvičení.
+
 Web: https://hifyziko.github.io/virtual-lab/
 
 ## Grafické podklady

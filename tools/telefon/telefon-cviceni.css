@@ -1,0 +1,49 @@
+html.telefon,html.telefon body{width:100%;min-width:0;height:auto;min-height:100%;overflow:visible;margin:0;padding:0;text-size-adjust:100%}
+html.telefon #lab{display:flex;flex-direction:column;min-width:0;max-width:740px;width:100%;min-height:0;height:auto;gap:6px;margin:auto;padding:6px;box-sizing:border-box;font:14px/1.35 system-ui}
+html.telefon #lab :is(#labHeader,#taskBar,#statusLine,.ex-tools,.upper){flex-wrap:wrap;gap:5px!important;white-space:normal!important;height:auto;min-width:0;max-width:100%}
+html.telefon #lab #labHeader h1{font-size:18px;white-space:normal;flex:1 1 50%;min-width:0}
+html.telefon #lab :is(#headSpace,#no,#full,.draft,.short){display:none}
+html.telefon #lab :is(button,select,a.goBack){font-size:13px!important;min-height:34px;padding:5px 7px!important;min-width:0;max-width:100%;height:auto;white-space:normal}
+html.telefon #lab #jump{flex:1 1 40%;min-width:0;max-width:50%}
+html.telefon #lab #contents:not([hidden]){display:grid;width:100%;height:auto;overflow:visible;grid-template-columns:100%;grid-auto-rows:auto;gap:6px}
+html.telefon #lab .lessonCard{display:grid;grid-template-columns:30% minmax(0,1fr);grid-template-rows:auto auto;gap:5px 9px;padding:7px;align-items:center}
+html.telefon #lab .lessonCard .thumb{grid-column:1;grid-row:1/3;max-height:88px;object-fit:contain}
+html.telefon #lab .lessonCard .upper{grid-column:2;display:flex}
+html.telefon #lab .lessonCard h2{font-size:15px;line-height:1.2}
+html.telefon #lab .lessonCard .theoryLink{grid-column:2;flex-wrap:wrap;font-size:12px}
+html.telefon #lab .lessonCard .doneFlag{font-size:11px}
+html.telefon #workbench:not([hidden]){display:flex;flex-direction:column;width:100%;min-width:0;height:auto}
+html.telefon #workbench #task{flex:1 1 100%;order:-1;font-size:15px;overflow-wrap:anywhere}
+html.telefon #lab #stage{padding:5px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;width:100%;height:auto;min-width:0}
+html.telefon #stage>.surface:not([hidden]){grid-template-rows:auto clamp(350px,104vw,500px)!important;width:100%;min-width:0;height:auto!important}
+html.telefon #stage .ex-tools>label{flex:1 1 240px!important;min-width:0!important;max-width:100%;font-size:13px}
+html.telefon #stage .ex-tools input[type=range]{height:28px;min-width:40px;width:60px!important}
+html.telefon #stage .ex-tools>strong{font-size:13px;white-space:normal}
+html.telefon #lab #msg{flex:1 1 85%}
+html.telefon #lab #sourceLink{flex-wrap:wrap;font-size:13px}
+html.telefon #lab .theoryLink{white-space:normal;min-width:0;box-sizing:border-box}
+html.telefon #guide{width:96vw;max-width:96vw;padding:12px;box-sizing:border-box;overflow-wrap:anywhere}
+
+html.telefon #lab #stage>.surface[data-lesson="sit"]:not([hidden]){grid-template-rows:auto clamp(595px,143vw,680px)!important}
+html.telefon #lab #stage>.surface[data-lesson="krok"]:not([hidden]){grid-template-rows:auto clamp(460px,115vw,550px)!important}
+html.telefon #lab #stage>.surface[data-lesson="jizda"] .jizda{height:auto;grid-template-rows:auto 390px auto}
+html.telefon #lab #stage .j-scores{display:grid;grid-template-columns:100%;font-size:14px;gap:4px}
+html.telefon #lab #stage .j-tools{display:flex;flex-flow:row wrap;gap:5px;padding:5px}
+html.telefon #lab #stage .j-tools input{flex:1 1 48%;min-width:80px;height:28px}
+html.telefon #lab #stage .j-tools output{flex:1 1 29%;width:auto;text-align:center}
+html.telefon #lab #stage .lfft{height:auto;grid-template-columns:100%;grid-template-rows:auto 242px auto 156px;gap:3px}
+html.telefon #lab #stage .lfft .lf-row{flex-wrap:wrap;font-size:13px;gap:5px 10px;justify-content:space-between}
+html.telefon #lab #stage .lfft .lf-metric{margin:0}
+html.telefon #lab #stage .lf-sub .lf-instruction{display:none}
+html.telefon #lab #stage .lf-grid button.lf-bar{padding:1px!important;font-size:11px!important;white-space:nowrap}
+html.telefon #lab #stage .lf-bar :is(.lf-number,.lf-mu,.lf-hz){font-size:11px;white-space:nowrap}
+html.telefon #lab #stage .ph-lab{position:relative;grid-template-columns:100%;grid-template-rows:auto auto 580px;width:100%;height:auto}
+html.telefon #lab #stage .ph-lab :is(.ph-top,.ph-key){display:flex;flex-wrap:wrap;white-space:normal;gap:5px;font-size:13px;min-width:0;padding:4px}
+html.telefon #lab #stage .ph-lab .ph-axis{font-size:13px}
+html.telefon #lab #stage #vl-rlc-fazory{height:auto;font-size:13px;gap:6px;grid-template-rows:auto auto auto}
+html.telefon #lab #stage .rlc-select button{grid-template-columns:100%;grid-template-rows:auto 52px auto;text-align:center;padding:3px!important;font-size:12px!important}
+html.telefon #lab #stage .rlc-select button>svg{grid-column:1;grid-row:2;width:100%;height:50px}
+html.telefon #lab #stage .rlc-legend{flex-wrap:wrap;height:auto;gap:3px 8px;padding:3px}
+html.telefon #lab #stage .rlc-panels{grid-template-columns:100%;grid-template-rows:272px 262px;gap:6px}
+html.telefon #lab #stage .rlc-head{flex-wrap:wrap;height:auto;min-height:28px;padding:4px}
+

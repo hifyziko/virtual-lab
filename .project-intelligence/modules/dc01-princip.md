@@ -28,6 +28,8 @@ Chmelík: Stejnosměrné a komutátorové elektrické stroje, teorie obecného e
 
 - tools/build-progressive-web.cjs
 - tools/module-guide-data.js
+- tools/telefon/porovnani.cjs
+- tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js

@@ -29,6 +29,7 @@ Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model st
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
 - tools/module-guide.js
+- tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css

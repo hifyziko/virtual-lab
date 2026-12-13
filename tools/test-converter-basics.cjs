@@ -8,6 +8,11 @@ const ConverterModel = require(path.join(dir,'model.js'));
 const {simulate} = ConverterModel;
 const katex = require(path.join(dir,'../fusion/particles/vendor/katex.js'));
 const lessons = vm.runInNewContext(fs.readFileSync(path.join(dir,'lessons.js'),'utf8')+';ConverterLessons');
+const pages=fs.readdirSync(dir).filter(name=>name.endsWith('.html')).sort();
+const expected=['diody','jednofazovy','pulzni','pwm','stridavy','tyristory'];
+assert.deepEqual(Object.keys(lessons).sort(),expected);
+assert.deepEqual(pages,expected.map(id=>id+'.html'));
+assert.deepEqual(require('../config/project-files.json').webFiles.filter(f=>/^menice\/.*\.html$/.test(f)).sort(),pages.map(f=>'menice/'+f));
 const Inverter=require(path.join(dir,'../stridac/model.js'));
 const diagram = vm.runInNewContext(fs.readFileSync(path.join(dir,'diagram.js'),'utf8')+';ConverterDiagram',{katex,Inverter,ConverterModel});
 const near = (a,b,tolerance) => assert.ok(Math.abs(a-b)<tolerance, a+' vs '+b);
@@ -23,8 +28,7 @@ for(const [id,lesson] of Object.entries(lessons)){
     for(const sample of result.samples.filter((_,i)=>i%61===0)){
       const svg=diagram.draw(id,sample.state,params);
       assert.ok(svg.includes('<path'),id);
-      if(id==='kmitocet')assert.match(svg,/Proudový meziobvod/);
-      else if(id!=='aktivni')assert.match(svg,/<g class="junction-layer" pointer-events="none">(?:<circle [^>]+\/>)+<\/g>$/,id);
+      assert.match(svg,/<g class="junction-layer" pointer-events="none">(?:<circle [^>]+\/>)+<\/g>$/,id);
     }
   }
 }
@@ -140,11 +144,7 @@ for(const settings of settingsCases){
     }
   }
 }
-near(mean('aktivni',{mode:'active',resistance:10}),52**2/30,.001);
 near(mean('pwm',{mode:'fixed',supply:'drive',duty:50,carrier:500}),162.5,.01);
-const generating=simulate('kmitocet',{mode:'vf',freq:35,supply:'drive',load:'motor',emf:330});
-assert.equal(generating.result,null);
-assert.ok(generating.samples.every(s=>s.state[0]===-1&&s.state[5]===-1));
 near(mean('stridavy',{angle:90,load:'r'}),12,.03);
 {
   const rms=samples=>Math.sqrt(samples.reduce((sum,{values})=>sum+values[1]**2,0)/samples.length);
@@ -228,8 +228,7 @@ for(const [resistance,inductance,supply] of [[5,2,'bench'],[10,5,'bench'],[40,10
 
 const dropSettings={load:'r',resistance:10,inductance:5,angle:45,carrier:500,duty:50,emf:0};
 for(const [id,mode] of [['diody','three'],['tyristory',''],['stridavy',''],['pulzni','buck'],
-                       ['pulzni','boost'],['pwm','fixed'],['jednofazovy','six'],['jednofazovy','pwm'],
-                       ['aktivni','diode'],['aktivni','active'],['kmitocet','vf']]){
+                       ['pulzni','boost'],['pwm','fixed'],['jednofazovy','six'],['jednofazovy','pwm']]){
   const p={...dropSettings,mode};
   const ideal=simulate(id,p), lossy=simulate(id,{...p,conductionDrops:true});
   assert.ok(lossy.samples.every(s=>s.values.every(Number.isFinite)),id);
@@ -245,28 +244,6 @@ near(lossyBridge.samples[0].values[4],30/10.2,1e-12);
 near(lossyBridge.samples[0].values[3],10*lossyBridge.samples[0].values[4],1e-12);
 console.log('PASS converter lessons, circuit states, PWM, rectifier mean voltages, AC RMS and input power.');
 
-for(const voltageStep of [-40,0,50,80]){
-  const {samples}=simulate('aktivni',{mode:'voltage',voltageStep});
-  near(samples[0].values[1],700,1e-8);
-  near(samples.at(-1).values[1],700+voltageStep,.4);
-  for(const {values} of samples)near(values[2]+values[3]+values[4],0,1e-10);
-}
-for(const qStep of [-12,0,12]){
-  const {samples}=simulate('aktivni',{mode:'dq',qStep});
-  near(samples.at(-1).values[8],qStep,1e-8);
-  near(samples[0].values[6],samples.at(-1).values[6],1e-8);
-}
-for(const dStep of [-2,2]){
-  const slow=simulate('aktivni',{mode:'dq',dStep,qStep:0,loopMs:12}).samples;
-  const fast=simulate('aktivni',{mode:'dq',dStep,qStep:0,loopMs:1}).samples;
-  near(slow.at(-1).values[6]-slow[0].values[6],dStep,1e-8);
-  assert.ok(Math.abs(fast[830].values[6]-fast[830].values[5])<Math.abs(slow[830].values[6]-slow[830].values[5]));
-}
-near(ConverterModel.driveVoltageRatio('vf',25),.5,1e-12);
-near(ConverterModel.driveVoltageRatio('vf',80),1,1e-12);
-assert.ok(ConverterModel.driveVoltageRatio('boosted',2)>ConverterModel.driveVoltageRatio('vf',2));
-console.log('PASS KEV rectifier voltage steps, three-phase current sum, q-axis tracking and scalar voltage limits.');
-
 for(const level of [-80,0,80]){
   const r=simulate('pwm',{mode:'bridge',wave:'constant',level,carrier:500,load:'r'});
   near(r.result,30*level/100,.18);
@@ -274,43 +251,6 @@ for(const level of [-80,0,80]){
 const triangle=simulate('pwm',{mode:'bridge',wave:'triangle',depth:80,carrier:500,load:'r'});
 near(triangle.samples[(triangle.samples.length-1)/8].values[0],.7,1e-8);
 
-{
-  const filters=overrides=>simulate('kmitocet',{view:'flow',supply:'drive',...overrides}).samples;
-  const ripple=(samples,k)=>{const a=samples.map(s=>s.values[k]);return Math.max(...a)-Math.min(...a);};
-  const base=filters({});
-  assert(ripple(filters({linkC:2200}),1)<ripple(base,1));
-  assert(ripple(filters({linkL:60}),5)<ripple(base,5));
-  const dt=.02/2400;
-  for(let n=1;n<base.length;n++){
-    const [u,,v,,,i,,j]=base[n].values,prev=base[n-1].values;
-    near(.015*(i-prev[5])/dt,u-21*i,1e-8);
-    near(.001*(v-prev[2])/dt,j-v/20,1e-8);
-    if(j>0)near(.015*(j-prev[7])/dt,u-j-v,1e-8);
-  }
-  console.log('PASS DC-link current and voltage balance, ripple response to L and C.');
-}
-
-// Exercise the adjustable rectifier at its supported extremes, including a net DC discharge.
-for(const busC of [2200,8200])for(const gridL of [.5,6])for(const mode of ['voltage','dq']){
-  const c=busC*1e-6,l=gridL/1000,loadPower=3000;
-  const {samples,period}=simulate('aktivni',{busC,gridL,loadPower,mode,loopMs:12,dStep:-2,qStep:-12,voltageStep:80});
-  const dt=period/(samples.length-1),stored=s=>.5*c*s[1]**2+.75*l*(s[6]**2+s[8]**2);
-  for(let i=1;i<samples.length;i++){
-    const a=samples[i-1],b=samples[i];
-    assert(b.values[1]>0);
-    near(stored(b.values)-stored(a.values),((a.metric+b.metric)/2-loadPower)*dt,1e-8);
-  }
-}
-console.log('PASS configurable DC capacitance, reactor energy and constant-power load balance.');
-
-{
-  const r=simulate('aktivni',{mode:'dq',busC:2200,gridL:.5,loadPower:3000,loopMs:1,dStep:-2,qStep:-12});
-  near(r.firstInfeasibleTime,.2815,1e-10);
-  const s=r.samples[4980];
-  near(s.requiredBus/s.values[1],1.61,.01);
-  assert.equal(simulate('aktivni',{mode:'dq'}).firstInfeasibleTime,null);
-  console.log('PASS attainable voltage at default and flagged ideal continuation at 281.5 ms.');
-}
 {
   const parameters={mode:'pwm',supply:'drive',carrier:500,depth:70,load:'rl',resistance:12,inductance:8,periods:2,conductionDrops:true};
   const probes=ConverterModel.componentVoltages('jednofazovy');
@@ -321,8 +261,8 @@ console.log('PASS configurable DC capacitance, reactor energy and constant-power
     assert(Math.abs(read('u_{V1}')+read('u_{V4}')-read('U_d'))<1e-8);
     assert.equal(read('u_{D1}'),-read('u_{V1}'));
   }
-  for(const id of ['diody','tyristory','pwm','pulzni','jednofazovy','stridavy','kmitocet','aktivni']){
-    const p={...parameters,mode:({pulzni:'boost',diody:'three',pwm:'bridge',aktivni:'dq',kmitocet:'vf'})[id]??parameters.mode,view:'overview'};
+  for(const id of ['diody','tyristory','pwm','pulzni','jednofazovy','stridavy']){
+    const p={...parameters,mode:({pulzni:'boost',diody:'three',pwm:'bridge'})[id]??parameters.mode,view:'overview'};
     const m=simulate(id,p), channels=ConverterModel.componentVoltages(id).filter(c=>c.available(p));
     for(const n of [0,Math.floor(m.samples.length/3),m.samples.length-1]){
       const sample=m.samples[n],t=sample.time??m.period*n/(m.samples.length-1);

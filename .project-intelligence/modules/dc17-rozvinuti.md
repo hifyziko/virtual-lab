@@ -28,6 +28,7 @@ Chmelík: týž svazek, kap. 8–10, tištěné str. 25–38 (reakce kotvy, komp
 
 - tools/build-progressive-web.cjs
 - tools/module-guide-data.js
+- tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 

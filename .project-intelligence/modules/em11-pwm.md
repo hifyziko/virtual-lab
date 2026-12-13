@@ -28,6 +28,9 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1 a 5.4, obr. 
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/druhy.cjs
+- tools/telefon/galerie.cjs
+- tools/telefon/porovnani.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/menice/pwm.html
@@ -75,7 +78,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, driveVoltageRatio, referencePhase, voltageScale, solve, fastPwm, squareBridge, rectifierPwm, regulatedRectifier, compareLinks, chopper, simulate, switchNumber, conductingValve, componentVoltages
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, referencePhase, voltageScale, solve, fastPwm, squareBridge, chopper, simulate, switchNumber, conductingValve, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

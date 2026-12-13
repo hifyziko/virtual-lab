@@ -70,7 +70,7 @@
 
 - Pro závazné rozestupy hlaviček, panelů a ovládání ve všech modulech platí část 2 v [Pravidlech ladění modulů](versions/PRAVIDLA_LADENI_MODULU.md). Používat společné styly a při úpravách ověřit odstup hlavičky i čitelné oddělení ovládacího panelu.
 - Pro čtyři matematické moduly teoretické elektrotechniky jsou závazným vzorem Souměrné složky. Karty, ovládání, typografii odečtů a stejné interakce sdílet přímo ve zdrojích. Změny ověřovat napříč moduly podle části „Společný styl čtyř matematických modulů“ v uvedených pravidlech.
-- Rozhodnutí 2. 12. 2026: grafiku, rozložení panelů a čitelnost výukových modulů ladit pro notebooky a stolní monitory. Telefon není cílové zařízení pro optimalizaci.
+- Rozhodnutí 13. 12. 2026 nahrazuje výjimku pro telefon z 2. 12. Telefon je součást projektu. Při úpravě modulu nebo sestavení zohledni [pravidla telefonu](tools/telefon/README.md) a přenes s projektem všechny zdroje a testy v tools/telefon. Zachovej vzhled a chování PC. Telefonní kopii obnov z versions/aktualni/web, ověř shodu a prohlédni snímky v emulaci. Nabídka musí odpovídat skutečným odkazům webu 1:1, včetně odkazů mimo běžné karty. Žádné ruční doplňování starých pokusů. Při nálezu odpojeného modulu informuj Vladimíra, ponech zdroje a vyčkej na rozhodnutí o smazání. Nezveřejňuj telefonní kopii ani snímky.
 
 ## Projektová paměť
 

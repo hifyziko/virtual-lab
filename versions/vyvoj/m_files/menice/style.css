@@ -13,21 +13,20 @@ input:disabled{cursor:default}
 #settings{min-height:42px;gap:5px 14px;padding:5px 12px;flex-wrap:wrap}
 #settings>.control,header>.control{flex:0 0 auto;flex-wrap:nowrap}
 header>.control{margin-inline:5px}
-body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet],[data-lesson=aktivni]) #settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}
-body:is([data-lesson=stridavy],[data-lesson=kmitocet]) #settings{grid-template-columns:minmax(0,1fr)}
-body[data-lesson=aktivni] #settings:empty{display:none}
+body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}
+body:is([data-lesson=stridavy]) #settings{grid-template-columns:minmax(0,1fr)}
 body:is([data-lesson=pulzni],[data-lesson=jednofazovy]) #settings{grid-template-columns:repeat(2,minmax(0,1fr))}
-body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet],[data-lesson=aktivni]) #settings>.control{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
-body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet],[data-lesson=aktivni]) #settings input[type=range]{width:100%;min-width:0}
-body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet],[data-lesson=aktivni]) #settings output{width:8ch;min-width:0;text-align:left;white-space:nowrap}
-body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet],[data-lesson=aktivni]) #settings #carrierOut{min-width:0}
+body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings>.control{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings input[type=range]{width:100%;min-width:0}
+body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings output{width:8ch;min-width:0;text-align:left;white-space:nowrap}
+body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings #carrierOut{min-width:0}
 .control{gap:5px;font-size:14px;flex-wrap:wrap}
 .control>span{font-weight:600}
 .control:has(:disabled){opacity:.48}
 .control input[type=range]{width:95px}
 .control output{min-width:46px}
 body[data-fusion-page] main{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
-body:is([data-lesson=diody],[data-lesson=tyristory],[data-lesson=aktivni]) main{grid-template-rows:auto minmax(0,1fr) auto}
+body:is([data-lesson=diody],[data-lesson=tyristory]) main{grid-template-rows:auto minmax(0,1fr) auto}
 body[data-lesson=tyristory] header #settings{min-height:0;padding:0;margin-inline:5px;border:0;background:transparent}
 body:is([data-lesson=diody],[data-lesson=tyristory]) #settings{min-height:0;margin-right:auto;padding:0;border:0}
 body:is([data-lesson=diody],[data-lesson=tyristory]) #settings .control>span{display:none}
@@ -60,29 +59,29 @@ body:is([data-lesson=diody],[data-lesson=tyristory]) #channelMenu summary{white-
 #loadSetup .control:has(input[type=radio]){display:flex;grid-column:1/-1}
 #loadSetup .control:is(:has(#inputVoltage),:has(#emf)){grid-column:1/-1}
 #loadSetup output{min-width:0;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
-body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet]) #loadSetup .control:has(input[type=radio]){grid-area:1/1}
+body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy]) #loadSetup .control:has(input[type=radio]){grid-area:1/1}
 body[data-lesson=tyristory] header #settings:empty{display:none}
-body[data-lesson=tyristory] #loadSetup .control:has(#angle),body:is([data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet]) #loadSetup .control:has(#lag){grid-area:1/2}
-body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet]) #loadSetup .control:has(#resistance){grid-area:2/1}
-body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet]) #loadSetup .control:has(#inductance){grid-area:2/2}
-body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy],[data-lesson=kmitocet]) #loadSetup .control:has(#emf){grid-row:3}
+body[data-lesson=tyristory] #loadSetup .control:has(#angle),body:is([data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy]) #loadSetup .control:has(#lag){grid-area:1/2}
+body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy]) #loadSetup .control:has(#resistance){grid-area:2/1}
+body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy]) #loadSetup .control:has(#inductance){grid-area:2/2}
+body:is([data-lesson=tyristory],[data-lesson=pwm],[data-lesson=jednofazovy],[data-lesson=stridavy]) #loadSetup .control:has(#emf){grid-row:3}
 #loadSetup .control input[type=range]{width:100%;min-width:0}
 body[data-lesson=pulzni] #settings>.control[hidden]{display:none}
 body[data-lesson=pulzni] #settings{display:flex;flex-wrap:nowrap;column-gap:.7em}
 body[data-lesson=pulzni] #settings>.control:not([hidden]){display:flex;min-width:0;min-height:1.8em;white-space:nowrap;gap:.3em}
 body[data-lesson=pulzni] #settings>.control:has(input[type=range]){flex:1 1 auto}
 body[data-lesson=pulzni] #controlMode{inline-size:11em;min-inline-size:11em;max-inline-size:11em;white-space:nowrap;box-sizing:border-box}
-:is(#settings:has(#stepMs),#regulatorSettings,#loadSetup) input[type=range]{
+:is(#settings:has(#stepMs),#loadSetup) input[type=range]{
   --track-height:6px;--thumb-size:16px;--track-color:#08766a;
   --track-fill:linear-gradient(to right,var(--track-color) var(--fill),#dce6e4 var(--fill));
   appearance:none;min-width:0;max-width:none;height:22px;margin:0;padding:0;border:0;background-color:transparent
 }
 body[data-lesson=pulzni] #settings input[type=range]{flex:1 1 0;width:0}
 #loadSetup input[type=range]:disabled{--track-color:#9bafac}
-:is(#settings:has(#stepMs),#regulatorSettings,#loadSetup) input[type=range]::-webkit-slider-runnable-track{height:var(--track-height);border-radius:8px;background:var(--track-fill)}
-:is(#settings:has(#stepMs),#regulatorSettings,#loadSetup) input[type=range]::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:var(--thumb-size);height:var(--thumb-size);margin-top:calc((var(--track-height) - var(--thumb-size))/2);border:0;border-radius:50%;background:var(--track-color)}
-:is(#settings:has(#stepMs),#regulatorSettings,#loadSetup) input[type=range]::-moz-range-track{height:var(--track-height);border-radius:8px;background:var(--track-fill)}
-:is(#settings:has(#stepMs),#regulatorSettings,#loadSetup) input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--thumb-size);height:var(--thumb-size);border:0;border-radius:50%;background:var(--track-color)}
+:is(#settings:has(#stepMs),#loadSetup) input[type=range]::-webkit-slider-runnable-track{height:var(--track-height);border-radius:8px;background:var(--track-fill)}
+:is(#settings:has(#stepMs),#loadSetup) input[type=range]::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:var(--thumb-size);height:var(--thumb-size);margin-top:calc((var(--track-height) - var(--thumb-size))/2);border:0;border-radius:50%;background:var(--track-color)}
+:is(#settings:has(#stepMs),#loadSetup) input[type=range]::-moz-range-track{height:var(--track-height);border-radius:8px;background:var(--track-fill)}
+:is(#settings:has(#stepMs),#loadSetup) input[type=range]::-moz-range-thumb{box-sizing:border-box;width:var(--thumb-size);height:var(--thumb-size);border:0;border-radius:50%;background:var(--track-color)}
 body[data-lesson=pulzni] #settings :is(#shapeOut,#dutyOut){flex:0 0 8ch;min-width:0;text-align:left}
 body[data-lesson=pulzni] #settings #carrierOut{flex:0 0 8ch;min-width:0;text-align:left}
 #loadSetup .control label{border:1px solid #c1d2cf;border-radius:4px;padding:2px 7px}
@@ -158,70 +157,13 @@ dialog::backdrop{background:#17394555}
 
 .transport #slowFactor{min-inline-size:6.5ch;text-align:end}
 
-body[data-lesson=kmitocet] #key[hidden]{display:none}
-body[data-lesson=aktivni] #loadSetup .control:has(#phi){grid-area:1/2}
-body[data-lesson=aktivni] #loadSetup .control:has(input[type=radio]){grid-area:1/1}
-body[data-lesson=aktivni] #loadSetup .control:has(#resistance){grid-area:2/1}
-body[data-lesson=aktivni] #loadSetup .control:has(#inductance){grid-area:2/2}
 
 body[data-lesson=pwm] #settings{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-body[data-lesson=aktivni] main{grid-template-rows:auto auto minmax(0,1fr) auto}
-body[data-lesson=aktivni] #settings{grid-template-columns:repeat(2,minmax(0,1fr))}
-
-body[data-lesson=aktivni] #settings>.control[hidden]{display:none}
-.regulator-control{cursor:pointer}
-.regulator-control rect{fill:transparent;stroke:#08766a;stroke-width:2;stroke-dasharray:5 3}
 #story figure img{display:block;width:100%;height:auto}
 #story figure{margin:12px 0}
 #story figcaption{font-size:.9em}
-.regulator-control:hover rect,.regulator-control:focus rect{stroke:#08766a;stroke-width:3}
-#regulatorDialog{width:min(520px,90vw)}
-#regulatorSettings label{display:grid;grid-template-columns:auto minmax(0,1fr) 8ch;align-items:center;gap:6px;margin:8px 0;white-space:nowrap}
-#regulatorSettings input{width:100%}
-#regulatorSettings output{text-align:left}
-
-#diagram .native-label{font-size:19px}#diagram .native-reading{font-size:19px;fill:#0a7065;font-variant-numeric:tabular-nums}
-body[data-lesson=kmitocet] #settings>.control[hidden],body.compare-links #mode,body.compare-links header .control:has(#mode),body.compare-links .control:has(#freq){display:none}
-body[data-lesson=kmitocet] #loadSetup{position:relative}
-#linkSettings{display:none}
-body.compare-links #loadSetup>.control{visibility:hidden}
-body.compare-links #linkSettings{position:absolute;inset:5px 0;display:grid;grid-template-columns:1fr;align-content:space-between}
-#linkSettings>div:last-child{text-align:center}
-body[data-lesson=kmitocet].compare-links #settings{grid-template-columns:minmax(0,1fr)}
-body[data-lesson=kmitocet]:not(.compare-links) #settings{grid-template-columns:repeat(3,minmax(0,1fr))}
-body[data-lesson=aktivni] #regulatorDialog[open]{position:absolute;inset:auto auto 4px 4px;margin:0;max-width:85%;z-index:4}
-body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #readings{font-size:16px;min-height:24px}
-body[data-lesson=aktivni] #readings{display:flex;gap:1em;align-items:center}
-body[data-lesson=aktivni] .scope{grid-template-rows:auto 2.8em minmax(0,1fr)}
-#rectifierValidity{align-self:center;font-size:.95em;line-height:1.15;color:#345357}
-#rectifierValidity.infeasible{font-weight:600;color:#8d380b}
 #story .model-equation{line-height:1.6;overflow-x:auto;padding-block:3px}
-body[data-lesson=aktivni] .bridgeHead{flex-wrap:wrap}body[data-lesson=aktivni] .pwm-toggle{flex-basis:100%;display:flex;align-items:center;gap:.35em}#switchDetail{display:none}
-body[data-lesson=aktivni] #plot,#switchDetail{grid-area:3/1;min-height:0}
-.rectifier-switching #plot{visibility:hidden;pointer-events:none}
-.rectifier-switching #switchDetail{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px}
-.rectifier-switching .scopeHeader>:not(h2){visibility:hidden;pointer-events:none}
-.fast-controls,.fast-controls label{display:flex;align-items:center;gap:6px}.fast-controls{justify-content:space-between}
-.fast-controls input{width:clamp(70px,8vw,160px)}#fastTime{min-width:5em}
-#fastPlot{width:100%;height:100%;font:16px 'Segoe UI',sans-serif;fill:#294955}
-#fastState{font-size:.92em;font-variant-numeric:tabular-nums}
-#fastState table{width:100%;border-collapse:collapse;text-align:left}
-#fastState td,#fastState th{padding:2px 5px;border-bottom:1px solid #d5dfdf}
-body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram path[stroke-width],body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram rect[stroke-width]{stroke-width:1.55}
-body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram .component-input rect{stroke-width:1;fill:#f3faf9}
-#diagram .component-input foreignObject{pointer-events:none}
-#diagram .component-input .eq{height:100%;display:grid;place-items:center;font-size:19px;line-height:1}
-#diagram .component-input .eq .katex{font-size:1em}
-body:is([data-lesson=kmitocet],[data-lesson=aktivni]) #diagram .component-input:focus rect{stroke-width:1.5;stroke-dasharray:3 2}
-body[data-lesson=aktivni] #diagram .regulator-control rect{stroke-width:1;stroke-dasharray:none;fill:#f0f7f8}body[data-lesson=aktivni] #diagram .regulator-control:focus rect{stroke-width:1.5;stroke-dasharray:3 2}
 #diagram .inverter-load{cursor:pointer}#diagram .inverter-load rect{stroke:#08766a}#diagram .inverter-load text{fill:#08766a}
-.component-input{cursor:pointer}.component-input rect{fill:white;stroke:#08766a;stroke-width:1.5}.component-input:focus rect,.component-input:hover rect{stroke-width:3}.component-input text{pointer-events:none}.circuit:has(.component-editor){position:relative}.component-editor:not([hidden]){position:absolute;z-index:3;bottom:4px;left:4px;display:flex;align-items:center;gap:.5em;background:white;border:1px solid #08766a;padding:.4em;color:#173936}body:is([data-lesson=kmitocet],[data-lesson=aktivni]) .component-editor{bottom:54px}
-.component-editor label{display:grid}.component-editor input{width:100%}
-.regulator-control text{pointer-events:none}
-.regulator-control rect{pointer-events:all}
-
-
-#fastState>strong,#fastState>.fast-warning{display:block;line-height:1.35;min-height:1.35em}#fastState table{table-layout:fixed}#fastState thead th:first-child{width:10%}#fastState thead th:last-child{width:29%}#fastState tbody tr{height:1.65em}body[data-lesson=aktivni] #readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-variant-numeric:tabular-nums}#fastTime{width:5em;font-variant-numeric:tabular-nums}
 
 
 /* Compact converters use the spare physical width without a second scale. */
@@ -271,11 +213,10 @@ body[data-lesson] main :is(#settings,#loadSetup) .control:has(input[type=range])
 #signals legend,.channelSection legend{padding:0 6px 0 0;color:#315b57;font-weight:650;font-size:.95em}
 #signals fieldset label{white-space:nowrap}
 body[data-lesson] #settings>.control:has(#stepMs)[hidden]{display:none}
-body:is([data-lesson=jednofazovy],[data-lesson=aktivni]) #settings:has(#stepMs){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+body:is([data-lesson=jednofazovy]) #settings:has(#stepMs){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 
-body[data-lesson=kmitocet] #diagram .drive-characteristic path[stroke-width]{stroke-width:1.1625}
 body[data-lesson] :is(#settings,#loadSetup) > .control[hidden]{display:none!important}
-.control output,#regulatorSettings output,.fast-controls output{display:inline-block;flex:0 0 8ch;width:8ch;font-variant-numeric:tabular-nums;white-space:nowrap}
+.control output{display:inline-block;flex:0 0 8ch;width:8ch;font-variant-numeric:tabular-nums;white-space:nowrap}
 .transport #timebaseOut{display:inline-block;flex:0 0 14ch;width:14ch}
 .transport #slowFactor{display:inline-block;flex:0 0 6ch;width:6ch}
 body[data-lesson] #settings.paired-settings:has(#stepMs){

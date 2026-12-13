@@ -29,6 +29,7 @@ S. Entler, V. Kindl: Jaderná fúze a fúzní elektrárny, kap. 7.3–7.4, str. 
 - tools/build-progressive-web.cjs
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/telefon-fuze.js
 - versions/vyvoj/m_files/fusion/drift/index.html
 - versions/vyvoj/m_files/fusion/drift/style.css
 

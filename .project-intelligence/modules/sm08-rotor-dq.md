@@ -29,6 +29,8 @@ Chmelík: kap. 37, tištěné str. 120–121 (Parkova transformace); normalizace
 - tools/build-progressive-web.cjs
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/druhy.cjs
+- tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css
 - versions/vyvoj/m_files/Web/module-window-fit.js

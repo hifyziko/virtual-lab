@@ -1,0 +1,18 @@
+{
+  "em21-fft": "Při otočení se vynechají kolidující čísla stupnice. Přesná frekvence zůstává u odečtu složky.",
+  "em08-stridac": "Tři režimy, v každém dvě zapojení sond. Větší označení tranzistorů a diod. Pomocné napěťové značky zůstávají drobné.",
+  "fu14-milniky": "V přehledu tři hlavní názvy. Úplná volitelná vrstva má v portrétu velmi malé písmo.",
+  "fu18-injektor": "Zůstává název právě aktivní části. Porovnejte RF zdroj po otevření a urychlovač po posunu.",
+  "fu16-eccd": "Po naladění jsou vedle sebe obě skupiny a jejich příspěvky k proudu.",
+  "fu13-ohrev": "Zvětšená legenda síly a rychlosti v rezonanci.",
+  "fu10-compass": "Posun a běh místního videa v Chromu. Přehrávání na fyzickém telefonu zbývá.",
+  "em06-vlna": "Tažení posuvníku sondy a přepnutí na prostorovou vlnu. Gesto na hardwaru zbývá.",
+  "mat-operace": "Součin, podíl a operátor a. Dlouhý výsledek se může zalomit.",
+  "cv-fazory": "Tah přes hranici grafů v těžším zadání v emulaci. Přesnost na fyzickém displeji zbývá.",
+  "01-drazky": "Husté vinutí s 24 fázemi. Vynechána část čísel drážek, vinutí se nemění.",
+  "em11-pwm": "Vysoká spínací frekvence a zvětšení časového detailu. Krajní číslo časové osy posunuto dovnitř.",
+  "sm08-rotor-dq": "Průběhy po 5,5 s a po zaplnění dvanáctisekundového okna.",
+  "em01-pohybove-napeti": "Rychlý tah a opakovaný pohyb tyče oběma směry v šestnáctisekundovém záznamu.",
+  "em18-vykon": "Vyzkoušeno pět navazujících karet až k výkonu. Ve scéně ubyla opakovaná nápověda.",
+  "fu04-udrzeni": "Boční pohled po změně úhlu. Šipky pole už neprocházejí popisky detailu gyrace."
+}

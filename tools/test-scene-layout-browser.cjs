@@ -74,7 +74,7 @@ async function verifyInitialDiodeSignals(root){
 
 async function verifyConverterScope(page){
   let referenceFont;
-  for(const name of ['diody','tyristory','pwm','pulzni','jednofazovy','stridac','stridavy','kmitocet','aktivni']){
+  for(const name of ['diody','tyristory','pwm','pulzni','jednofazovy','stridac','stridavy']){
     const threePhase=name==='stridac';
     await page.goto(new URL(threePhase?'stridac/index.html':'menice/'+name+'.html',entry).href);
     if(name==='diody')await verifyInitialDiodeSignals(page);
@@ -129,8 +129,12 @@ async function verifyConverterScope(page){
     assert(Math.abs(font-referenceFont)<.5,'Reference font mismatch');
     const bands=page.locator(threePhase?'#graph rect.graticule':'#plot .graticule');
     const segments=await page.locator(threePhase?'#marker path':'#marker').getAttribute('d');
-    const stripHeight=await page.locator('.conduction-strip').evaluateAll(nodes=>nodes[0]?.dataset.height);
-    const expected=(stripHeight?'M0 0v'+stripHeight:'')+await bands.evaluateAll(nodes=>nodes.map(el=>'M0 '+el.getAttribute('y')+'v'+el.getAttribute('height')).join(''));
+    const strip=await page.locator('.conduction-strip').evaluateAll(([el])=>{
+      if(!el)return '';
+      const offset=el.parentElement.getAttribute('transform')?.match(/translate\(0[ ,]+([\d.]+)/)?.[1]??'0';
+      return 'M0 '+offset+'v'+el.dataset.height;
+    });
+    const expected=strip+await bands.evaluateAll(nodes=>nodes.map(el=>'M0 '+el.getAttribute('y')+'v'+el.getAttribute('height')).join(''));
     assert.equal(segments,expected,'Cursor must stop at every plot border');
     const before=await dot.getAttribute('cx');
     await page.locator('#cursor').fill('600');
@@ -140,8 +144,9 @@ async function verifyConverterScope(page){
     await page.waitForFunction(value=>document.querySelector('.curve-marker').getAttribute('cx')!==value,x);
     await page.locator('#play').click();
     const previousCount=await dots.count();
-    await page.locator(threePhase?'#channels summary':'#channelMenu summary').click();
-    await page.locator(threePhase?'#channelList input:checked:not(:disabled)':'#signals input:checked:not(:disabled)').first().uncheck();
+    await page.locator(threePhase?'#channels > summary':'#channelMenu summary').click();
+    if(threePhase)await page.locator('#channels .signalOptions > summary').click();
+    await page.locator(threePhase?'#channelList input:checked:not(:disabled)':'#signals input:checked:not(:disabled)').first().click();
     assert.equal(await dots.count(),previousCount-1);
     await page.locator('#closeChannels').click();
     await page.locator('#scopeFixed').click();
@@ -161,38 +166,8 @@ async function verifyConverterScope(page){
       assert((await option.boundingBox()).height>=32,'Opened '+id+' row too small');
       await select.locator('option:checked').click();
     }
-    if(name==='kmitocet'){
-      assert.equal(await page.inputValue('#bridgeView'),'flow');
-      for(const [view,param,value,key] of [['flow','linkC','2200','1'],['scalar','freq','40','amplitude']]){
-        await page.selectOption('#bridgeView',view);
-        const reading=page.locator('#diagram [data-value="'+key+'"]');
-        const prior=await reading.textContent();
-        await page.locator('#'+param).fill(value);
-        assert.notEqual(await reading.textContent(),prior);
-        assert.equal(await page.locator('#diagram image').count(),0);
-      }
-    }
-    if(name==='aktivni'){
-      await page.selectOption('#bridgeView','control');
-      assert.equal(await page.locator('#diagram image').count(),0);
-      const vector=page.locator('[data-vector-tip]');
-      await page.locator('#cursor').fill('900');
-      const original=await vector.getAttribute('cx');
-      await page.locator('#cursor').fill('950');
-      assert.notEqual(await vector.getAttribute('cx'),original);
-      const d=page.locator('[data-regulator="d"]'),initial=await d.boundingBox();
-      for(const [block,key,value] of [['d','dStep','2'],['q','qStep','-8'],['voltage','voltageStep','70']]){
-        await page.locator('[data-regulator="'+block+'"]').click();
-        const dialog=page.locator('#regulatorDialog');
-        await dialog.locator('input').first().fill(value);
-        assert.equal(await page.inputValue('#'+key),value);
-        await dialog.getByRole('button',{name:'Zavřít'}).click();
-        const box=await d.boundingBox();
-        assert(Math.abs(box.x-initial.x)<2&&Math.abs(box.y-initial.y)<2,'Regulator moved after a setting changed');
-      }
-    }
     if(name==='pwm'){
-      for(const shape of ['constant','triangle','sine'])await page.selectOption('#wave',shape);
+      for(const shape of ['step','triangle','sine'])await page.selectOption('#wave',shape);
       await page.locator('#scopeScale').click();
       await page.selectOption('#scopeZero','center');
     }
@@ -230,6 +205,10 @@ async function verifyConverterTheory(page){
         await frame.locator('#carrier').fill('500');
         await frame.locator('#level').fill('50');
         await frame.locator('#levelAfter').fill('50');
+        assert.equal(await frame.locator('#mode').inputValue(),'half');
+        assert((await frame.locator('#readings').innerText()).includes('81,25'),'Půlmůstek při 50 %');
+        await frame.locator('#mode').selectOption('bridge');
+        await frame.locator('#readings').filter({hasText:'162,5'}).waitFor();
       }
       const displayed=(await frame.locator('#readings').textContent()).replace(/\s/g,'');
       assert(displayed.includes(diode?'537,99':'162,5'),route+' '+displayed);
@@ -241,7 +220,7 @@ async function verifyConverterTheory(page){
 
 async function verifyTeachingControls(page){
   let reference;
-  for(const [id,name] of [['em09','diody'],['em15','kmitocet'],['em16','aktivni']]){
+  for(const [id,name] of [['em09','diody']]){
     const embedded=name==='diody';
     await page.goto(embedded?entry+'#'+id+'-'+name:new URL('menice/'+name+'.html',entry).href);
     const f=embedded?page.frameLocator('iframe').last():page, svg=f.locator('#diagram');
@@ -301,163 +280,6 @@ async function verifyTeachingControls(page){
       }
       continue;
     }
-    const reading=k=>svg.locator('[data-value="'+k+'"]').first().textContent();
-    // Observe intermediate paints as well as settled geometry.
-    const startFrames=()=>svg.evaluate(el=>{
-      const d=el.ownerDocument,selectors=['.circuit','.scope','#diagram','#plot'];
-      function boxes(){
-        const rects=selectors.map(s=>d.querySelector(s).getBoundingClientRect());
-        const bands=[...d.querySelectorAll('#plot .graticule')].map(g=>g.getBoundingClientRect());
-        const a=bands[0],b=bands.at(-1);
-        return [...rects.map(r=>[r.x,r.y,r.width,r.height]),[a.x,a.y,a.width,b.bottom-a.top]].flat();
-      }
-      const base=boxes(),state={frames:0,peak:0};
-      function sample(){
-        boxes().forEach((v,i)=>state.peak=Math.max(state.peak,Math.abs(v-base[i])));
-        state.frames++;state.handle=requestAnimationFrame(sample);
-      }
-      el.frameAudit=state;sample();
-    });
-    const stopFrames=async(action)=>{
-      const sample=await svg.evaluate(async el=>{
-        await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
-        const {frames,peak,handle}=el.frameAudit;cancelAnimationFrame(handle);delete el.frameAudit;
-        return {frames,peak};
-      });
-      console.log(id,action,sample);assert(sample.frames>=2 && sample.peak<=2);
-    };
-    const capture=async(step,key)=>{
-      if(!process.env.HIFYZIKO_CAPTURE_CONTROLS || page.viewportSize().width!==1536)return;
-      await svg.locator('[data-edit="'+key+'"]').first().click();
-      await f.locator('main').screenshot({path:path.resolve('tmp',id+'-'+step+'.png')});
-      await f.locator('.component-editor input').press('Escape');
-    };
-    const set=async(key,value)=>{
-      const old=await measure(),btn=svg.locator('[data-edit="'+key+'"]').first();
-      const bounds=await svg.boundingBox(),hit=await btn.boundingBox();
-      assert(hit.x>=bounds.x && hit.x+hit.width<=bounds.x+bounds.width,key+' clipped');
-      await btn.click();await f.locator('.component-editor input').press('Escape');
-      await btn.focus();await btn.press('Enter');
-      const input=f.locator('.component-editor input');await input.press('ArrowRight');await input.fill(String(value));
-      assert.equal(await f.locator('#'+key).inputValue(),String(value));
-      await input.press('Escape');stable(old,await measure());await checkPlot();
-    };
-    const view=async v=>{
-      await startFrames();await f.locator('#bridgeView').selectOption(v);
-      await stopFrames('view '+v);stable(baseline,await measure());await checkPlot();
-    };
-    const trace=()=>f.locator('.trace').evaluateAll(a=>a.map(p=>p.getAttribute('d')).join(''));
-    const pair=async(key,a,b,k)=>{
-      await set(key,a);const before=await reading(k),path=await trace();
-      const audit=key==='linkR'||key==='loadPower';
-      if(audit){await capture('pred',key);await startFrames();}
-      await set(key,b);const after=await reading(k);
-      if(audit){await stopFrames(key);await capture('po',key);}
-      assert.notEqual(before,after,key+' reading');assert.notEqual(await trace(),path,key+' graph');
-      console.log(id,key,a,b,before,after);
-    };
-    if(id==='em15'){
-      const rippleText=()=>f.locator('#readings').textContent();
-      await pair('linkL',2,60,'5');await pair('linkR',20,40,'5');await set('linkR',20);
-      const ripple=()=>svg.evaluate(el=>{
-        const input=el.ownerDocument.querySelector('#cursor'),out=el.querySelector('[data-value="1"]');
-        let lo=Infinity,hi=-Infinity;
-        for(let i=0;i<=400;i+=2){input.value=i;input.dispatchEvent(new Event('input'));const v=parseFloat(out.textContent.replace(',','.'));lo=Math.min(lo,v);hi=Math.max(hi,v);}
-        return hi-lo;
-      });
-      await set('linkC',100);const low=await ripple(),lowDisplay=await rippleText();await set('linkC',2200);const high=await ripple();console.log(id,lowDisplay,await rippleText());
-      console.log(id,'C ripple',low,high);assert(Math.abs(low-66.1)<1&&Math.abs(high-12.3)<1);
-      await view('scalar');await pair('freq',5,30,'amplitude');await set('freq',5);
-      await pair('boost',5,25,'amplitude');await set('freq',70);await pair('ceiling',50,100,'amplitude');
-      await set('freq',5);
-      const amplitudes=[];
-      for(const mode of ['fixed','vf','boosted']){
-        await f.locator('#mode').selectOption(mode);amplitudes.push(await reading('amplitude'));await checkPlot();
-      }
-      assert.equal(new Set(amplitudes).size,3);console.log(id,'5 Hz fixed, U/f, boost',amplitudes);
-
-      await view('overview');await view('flow');
-    }else{
-      await f.locator('#cursor').fill('850');
-      await f.locator('#bridgeView').selectOption('power');
-      const beforeToggle=await measure();
-      await f.locator('#showSwitching').check();
-      stable(beforeToggle,await measure());
-      await f.locator('#fastHz').selectOption('2000');
-      for(const [offset,upper,volts] of [[125,'1','350 V'],[126,'0','-350 V']]){
-        await f.locator('#fastUs').fill(String(offset));
-        const state=f.locator('#fastState tbody tr').first();
-        assert.equal(await state.locator('td').nth(2).innerText(),volts);
-        assert.equal(await f.locator('[data-current-path="a"]').getAttribute('data-device'),upper==='1'?'upper-transistor':'lower-diode');
-        assert.equal(await f.locator('[data-pwm-switch="aH"]').getAttribute('data-on'),upper);
-        assert.equal(await f.locator('[data-pwm-switch="aL"]').getAttribute('data-on'),upper==='1'?'0':'1');
-      }
-      await f.locator('#showSwitching').uncheck();
-      assert.equal(await f.locator('[data-current-path]').count(),0);
-      stable(beforeToggle,await measure());
-      assert.equal(await f.locator('#fastUs').inputValue(),'126');
-      await pair('gridL',1,6,'3');await pair('loadPower',600,3000,'3');
-      await view('control');
-      const block=async(key,index,value)=>{
-        const old=await measure(),button=svg.locator('[data-regulator="'+key+'"]');
-        await button.focus();await button.press('Enter');
-        const dialog=f.locator('#regulatorDialog');
-        await dialog.locator('input').nth(index).fill(String(value));
-        await dialog.getByRole('button').click();
-        stable(old,await measure());await checkPlot();
-      };
-      for(const [k,i,a,b,r] of [['q',0,-8,8,'8'],['d',0,-2,2,'6'],['d',1,1,12,'6'],['voltage',0,20,70,'0']]){
-        await block(k,i,a);const x=await reading(r),path=await trace();await block(k,i,b);const y=await reading(r);
-        assert.notEqual(x,y);assert.notEqual(path,await trace());console.log(id,k,i,a,b,x,y);
-      }
-      await f.locator('#cursor').fill('1500');
-      await block('voltage',0,20);const lower=await reading('1');
-      await block('voltage',0,70);console.log(id,'Udc at 150 ms',lower,await reading('1'));
-      await view('power');await pair('busC',2200,8200,'3');
-      await set('busC',2200);await set('gridL',.5);await view('control');
-      await block('d',1,1);await block('d',0,-2);await block('q',0,-12);
-      const warning=f.locator('#rectifierValidity');
-      assert.match(await warning.innerText(),/281,5 ms/);assert(await warning.isVisible());
-      await f.locator('#bridgeView').selectOption('power');
-      await f.locator('#showSwitching').check();
-      const motion=await f.locator('#switchDetail').evaluate(async panel=>{
-        const selectors='#diagram,#fastPlot,#fastTime,#fastState>strong,#fastState>b,#fastState td,#fastState th,#readings,#rectifierValidity';
-        const boxes=()=>Array.from(document.querySelectorAll(selectors),el=>{
-          const r=el.getBoundingClientRect();return [r.x,r.y,r.width,r.height];
-        }).flat();
-        const baseline=boxes(), warnings=new Set();let peak=0;
-        for(const [slow,fast] of [[1500,125],[1501,126],[2814,124],[2815,125],[3500,127],[4980,250],[1500,125]]){
-          for(const [id,value] of [['cursor',slow],['fastUs',fast]]){
-            const slider=document.getElementById(id);
-            slider.value=value;slider.dispatchEvent(new Event('input',{bubbles:true}));
-            await new Promise(requestAnimationFrame);
-            peak=Math.max(peak,...boxes().map((v,j)=>Math.abs(v-baseline[j])));
-            warnings.add(panel.querySelector('.fast-warning').style.visibility);
-          }
-        }
-        return {peak,warningStates:warnings.size};
-      });
-      console.log('em16 individual labels, cells, scope and diagram',motion);
-      assert.equal(motion.warningStates,2);assert(motion.peak<=1);
-      await f.locator('#bridgeView').selectOption('control');
-      await block('d',0,0);assert(!await warning.evaluate(el=>el.classList.contains('infeasible')));
-    }
-    await f.locator('#guide').click();await f.locator('#story').waitFor({state:'visible'});
-    const equations=f.locator('#story .model-equation');
-    assert(await equations.count()>=7);
-    assert.equal(await equations.locator('.katex-error').count(),0);
-    for(const eq of await equations.all()){
-      await eq.scrollIntoViewIfNeeded();
-      assert(await eq.locator('.katex').isVisible());
-      assert(await eq.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-    }
-    assert(await f.locator('#story h4').first().isVisible());
-    if(id==='em16'){
-      const video=f.locator('#story a').filter({hasText:'Laboratorní měření KEV ve videu'});
-      assert.equal(await video.getAttribute('href'),'https://www.youtube.com/watch?v=R8O4yQL7RK4&t=1040s');
-      assert.equal(await f.locator('#story img').count(),0);
-    }
-    console.log(id,'theory equations',await equations.count(),'maximum layout change (rounded CSS px)',maxShift);
   }
 }
 

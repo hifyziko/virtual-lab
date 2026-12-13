@@ -28,6 +28,7 @@ Bartoš: Teorie elektrických strojů, str. 124–125 (synchronizační moment);
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/machine-window-layout.css

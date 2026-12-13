@@ -29,6 +29,10 @@ Feynman, Leighton, Sands: The Feynman Lectures on Physics, I, kap. 28; II, kap. 
 - tools/build-visual-proposal.cjs
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/druhy.cjs
+- tools/telefon/otoceni.cjs
+- tools/telefon/porovnani.cjs
+- tools/telefon/telefon-pokusy.js
 - versions/vyvoj/m_files/electromagnetic-wave/index.html
 - versions/vyvoj/m_files/electromagnetic-wave/style.css
 

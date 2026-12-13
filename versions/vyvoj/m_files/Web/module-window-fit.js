@@ -597,7 +597,6 @@
     'em14-stridavy':{'Řídicí úhel':[0,30,60,90,120,150]},
     'em11-pwm':{'Kmitočet spínání':[500,1000,2000]},
     'em12-pulzni':{duty:[25,50,75],carrier:[500,1000,2000]},
-    'em16-aktivni':{'Žádaný proud v ose q':[0],'Změna žádaného proudu v ose d':[0]}
   };
   const detentDocuments=new WeakMap();
   function installLessonDetents(doc,id){

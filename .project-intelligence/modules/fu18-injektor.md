@@ -28,6 +28,10 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 9.2, s. 181–18
 
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/druhy.cjs
+- tools/telefon/galerie.cjs
+- tools/telefon/porovnani.cjs
+- tools/telefon/telefon-fuze.js
 - versions/vyvoj/m_files/fusion/injector/index.html
 
 ## Stránka aparatury

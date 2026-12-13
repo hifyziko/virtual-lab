@@ -2,7 +2,7 @@
 
 ## Místní úpravy 9. 12. 2026
 
-- Výkonové měniče mají sedm položek. Z katalogu jsou odpojené pokusy 08 a 09, jejich vývojové zdroje a samostatné stránky jsou dostupné pro další práci. Dlaždice skupiny je bez řádku se spoluautorstvím.
+- Výkonové měniče mají sedm položek. Dne 13. 12. 2026 uživatel rozhodl odstranit oba dříve odpojené neschválené pokusy 08 a 09 včetně samostatných stránek. Nevracet je do sestavení ani testovací galerie. Dlaždice skupiny je bez řádku se spoluautorstvím.
 - Aktivní pokusy zobrazují dvě počítané periody. U obou napěťových střídačů začíná proud induktivní zátěže na nule. Výchozí hodnoty 5 Ω a 80 mH dávají časovou konstantu 16 ms. Zelené šipky na vodičích ukazují okamžitý směr, pevné šipky u popisků referenční orientaci.
 - Střídavý měnič napětí nabízí R, L a RL. Volba L používá interní sériový odpor 1 mΩ a nulový počáteční proud. PWM otevírá skok reference v polovině záznamu. Pevné stupnice pulzních měničů vycházejí z celého vypočteného záznamu při aktuálním nastavení.
 - V třífázovém střídači jsou pod Kanály proudy jednotlivými ventily a komutační diagram po fázích. V diodových usměrňovačích legenda nese číslo vybrané diody.

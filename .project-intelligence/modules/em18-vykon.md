@@ -28,6 +28,11 @@ Hi! Fyziko, autorský scénář o práci pole a driftu elektronů (AC_2_UI).
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/druhy.cjs
+- tools/telefon/galerie.cjs
+- tools/telefon/overit.cjs
+- tools/telefon/porovnani.cjs
+- tools/telefon/telefon-pokusy.js
 - versions/vyvoj/m_files/teorie/style.css
 - versions/vyvoj/m_files/teorie/vykon.html
 

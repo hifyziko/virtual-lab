@@ -1,5 +1,7 @@
 # Pravidla pro další ladění výukových modulů
 
+Od 13. 12. 2026 se pro telefon používají také [pravidla mobilního zobrazení](../tools/telefon/README.md). Telefon má stejnou nabídku jako aktuální web. V samostatné kopii upravuj rozložení, zachovej význam, značky, jednotky i odečty a ověř dotyk v emulaci. PC musí zůstat beze změny. Nepřipojené soubory nenabízej jako pokusy. Před jejich odstraněním vyžádej rozhodnutí uživatele.
+
 Závazné zadání vycházející z odsouhlasených úprav projektu. Platí pro nové moduly i opravy stávajících. Konkrétní novější pokyn uživatele má přednost. Technické konvence doplňuje `vyvoj/AGENTS.md`.
 
 ## 1. Stabilní rozměry a automatické škálování

@@ -27,6 +27,7 @@ Chmelík: kap. 10 a 18, tištěné str. 29–30 a 62 (komutace a proudové větv
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html

@@ -29,6 +29,8 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.4, s. 65
 - tools/build-progressive-web.cjs
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/druhy.cjs
+- tools/telefon/porovnani.cjs
 - versions/vyvoj/m_files/fusion/confinement/layout.js
 - versions/vyvoj/m_files/fusion/navigation/style.css
 - versions/vyvoj/m_files/stridac/index.html

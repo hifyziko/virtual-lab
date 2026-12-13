@@ -29,6 +29,7 @@ Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovni
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
 - tools/module-guide.js
+- tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/foundation-window-layout.css
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html

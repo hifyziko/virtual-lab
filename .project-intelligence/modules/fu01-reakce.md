@@ -29,6 +29,7 @@ Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických 
 - tools/build-progressive-web.cjs
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/telefon-fuze.js
 - versions/vyvoj/m_files/fusion/barrier/index.html
 - versions/vyvoj/m_files/fusion/barrier/style.css
 - versions/vyvoj/m_files/fusion/particle-list/atomy.html

@@ -28,6 +28,10 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 9.5.1–9.5.3, s
 
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/druhy.cjs
+- tools/telefon/galerie.cjs
+- tools/telefon/porovnani.cjs
+- tools/telefon/telefon-fuze.js
 - versions/vyvoj/m_files/fusion/eccd/index.html
 - versions/vyvoj/m_files/fusion/navigation/style.css
 

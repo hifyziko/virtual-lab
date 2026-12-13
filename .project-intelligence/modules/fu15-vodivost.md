@@ -28,6 +28,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 9.1, s. 181. Mod
 
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/telefon-fuze.js
 - versions/vyvoj/m_files/fusion/conductivity/index.html
 - versions/vyvoj/m_files/fusion/conductivity/style.css
 

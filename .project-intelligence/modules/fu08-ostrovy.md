@@ -29,6 +29,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 7.18, s. 171–1
 - tools/build-progressive-web.cjs
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/telefon-fuze.js
 - versions/vyvoj/m_files/fusion/islands/index.html
 
 ## Stránka aparatury

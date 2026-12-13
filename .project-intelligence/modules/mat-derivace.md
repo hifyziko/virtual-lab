@@ -28,6 +28,8 @@ Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických 
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/otoceni.cjs
+- tools/telefon/porovnani.cjs
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/cviceni/jizda.js

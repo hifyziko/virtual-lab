@@ -30,6 +30,7 @@ Vlastní výukový model projektu a jeho metodika; uvedené knihy elektrických 
 - tools/build-progressive-web.cjs
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
+- tools/telefon/overit.cjs
 - versions/vyvoj/m_files/fusion/particle-list/index.html
 
 ## Stránka aparatury

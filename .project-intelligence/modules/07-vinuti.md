@@ -27,6 +27,7 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
