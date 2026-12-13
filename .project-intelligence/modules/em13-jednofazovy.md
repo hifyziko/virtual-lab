@@ -28,6 +28,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.2.2, s. 
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/telefon-pokusy.js
 - versions/vyvoj/m_files/menice/jednofazovy.html
 
 ## Stránka aparatury

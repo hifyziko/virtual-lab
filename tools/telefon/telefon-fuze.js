@@ -18,13 +18,13 @@
       display:flex!important; align-items:center!important; flex-flow:row wrap!important; height:auto!important; min-height:0!important; width:100%!important;
       position:relative!important; inset:auto!important; margin:0!important; padding:2px 0 5px!important; gap:5px!important; border:0!important; background:none!important;
       overflow:visible!important; }
-    html body[data-fusion-page]>main>[data-fusion-heading]>.back{order:-5!important; width:38px!important;min-width:38px!important;height:36px!important;flex:none!important;margin:0!important;padding:0!important;font-size:0!important;display:grid!important;place-items:center!important;box-sizing:border-box!important}
+    html body[data-fusion-page]>main>[data-fusion-heading]>.back{order:-5!important;width:40px!important;min-width:40px!important;height:40px!important;flex:none!important;margin:0!important;padding:0!important;font-size:0!important;display:grid!important;place-items:center!important;box-sizing:border-box!important}
     html body[data-fusion-page]>main>[data-fusion-heading]>.back>span{display:none!important}
     html body[data-fusion-page]>main>[data-fusion-heading]>.back::before{content:'←'!important;font:600 21px/1 system-ui!important}
     html body[data-fusion-page]>main>[data-fusion-heading]>h1::before{display:none!important}
     html.telefon body[data-fusion-page]>main>header[data-fusion-heading]>h1[data-module-number]{order:-4!important; width:auto!important; margin:0!important; padding:0!important;
-      min-width:0!important; flex:1 1 calc(100% - 116px)!important; font-size:clamp(16px,4.55vw,20px)!important; line-height:1.15!important;
-      white-space:normal!important; overflow:visible!important; text-align:left!important; text-wrap:balance }
+      min-width:0!important; flex:1 1 calc(100% - 114px)!important; font:700 clamp(17px,4.4vw,20px)/1.16 system-ui!important;
+      white-space:normal!important; overflow:visible!important; text-align:left!important }
     html body[data-fusion-page]>main>[data-fusion-heading]>:is(#help,#theory,#import-guide,[data-fusion-full],#full){order:-2!important; margin:0!important; flex:none!important;}
     html body[data-fusion-page]>main>[data-fusion-heading] :is(button,summary){position:relative; inset:auto; min-width:0; margin:0; font-size:13px!important; min-height:32px!important; padding:5px 7px!important;}
     html body[data-fusion-page]>main :is(section,article,aside,fieldset,nav,form,div:not(.katex *),label,select,button,output){min-width:0; box-sizing:border-box}
@@ -52,7 +52,7 @@
 
     /* Stejná hlavička jako v hlavním katalogu. Další ovladače vždy začínají pod ní. */
     html body[data-fusion-page]>main>[data-fusion-heading]>:is([data-fusion-full],#full){display:none!important}
-    html body[data-fusion-page]>main>[data-fusion-heading]>[data-module-guide]{order:-3!important;flex:0 0 66px!important;width:66px!important;font-size:0!important;margin:0!important;box-sizing:border-box!important;min-height:36px!important}
+    html body[data-fusion-page]>main>[data-fusion-heading]>[data-module-guide]{order:-3!important;flex:0 0 64px!important;width:64px!important;font-size:0!important;margin:0!important;box-sizing:border-box!important;min-height:40px!important}
     html body[data-fusion-page]>main>[data-fusion-heading]>[data-module-guide]::before{content:'Výklad';font:600 13px/1.2 system-ui}
     html body[data-fusion-page]>main>.controls{flex-wrap:wrap;min-height:0;height:auto;gap:6px}
     html body[data-fusion-page]>main .desk :is(aside .controls,aside .control){height:auto;min-width:0}

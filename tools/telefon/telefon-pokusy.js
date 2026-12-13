@@ -2,6 +2,16 @@
 'use strict';
 window.phoneSource=(source,id)=>{
  if(/^fu\d/.test(id))return window.phoneFusionSource?.(source,id)??source;
+ if(id==='em11-pwm'||id==='em13-jednofazovy'){
+  // Keep the diode name to the right of the branch, below its voltage arrow.
+  return source.replace("math(x+14,y-15,'D_'+suffix,28)","math(x+42,y+29,'D_'+suffix,28)");
+ }
+ if(id==='em08-stridac')return source.replace("math(a+49,y,'D_'+n,44)","math(a+61,y,'D_'+n,44)")
+  .replace("math(a-23,y+35,'V_'+n,44)","math(a-(j?16:23),y+35,'V_'+n,44)");
+ if(id==='em12-pulzni')return source.replace("math(diode,16,'D_1')","math(diode+4,12,'D_1')")
+  .replace("math(middle-28,cy,'V_1',32)","math(middle-34,cy,'V_1',32)");
+ if(id==='em14-stridavy')return source.replace("math(239,62,'V_1',32)","math(239,58,'V_1',32)")
+  .replace("math(169,137,'V_2',32)","math(166,131,'V_2',32)");
  if(id==='em09-diody'){
   // Keep the source formulae. Put each scope of validity above its equation.
   const narrow=(value,tex)=>{
@@ -35,11 +45,11 @@ main :is(label,.control,.key,output,fieldset){font:400 13px/1.25 system-ui}
 main :is(input[type=checkbox],input[type=radio]){width:17px;height:17px;margin:0 3px 0 0;flex:none}
 main :is(h2,h3){font:700 15px/1.24 system-ui;white-space:normal;min-width:0;max-width:100%;margin:0}
 main>header{display:flex;align-items:center;flex-flow:row wrap;gap:5px;padding:2px 0 4px;position:relative;width:100%;overflow:visible}
-main>header a.back{display:grid;place-items:center;min-height:36px;width:38px;min-width:38px;flex:none;padding:0;font-size:0}
+main>header a.back{display:grid;place-items:center;min-height:40px;width:40px;min-width:40px;flex:none;padding:0;font-size:0}
 main>header a.back::before{content:'←';font:600 21px/1 system-ui}
 main>header a.back::after,main>header a.back>span,main>header h1::before,main>header button.phone-full{display:none}
-main>header h1{order:0;flex:1 1 0%;margin:0;padding:0;font:700 clamp(16px,4.35vw,22px)/1.16 system-ui;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.25px}
-main>header button.phone-guide{margin:0 0 0 auto;min-width:56px;flex:none;font-size:13px;line-height:1.2}
+main>header h1{order:0;flex:1 1 0%;margin:0;padding:0;font:700 clamp(17px,4.4vw,20px)/1.16 system-ui;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+main>header button.phone-guide{margin:0 0 0 auto;width:64px;min-width:64px;min-height:40px;flex:none;font-size:13px;line-height:1.2}
 main>header>:is(div,label,select):not([hidden]){order:2;display:flex;flex:1 1 290px;align-items:center;justify-content:space-between;gap:6px;min-width:0;max-width:100%;margin:0;padding:0}
 main>header select{flex:1 1 0;max-width:100%;width:0}
 main>header [data-header-control]:not([hidden]),main>header>label:not([hidden]){flex:1 1 100%}
@@ -185,11 +195,12 @@ main .phone-options>summary{display:flex;align-items:center;justify-content:spac
 main .phone-options>summary:after{content:'＋'}
 main .phone-options[open]>summary:after{content:'−'}
 `;
-function alignWebKitScopeLabels(graph){
+function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
  const doc=graph.ownerDocument,win=doc.defaultView;
- if(!/AppleWebKit/.test(win.navigator.userAgent)||/Chrome|Chromium|Edg\//.test(win.navigator.userAgent))return;
+ const userAgent=win.navigator.userAgent;
+ if(webKitOnly&&(!/AppleWebKit/.test(userAgent)||/Chrome|Chromium|Edg\//.test(userAgent)))return;
  // WebKit can paint HTML in a scaled foreignObject outside its SVG position.
- // Position the same KaTeX markup over the SVG in the graph's coordinate system.
+ // Position the same KaTeX markup in the coordinate system of the SVG.
  const parent=graph.parentElement,layer=doc.createElement('div');
  if(win.getComputedStyle(parent).position==='static')parent.style.position='relative';
  layer.setAttribute('aria-hidden','true');
@@ -204,17 +215,19 @@ function alignWebKitScopeLabels(graph){
    const fragment=doc.createDocumentFragment(),origin=layer.getBoundingClientRect();
    for(const box of graph.querySelectorAll('foreignObject')){
     const label=box.firstElementChild, matrix=box.getScreenCTM();
-    if(!label||!matrix||matrix.a<=0||matrix.d<=0)continue;
+    if(!label||!matrix)continue;
+    const scale=Math.hypot(matrix.a,matrix.b);
+    if(scale<=0)continue;
     const point=new win.DOMPoint(box.x.baseVal.value,box.y.baseVal.value).matrixTransform(matrix);
     const style=win.getComputedStyle(label),copy=label.cloneNode(true);
     copy.style.cssText+=';position:absolute;transform-origin:top left;margin:0';
     Object.assign(copy.style,{
      left:(point.x-origin.left)+'px',top:(point.y-origin.top)+'px',
      width:box.width.baseVal.value+'px',height:box.height.baseVal.value+'px',
-     transform:'scale('+matrix.a+','+matrix.d+')',
-     fontFamily:style.fontFamily,lineHeight:style.lineHeight,gap:style.gap
+     transform:'matrix('+[matrix.a,matrix.b,matrix.c,matrix.d,0,0].join(',')+')',
+     fontFamily:style.fontFamily,lineHeight:style.lineHeight,gap:style.gap,color:style.color
     });
-    copy.style.setProperty('font-size',Math.max(parseFloat(style.fontSize),11/matrix.a)+'px','important');
+    copy.style.setProperty('font-size',Math.max(parseFloat(style.fontSize),minimumFontSize/scale)+'px','important');
     label.style.setProperty('visibility','hidden','important');
     copy.style.setProperty('visibility','visible','important');
     fragment.append(copy);
@@ -281,8 +294,10 @@ function mount(doc,id,frame){
     const size=Math.max(17,Math.min(29,9300/Math.max(300,graph.clientWidth)))+'px';
     if(graph.style.getPropertyValue('--phone-ink')!==size)graph.style.setProperty('--phone-ink',size);
    };fit();new MutationObserver(fit).observe(graph,{childList:true});
-   alignWebKitScopeLabels(graph);
+   alignSvgLabels(graph,11);
   }
+  const diagram=doc.querySelector('svg#diagram,svg#circuit');
+  if(diagram)alignSvgLabels(diagram,8,id!=='em08-stridac');
  }
  for(const svg of doc.querySelectorAll('#signal,#power,#spectrum,svg#scene')){
   if(!svg.matches('svg')||!/^em(19|20|21)-/.test(id))continue;

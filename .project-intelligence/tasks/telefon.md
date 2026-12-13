@@ -15,3 +15,9 @@ Porovnání PC při 1536 × 864 a 2560 × 1440 mělo shodnou geometrii v 52 př�
 ## Veřejný web a Safari
 
 13. 12. 2026 měl nasazený web po commitu 120b83d jen původní desktopové styly. Publikační sestavení musí při tvorbě vstupních HTML připojit společnou vrstvu z tools/telefon. Totéž platí pro samostatné matematické vstupy. Nad výstupem tools/project/prepare-web.cjs přes HTTP prošlo ve WebKitu deset vzorků na 390 × 844 i 844 × 390 a pět v Chromiu s emulací Androidu. Ověřen dotyk u diodového usměrňovače, číslo a průběh se změnily. Pro WebKit vykresluj KaTeX osciloskopu nad grafem v souřadnicích SVG. Na PC shoda geometrie čtyř vzorků na 1536 × 864 i 2560 × 1440. Ve WebKitu Windows zůstává varování o nedostupném výpočtu pole u Od drážek k MMF, které se zobrazilo i ve velkém okně. Fyzický telefon nebyl použit.
+
+## Hlavičky a značky ventilů
+
+Společný první řádek návrat, název, Výklad ověřen u dvanácti pokusů a cvičení v emulaci WebKitu i Chromia při šířkách 360, 390 a 844. Volby režimů a transport patří na další řádek. Výklad se otevřel dotykem u vybraných zástupců. Při dotyku režimů Skin a proximity efekt se změnil jejich obsah. U Diodových usměrňovačů ověřen posuvník, sousední odečet a otevření Kanálů. Geometrie čtyř vzorků na PC souhlasila s původním rozložením při 1536 × 864 i 2560 × 1440.
+
+Porovnání značek ventilů obsahuje 19 dostupných nastavení sedmi měničů v šesti zobrazeních. V telefonních náhledech šířek 360 a 390 v obou prohlížečích po opravě kontrola nezjistila ořez značek ventilů, překryvy jmen ani průnik s hranami výkresu. Na PC dosahují obdélníky spodních popisů třífázového střídače k hranici podbarvení. U ostatních měničů takový případ zjištěn nebyl. Nejhustší pomocné odečty napětí nejsou součástí tohoto měření. Snímky jsou v místní galerii porovnani-ventilu.html.

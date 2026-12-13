@@ -31,6 +31,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1 a 5.4, obr. 
 - tools/telefon/druhy.cjs
 - tools/telefon/galerie.cjs
 - tools/telefon/porovnani.cjs
+- tools/telefon/telefon-pokusy.js
 - versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/menice/pwm.html

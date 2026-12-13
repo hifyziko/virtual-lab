@@ -4,6 +4,8 @@ Telefonní pravidla, zdroje, příprava a testy jsou součástí společného pr
 
 Výstup GitHub Pages připojuje stejnou telefonní vrstvu pomocí tools/project/prepare-web.cjs. Ověř mobilní rozložení i z této sestavené složky přes HTTP v Chromiu a WebKitu. Široké okno používá původní rozložení. U osciloskopů kontroluj graf po změně vstupu, protože WebKit může HTML popisky uvnitř zmenšeného SVG vykreslit mimo jejich polohu.
 
+U měničů porovnej výřezy stejného zapojení na PC a v obou telefonních prohlížečích. Posuzuj vazbu značky na ventil a odstup od dalších značek, vodičů a šipek. Pro kontrolu kolize porovnej skutečný obdélník vykreslené značky se zdvihy SVG cest a otevři podezřelá místa jako snímek. Těsná hranice podbarvení a překrytí součástky mají odlišný dopad na čitelnost. Polohu značek pro telefon uprav ve vykreslování podle souřadnic schématu. Po překreslení zachovej KaTeX, barvy a přístupný původní text.
+
 ## Shoda obsahu 1:1
 
 - Porovnej odkazy všech oblastí skutečného rozcestníku s kopií včetně samostatného odkazu na galerii částic. Varianty uvnitř cvičení zůstávají uvnitř. Nedoplňuj karty podle názvů souborů ani ručně zapsaných seznamů. Při nálezu samostatného odpojeného modulu informuj uživatele a bez jeho rozhodnutí ho nemaž.
@@ -12,7 +14,7 @@ Výstup GitHub Pages připojuje stejnou telefonní vrstvu pomocí tools/project/
 
 ## Co ponechat na telefonu
 
-- V prvním řádku zachovat návrat, nezakrytý název a přístup k výkladu. Volbu režimu umístit do dalšího řádku. Dlouhé názvy smí přejít na další řádek.
+- V prvním řádku je vlevo návrat, uprostřed název a vpravo Výklad. Návrat i Výklad mají stejnou výšku 40 CSS px. Delší název se zalomí v prostředním sloupci. Volbu režimu, výběr cvičení a ovladače průběhu dej pod hlavičku. Příbuzné volby drž pohromadě.
 - Ponechat hlavní ovladače a vedle posuvníku vždy jeho číselnou hodnotu s jednotkou. Vedlejší nastavení lze rozbalit. První je schéma nebo měřená scéna, následují průběhy pod sebou. Nepřidávat výplň, rezervu pro skryté popisky ani pevný pruh přes grafy.
 - Souvislý výklad zůstává pod tlačítkem Výklad. Zadání cvičení a odezva, bez níž žák nemůže pokračovat, zůstávají viditelné.
 - Mobilní režim se rozhoduje podle šířky do 700 CSS px. Otočený dotykový telefon zůstane v režimu do šířky 980 při výšce nejvýše 540 px. Široké PC používá původní rozložení.

@@ -110,6 +110,8 @@ main #torquePlot,main #tractionPlot,main #map,main.angle-lab #upper,main #plot.p
 main .machine-view>.machine,main .angle-card #vector,main #circuit,main #machine,main #rotorView,main #statorView,main #res,main #phasor,main #relativeMachine {max-height:420px!important}
 main .field-toolbar>label,main .controls>label,main .controls>.control,.controlunit>label,main .tools>label,main .ctrl>label{flex-wrap:wrap!important}
 main[data-foundation-module="hf-skin-proximity"] #ctrlGrid {display:flex!important;align-items:flex-start!important}
+main[data-foundation-module="hf-skin-proximity"]>.tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;align-items:stretch!important}
+main[data-foundation-module="hf-skin-proximity"]>.tabs>button{width:100%;min-height:40px!important;white-space:normal!important}
 main[data-foundation-module="hf-skin-proximity"] .ctrl:has(.selector){flex:1 0 auto!important}
 main[data-foundation-module="hf-skin-proximity"] .ctrl:has(input[type=range]){flex:1 1 100%!important}
 main[data-foundation-module="hf-skin-proximity"] .fieldControls{grid-template-columns:minmax(0,1fr)!important;gap:3px!important}
