@@ -2,6 +2,8 @@
 
 Telefonní pravidla, zdroje, příprava a testy jsou součástí společného projektu. Hlavním vstupem je vždy místní sestavení versions/aktualni/web/index.html. Vývoj probíhá ve zdrojích, telefonní kopie versions/telefon/web je obnovitelný výstup. Úpravy telefonního rozložení patří do tools/telefon. Při změně pokusu ověř jeho mobilní podobu i PC. Samostatnou kopii, snímky ani pracovní data neposílej na web.
 
+Výstup GitHub Pages připojuje stejnou telefonní vrstvu pomocí tools/project/prepare-web.cjs. Ověř mobilní rozložení i z této sestavené složky přes HTTP v Chromiu a WebKitu. Široké okno používá původní rozložení. U osciloskopů kontroluj graf po změně vstupu, protože WebKit může HTML popisky uvnitř zmenšeného SVG vykreslit mimo jejich polohu.
+
 ## Shoda obsahu 1:1
 
 - Porovnej odkazy všech oblastí skutečného rozcestníku s kopií včetně samostatného odkazu na galerii částic. Varianty uvnitř cvičení zůstávají uvnitř. Nedoplňuj karty podle názvů souborů ani ručně zapsaných seznamů. Při nálezu samostatného odpojeného modulu informuj uživatele a bez jeho rozhodnutí ho nemaž.

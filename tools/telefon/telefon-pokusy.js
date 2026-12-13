@@ -185,6 +185,48 @@ main .phone-options>summary{display:flex;align-items:center;justify-content:spac
 main .phone-options>summary:after{content:'＋'}
 main .phone-options[open]>summary:after{content:'−'}
 `;
+function alignWebKitScopeLabels(graph){
+ const doc=graph.ownerDocument,win=doc.defaultView;
+ if(!/AppleWebKit/.test(win.navigator.userAgent)||/Chrome|Chromium|Edg\//.test(win.navigator.userAgent))return;
+ // WebKit can paint HTML in a scaled foreignObject outside its SVG position.
+ // Position the same KaTeX markup over the SVG in the graph's coordinate system.
+ const parent=graph.parentElement,layer=doc.createElement('div');
+ if(win.getComputedStyle(parent).position==='static')parent.style.position='relative';
+ layer.setAttribute('aria-hidden','true');
+ layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
+ parent.append(layer);
+ let pending=false;
+ const draw=()=>{
+  if(pending)return;
+  pending=true;
+  win.requestAnimationFrame(()=>{
+   pending=false;
+   const fragment=doc.createDocumentFragment(),origin=layer.getBoundingClientRect();
+   for(const box of graph.querySelectorAll('foreignObject')){
+    const label=box.firstElementChild, matrix=box.getScreenCTM();
+    if(!label||!matrix||matrix.a<=0||matrix.d<=0)continue;
+    const point=new win.DOMPoint(box.x.baseVal.value,box.y.baseVal.value).matrixTransform(matrix);
+    const style=win.getComputedStyle(label),copy=label.cloneNode(true);
+    copy.style.cssText+=';position:absolute;transform-origin:top left;margin:0';
+    Object.assign(copy.style,{
+     left:(point.x-origin.left)+'px',top:(point.y-origin.top)+'px',
+     width:box.width.baseVal.value+'px',height:box.height.baseVal.value+'px',
+     transform:'scale('+matrix.a+','+matrix.d+')',
+     fontFamily:style.fontFamily,lineHeight:style.lineHeight,gap:style.gap
+    });
+    copy.style.setProperty('font-size',Math.max(parseFloat(style.fontSize),11/matrix.a)+'px','important');
+    label.style.setProperty('visibility','hidden','important');
+    copy.style.setProperty('visibility','visible','important');
+    fragment.append(copy);
+   }
+   layer.replaceChildren(fragment);
+  });
+ };
+ new win.MutationObserver(draw).observe(graph,{childList:true});
+ new win.ResizeObserver(draw).observe(graph);
+ doc.fonts.ready.then(draw);
+ draw();
+}
 function mount(doc,id,frame){
  const root=doc.documentElement;
  if(doc.querySelector('#phone-lesson'))return;
@@ -239,6 +281,7 @@ function mount(doc,id,frame){
     const size=Math.max(17,Math.min(29,9300/Math.max(300,graph.clientWidth)))+'px';
     if(graph.style.getPropertyValue('--phone-ink')!==size)graph.style.setProperty('--phone-ink',size);
    };fit();new MutationObserver(fit).observe(graph,{childList:true});
+   alignWebKitScopeLabels(graph);
   }
  }
  for(const svg of doc.querySelectorAll('#signal,#power,#spectrum,svg#scene')){

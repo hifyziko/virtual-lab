@@ -25,10 +25,12 @@ function inject(html,exercise){
  ])html=edit(html,a,a.startsWith('window')?a+insert:insert+a);
  return edit(html,'</body></html>',names.filter(f=>f.endsWith('.js')).map(f=>'<script src="'+f+'"></script>').join('\n')+'</body></html>');
 }
-const requested=process.argv[2]||'vytvorit';
-const mode=requested==='zapojit'?'obnovit':requested;
 const entries=['index.html','cviceni.html','teorie/derivace.html','teorie/diferencial.html','teorie/operace.html','teorie/slozky.html'];
 const adapt=(file,data)=>file.includes('/')?edit(data.toString(),'</body>','<script src="../telefon-pokusy.js"></script></body>'):inject(data.toString(),file==='cviceni.html');
+module.exports={names,entries,adapt};
+if(require.main!==module)return;
+const requested=process.argv[2]||'vytvorit';
+const mode=requested==='zapojit'?'obnovit':requested;
 if(['kontrola','vytvorit','obnovit','shoda'].includes(mode)){
  const m=C.json(path.join(base,'manifest.json'));
  for(const name of names)fs.accessSync(path.join(__dirname,name));
