@@ -52,7 +52,7 @@ function page(){
     if(data.readUInt32BE(0)!==0x89504e47)throw Error('Chybný náhled cvičení '+id);
     pictures[id]='data:image/png;base64,'+data.toString('base64');
   }
-  const code=[shared('Web/chart-underlight.js'),shared('Web/powerlab-math.js'),local('sazba.js'),
+  const code=[shared('Web/chart-underlight.js'),shared('Web/powerlab-math.js'),shared('Web/range-stops.js'),local('sazba.js'),
     shared('Web/synchronous/princip-model.js'),shared('Web/synchronous/machine-art.js'),
     local('sit-stroj.js'),lessons,
     'const pictures='+JSON.stringify(pictures)+';',local('ovladani.js')].join('\n;\n');

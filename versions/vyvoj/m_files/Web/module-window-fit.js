@@ -598,64 +598,16 @@
     'em11-pwm':{'Kmitočet spínání':[500,1000,2000]},
     'em12-pulzni':{duty:[25,50,75],carrier:[500,1000,2000]},
   };
-  const detentDocuments=new WeakMap();
-  function installLessonDetents(doc,id){
-    if(!doc?.querySelectorAll)return;
-    if(!Object.hasOwn(lessonStops,id)){const prior=detentDocuments.get(doc);prior?.cancel?.();detentDocuments.delete(doc);return;}
-    if(detentDocuments.get(doc)?.id===id)return;
-    const prev=detentDocuments.get(doc);prev?.cancel?.();
-    const settings=lessonStops[id],seen=new WeakMap(),active=new Map();
-    const abort=new AbortController(),opts={capture:true,signal:abort.signal};
-    detentDocuments.set(doc,{id,cancel:()=>abort.abort()});
-    const range=e=>e?.matches?.('input[type=range]');
-    function setup(el){
-      if(!range(el)||el.hasAttribute('data-range-anchors'))return [];
-      const names=[el.id,el.getAttribute('aria-label'),el.labels?.[0]?.textContent?.trim()];
-      const chosen=names.find(name=>name&&Object.hasOwn(settings,name));
-      if(!chosen)return [];
-      const lo=Number(el.min),hi=Number(el.max);
-      if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<=lo)return [];
-      const key=[chosen,lo,hi,el.step].join('/');
-      if(seen.get(el)?.key===key)return seen.get(el).values;
-      const step=Number(el.step)||0;
-      const values=settings[chosen].filter(v=>v>=lo&&v<=hi&&(!step||Math.abs((v-lo)/step-Math.round((v-lo)/step))<.00001));
-      if(values.length){
-        el.dataset.lessonDetents=values.join(',');
-        el.style.setProperty('--lesson-detent-ink',values.map(v=>'radial-gradient(circle,#698c83 1px,transparent 1.7px) '+(100*(v-lo)/(hi-lo))+'% calc(100% - 1px) / 4px 4px no-repeat').join(','));
-      }else if(el.dataset.lessonDetents){
-        delete el.dataset.lessonDetents;el.style.removeProperty('--lesson-detent-ink');
-      }
-      seen.set(el,{key,values});return values;
-    }
-    const refresh=()=>{for(const element of doc.querySelectorAll('input[type=range]'))setup(element);};
-    doc.addEventListener('pointerover',e=>setup(e.target),opts);
-    doc.addEventListener('focusin',e=>setup(e.target),opts);
-    doc.addEventListener('pointerdown',e=>{if(setup(e.target).length)active.set(e.pointerId,e.target);},opts);
-    for(const event of ['pointerup','pointercancel'])doc.addEventListener(event,e=>active.delete(e.pointerId),opts);
-    doc.addEventListener('input',e=>{
-      const el=e.target;if(![...active.values()].includes(el))return;
-      const values=setup(el),val=Number(el.value);
-      if(!values.length||val===Number(el.min)||val===Number(el.max))return;
-      const span=Number(el.max)-Number(el.min),width=el.getBoundingClientRect().width;
-      const frame=doc===document?null:doc.defaultView?.frameElement;
-      const zoom=frame&&frame.clientWidth?frame.getBoundingClientRect().width/frame.clientWidth:1;
-      const tolerance=Math.min(.04,4/Math.max(1,width*zoom))*span+(Number(el.step)||0)/2;
-      const best=values.reduce((a,b)=>Math.abs(a-val)<=Math.abs(b-val)?a:b);
-      if(Math.abs(best-val)<=tolerance)el.value=String(best);
-    },opts);
-    refresh();
-  }
-
   let native=null,pending=false,observedHeading=null;
   const observer=new ResizeObserver(schedule);
   const headingObserver=new MutationObserver(schedule);
   function update(){
     document.documentElement?.toggleAttribute?.('data-compact-lesson',compactViewport());
     const route=location.hash.slice(1);
-    installLessonDetents(document,route);
+    window.PowerLabRangeStops?.watch(document,lessonStops[route]||null);
     for(const frame of app.querySelectorAll?.('iframe')||[]){
       frame.contentDocument?.documentElement?.toggleAttribute?.('data-compact-lesson',compactViewport());
-      if(frame.contentDocument)installLessonDetents(frame.contentDocument,route);
+      if(frame.contentDocument)window.PowerLabRangeStops?.watch(frame.contentDocument,lessonStops[route]||null);
     }
     pending=false;
     positionExpandedPanels();

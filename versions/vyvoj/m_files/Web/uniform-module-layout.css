@@ -271,7 +271,7 @@ html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)[data-lapt
   font-size:13px!important;min-height:28px;padding:3px 6px;
 }
 
-input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-block:2px}
+input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding:0}
 
 /* Compact control strips use intrinsic row heights. Hidden detail never reserves a row. */
 #app .lesson-control-strip:has(>#inrushAngleValue),

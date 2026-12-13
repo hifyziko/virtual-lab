@@ -42,6 +42,9 @@ html.telefon #app#app>.workspace:not(.imported-workspace){
   & .control>label{flex:0 1 auto!important;max-width:58%}
   & .control>:is(input[type=range],.parameter-slider,.motor-number-slider){display:flex;align-items:center;gap:6px!important;flex:1 1 0!important;min-width:0!important;width:auto!important;max-width:100%!important;margin:0!important}
   & .control input[type=range]{width:100%!important}
+  & .rf-primary .control:has(.rf-phase-count){flex-direction:row!important;width:100%!important}
+  & .rf-primary .control>label[for=phase-count-range]{flex:0 0 auto!important;white-space:nowrap!important}
+  & .rf-primary .rf-phase-count{flex:1 1 0;width:auto}
   & .control:has(#pitch){display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important}
   & .control:has(#pitch)>label{max-width:100%!important}
   & .control #pitch{grid-area:2/1/3/-1}

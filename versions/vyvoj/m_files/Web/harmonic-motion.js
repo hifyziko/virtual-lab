@@ -9,9 +9,13 @@ Lab.register({id:'03-pohyb',title:'Prostorové a časové harmonické magnetick�
   +C.control(math('q'),'q',C.select('q',[1,2,3,4,5,6,8],s.q))
   +C.control('Póly '+math('2p'),'p',C.select('p',[[1,2],[2,4],[3,6],[4,8]],s.p))
   +C.control('Krok '+math('y_d'),'y',C.select('y',pitches(s.q),s.y))
-  +C.control('Řády','orders','<input id="orders" type="text" value="1 5 7 11 13">')
+  +C.control('Řády '+math(String.raw`\nu`),'orders','<input id="orders" type="text" value="1 5 7 11 13">')
   +C.check('normal','Stejné výšky složek',s.normal);
  function setPitch(ctx){const s=ctx.state;ctx.$('y').innerHTML=pitches(s.q).map(v=>'<option>'+v+'</option>').join('');ctx.$('y').value=s.y}
+ function labelOrders(ctx){
+  const label=ctx.app.querySelector('label[for="orders"]');
+  if(label)label.innerHTML='Řády '+math(ctx.state.mode?String.raw`\mu`:String.raw`\nu`);
+ }
  function components(s){
   const beta=s.y/(3*s.q);
   return s.orders.map(order=>{
@@ -146,8 +150,9 @@ Lab.register({id:'03-pohyb',title:'Prostorové a časové harmonické magnetick�
   }else if(id==='normal')s.normal=el.checked;
   else if(id==='q'){s.y=Math.max(1,Math.min(3*el.value,Math.round(s.y*el.value/s.q)));s.q=+el.value;setPitch(ctx)}
   else s[id]=+el.value;
+  if(id==='mode')labelOrders(ctx);
  },
- reset(ctx){for(const id of ['mode','p','q'])ctx.$(id).value=ctx.state[id];setPitch(ctx);ctx.$('orders').value=ctx.state.orders.join(' ');ctx.$('normal').checked=ctx.state.normal},
+ reset(ctx){for(const id of ['mode','p','q'])ctx.$(id).value=ctx.state[id];setPitch(ctx);labelOrders(ctx);ctx.$('orders').value=ctx.state.orders.join(' ');ctx.$('normal').checked=ctx.state.normal},
  draw(ctx){
   const s=ctx.state,terms=components(s),time=s.t*rad,beta=s.y/(3*s.q);
   const amplitudeBound=terms.reduce((sum,h)=>sum+Math.abs(h.amp),0);

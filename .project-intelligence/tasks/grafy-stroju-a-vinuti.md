@@ -55,3 +55,33 @@ Prostřední předvolba v Činiteli zešikmení vybírá řád drážkové perio
 Smyčkové vinutí: čísla stran jsou výškově zarovnána s kroužky obou vrstev, čísla lamel jsou uprostřed segmentů. V obou schématech má výběr cívky širší průhlednou oblast a při křížení přednost právě sledovaná cívka. Kontrola modelu ověřila 1601 poloh.
 TR03: nadpis náhledu má vlastní řádek, kresba prvku a fázory vlastní plochy, úhel je pod fázory a rovnice pod obrázky.
 SM02: součástku lze vybrat uvnitř obrysu nebo v okolí 15 pixelů od značky či matematického popisku. V mezeře rozhoduje vzdálenost k nejbližšímu prvku.
+
+## 13. 12. 2026: Točivé pole a značení harmonických
+
+Nová kresba Točivého pole přebírá z cvičení souvislé podsvícení a barevné odlišení průběhů. Vektor používá plnou siluetu se světlým lemem, značka fáze leží vedle hrotu. Mechanickou rotaci a elektrické složky rozlišují samostatné kruhové stupnice. Počet fází má vlastní táhlo s rozsahem od 1 do 1000. Při větším počtu fází boční panel roste svisle a velikost grafů zůstává stejná.
+
+V sekci Vinutí je časový řád μ a prostorový ν. V Od drážek k MMF mají složka napájení a přídavná složka značky μ₁ a μ₂ v ovládání, poměru amplitud, posunu i rovnici ve výkladu. V Prostorových a časových harmonických magnetického napětí značka u vstupu řádů sleduje přepnutí režimu a reset.
+
+Ve výkladu Točivého pole srovnejte základní třífázový stav se zeslabenou fází. Sledujte vznik zpětné složky a změnu dráhy výslednice. U pěti fází přepněte na souběh první a třetí časové harmonické. Porovnejte mechanické směry a výsledný průběh po obvodu.
+
+V sestaveném rozcestníku otevřeno všech deset pokusů sekce Vinutí při 1366 a 2560 px. Ověřeno značení μ₁ a μ₂ v MMF, přepnutí ν a μ a reset v Prostorových a časových harmonických magnetického napětí. U Točivého pole prošly jednofázový a vícefázové příklady, zeslabení, přehrávání, reset i stabilní rozměry čtyř grafů při 1366, 1536 a 2560 px. V telefonní emulaci 390 × 844 v Chromu a WebKitu změnil dotyk počet fází a všechny čtyři grafy zůstaly ve svislé sestavě bez vodorovného přesahu.
+
+Kóta δ ve Skin efektu se kreslí jako skupina s pevnou mezerou mezi popiskem a čarou. Její konce odpovídají povrchu a hranici hloubky vniku. Střed i odstup ověřeny v Chromu a WebKitu při šířkách 1366 a 2560 px. V režimu dvou vodičů se kóta nezobrazuje.
+
+Úchyty vlastních posuvníků mají rozměr včetně rámečku a posun odvozený z rozdílu výšky dráhy a úchytu. Z rastru v Chromu a WebKitu ověřeny PMSM – MTPA, Cvičení a Teplotní závislost odporu. Největší rozdíl mezi osou dráhy a středem úchytu byl 0,5 px.
+
+V Točivém poli jsou číselné vstupy řádu, amplitudy a posunu v jedné výšce. Táhlo amplitudy je pod jejím vstupem. Počet fází má táhlo a prostý odečet. Běžné počty mají na táhlu hustší volby a klávesové šipky nastaví po jedné fázi i vyšší počty. Osy fázorů končí na kružnici. Časové táhlo ukazuje úsek jedné základní periody, ale výpočet používá souvislý čas i u neceločíselného časového řádu.
+
+Společná implementace značených poloh používá vlastní referenční body pokusu před obecnými body. U ostatních standardních spojitých táhel použije vhodnou výchozí hodnotu, nulu u oboustranných rozsahů a významné úhly. Přichycení se uplatní v těsném okolí značky při skutečném tahu. Klávesnice zachovává jemné kroky. Diskrétní nebo specializované posuvníky mají vlastní chování. V režimu Skin efekt způsobovalo odsazení kvůli značkám v Chromu odchylku 2,5 px při šířce okna 2560 px. Značky už nemění vnitřní odsazení ani osu dráhy.
+
+V Točivém poli mají řád, amplituda i posun harmonické vlastní táhlo pod zarovnaným číslem. Tažení aktualizuje hodnotu a graf bez přestavění právě použitého ovladače. Složení harmonických je před Nastavením fází, aby počet fází neposouval harmonické dolů. Počet fází využívá dostupnou šířku až k odečtu. V Chromu při 1536 a 2560 px a ve WebKitu při 1536 px přejetí myší nepohnulo ovladači, nezměnilo jejich hodnoty a nepřerušilo přehrávání. V Od drážek k MMF poznámka o lineárním 2D poli patří do výkladu. V řezu s 40 drážkami už nekryje čísla.
+
+Skin a Proximity během držení počítají jen řídkou mapu o šířce 65 vzorků. Při rychlém tahu zpracují poslední dosud nevyřízenou polohu. Po uvolnění spustí jemnou mapu o šířce 201 vzorků a poslední kresba zůstává viditelná do nahrazení. Ověřeno tahem myší u jednoho a dvou vodičů pro kruh i obdélník v Chromu a WebKitu. Řídký výpočet v těchto měřeních vrátil výsledek přibližně za 60–120 ms. Oddělené fáze potvrzeny také tahem v emulaci Androidu. Matice vodičů prošla samostatnou zkouškou výpočtu, střídavých směrů a změny řezu přímo v prohlížeči.
+
+Automatická kontrola otevřela všech 97 pokusů v Chromu při 1536 a 360 px a ve WebKitu při 390 px. Ve výchozím stavu nebyl zjištěn graf vyčnívající z karty ani vodorovný přesah stránky. Ve WebKitu kontrola zaznamenala dříve pozorované varování ResizeObserver u Totálního diferenciálu a drobný přesah popisku osy ve Vzájemných silových účincích. Audit neověřuje vzhled každé varianty ručně. Test Cvičení ověřil všech 34 zadání.
+
+Čísla a název vodorovné osy pod barevnou mapou Skin a Proximity mají stejnou vykreslenou velikost jako pod profilem. Přepočet používá skutečné měřítko každého SVG. Zkontrolováno v Chromu i WebKitu při 1366, 2560 a 390 px. Táhlo řádu μ v Točivém poli má horní mez 20, číselné pole zachovává mez 100.
+
+V Točivém poli se vodorovná osa proudových průběhů jmenuje „Čas [T₁]“ a táhlo „Čas v periodě“. Graf ukazuje poslední základní periodu. Nulu jako okamžik odečtu vysvětluje Výklad.
+
+Po prohlédnutí náhledu autor pro Skin a Proximity zvolil původní výchozí režim RMS a ruční spouštění animace. Stejnosměrné napájení má stálé pole. Mapa efektivních hodnot používá původní vícebarevnou stupnici. Okamžitá proudová hustota používá modrou a oranžovou pro opačná znaménka se světlým středem v nule. Obě barevné lišty se odvozují přímo z palety odpovídající mapy.

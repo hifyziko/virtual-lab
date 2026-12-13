@@ -14,11 +14,14 @@ main.uniform-module-layout.angle-lab,main.angle-lab{height:var(--module-host-hei
 .angle-control output{grid-area:1/3;text-align:right;font-variant-numeric:tabular-nums}
 .angle-control input[type=range]{
  grid-area:2/1/3/-1;width:100%;margin:0;min-width:0;min-height:1.55em;cursor:pointer;touch-action:none;
- --thumb:18px;appearance:none;font:inherit;background:linear-gradient(to right,#087868 var(--fill),#dce7e3 var(--fill)) center / 100% .34em no-repeat;
+ --thumb:18px;--track-height:.34em;--track-fill:linear-gradient(to right,#087868 var(--fill,50%),#dce7e3 var(--fill,50%));
+ appearance:none;font:inherit;background:transparent;padding:0;border:0;
 }
-.angle-control input::-webkit-slider-thumb{appearance:none;background:#087868;border-radius:50%;width:var(--thumb);height:var(--thumb)}
-.angle-control input::-moz-range-thumb{background:#087868;border:none;border-radius:50%;width:var(--thumb);height:var(--thumb)}
-@media(forced-colors:active){.angle-control input[type=range]{appearance:auto;background:none}}
+.angle-control input::-webkit-slider-runnable-track{height:var(--track-height);border-radius:8px;background:var(--track-fill)}
+.angle-control input::-webkit-slider-thumb{appearance:none;box-sizing:border-box;background:#087868;border:0;border-radius:50%;width:var(--thumb);height:var(--thumb);margin-top:calc((var(--track-height) - var(--thumb))/2)}
+.angle-control input::-moz-range-track{height:var(--track-height);border-radius:8px;background:var(--track-fill)}
+.angle-control input::-moz-range-thumb{box-sizing:border-box;background:#087868;border:0;border-radius:50%;width:var(--thumb);height:var(--thumb)}
+@media(forced-colors:active){.angle-control input[type=range],.angle-control input::-webkit-slider-thumb{appearance:auto}}
 .angle-control span[data-tex]{grid-area:1/2;justify-self:start}
 #angleOut[data-snapped=true]{color:#006858;box-shadow:inset 0 -2px #007e6c}
 .angle-lab button:enabled{cursor:pointer}.angle-lab button:disabled{opacity:.55}
@@ -284,6 +287,10 @@ function drawSaved(){
  if(!next.hidden){next.value=remaining;next.innerHTML='<span class="mtpa-long">Další </span>→ '+tex(amps(remaining));next.setAttribute('aria-label','Další proud '+remaining+' A');}
 }
 let plot;
+function fillRange(el){
+ const t=(el.value-el.min)/(el.max-el.min);
+ el.style.setProperty('--fill','calc('+100*t+'% + '+(.5-t)+' * var(--thumb))');
+}
 function render(){
  const s=PMSM.parameters(rotor.value);
  // Work in screen-sized graph units even when the host scales the iframe.
@@ -294,7 +301,7 @@ function render(){
  for(const el of [byId('amps'),slider]){
   const thumb=Math.max(16,Math.round(font*1.1));
   el.style.setProperty('--thumb',thumb+'px');
-  el.style.setProperty('--fill',100*(el.value-el.min)/(el.max-el.min)+'%');
+  fillRange(el);
  }
  graph.setAttribute('viewBox','0 0 '+w+' '+h);
  const X=v=>left+(v+90)/180*(right-left),Y=m=>bottom-(m*fullScale/current+32)/102*(bottom-top);
@@ -321,7 +328,7 @@ function render(){
 function updatePoint(){
  const {s,best,bestAngle,left,right,top,bottom,X,Y}=plot;
  const a=stateAt(s,angle),px=X(angle),py=Y(a.M),show=optimum.getAttribute('aria-pressed')==='true';
- slider.style.setProperty('--fill',100*(+slider.value+90)/180+'%');
+ fillRange(slider);
  byId('pointCrosshair').setAttribute('d','M'+left+' '+py+'H'+right+' M'+px+' '+top+'V'+bottom);
  byId('workingPoint').setAttribute('cx',px);
  byId('workingPoint').setAttribute('cy',py);

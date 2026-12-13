@@ -15,6 +15,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 - Skok magnetického napětí odpovídá proudovému obložení v dané drážce.
 - Nesinusový prostorový průběh lze rozložit na harmonické; každá má vlastní amplitudu a počet pólů.
+- Nákres siločar používá lineární dvourozměrný model s hladkým rotorem. Měřítko pole je relativní.
 
 ## Vztah ve výkladu
 

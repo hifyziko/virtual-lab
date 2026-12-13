@@ -94,7 +94,7 @@
   ['Zapínací proud je především důsledkem přechodného nárůstu toku a nasycení jádra.','Zapnutí v nule napětí může být pro tok nepříznivé. Výsledek závisí také na remanenci; nelze jej určit jen okamžitou velikostí napětí.'],null,['tr02-magnetizacni','mag02-hystereze']);
  add('01-drazky','winding',
   ['Měňte rozložení proudů v drážkách a porovnávejte je se schody magnetického napětí.','Sledujte změnu znaménka skoku při obrácení proudu vodičem.'],
-  ['Skok magnetického napětí odpovídá proudovému obložení v dané drážce.','Nesinusový prostorový průběh lze rozložit na harmonické; každá má vlastní amplitudu a počet pólů.'],null,['07-vinuti','02-rozloha']);
+  ['Skok magnetického napětí odpovídá proudovému obložení v dané drážce.','Nesinusový prostorový průběh lze rozložit na harmonické; každá má vlastní amplitudu a počet pólů.','Nákres siločar používá lineární dvourozměrný model s hladkým rotorem. Měřítko pole je relativní.'],null,['07-vinuti','02-rozloha']);
  add('07-vinuti','winding',
   ['Porovnávejte jednotlivé fáze a jejich výsledný prostorový součet.','Měňte uspořádání vinutí a sledujte základní vlnu i vyšší harmonické.'],
   ['Časový průběh proudu a prostorové rozložení vodičů jsou dvě různé příčiny harmonických.','Symetrická soustava může vytvářet točivé pole i tehdy, když jednotlivé fáze samy vytvářejí pole pulzující.'],null,['tocive-pole','06-casoprostor']);

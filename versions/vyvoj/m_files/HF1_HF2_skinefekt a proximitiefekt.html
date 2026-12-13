@@ -104,7 +104,7 @@ main>.periodToolbar>.instant-control:hover{border-color:#005f52;box-shadow:0 0 0
 main>.periodToolbar>.instant-control:focus-within{outline:3px solid #c99d3c;outline-offset:2px}
 main>.periodToolbar>.instant-control input{accent-color:#007e6c}
 </style><style>.mx-gap-short{display:none}</style>
-<style>input[type=range][data-range-anchors]{background:var(--anchor-marks,none);padding-bottom:4px} #hfPanel .barline[hidden]{display:none!important}</style>
+<style>input[type=range][data-range-anchors]{background:var(--anchor-marks,none);padding:0} #hfPanel .barline[hidden]{display:none!important}</style>
 </head><body>
 
 <main>
@@ -336,14 +336,21 @@ function conductorMatrix(p) {
 return {MU0,CU,AL,round,pair,rectangle,rectanglePair,conductorMatrix,integrate,grid,profile,instant};
 });
 </script>
-<script id="hfWorkerSource" type="text/plain">onmessage=({data:p})=>{
+<script id="hfWorkerSource" type="text/plain">onmessage=({data:{previewOnly=false,skipPreview=false,...p}})=>{
  try {
  let sampling=null;const radii=p.pair?[(p.a1??p.a)/1000,(p.a2??p.a)/1000]:[p.a/1000];
  const common={frequency:p.f,conductivity:p.sigma,radius:p.a/1000,radii,order:p.pair&&radii[0]!==radii[1]?(Math.max(...radii)/Math.min(...radii)>15?128:Math.max(...radii)/Math.min(...radii)>6?96:Math.max(...radii)/Math.min(...radii)>3?48:32):32,width:p.w/1000,height:p.h/1000,nx:20,ny:20,distance:(p.shape==='rect'?p.w+ p.g:(radii[0]+radii[1])*1000+p.g)/1000,currents:[1,p.sign],direction:p.sign===1?'same':'opposite'};
 
- if(p.shape==='rect'){
-  const quick={...common,nx:10,ny:10},q=p.pair?HFCore.rectanglePair(quick):HFCore.rectangle(quick),half=common.width/2,center=p.pair?common.distance/2:0,xmax=center+half*1.65,ymax=Math.max(common.height/2*1.65,xmax*.62),bounds={xmin:-xmax,xmax,ymin:-ymax,ymax,nx:101,ny:81};
-  postMessage({grid:HFCore.grid(q,bounds),profile:HFCore.profile(q,{from:[-xmax,0],to:[xmax,0],count:501}),stats:p.pair?q.conductors:[{Rdc:q.Rdc,Rac:q.Rac,ratio:q.ratio,loss:q.loss}],bounds,parameters:p,delta:q.delta,stage:'preview'});
+ if(previewOnly||(p.shape==='rect'&&!skipPreview)){
+  const rectangular=p.shape==='rect',size=previewOnly?8:10;
+  const quick={...common,nx:size,ny:size,order:10};
+  const q=rectangular?(p.pair?HFCore.rectanglePair(quick):HFCore.rectangle(quick)):(p.pair?HFCore.pair(quick):HFCore.round(quick));
+  const half=rectangular?common.width/2:Math.max(...radii),center=p.pair?common.distance/2:0;
+  const xmax=center+half*1.65,ymax=Math.max((rectangular?common.height/2:half)*1.65,xmax*.62);
+  const bounds={xmin:-xmax,xmax,ymin:-ymax,ymax,nx:previewOnly?65:101,ny:previewOnly?49:81};
+  const stats=p.pair?(rectangular?q.conductors:HFCore.integrate(q,6,40)):[{Rdc:q.Rdc,Rac:q.Rac,ratio:q.ratio,loss:q.loss}];
+  postMessage({grid:HFCore.grid(q,bounds),profile:HFCore.profile(q,{from:[-xmax,0],to:[xmax,0],count:previewOnly?241:501}),stats,bounds,parameters:p,delta:q.delta,stage:previewOnly?'coarse':'preview'});
+  if(previewOnly)return;
  }
  const m=p.shape==='rect'&&p.f===0?uniformRectangle(p,common):p.pair?(p.shape==='rect'?HFCore.rectanglePair(common):HFCore.pair(common)):(p.shape==='rect'?HFCore.rectangle(common):HFCore.round(common));
  const half=p.shape==='rect'?p.w/2000:Math.max(...radii),center=p.pair?common.distance/2:0;
@@ -385,7 +392,7 @@ return {MU0,CU,AL,round,pair,rectangle,rectanglePair,conductorMatrix,integrate,g
  const profile=HFCore.profile(m,{from:[-xmax,0],to:[xmax,0],count:2001});
  const stats=p.pair?(p.shape==='rect'?m.conductors:exactStats):[{Rdc:m.Rdc,Rac:m.Rac,ratio:m.ratio,loss:m.loss}];
  const preview={...bounds,nx:121,ny:Math.max(81,Math.round(120*ymax/xmax)+1)};
- if(p.shape!=='rect')postMessage({grid:HFCore.grid(m,preview),profile,stats,bounds:preview,parameters:p,delta:m.delta,sampling,stage:'preview'});
+ if(p.shape!=='rect'&&!skipPreview)postMessage({grid:HFCore.grid(m,preview),profile,stats,bounds:preview,parameters:p,delta:m.delta,sampling,stage:'preview'});
  const grid=HFCore.grid(m,bounds);
  postMessage({grid,profile,stats,bounds,parameters:p,delta:m.delta,sampling,stage:'final'});
  }catch(e){postMessage({error:e.message})}
@@ -407,17 +414,37 @@ function svgText(p,x,y,s,size=13,color='#3c6470',anchor='middle',weight=600){ret
 // Offline teaching UI: bounded sliders, complex-field interpolation, progressive worker results.
 let solved=null,job=null,jobUrl=null,requestId=0,phase=0,playing=false,lastFrame=0,animationId=0;
 function stopAnimation(){playing=false;cancelAnimationFrame(animationId);phase=0;$('instantCtl').checked=false;$('playPhase').textContent='▶ Animovat periodu'}
+function startAnimation(){
+ if(playing)return;
+ playing=true;$('playPhase').textContent='■ Zastavit · RMS';$('instantCtl').checked=true;
+ lastFrame=performance.now();animationId=requestAnimationFrame(tick);
+}
+function tick(t){
+ if(!playing)return;
+ if(t-lastFrame>100){
+  if(!document.hidden&&solved){
+   phase=(phase+2*Math.PI*Math.min(t-lastFrame,500)/(1000*+$('periodCtl').value))%(2*Math.PI);
+   renderFields();
+  }
+  lastFrame=t;
+ }
+ animationId=requestAnimationFrame(tick);
+}
 const cache=new Map();
 const radiusList=p=>p.pair?[p.a1??p.a,p.a2??p.a]:[p.a];
 const abs=z=>Math.hypot(z.re,z.im);
 let controlTimer=0;
 let waitTimer=0;
+let controlPointer=null,controlChanged=false,previewRunning=false,previewQueued=false;
 function cancelFieldJob(){
  if(job){job.terminate();job=null}
  if(jobUrl){URL.revokeObjectURL(jobUrl);jobUrl=null}
+ previewRunning=false;
 }
-function invalidateField(){
- ++requestId;cancelFieldJob();solved=null;
+function invalidateField(preserve=false){
+ ++requestId;cancelFieldJob();
+ if(preserve&&solved){fieldReady();return}
+ solved=null;
  $('field').replaceChildren();$('profile').replaceChildren();$('periodNote').textContent='';
  for(const id of ['m1','m2','lossValue'])$(id).textContent='—';
  const wait=$('hfFieldWait');
@@ -470,6 +497,28 @@ function frequencyScale(max,min){
 }
 const phaseAnchors=[0,90,180,270,360];
 
+document.addEventListener('pointerdown',event=>{
+ if(event.isPrimary&&event.button===0&&event.target.matches?.('#ctrlGrid input[type=range]')){
+  controlPointer=event.pointerId;controlChanged=false;
+ }
+},true);
+function finishControlDrag(event){
+ if(controlPointer===null||(event.type!=='blur'&&event.pointerId!==controlPointer))return;
+ controlPointer=null;
+ if(controlChanged){clearTimeout(controlTimer);drawAll(false,true)}
+ controlChanged=false;
+}
+for(const name of ['pointerup','pointercancel'])document.addEventListener(name,finishControlDrag,true);
+window.addEventListener('blur',finishControlDrag);
+
+function refreshControlField(){
+ clearTimeout(controlTimer);
+ if(controlPointer===null){controlTimer=setTimeout(()=>drawAll(false,true),110);return}
+ controlChanged=true;
+ if(previewRunning){previewQueued=true;return}
+ drawAll(true,true);
+}
+
 
 const range=(id,label,value,min,max,step,display)=>'<div class="ctrl"><label for="'+id+'">'+label+'<output id="'+id+'Value">'+display+'</output></label><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></div>';
 const toggle=(key,label,items,value)=>'<div class="ctrl"><label>'+label+'</label><div class="selector">'+items.map(([v,t])=>'<button class="pill '+(String(v)===String(value)?'active':'')+'" data-setting="'+key+'" data-value="'+v+'">'+t+'</button>').join('')+'</div></div>';
@@ -489,11 +538,13 @@ function ctrlRenderer(){
  for(const [id,anchors] of Object.entries(anchorSets))if($(id))rangeAnchors($(id),anchors);
  $('heroTitle').textContent=pair?'Proximity efekt ve dvou vodičích':'Skin efekt v jednom vodiči';
  $('tab1').setAttribute('aria-selected',!pair);$('tab2').setAttribute('aria-selected',pair);
- document.querySelectorAll('#ctrlGrid input').forEach(e=>e.oninput=()=>{const key={radius:'a',radius1:'a1',radius2:'a2',widthCtl:'w',heightCtl:'h',gapCtl:'g'}[e.id];if(e.id==='frequency'){st.f=frequencyMap.value(+e.value);if(st.f)st.lastAC=st.f;$('frequencyValue').textContent=niceF(st.f);e.setAttribute('aria-valuetext',niceF(st.f));document.querySelectorAll('[data-setting=supply]').forEach(b=>b.classList.toggle('active',b.dataset.value===(st.f?'ac':'dc')))}else{st[key]=+e.value;$(e.id+'Value').textContent=fmt(+e.value)+' mm'}clearTimeout(controlTimer);invalidateField();$('status').textContent='Nastavuji parametry…';$('status').dataset.state='busy';controlTimer=setTimeout(drawAll,220)});
+ document.querySelectorAll('#ctrlGrid input').forEach(e=>e.oninput=()=>{const key={radius:'a',radius1:'a1',radius2:'a2',widthCtl:'w',heightCtl:'h',gapCtl:'g'}[e.id];if(e.id==='frequency'){st.f=frequencyMap.value(+e.value);if(st.f)st.lastAC=st.f;$('frequencyValue').textContent=niceF(st.f);e.setAttribute('aria-valuetext',niceF(st.f));document.querySelectorAll('[data-setting=supply]').forEach(b=>b.classList.toggle('active',b.dataset.value===(st.f?'ac':'dc')))}else{st[key]=+e.value;$(e.id+'Value').textContent=fmt(+e.value)+' mm'}refreshControlField()});
  document.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const k=b.dataset.setting,v=b.dataset.value;if(k==='supply'){if(st.f)st.lastAC=st.f;st.f=v==='dc'?0:(st.lastAC??(pair?20000:10000));}else st[k]=k==='sign'?+v:v;ctrlRenderer()});
  clearTimeout(controlTimer);drawAll();
 }
-function drawAll(){
+function drawAll(previewOnly=false,preserve=false){
+ previewOnly=previewOnly===true;
+ previewQueued=false;
  const st=S.mode==='HF1'?S.hf1:S.hf2,pair=S.mode==='HF2';
  const p={pair,shape:st.shape,f:st.f,a:st.a,a1:st.a1,a2:st.a2,g:st.g??.5,sign:st.sign??1,w:st.w,h:st.h,sigma:mats[st.mat].sigma,material:st.mat};
  const delta=p.f?Math.sqrt(1/(Math.PI*p.f*MU0*p.sigma))*1000:Infinity;
@@ -508,29 +559,34 @@ function drawAll(){
  const geometryText=(pair?'Dva vodiče · mezera '+fmt(p.g,1)+' mm · d = '+fmt(p.shape==='rect'?p.w+p.g:radiusList(p).reduce((a,b)=>a+b,0)+p.g,2)+' mm · ':'')+(p.shape==='rect'?fmt(p.w)+' × '+fmt(p.h)+' mm':(p.pair?`a₁ = ${fmt(p.a1,2)} mm · a₂ = ${fmt(p.a2,2)} mm`:`a = ${fmt(p.a,2)} mm`))+'.';
  const geo=$('geoFoot');geo.innerHTML='';for(const [name,value] of [['hf-geometry-short',geometryText],['hf-geometry-full',geometryText+' Šipky B ukazují okamžitý směr ve zvolené fázi. Čárkovaná čára je řez profilu.']]){const e=document.createElement('span');e.className=name;e.textContent=value;geo.append(e);}
  $('solverNote').textContent=p.shape==='rect'?'Obdélník: hladká rekonstrukce buněčného modelu, nikoli jemnější řešení. Ověřeno proti Maxwellu pro Cu: jeden vodič do 100 kHz, dvojice při 20 kHz a mezeře 0,5 mm. Ostatní volby jsou výukový průzkum. Pole těsně u hran je aproximované.':'Kruh: Besselovo řešení; dvojice: vzájemná vazba harmonických složek. Vybrané případy Cu, a = 1 mm ověřeny proti Maxwellu. Jemná povrchová vrstva může být užší než rozlišení mapy.';
- invalidateField();
- const token=requestId,key=JSON.stringify(p);
- $('status').textContent='Počítám pole…';$('status').dataset.state='busy';
- function accept(data){if(token!==requestId)return;if(data.error){fieldFailed(data.error);return}solved=data;if(data.stage!=='preview')cache.set(key,data);if(cache.size>2)cache.delete(cache.keys().next().value);
+ const key=JSON.stringify(p);
+ const matchingPreview=preserve&&solved?.stage==='coarse'&&JSON.stringify(solved.parameters)===key;
+ invalidateField(preserve);
+ const request=requestId;
+ $('status').textContent=previewOnly?'Přepočítávám náhled…':matchingPreview?'Dokresluji jemnou mapu…':'Počítám pole…';$('status').dataset.state='busy';
+ function accept(data){if(request!==requestId)return;if(data.error){if(!previewOnly)fieldFailed(data.error);return}solved=data;if(data.stage==='final')cache.set(key,data);if(cache.size>2)cache.delete(cache.keys().next().value);
  const r=data.stats[0];setResistanceLabel('m1label',String.raw`R_{\mathrm{AC}}/R_{\mathrm{DC}}`);$('m1').textContent=data.stats.map(v=>fmt(v.ratio,3)).join(' / ');setResistanceLabel('m2label',p.pair?String.raw`R_{\mathrm{AC}1}/R_{\mathrm{AC}2}`:String.raw`R_{\mathrm{AC}}\ \text{na vodič}`);$('m2').textContent=data.stats.map(v=>fmt(v.Rac*1000,3)).join(' / ')+' mΩ/m';$('lossValue').textContent=fmt(data.stats.reduce((s,r)=>s+r.loss,0)*1000,3)+' mW/m';
- $('status').textContent=(data.stage==='preview'?'Náhled · zjemňuji mapu… · ':'Pole připraveno · ')+(p.f?'1 A RMS v každém vodiči':'1 A DC v každém vodiči');renderFields();fieldReady();$('status').dataset.state=data.stage==='preview'?'refining':'ready';}
- if(cache.has(key)){accept(cache.get(key));return}
+ $('status').textContent=({coarse:'Náhled při nastavování · ',preview:'Náhled · zjemňuji mapu… · ',final:'Pole připraveno · '})[data.stage]+(p.f?'1 A RMS v každém vodiči':'1 A DC v každém vodiči');
+ renderFields();fieldReady();$('status').dataset.state=({coarse:'preview',preview:'refining',final:'ready'})[data.stage];}
+ if(!previewOnly&&cache.has(key)){accept(cache.get(key));return}
  try{
   jobUrl=URL.createObjectURL(new Blob([$('hfCoreSource').textContent,'\n',$('hfWorkerSource').textContent],{type:'text/javascript'}));
   job=new Worker(jobUrl);
   job.onmessage=e=>{
-   if(token!==requestId)return;
+   if(request!==requestId)return;
    if(e.data.stage!=='preview')cancelFieldJob();
    accept(e.data);
+   if(previewOnly&&previewQueued&&controlPointer!==null)drawAll(true,true);
   };
-  job.onerror=e=>{if(token===requestId)fieldFailed(e.message)};
-  job.postMessage(p);
+  job.onerror=e=>{if(request!==requestId)return;if(previewOnly)cancelFieldJob();else fieldFailed(e.message)};
+  previewRunning=previewOnly;
+  job.postMessage({...p,previewOnly,skipPreview:matchingPreview});
  }catch(e){fieldFailed(e.message)}
 }
 function conductorCenters(p){const d=p.shape==='rect'?p.w+p.g:radiusList(p).reduce((a,b)=>a+b,0)+p.g;return p.pair?[-d/2000,d/2000]:[0]}
 function interpolatedRaster(data,kind){
  data.rasters??={};if(data.rasters[kind])return data.rasters[kind];
- const {grid:g,bounds:b,parameters:p}=data,isB=kind==='B',fields=isB?['Bx','By']:[kind],nx=501,ny=Math.round(500*(b.ymax-b.ymin)/(b.xmax-b.xmin))+1;
+ const {grid:g,bounds:b,parameters:p}=data,isB=kind==='B',fields=isB?['Bx','By']:[kind],nx=data.stage==='coarse'?129:501,ny=Math.round((nx-1)*(b.ymax-b.ymin)/(b.xmax-b.xmin))+1;
  const out={nx,ny};for(const f of fields)out[f]={re:new Float32Array(nx*ny),im:new Float32Array(nx*ny)};
  const centers=data.centers?data.centers.map(c=>c.x):conductorCenters(p);
  const owner=(x,y)=>{for(let k=0;k<centers.length;k++){const cy=data.centers?data.centers[k].y:0,halfWidth=data.centers?data.width/2:p.w/2000,halfHeight=data.centers?data.height/2:p.h/2000,radius=data.centers?data.radius:radiusList(p)[k]/1000;if(p.shape==='rect'?Math.abs(x-centers[k])<=halfWidth&&Math.abs(y-cy)<=halfHeight:Math.hypot(x-centers[k],y-cy)<=radius)return k;}return -1};
@@ -570,6 +626,28 @@ function drawFieldLines(parent,g,b,p,theta,X,Y,W,H){
  }
 }
 
+// Use the original color map for both the raster and its scale.
+const hfPalettes=[false,true].map(signed=>{
+ const pixels=Array.from({length:1025},(_,i)=>{const t=i/1024;let h,sat,l;if(signed){const q=t*2-1;h=q<0?212:15;sat=q<0?.78:.84;l=(97-50*Math.abs(q))/100}else{h=225-225*t;sat=.78;l=(32+23*t)/100}const c=(1-Math.abs(2*l-1))*sat,z=c*(1-Math.abs(h/60%2-1)),m=l-c/2,rgb=h<60?[c,z,0]:h<120?[z,c,0]:h<180?[0,c,z]:h<240?[0,z,c]:[z,0,c];return rgb.map(v=>Math.round(255*(v+m)))});
+ const stops=Array.from({length:33},(_,i)=>'rgb('+pixels[i*32].join(',')+')');
+ return {pixels,gradient:'linear-gradient(90deg, '+stops.join(', ')+')'};
+});
+function matchMapAxisFont(map,profile){
+ const mapTransform=map?.getScreenCTM?.(),profileTransform=profile?.getScreenCTM?.();
+ if(!mapTransform||!profileTransform)return;
+ const mapScale=Math.hypot(mapTransform.a,mapTransform.b),profileScale=Math.hypot(profileTransform.a,profileTransform.b);
+ if(!mapScale||!profileScale)return;
+ for(const kind of ['tick','title']){
+  const label=profile.querySelector(`[data-hf-x-label="${kind}"]`);
+  if(!label)continue;
+  const {fontSize,fontWeight}=getComputedStyle(label);
+  const size=(parseFloat(fontSize)*profileScale/mapScale).toFixed(2)+'px';
+  for(const node of map.querySelectorAll(`[data-hf-x-label="${kind}"]`)){
+   node.style.fontSize=size;
+   node.style.fontWeight=fontWeight;
+  }
+ }
+}
 function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  const $=view?view.get:id=>document.getElementById(id),phase=renderPhase;
  const {grid:g,bounds:b,parameters:p,profile:line}=data,kind=$('mapKind').value,isB=kind==='B',instant=$('instantCtl').checked;
@@ -578,7 +656,6 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  const max=Math.max(!p.f&&kind==='Jind'?0:raster.max*(isB?1e6:1e-6),1e-12)*(instant&&p.f?Math.SQRT2:1),signed=instant&&!isB;
  const svg=$('field');svg.replaceChildren();const left=42,top=20,W=400,H=HFor(b,W),X=x=>left+(x-b.xmin)/(b.xmax-b.xmin)*W,Y=y=>top+(b.ymax-y)/(b.ymax-b.ymin)*H;
  svg.setAttribute('viewBox',`0 0 480 ${H+75}`);
- function color(t){t=Math.max(-1,Math.min(1,t));return signed?(t<0?`hsl(212 78% ${95-48*Math.abs(t)}%)`:`hsl(15 84% ${95-48*t}%)`):`hsl(${225-225*t} 78% ${32+23*t}%)`}
  const frag=document.createDocumentFragment();
 
  const centers=data.centers?data.centers.map(c=>c.x):conductorCenters(p),cy=i=>data.centers?data.centers[i].y:0,cutY=view?view.cutY:0;
@@ -588,7 +665,7 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  const mapLeft=X(mapBounds.xmin),mapRight=X(mapBounds.xmax),mapTop=Y(mapBounds.ymax),axisY=Y(mapBounds.ymin);
  svg.setAttribute('viewBox',[mapLeft-26,mapTop-5,mapRight-mapLeft+52,axisY-mapTop+52].join(' '));
  const off=document.createElement('canvas');off.width=raster.nx;off.height=raster.ny;const ctx=off.getContext('2d'),pixels=ctx.createImageData(raster.nx,raster.ny);
- const palette=Array.from({length:1025},(_,i)=>{const t=i/1024;let h,sat,l;if(signed){const q=t*2-1;h=q<0?212:15;sat=q<0?.78:.84;l=(97-50*Math.abs(q))/100}else{h=225-225*t;sat=.78;l=(32+23*t)/100}const c=(1-Math.abs(2*l-1))*sat,z=c*(1-Math.abs(h/60%2-1)),m=l-c/2,rgb=h<60?[c,z,0]:h<120?[z,c,0]:h<180?[0,c,z]:h<240?[0,z,c]:[z,0,c];return rgb.map(v=>Math.round(255*(v+m)))});
+ const {pixels:palette,gradient}=hfPalettes[Number(signed)];
  for(let j=0;j<raster.ny;j++)for(let i=0;i<raster.nx;i++){const k=j*raster.nx+i,d=((raster.ny-1-j)*raster.nx+i)*4;let value;if(isB){const x=raster.Bx,y=raster.By;value=(instant?Math.hypot(v(x.re[k],x.im[k]),v(y.re[k],y.im[k])):Math.hypot(x.re[k],x.im[k],y.re[k],y.im[k]))*1e6}else{const z=raster[kind];value=!p.f&&kind==='Jind'?0:(instant?v(z.re[k],z.im[k]):Math.hypot(z.re[k],z.im[k]))/1e6}const t=Math.max(0,Math.min(1,signed?(value/max+1)/2:value/max)),rgb=palette[Math.round(1024*t)];pixels.data[d]=rgb[0];pixels.data[d+1]=rgb[1];pixels.data[d+2]=rgb[2];pixels.data[d+3]=255}
  ctx.putImageData(pixels,0,0);
  const defs=el('defs',{},frag),clip=el('clipPath',{id:view?'matrixConductorClip':'conductorClip'},defs);
@@ -609,9 +686,9 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  el('path',{d:`M${left} ${Y(cutY)}H${left+W}`,stroke:'#738b93','stroke-width':1,'stroke-dasharray':'5 4'},frag);
  if(isB&&$('fieldStyle').value==='lines')drawFieldLines(frag,g,b,p,instant?phase:0,X,Y,W,H);
  if(isB&&$('fieldStyle').value==='vectors'){for(let j=6;j<g.ny;j+=11)for(let i=6;i<g.nx;i+=11){const k=j*g.nx+i,bx=v(g.Bx.re[k],g.Bx.im[k]),by=v(g.By.re[k],g.By.im[k]),mag=Math.hypot(bx,by);if(mag*1e6<max*.015)continue;const len=4+5*Math.sqrt(Math.min(1,mag*1e6/max)),ux=bx/mag,uy=-by/mag,x=X(g.x[i]),y=Y(g.y[j]),ex=x+ux*len/2,ey=y+uy*len/2;el('path',{d:`M${x-ux*len/2} ${y-uy*len/2}L${ex} ${ey}M${ex-ux*2.3-uy*1.5} ${ey-uy*2.3+ux*1.5}L${ex} ${ey}L${ex-ux*2.3+uy*1.5} ${ey-uy*2.3-ux*1.5}`,fill:'none',stroke:'#fff','stroke-width':.85},frag)}}
- for(const t of [0,.5,1])svgText(frag,mapLeft+t*(mapRight-mapLeft),axisY+17,fmt((mapBounds.xmin+t*(mapBounds.xmax-mapBounds.xmin))*1000,1),13);
- svgText(frag,(mapLeft+mapRight)/2,axisY+37,'x [mm] · y = '+fmt(cutY*1000,2)+' mm je čára profilu',12);
- svg.appendChild(frag);$('legend').innerHTML=`<span>${signed?'−'+fmt(max,2):'0'}</span><i style="background:linear-gradient(90deg,${signed?'#226bcf,#fafafa,#ed5a25':'#122db0,#10b5c6,#86ce29,#ed2828'})"></i><span>${fmt(max,2)} ${isB?'µT':'A/mm²'}</span>`;
+ for(const t of [0,.5,1])svgText(frag,mapLeft+t*(mapRight-mapLeft),axisY+17,fmt((mapBounds.xmin+t*(mapBounds.xmax-mapBounds.xmin))*1000,1),13).setAttribute('data-hf-x-label','tick');
+ svgText(frag,(mapLeft+mapRight)/2,axisY+37,'x [mm] · y = '+fmt(cutY*1000,2)+' mm je čára profilu',12).setAttribute('data-hf-x-label','title');
+ svg.appendChild(frag);$('legend').innerHTML=`<span>${signed?'−'+fmt(max,2):'0'}</span><i style="background:${gradient}"></i><span>${fmt(max,2)} ${isB?'µT':'A/mm²'}</span>`;
  const componentName={J:'celková J',Jsrc:'referenční J₀ = I/S',Jind:'indukovaná Jind = J − J₀'}[kind];
  $('fieldCaption').textContent=isB?(instant?'Okamžitá velikost |B(t)|':'Efektivní velikost √(|Bₓ|² + |Bᵧ|²)'):(instant?'Okamžitá · ':'Efektivní hodnota (RMS) · ')+componentName;
  if(isB&&$('fieldStyle').value!=='none')$('fieldCaption').textContent+=' · směr pole: fáze '+Math.round((instant?phase:0)*180/Math.PI)+'°';
@@ -625,8 +702,24 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
 
  for(const [ci,c] of centers.entries()){const dy=Math.abs(cy(ci)-cutY),radius=radii[ci]/1000;if(dy>(p.shape==='rect'?p.h/2000:radius))continue;const half=p.shape==='rect'?p.w/2000:Math.sqrt(Math.max(0,radius*radius-dy*dy)),x0=px(c-half),x1=px(c+half),fill=view?'hsl('+((ci*137.508+35)%360).toFixed(1)+' 48% 88%)':ci?'#e2edf5':'#f3e8d4',stroke=view?'hsl('+((ci*137.508+35)%360).toFixed(1)+' 38% 48%)':ci?'#7698ae':'#b1945d';el('rect',{'data-conductor-band':ci,'data-left':c-half,'data-right':c+half,x:x0,y:25,width:x1-x0,height:250,fill,'fill-opacity':.65},ps);el('path',{d:'M'+x0+' 25V275M'+x1+' 25V275',fill:'none',stroke,'stroke-width':1.1},ps);svgText(ps,(x0+x1)/2,40,p.pair?'Vodič '+(ci+1):'Vodič',11,view?stroke:ci?'#526f83':'#876d3f','middle',500)}
  el('path',{d:`M78 25V275H453M78 ${py(0)}H453`,fill:'none',stroke:'#7c969a'},ps);
- const showProfileDepth=!p.pair&&depthCount===1;ps.setAttribute('viewBox',showProfileDepth?'0 -30 480 370':'0 0 480 340');
- if(showProfileDepth){const half=p.shape==='rect'?p.w/2000:p.a/1000;for(const side of [-1,1]){const surface=side*half,inside=side*(half-delta),xs=px(surface),xi=px(inside);el('path',{'data-profile-depth':side,'data-surface-x':surface,'data-inner-x':inside,d:'M'+xi+' 25V275',stroke:'#53646b','stroke-width':1.1,'stroke-dasharray':'4 4',fill:'none'},ps);el('path',{d:'M'+xs+' 0V275',stroke:'#9babb1','stroke-width':.8,'stroke-dasharray':'2 5',fill:'none'},ps);el('path',{d:'M'+xs+' -5H'+xi+'M'+xs+' -10V0M'+xi+' -10V0',stroke:'#243d50','stroke-width':1.3,fill:'none'},ps);svgText(ps,(xs+xi)/2,-14,'δ',17,'#111','middle',700)}}
+ const showProfileDepth=!p.pair&&depthCount===1;ps.setAttribute('viewBox',showProfileDepth?'0 -36 480 376':'0 0 480 340');
+ function positionDepthDimension(group,y,plotTop){
+  const xs=+group.dataset.surface,xi=+group.dataset.inside;
+  group.querySelector('path').setAttribute('d',`M${xs} ${y}H${xi}M${xs} ${y-4}v8M${xi} ${y-4}v8M${xs} ${y+4}V${plotTop}M${xi} ${y+4}V${plotTop}`);
+  group.querySelector('text').setAttribute('y',y-8);
+ }
+ if(showProfileDepth){
+  const half=p.shape==='rect'?p.w/2000:p.a/1000;
+  for(const side of [-1,1]){
+   const surface=side*half,inside=side*(half-delta),xs=px(surface),xi=px(inside);
+   el('path',{'data-profile-depth':side,'data-surface-x':surface,'data-inner-x':inside,d:'M'+xi+' 25V275',stroke:'#53646b','stroke-width':1.1,'stroke-dasharray':'4 4',fill:'none'},ps);
+   el('path',{d:'M'+xs+' 25V275',stroke:'#9babb1','stroke-width':.8,'stroke-dasharray':'2 5',fill:'none'},ps);
+   const group=el('g',{'data-profile-dimension':side,'data-surface':xs,'data-inside':xi},ps);
+   el('path',{stroke:'#243d50','stroke-width':1.3,fill:'none'},group);
+   svgText(group,(xs+xi)/2,0,'δ',17,'#243d50','middle',700);
+   positionDepthDimension(group,-5,25);
+  }
+ }
 
  for(const [key,color,dash] of series){el('path',{'data-series':key,d:line.map((q,i)=>(i?'L':'M')+px(q.x)+' '+py(value(q,key))).join(' '),fill:'none',stroke:color,'stroke-width':key==='J'||key==='B'?2.5:1.8,'stroke-dasharray':dash},ps)}
  const yTitle=svgText(ps,18,150,isB?(instant?'|B(t)| [µT]':'B RMS [µT]'):(instant?'Jz(t)':'|Jz| RMS')+' [A/mm²]',15,'#355662','middle');yTitle.setAttribute('transform','rotate(-90 18 150)');svgText(ps,70,py(peak)+4,fmt(peak,peak>=100?0:2),13,'#355662','end');svgText(ps,70,py(0)+4,'0',13,'#355662','end');if(bipolar)svgText(ps,70,py(-peak),'-'+fmt(peak,2),13,'#355662','end');
@@ -636,14 +729,16 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  const titleX=Math.max(13,70-numberWidth-10);
  yTitle.setAttribute('x',titleX);yTitle.setAttribute('transform','rotate(-90 '+titleX+' 150)');
 
- for(const t of [0,.5,1])svgText(ps,78+t*375,297,fmt((b.xmin+t*(b.xmax-b.xmin))*1000,1),13);svgText(ps,265,323,view?'x [mm] · y = '+fmt(cutY*1000,2)+' mm':'x [mm] · řez středy vodičů',14);
+ for(const t of [0,.5,1])svgText(ps,78+t*375,297,fmt((b.xmin+t*(b.xmax-b.xmin))*1000,1),13).setAttribute('data-hf-x-label','tick');
+ svgText(ps,265,323,view?'x [mm] · y = '+fmt(cutY*1000,2)+' mm':'x [mm] · řez středy vodičů',14).setAttribute('data-hf-x-label','title');
  if(ps.closest('.hf-embedded') && (!view || document.documentElement.hasAttribute('data-laptop-frame'))){
   // Fit the scalar plot to its wide panel. Keep text upright while rescaling the ordinate.
   const compact=document.documentElement.hasAttribute('data-laptop-frame');
   const boxHeight=Math.max(compact?175:150,Math.min(340,480*ps.clientHeight/Math.max(1,ps.clientWidth)));
-  const top=showProfileDepth?36:20, bottom=boxHeight-42, sy=(bottom-top)/250, dy=top-25*sy;
+  const top=showProfileDepth?44:20, bottom=boxHeight-42, sy=(bottom-top)/250, dy=top-25*sy;
   ps.setAttribute('viewBox','0 0 480 '+boxHeight);
   for(const node of ps.children){
+   if(node.hasAttribute('data-profile-dimension')){positionDepthDimension(node,top-12,top);continue}
    if(node.tagName!=='text'){node.setAttribute('transform','translate(0 '+dy+') scale(1 '+sy+')');continue}
    const x=+node.getAttribute('x'), y=+node.getAttribute('y');
    const labelY=y<0?15:y===297?bottom+17:y===323?bottom+36:y===40?(compact&&!showProfileDepth?top-3:top+15):y*sy+dy;
@@ -652,6 +747,7 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
    if(node.hasAttribute('transform'))node.setAttribute('transform','rotate(-90 '+x+' '+labelY+')');
   }
  }
+ matchMapAxisFont(svg,ps);
  if(view)return;
  const eq=document.querySelector('.layout>.card:last-child .equation [data-tex]'),tex=isB?(instant?String.raw`|\mathbf B(t)|=\sqrt{B_x^2(t)+B_y^2(t)}`:String.raw`B_{\mathrm{RMS}}=\sqrt{|B_x|^2+|B_y|^2}`):String.raw`J=J_0+J_{\mathrm{ind}},\qquad J_0=\frac{I}{S}`;
  if(eq&&eq.dataset.tex!==tex){eq.dataset.tex=tex;if(window.katex)window.katex.render(tex,eq,{throwOnError:false,output:'html',displayMode:true})}
@@ -705,13 +801,18 @@ function setupResults(){
  const layoutObserver=new MutationObserver(movePilotReadouts);layoutObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-laptop-frame']});movePilotReadouts();
  const layout=figures,toolbar=document.createElement('div');toolbar.className='periodToolbar';layout.after(toolbar);const instantLabel=$('instantCtl').closest('label');instantLabel.classList.add('instant-control');toolbar.append(instantLabel);document.querySelectorAll('.phaseControls,#periodNote').forEach(e=>toolbar.append(e));const notes=document.createElement('div');notes.className='modelNotes';toolbar.after(notes);for(const id of ['conceptNote','solverNote'])notes.append($(id));$('conceptMotion').style.display='none';cards[2].querySelector('.equation').style.display='none';
  $('conceptMotion').textContent='▶ Animovat celkový proud';$('conceptMotion').onclick=()=>$('playPhase').click();
- for(const id of ['mapKind','instantCtl','fieldStyle','decomposeCtl'])$(id).onchange=()=>{if(id==='instantCtl'&&!$('instantCtl').checked)stopAnimation();renderFields()};
+ for(const id of ['mapKind','instantCtl','fieldStyle','decomposeCtl'])$(id).onchange=()=>{
+  if(id==='instantCtl'&&!$('instantCtl').checked)stopAnimation()
+  renderFields();
+ };
  rangeAnchors($('phaseCtl'),phaseAnchors);
  $('phaseCtl').oninput=e=>{stopAnimation();phase=+e.target.value*Math.PI/180;$('instantCtl').checked=true;renderFields()};
- $('playPhase').onclick=()=>{if(playing)stopAnimation();else{playing=true;$('playPhase').textContent='■ Zastavit · RMS';$('instantCtl').checked=true;lastFrame=performance.now();animationId=requestAnimationFrame(tick)}renderFields()};
- function tick(t){if(!playing)return;if(t-lastFrame>100){if(!document.hidden&&solved)phase=(phase+2*Math.PI*Math.min(t-lastFrame,500)/(1000*+$('periodCtl').value))%(2*Math.PI);$('phaseCtl').value=Math.round(phase*180/Math.PI);lastFrame=t;renderFields()}animationId=requestAnimationFrame(tick)}
+ $('playPhase').onclick=()=>{if(playing)stopAnimation();else startAnimation();renderFields()};
 }
 setupResults();
+const axisFontObserver=new ResizeObserver(()=>matchMapAxisFont($('field'),$('profile')));
+axisFontObserver.observe($('field'));
+axisFontObserver.observe($('profile'));
 
 
 $('tab1').onclick=()=>{S.mode='HF1';ctrlRenderer()};$('tab2').onclick=()=>{S.mode='HF2';ctrlRenderer()};

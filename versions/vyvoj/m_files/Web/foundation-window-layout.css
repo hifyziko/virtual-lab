@@ -217,6 +217,7 @@ main[data-foundation-module="em03-silove-ucinky"] #message{min-block-size:1.55em
 .hf-embedded #phaseValue{min-inline-size:5ch;text-align:end}
 .hf-embedded #decompositionNote{min-block-size:calc(4lh + 18px)}
 .hf-embedded #field text{font-size:20px}
+.hf-embedded #depthNote{font-size:var(--lesson-detail,13px);font-weight:400}
 .hf-embedded .couplingCycle text{font-size:20px}
 
 main[data-foundation-module="mag01-magnetizace"] .readouts{min-block-size:5.4em}
