@@ -43,15 +43,17 @@ const modules=[
  {id:'tr01-matematicky',num:'01',title:'Matematický transformátor',file:'index.html',description:'Společný tok, převod napětí, proudy a ampérzávity při přenosu výkonu.'},
  {id:'tr04-pricna-vetev',num:'02',title:'Příčná magnetizační větev',file:'../../HiFyziko_TR04_pricna_vetev_v8.html',description:'Od ideálního jádra ke konečné permeabilitě: vznik magnetizační reaktance a rozdělení primárního proudu.'},
  {id:'tr05-rozptylova-reaktance',num:'03',title:'Rozptylová reaktance',file:'../../TR05_rozptylova_reaktance_navrh.html',description:'Společný a rozptylový tok obou vinutí, sériové úbytky napětí a zatížení transformátoru. Animované pole a provázané náhradní schéma.'},
- {id:'tr02-magnetizacni',num:'05',title:'Magnetizační proud',file:'TR02_magnetizacni_proud.html',description:'Od napětí a magnetické indukce přes B–H charakteristiku k proudu. Vliv vzduchové mezery.'},
- {id:'tr06-hodinove-cislo',num:'08',title:'Hodinové číslo transformátoru',file:'hodinove-cislo-navrh.html',description:'Od napětí jednotlivých vinutí přes sdružená napětí k hodinovému číslu. Zapojení Y/D/Z a postupná konstrukce fázorů.'},
  {id:'tr03-schema',num:'04',title:'Náhradní schéma transformátoru',file:'nahradni_schema.html',draft:false,description:'Samostatná kapitola: přesun ideálního transformátoru a přepočet impedancí.'},
- {id:'tr08-zkratovy-proud',num:'07',title:'Zkratový proud transformátoru',file:'zkratovy-proud.html',description:'Vznik zkratu, střídavá a stejnosměrná složka proudu, proudové obálky a první špička. Vliv okamžiku zkratu, napětí nakrátko a poměru X/R.'}
+ {id:'tr09-mereni',group:'measurement-machines',num:'01',title:'Měření transformátoru naprázdno a nakrátko',file:'mereni.html',draft:false,description:'Vyber třífázový transformátor. Změř charakteristiky naprázdno a nakrátko, urči převod a rozděl ztráty z jednotlivých odečtů.'},
+ {id:'tr02-magnetizacni',num:'06',title:'Magnetizační proud',file:'TR02_magnetizacni_proud.html',description:'Od napětí a magnetické indukce přes B–H charakteristiku k proudu. Vliv vzduchové mezery.'},
+ {id:'tr08-zkratovy-proud',num:'08',title:'Zkratový proud transformátoru',file:'zkratovy-proud.html',description:'Vznik zkratu, střídavá a stejnosměrná složka proudu, proudové obálky a první špička. Vliv okamžiku zkratu, napětí nakrátko a poměru X/R.'},
+ {id:'tr06-hodinove-cislo',num:'09',title:'Hodinové číslo transformátoru',file:'hodinove-cislo-navrh.html',description:'Od napětí jednotlivých vinutí přes sdružená napětí k hodinovému číslu. Zapojení Y/D/Z a postupná konstrukce fázorů.'}
 ];
 const foundationOrder=['mag01-magnetizace','mag02-hystereze','em01-indukovane-napeti','em01-pohybove-napeti','em02-vzajemna-indukcnost','em03-silove-ucinky','mag03-hysterezni-ztraty','mag04-virive-proudy','hf-skin-proximity'];
 for(const m of modules){const i=foundationOrder.indexOf(m.id);if(i>=0){m.group='electromagnetism';m.num=String(i+1).padStart(2,'0')}}
 modules.sort((a,b)=>(foundationOrder.indexOf(a.id)<0?99:foundationOrder.indexOf(a.id))-(foundationOrder.indexOf(b.id)<0?99:foundationOrder.indexOf(b.id)));
 let html=fs.readFileSync(file,'utf8').replaceAll("id==='transformer'?Number(a.num)-Number(b.num):0","(id==='transformer'||id==='induction')?Number(a.num)-Number(b.num):0").replaceAll(/C\.mount\(app,\{num:'[^']*',title:'Asynchronní/g,"C.mount(app,{num:'02',title:'Asynchronní").replace(/<!-- transformer-modules:start -->[\s\S]*?<!-- transformer-modules:end -->\s*/,'');
+if(!html.includes("['measurement-machines',"))html=html.replace('const groups=[',"const groups=[['measurement-machines','Elektrické stroje','Měření a ověřování vlastností elektrických strojů.'],");
 if(!html.includes("['electrostatics',"))html=html.replace('const groups=[',"const groups=[['electrostatics','Elektrostatika','Elektrický náboj, Coulombův zákon a elektrické pole.'],");
 if(!html.includes("['electromagnetism',"))html=html.replace('const groups=[',"const groups=[['electromagnetism','Elektromagnetická indukce','Od změny magnetického toku k indukovanému napětí a vazbě dvou cívek.'],");
 html=html.replace(/\/\* induction-art:start \*\/[\s\S]*?\/\* induction-art:end \*\/[\r\n]*/,'');
@@ -80,7 +82,25 @@ function cleanLegacyBanner(source){
  if(match){const tokens=/<\/?div\b[^>]*>/gi;tokens.lastIndex=match.index;let depth=0,m;while((m=tokens.exec(source))){depth+=m[0].startsWith('</')?-1:1;if(depth===0){const block=source.slice(match.index,tokens.lastIndex);if(/Hi!|Fyziko/i.test(block))source=source.slice(0,match.index)+source.slice(tokens.lastIndex);break;}}}
  return source;
 }
-const payload=modules.map(m=>{let source=cleanLegacyBanner(fs.readFileSync(path.join(dir,m.file),'utf8'));if(m.id.startsWith('em01-'))source=require('../em-core/voltage-lesson.cjs')(source,m);if(m.id==='am02-momentova-charakteristika'){
+const payload=modules.map(m=>{
+ let source=cleanLegacyBanner(fs.readFileSync(path.join(dir,m.file),'utf8'));
+ if(m.id==='tr09-mereni'){
+  // The lazy iframe has no standalone file base. Keep shared.css before the
+  // lesson rules. The common frame inlines module-ui.css for every lesson.
+  const vendor=path.join(dir,'../../fusion/particles/vendor');
+  source=source
+   .replace('<link rel="stylesheet" href="../../fusion/particles/vendor/katex.css">',()=>'<style>'+fs.readFileSync(path.join(vendor,'katex.css'),'utf8')+'</style>')
+   .replace('<link rel="stylesheet" href="shared.css">',()=>'<style>'+css+'</style>')
+   .replace('<link rel="stylesheet" href="../module-ui.css">','')
+   .replace('<script src="../../fusion/particles/vendor/katex.js"></script>',()=>'<script>'+fs.readFileSync(path.join(vendor,'katex.js'),'utf8')+'</script>')
+   .replace('<script src="mereni-data.js"></script>',()=>'<script>'+fs.readFileSync(path.join(dir,'mereni-data.js'),'utf8')+'</script>')
+   .replace('<script src="../../fusion/particles/vendor/three.js"></script>',()=>'<script>/*'+fs.readFileSync(path.join(vendor,'THREE-LICENSE.txt'),'utf8')+'*/\n'+fs.readFileSync(path.join(vendor,'three.js'),'utf8')+'\n</script>');
+  for(const name of ['mereni-cad.js','mereni-3d.js']){
+   source=source.replace('<script src="'+name+'"></script>',()=>'<script>'+fs.readFileSync(path.join(dir,name),'utf8')+'\n</script>');
+  }
+  return {...m,source};
+ }
+ if(m.id.startsWith('em01-'))source=require('../em-core/voltage-lesson.cjs')(source,m);if(m.id==='am02-momentova-charakteristika'){
  const intro=source.match(/<template id="lesson-guide-controls">([\s\S]*?)<\/template>/);
  if(!intro)throw Error('Missing AM controls guide');
  const sections=[];source=source.replace(/<details(?: class="equations")?><summary>(Výpočet momentu|Vrstvený model rotorové tyče)<\/summary>([\s\S]*?)<\/details>/g,(_,title,body)=>{sections.push('<section><h3>'+title+'</h3>'+body+'</section>');return '';});
@@ -102,25 +122,30 @@ const script=`\n<!-- transformer-modules:start -->\n<style>
 .sync-schema-heading-controls label{white-space:nowrap}
 .sync-schema-heading-controls select{font:inherit;padding:5px 8px;border:1px solid #a5c9ba;border-radius:6px;background:#f2f8f5;color:var(--ink)}
 .sync-schema-heading-controls label:has(input:disabled){opacity:.55}
-</style>\n<script>\n(function(){\nconst entries=${JSON.stringify(payload).replace(/</g,'\\u003c')};\nfor(const entry of entries){Lab.register({id:entry.id,title:entry.title,mount(app){\napp.innerHTML='<div class="workspace imported-workspace'+''+'"><div class="modulehead"><a class="back" href="#group-'+entry.group+'">← '+(entry.group==='induction'?'Asynchronní stroje':entry.group==='sync'?'Synchronní stroje':entry.group==='electromagnetism'?'Účinky elektrického proudu a elektromagnetická indukce':'Transformátory')+'</a><span class="num">'+(Lab.catalog.find(item=>item.id===entry.id)?.num||entry.num)+'</span><h1>'+(entry.heading||entry.title)+'</h1>'+(entry.draft?'<span class="badge">Rozpracováno</span>':'')+'<div class="actions">'+(entry.id==='am02-momentova-charakteristika'?'<button id="import-guide" type="button" aria-haspopup="dialog" aria-controls="module-guide-dialog">Ovládání a výklad</button>':'')+'<button id="import-fullscreen">Celá obrazovka</button></div></div><iframe id="transformer-frame" class="transformer-frame" title="'+entry.title+'"></iframe></div>';\nif(window.__schemaReturnTarget===entry.id){const back=document.createElement('a');back.className='back';back.href='#tr03-schema';back.textContent='← Zpět k náhradnímu schématu';app.querySelector('.modulehead').after(back);}
+.modulehead .actions button[data-child-action="modelToggle"]{background:#e8f2f3;border-color:#a1bfc5;color:#264e5a;font-weight:650}
+.modulehead .actions button[data-child-action="modelToggle"]:hover{background:#dcebed;border-color:#82a8b1}
+</style>\n<script>\n(function(){\nconst entries=${JSON.stringify(payload).replace(/</g,'\\u003c')};\nfor(const entry of entries){Lab.register({id:entry.id,title:entry.title,mount(app){\napp.innerHTML='<div class="workspace imported-workspace'+''+'"><div class="modulehead"><a class="back" href="#group-'+entry.group+'">← '+(entry.group==='induction'?'Asynchronní stroje':entry.group==='sync'?'Synchronní stroje':entry.group==='electromagnetism'?'Účinky elektrického proudu a elektromagnetická indukce':entry.group==='measurement-machines'?'Elektrické stroje':'Transformátory')+'</a><span class="num">'+(Lab.catalog.find(item=>item.id===entry.id)?.num||entry.num)+'</span><h1>'+(entry.heading||entry.title)+'</h1>'+(entry.draft?'<span class="badge">Rozpracováno</span>':'')+'<div class="actions">'+(entry.id==='am02-momentova-charakteristika'?'<button id="import-guide" type="button" aria-haspopup="dialog" aria-controls="module-guide-dialog">Ovládání a výklad</button>':'')+'<button id="import-fullscreen">Celá obrazovka</button></div></div><iframe id="transformer-frame" class="transformer-frame" title="'+entry.title+'"></iframe></div>';\nif(window.__schemaReturnTarget===entry.id){const back=document.createElement('a');back.className='back';back.href='#tr03-schema';back.textContent='← Zpět k náhradnímu schématu';app.querySelector('.modulehead').after(back);}
 const frame=document.getElementById('transformer-frame');
 let modeObserver=null;
-const headingActionsByLesson={'mag01-magnetizace':['playBtn','resetBtn'],'em01-indukovane-napeti':['play'],'am01-princip':['releaseRotor'],'am05-odpor-rotoru':['play','reset'],'tr01-matematicky':['play','reset'],'tr04-pricna-vetev':['play','reset'],'tr05-rozptylova-reaktance':['play','reset']};
+const headingActionsByLesson={'tr09-mereni':['modelToggle','exampleData'],'mag01-magnetizace':['playBtn','resetBtn'],'em01-indukovane-napeti':['play'],'am01-princip':['releaseRotor'],'am05-odpor-rotoru':['play','reset'],'tr01-matematicky':['play','reset'],'tr04-pricna-vetev':['play','reset'],'tr05-rozptylova-reaktance':['play','reset']};
 const promotedActions=headingActionsByLesson[entry.id];
 if(promotedActions){
  frame.addEventListener('load',()=>{
   const child=frame.contentDocument, actions=app.querySelector('.modulehead > .actions');
-  if(!child||!actions)return;
+  if(!child||!actions||!promotedActions.some(id=>child.getElementById(id)))return;
+  modeObserver?.disconnect();
+  for(const id of promotedActions)actions.querySelector('[data-child-action='+id+']')?.remove();
   modeObserver=new MutationObserver(records=>{for(const r of records){const original=r.target.nodeType===1?r.target:r.target.parentElement;const button=actions.querySelector('[data-child-action='+original.id+']');if(button)sync(button,original);}});
   function sync(button,original){const label=original.id==='reset'&&entry.id.startsWith('tr')?'Obnovit':original.textContent;if(button.textContent!==label)button.textContent=label;button.disabled=original.disabled;}
   const buttons=promotedActions.flatMap(id=>{
    const original=child.getElementById(id);if(!original)return [];
    const button=document.createElement('button');button.type='button';button.dataset.childAction=id;
+   const popup=original.getAttribute('aria-haspopup');if(popup)button.setAttribute('aria-haspopup',popup);
    button.onclick=()=>{original.click();sync(button,original);};sync(button,original);
    modeObserver.observe(original,{childList:true,attributes:true,attributeFilter:['disabled']});original.hidden=true;
    return [button];
   });if(buttons.length===promotedActions.length)child.documentElement.dataset.headerTransport='true';actions.prepend(...buttons);
- },{once:true});
+ },{once:entry.id!=='tr09-mereni'});
 }
 if(entry.id==='hf-skin-proximity'){
  frame.addEventListener('load',()=>{
@@ -266,8 +291,8 @@ if(true){
  frame.addEventListener('load',()=>{if(disposed||!frame.isConnected)return;if(contentObserver)contentObserver.disconnect();resizeModule();const main=frame.contentDocument.querySelector('main');if(main){contentObserver=new ResizeObserver(resizeModule);contentObserver.observe(main);}for(const event of ['input','change','click','toggle'])frame.contentDocument.addEventListener(event,resizeModule,true);frame.contentDocument.fonts.ready.then(()=>{fontsReady=true;resizeModule();});});
  window.addEventListener('resize',resizeModule);
 }
-\nconst framePositionObserver=new MutationObserver(resizeModule);\nframePositionObserver?.observe(document.body,{attributes:true,attributeFilter:['class']});\ndocument.getElementById('import-fullscreen').onclick=()=>{document.body.classList.toggle('fullscreen');resizeModule();};\nLab.dispose=()=>{disposed=true;cancelAnimationFrame(resizeFrame);window.removeEventListener('resize',resizeModule);framePositionObserver?.disconnect();modeObserver?.disconnect();if(contentObserver)contentObserver.disconnect();document.body.classList.remove('fullscreen')};\n}})}\nLab.catalog=Lab.catalog.filter(item=>!entries.some(entry=>entry.id===item.id));\nLab.catalog.unshift(...entries.map(({source,file,...entry})=>({...entry})));\nLab.catalog.find(item=>item.id==='11-transformator').num='06';\nLab.catalog.find(item=>item.id==='10-asynchronni').num='03';\nif(location.hash==='#group-materials')history.replaceState(null,'','#group-electromagnetism');\nLab.route();\n})();\n</script>\n<!-- transformer-modules:end -->\n`;
-html=html.replace(/C\.mount\(app,\{num:'\d+',title:'Zapínací proud transformátoru'/,"C.mount(app,{num:'06',title:'Zapínací proud transformátoru'");
+\nconst framePositionObserver=new MutationObserver(resizeModule);\nframePositionObserver?.observe(document.body,{attributes:true,attributeFilter:['class']});\ndocument.getElementById('import-fullscreen').onclick=()=>{document.body.classList.toggle('fullscreen');resizeModule();};\nLab.dispose=()=>{disposed=true;cancelAnimationFrame(resizeFrame);window.removeEventListener('resize',resizeModule);framePositionObserver?.disconnect();modeObserver?.disconnect();if(contentObserver)contentObserver.disconnect();document.body.classList.remove('fullscreen')};\n}})}\nLab.catalog=Lab.catalog.filter(item=>!entries.some(entry=>entry.id===item.id));\nLab.catalog.unshift(...entries.map(({source,file,...entry})=>({...entry})));\nLab.catalog.find(item=>item.id==='11-transformator').num='07';\nLab.catalog.find(item=>item.id==='10-asynchronni').num='03';\nif(location.hash==='#group-materials')history.replaceState(null,'','#group-electromagnetism');\nLab.route();\n})();\n</script>\n<!-- transformer-modules:end -->\n`;
+html=html.replace(/C\.mount\(app,\{num:'\d+',title:'Zapínací proud transformátoru'/,"C.mount(app,{num:'07',title:'Zapínací proud transformátoru'");
 html=html.replace('Od integrace napětí k sycení jádra a zapínacímu proudu.','Od matematického modelu přes magnetizační proud a náhradní schéma k zapínání.');
 html=html.replace('<span class="badge">Interaktivní modul</span>','<span class="badge">${item.draft?\'Rozpracováno\':\'Interaktivní modul\'}</span>');
 const shellCss='\n.imported-workspace{padding-bottom:0}.transformer-frame{display:block;width:100%;height:calc(100dvh - 132px);min-height:560px;border:0;background:var(--bg)}.fullscreen .transformer-frame{height:calc(100dvh - 64px)}@media(max-width:650px){.transformer-frame{height:calc(100dvh - 170px);min-height:600px}}\n';

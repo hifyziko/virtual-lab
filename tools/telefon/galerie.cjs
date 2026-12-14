@@ -65,9 +65,8 @@ for(const m of pc){
  item(m,m.width,'<p>'+(ok?'Rozměry souhlasí':'Zkontrolovat rozměry')+' · Rozdíl při otevření '+m.initial.px+ ' px'+(m.baseline?' · Dvě načtení originálu '+m.baseline.initial+' px':'')+' · <a href="'+prefix+'.json">Měření</a></p>'+pair(m.initial)+(m.after?'<details><summary>Po změně '+esc(m.change.before)+' → '+esc(m.change.value)+' · Rozdíl '+m.after.px+' px</summary>'+pair(m.after)+'</details>':''),!ok||m.initial.px>0||!!m.after?.px);
 }
 for(const area of read('navigace-390.json').areas){
- const names={theory:'Teoretická elektrotechnika',electricity:'Elektřina a magnetismus',machines:'Elektrické stroje',drives:'Pohony a výkonová elektronika',plasma:'Jaderná fúze a tokamaky',cviceni:'Cvičení'};
  const id='oblast-'+area.name;
- html+='<article hidden data-s="areas" data-g="index" data-review="false"><h2>'+esc(names[area.name])+'</h2><p>'+esc(area.url)+'</p><div class="pics">'+pic('360/'+id+'.jpg','360 × 800',360,800)+pic('390/'+id+'.jpg','390 × 844',390,844)+'</div></article>';
+ html+='<article hidden data-s="areas" data-g="index" data-review="false"><h2>'+esc(area.title||area.heading||area.name)+'</h2><p>'+esc(area.url)+'</p><div class="pics">'+pic('360/'+id+'.jpg','360 × 800',360,800)+pic('390/'+id+'.jpg','390 × 844',390,844)+'</div></article>';
 }
 html+='</div></main><script>const get=id=>document.getElementById(id);function show(){const s=get("size").value,g=get("group").value,q=get("q").value.toLocaleLowerCase("cs"),pc=+s>1000;let count=0;get("grid").classList.toggle("pc",pc);get("legend").textContent=pc?"Srovnání stejného lokálního vstupu a stavu. Geometrie a rozdíl pixelů jsou vyhodnocené samostatně.":"Měření šířky neodhalí překrytí textu uvnitř obrázku. Oranžové poznámky označují místa pro další kontrolu.";for(const e of document.querySelectorAll("article")){e.hidden=e.dataset.s!==s||g&&e.dataset.g!==g||get("review").checked&&e.dataset.review!=="true"||!e.textContent.toLocaleLowerCase("cs").includes(q);if(!e.hidden)count++}get("num").textContent="Zobrazeno "+count}document.querySelector(".bar").addEventListener("input",show);show()</script></html>';
 fs.writeFileSync(path.join(dir,'prehled.html'),html);

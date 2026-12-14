@@ -10,6 +10,7 @@
   magnetic:'Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové vazby); Fitzgerald: Electric Machinery, kap. 1.2–1.4 (materiály a střídavé buzení).',
   energy:'Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovnice); Fitzgerald: Electric Machinery, kap. 3 (síla, moment a energetická bilance).',
   transformer:'Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradní schéma).',
+  transformerTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, ZČU v Plzni, 2002, kap. 3.1–3.4, s. 32–38, obr. 3.2 a 3.6. A. E. Fitzgerald, C. Kingsley Jr., S. D. Umans, Electric Machinery, 6. vyd., 2003, kap. 2.5, s. 77–80. Zkušební protokoly jednotlivých strojů jsou uvedeny u modelu.',
   winding:'Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé pole a napětí).',
   induction:'Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor rotoru).',
   synchronous:'Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model stroje); Fitzgerald: Electric Machinery, kap. 5.2 a 5.4–5.8 (fázory a výkonový úhel).',
@@ -76,7 +77,14 @@
   ['Při téměř sinusovém napětí může být magnetizační proud výrazně nesinusový.','Při daném kmitočtu určuje tok především integrál napětí; zvýšení napětí nebo snížení frekvence přibližuje jádro nasycení.'],String.raw`u_i=N\frac{\mathrm d\Phi}{\mathrm dt}`,['mag01-magnetizace','tr04-pricna-vetev']);
  add('tr03-schema','transformer',
   ['Měňte zátěž a porovnávejte napětí, proudy a úbytky na prvcích schématu.','Sledujte zvlášť příčnou větev a podélné impedance.'],
-  ['Příčná větev reprezentuje magnetování a ztráty v železe; podélné prvky odpor vinutí a rozptyl.','Přepočet na jednu stranu zachovává výkonovou bilanci; přepočtený proud není skutečný proud druhého vinutí.'],null,['tr04-pricna-vetev','tr05-rozptylova-reaktance']);
+  ['Příčná větev reprezentuje magnetování a ztráty v železe; podélné prvky odpor vinutí a rozptyl.','Přepočet na jednu stranu zachovává výkonovou bilanci; přepočtený proud není skutečný proud druhého vinutí.'],null,['tr09-mereni','tr04-pricna-vetev','tr05-rozptylova-reaktance']);
+ add('tr09-mereni','transformerTests',
+  ['Začni na kartě Odpory. Táhni vodiče mezi zdířkami. Barevné banánky přesuň na další dvojici. Po ustálení stačí jeden odečet na dvojici. Automatický režim připraví vodiče i odečty.',
+   'Převod změř při třech snížených napětích. Naprázdno zjemni krok v oblasti nasycení. Nakrátko postupuj od jmenovitého proudu k menším. Ulož oba jmenovité body.'],
+  ['Na kartě Schéma po změření odporů, převodu a jmenovitých bodů změň podíl rozptylu VN. Proč zůstane součet obou reaktancí stejný?',
+   'Porovnej stejné přírůstky napětí na začátku a na konci magnetizační charakteristiky. Jak se mění proud a účiník?',
+   'Nakrátko porovnej ztráty při plném a polovičním proudu. Jakou část příkonu nevysvětlují odpory vinutí?'],null,
+  ['tr02-magnetizacni','tr03-schema','tr04-pricna-vetev','tr05-rozptylova-reaktance','tr08-zkratovy-proud']);
  add('tr04-pricna-vetev','transformer',
   ['Posuňte ovladač od ideálního ke skutečnému jádru a sledujte, jak konečná permeabilita zvyšuje potřebné magnetické napětí a proud naprázdno.','Přidejte odporovou zátěž a sledujte, jak se v náhradním schématu objeví proud sekundáru.'],
   ['Magnetizační proud vytváří tok. Činná složka proudu naprázdno kryje zejména ztráty v železe.','Lineární náhradní větev je aproximace pracovního bodu; sama nevystihuje hysterezi ani proudové špičky při nasycení.'],null,['tr02-magnetizacni','mag03-hysterezni-ztraty']);
@@ -88,7 +96,7 @@
   ['Hodinové číslo vyjadřuje posun sekundárního sdruženého napětí vůči primárnímu ve standardním hodinovém zobrazení.','Nezaměňujte fázové a sdružené napětí. Stejný převod závitů nemusí znamenat stejný převod sdružených napětí.'],null,['tr01-matematicky','sm12-synchronizing']);
  add('tr08-zkratovy-proud','transformer',
   ['Ručním časovým odečtem porovnávejte okamžitý proud s obálkami.','Měňte okamžik vzniku zkratu a odpor s indukčností; sledujte první špičku.'],
-  ['Proud po zapnutí tvoří ustálená střídavá složka a doznívající stejnosměrná složka.','Velká první špička není totéž co efektivní ustálený zkratový proud. Odpor určuje rychlost zániku nesymetrie.'],String.raw`\tau=\frac{L}{R}`,['tr05-rozptylova-reaktance','11-transformator']);
+  ['Proud po zapnutí tvoří ustálená střídavá složka a doznívající stejnosměrná složka.','Velká první špička není totéž co efektivní ustálený zkratový proud. Odpor určuje rychlost zániku nesymetrie.'],String.raw`\tau=\frac{L}{R}`,['tr09-mereni','tr05-rozptylova-reaktance','11-transformator']);
  add('11-transformator','magnetic',
   ['Porovnejte zapnutí v různých fázích napětí a různé počáteční magnetování.','Sledujte tok a proud společně, zejména první půlperiodu po zapnutí.'],
   ['Zapínací proud je především důsledkem přechodného nárůstu toku a nasycení jádra.','Zapnutí v nule napětí může být pro tok nepříznivé. Výsledek závisí také na remanenci; nelze jej určit jen okamžitou velikostí napětí.'],null,['tr02-magnetizacni','mag02-hystereze']);
@@ -291,7 +299,7 @@
  sources["kus-pulzni"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 5.1–5.2, obr. 5-2 a 5-3.";
  add("em12-pulzni","kus-pulzni",["Zvolte Step-down se zátěží RL. Porovnejte okamžik překřížení nosné a řídicího napětí s počátkem vedení tranzistoru.","Přepněte na dvouhodnotové řízení a zúžte hysterezi. Sledujte pracovní bod a změnu spínací frekvence."],["Step-down reguluje proud zátěže, Step-up proud vstupní tlumivky. U Step-down můžete zvolit R, RL nebo motor M.","U Step-up nastavte napětí výstupního zdroje U₂ nad U₁. Při sepnutí proud tlumivky roste, při vypnutí protéká přes D₁ do zdroje U₂ a klesá."],"e=i_x^*-i_x,\\quad x=d\\;(\\text{Step-down}),\\;x=L\\;(\\text{Step-up})",[]);
  sources["kus-jednofazovy"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.2.2, s. 65, a 6.4.2, obr. 6-10.";
- add("em13-jednofazovy","kus-jednofazovy",["Při obdélníkovém řízení vyhledejte změnu polarity napětí.","Porovnejte průchod proudu nulou u zátěže R a RL. Ve schématu sledujte, kdy vedou diody."],["Bipolární PWM střídá obě polarity napětí meziobvodu. Unipolární PWM má navíc nulovou úroveň: oba konce zátěže jsou na stejné sběrnici. Proud zátěží RL přitom může dál téct.","Průběh proudu je následně dán charakterem zátěže. Při zatížení do odporu a indukčnosti převezmou po vypnutí spínačů vedení proudu nulové diody."],null,[]);
+ add("em13-jednofazovy","kus-jednofazovy",["Při obdélníkovém řízení vyhledejte změnu polarity napětí. Porovnejte průchod proudu nulou u zátěže R a RL. Ve schématu sledujte, kdy vedou diody.","Zapněte FFT, zvolte Poslední perioda a potom Nosná. Při přechodu z bipolární na unipolární PWM porovnejte fáze napětí obou větví a velikost stejné složky na zátěži."],["Bipolární PWM střídá obě polarity napětí meziobvodu. Unipolární PWM má navíc nulovou úroveň: oba konce zátěže jsou na stejné sběrnici. Proud zátěží RL přitom může dál téct.","Průběh proudu je následně dán charakterem zátěže. Při zatížení do odporu a indukčnosti převezmou po vypnutí spínačů vedení proudu nulové diody."],null,[]);
  sources["kus-stridavy"]="Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 7, obr. 7-1 a 7-2, s. 77–79.";
  add("em14-stridavy","kus-stridavy",["Zvolte odporovou zátěž. Zvětšujte úhel řízení a odečítejte efektivní hodnotu výstupního napětí.","Pak připojte odpor a indukčnost. Porovnejte okamžik průchodu napětí nulou s okamžikem zániku proudu."],["Střídavé měniče napětí se používají k řízení napětí, proudu a výkonu střídavé zátěže.","U čistého R lze integrovat od zapalovacího úhlu do konce půlvlny. Při RL rozhoduje zánik proudu a odečet vychází z celé svorkové křivky."],"U_{z,\\mathrm{ef}}=\\sqrt{\\langle u_z^2\\rangle},\\quad P_R=R I_{\\mathrm{ef}}^2",[]);
  add('em08-stridac','inverter',

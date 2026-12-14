@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
-const ids=new Set(['tr01-matematicky','tr02-magnetizacni','tr03-schema','tr04-pricna-vetev','tr05-rozptylova-reaktance','tr06-hodinove-cislo','tr08-zkratovy-proud']);
+const ids=new Set(['tr01-matematicky','tr02-magnetizacni','tr03-schema','tr04-pricna-vetev','tr05-rozptylova-reaktance','tr06-hodinove-cislo','tr08-zkratovy-proud','tr09-mereni']);
 module.exports=function(source,id){
  if(!ids.has(id))return source;
  if(id==='tr08-zkratovy-proud')source=require('./static-short-circuit.cjs')(source);

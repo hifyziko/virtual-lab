@@ -6,10 +6,23 @@
     {id:'electricity', title:'Elektřina a magnetismus', intro:'Od základních zákonů k elektrickému a magnetickému poli.', groups:['electrostatics','electromagnetism','materials'], topics:'Elektrostatika · elektromagnetická indukce · materiály'},
     {id:'machines', title:'Elektrické stroje', intro:'Využití elektromagnetických principů v transformátorech, motorech a generátorech.', groups:['transformer','common','induction','sync','dc'], topics:'Transformátory · vinutí · motory · generátory'},
     {id:'drives', title:'Pohony a výkonová elektronika', intro:'Od spínání polovodičů k napájení motoru a pohybu vozidla.', groups:['converters','drive'], topics:'Usměrňovače · pulzní měniče · střídače · pohony'},
+    {id:'measurements', title:'Elektrická měření', intro:'Měření elektrických veličin a ověřování vlastností elektrických strojů.', groups:['measurement-machines'], topics:'Elektrické stroje'},
     {id:'plasma', title:'Jaderná fúze a tokamaky', intro:'Od částic a fúzních reakcí k magnetickému udržení a tokamaku.', groups:['fusion'], topics:'Plazma a fúzní reakce · magnetické udržení · tokamak'}
   ];
   const groupTitles = {electrostatics:'Elektrostatika',electromagnetism:'Základní elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony vozidel',fusion:'Jaderná fúze a tokamaky'};
   groupTitles.obvody='Výkon, časové průběhy, transformace a magnetický tok';
+  groupTitles['measurement-machines']='Elektrické stroje';
+  const aronArt = `<svg class="topic-heading-art" data-plain-svg viewBox="0 0 112 80" aria-hidden="true" focusable="false">
+    <rect x="3" y="4" width="106" height="72" rx="13" fill="#eff8f8" stroke="#b6d2d4"/>
+    <g fill="none" stroke="#264c57" stroke-width="2.5" stroke-linecap="round">
+      <path d="M13 21h88M13 40h88M13 59h88"/>
+      <path d="M36 21v19h40v19" stroke="#168477"/>
+      <circle cx="36" cy="21" r="11" fill="#fff"/><circle cx="76" cy="59" r="11" fill="#fff"/>
+      <path d="m30 18 2 6 4-5 4 5 2-6m28 38 2 6 4-5 4 5 2-6" stroke="#168477" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+    <circle cx="36" cy="40" r="2.5" fill="#168477"/><circle cx="76" cy="40" r="2.5" fill="#168477"/>
+  </svg>`;
+  Lab.groupArt['measurement-machines'] = aronArt;
   const converterAuthors = 'Jiří Fořt a Martin Pittermann';
   Lab.directory = {areas, groupTitles, converterAuthors};
   const areaForGroup = group => areas.find(a => a.groups.includes(group)) || areas.find(a=>a.id==='electricity');
@@ -47,7 +60,7 @@
     const nav = document.createElement('nav');
     nav.className = 'physics-areas';
     nav.setAttribute('aria-label', 'Oblasti fyziky');
-    nav.innerHTML = areas.map(area => `<a class="physics-area-link area-${area.id}" href="#group-area-${area.id}"><span class="eyebrow">Dostupné moduly</span><h2>${area.title}</h2><p>${area.topics}</p>${area.id === 'drives' ? '<p>Spoluautoři výkonových měničů: ' + converterAuthors + '</p>' : ''}<strong>Prozkoumat oblast →</strong></a>`).join('');
+    nav.innerHTML = areas.map(area => `<a class="physics-area-link area-${area.id}" href="#group-area-${area.id}"><span class="eyebrow">${area.id === 'measurements' && !Lab.catalog.some(m => area.groups.includes(m.group)) ? 'V přípravě' : 'Dostupné moduly'}</span><h2>${area.title}</h2><p>${area.topics}</p>${area.id === 'drives' ? '<p>Spoluautoři výkonových měničů: ' + converterAuthors + '</p>' : ''}<strong>Prozkoumat oblast →</strong></a>`).join('');
     home.querySelector('.hero').after(nav);
     nav.hidden = !!current.area;
     if (current.area) {
@@ -84,6 +97,14 @@
         // Unknown future groups remain visible in the fundamentals area.
         const known = areas.some(a => a.groups.includes(id));
         if (area.groups.includes(id) || (!known && area.id === 'electricity')) section.append(group);
+      }
+      if (area.id === 'measurements' && !section.querySelector('#group-measurement-machines .card')) {
+        const pending = document.createElement('section');
+        pending.id = 'group-measurement-machines';
+        pending.className = 'group-block topic-group measurement-topic-pending';
+        pending.innerHTML = `<header class="group-banner">${aronArt}<div><h2>${groupTitles['measurement-machines']}</h2></div><span class="topic-count">Modul v přípravě</span></header>`;
+        section.querySelector('#group-measurement-machines')?.remove();
+        section.append(pending);
       }
       if (area.id === 'machines') section.insertAdjacentHTML('beforeend', '<p class="physics-connection">Potřebujete si připomenout principy? <a href="#group-electromagnetism">Přejít k základům elektromagnetismu →</a></p>');
       if (area.id === 'plasma') section.insertAdjacentHTML('beforeend', '<div class="physics-proposals"><article class="physics-proposal"><h3>Tepelný oběh fúzní elektrárny</h3><p>Přenos tepla z blanketu chladivem do parního oběhu a pohon turbíny.</p></article></div>');

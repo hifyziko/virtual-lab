@@ -11,13 +11,14 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
  '<h3>Co se stane po sepnutí</h3>'+
  '<p>Nastav 50 Hz a ručku na 0°. Sepni a sleduj proudy. Pak zvol <b>Zpět k ladění</b>, ponech 50 Hz a sepni při 60°. Stiskni <b>Minulý pokus</b>. Šedé čárkované křivky ukazují předchozí pokus ve stejném měřítku.</p>'+
  '<p>Při přesné shodě se v modelu proud ani kývání neobjeví. Při rozdílné fázi vzniká mezi odpovídajícími svorkami rozdíl okamžitých napětí. Po sepnutí vyvolá vyrovnávací proud. Elektromagnetický moment vrací rotor k rovnováze. Setrvačností ji rotor přeběhne a díky tlumení se výchylky postupně zmenšují.</p>'+
- '<p>Na stroj se díváš v soustavě rotující se sítí. Zelená osa je proto pevná. Oranžová osa se pohybuje s rotorem, fialová šipka ukazuje moment zprůměrovaný za poslední periodu. Úhel v dolním grafu i pod strojem měříš od zelené osy. Kladné hodnoty míří doleva. Při průchodu přes protilehlou osu přechází stupnice z $+180^\\circ$ na $-180^\\circ$ nebo naopak. Křivka je v tom místě přerušená.</p>'+
+ '<p>Na stroj se díváš v soustavě rotující se sítí. Zelená osa je proto pevná. Oranžová osa se pohybuje s rotorem, fialová šipka ukazuje moment zprůměrovaný za poslední periodu. Úhel měříš od zelené osy. Kladné hodnoty míří doleva. Odečet pod strojem ukazuje aktuální polohu v rozsahu od $-180^\\circ$ do $+180^\\circ$. Dolní graf započítává i celé elektrické otáčky a stupnici přizpůsobí zobrazeným křivkám.</p>'+
  '<p>Horní graf ukazuje efektivní hodnotu proudu a střední elektromagnetický moment v poměrných hodnotách (p. u.). Obě hodnoty vycházejí z posledních 20 ms. Záporný moment stroj brzdí. Sleduj, jak se při kývání mění jeho znaménko.</p>'+
  '<h3>Co dělá tlumicí klec?</h3>'+
  '<p>Sepni při 50 Hz a úhlu 60°. Volba <b>Porovnat tlumení</b> je na začátku zapnutá. Zastav záznam přibližně po 370 ms. V dolním grafu odečti úhel s klecí (plná oranžová čára) a bez klece (čárkovaná zelená). Porovnej velikost dalších výchylek. Volbou <b>Tlumicí klec</b> přepínáš zobrazení stroje a horního grafu. Volba platí pro celý pokus od okamžiku sepnutí. Počáteční podmínky a měřítka grafů zůstávají stejné. Přepnutím klece se čas nezmění.</p>'+
  '<p>Při pohybu rotoru vůči poli sítě se v tyčích klece indukují proudy. Jejich moment působí proti rozdílu rychlostí, takže kývání rychleji zaniká. V modelu zapnuté kleci odpovídá $D_k=20$, vypnuté $D_k=0$. V obou případech zůstává vlastní tlumení stroje $D_0=2$, odpor vinutí a konstanta setrvačnosti $H=2\\,\\mathrm{s}$.</p>'+
  '<p>Oba grafy mají stejnou pevnou časovou osu. Záznam běží pětkrát zpomaleně. Zastav ho nebo táhni časem v kterémkoli grafu. Tlačítko <b>Špička</b> ukáže tři okamžité proudy a vybere největší absolutní hodnotu ze zaznamenaných vzorků. Detail můžeš přehrát dvacetkrát zpomaleně. Tlačítkem <b>Přehled</b> se vrátíš k celému záznamu.</p>'+
- '<p>Model počítá až dvě sekundy chodu naprázdno. Během kývání počítá s konstantní amplitudou vnitřního napětí a pohybovou rovnicí pro otáčky blízké synchronním. Při velkém rozdílu frekvencí je průběh pouze názorný. Při prokluzu o celou elektrickou otáčku se v grafu úhlu objeví svislá čárkovaná značka. Pohyb pokračuje podle týchž rovnic. Při překročení mezní odchylky otáček výpočet končí dříve.</p>'+
+ '<p>Zkus při $50\\,\\mathrm{Hz}$ sepnout poblíž $-170^\\circ$. Bez klece může úhel dál klesat. Každý další pokles o $360^\\circ$ znamená, že se rotor za polem sítě opozdil o další elektrickou otáčku. První prokluz označuje svislá čárkovaná čára. Pokud jedna křivka kvůli velkému prokluzu zabírá většinu stupnice, vypni <b>Porovnat tlumení</b> a sleduj každý průběh zvlášť.</p>'+
+ '<p>Model počítá až dvě sekundy chodu naprázdno. Během kývání počítá s konstantní amplitudou vnitřního napětí a pohybovou rovnicí pro otáčky blízké synchronním. Při velkém rozdílu frekvencí je průběh pouze názorný. Při překročení mezní odchylky otáček výpočet končí dříve.</p>'+
  '<details><summary>Postup řešení</summary><p>Srovnej napětí na 400 V. Zkus '+target+' Hz a sleduj, jak se ručka blíží k horní značce. Až bude uprostřed zelené výseče, stiskni mezerník. Zopakuj pokus s menším rozdílem frekvencí a porovnej proudový náraz.</p></details>'
 },mount({root,variant,step,feedback}){
  const {ctx,canvas,bar,start,button,range,tag,draw,green,blue,gold,pink,ink,muted,grid,fmt,clamp,tau,text,rect,line,path,handle,dot,legend}=experiment(root,'Táhni za oranžový vrchol a srovnej napětí.');
@@ -170,10 +171,9 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
  function record(initial,withCage){
   const run=M.simulate({...initial,damper:withCage},2,{continueAfterSlip:true});
   // Odečty, krajní hodnoty i poloha kurzoru jsou ze stejných vzorků po 0,5 ms.
-  run.peak=run.peakTime=run.swing=run.maxMean=0;
+  run.peak=run.peakTime=run.maxMean=0;
   for(const sample of run.samples){
    sample.angle=M.wrap(sample.delta)/rad;
-   run.swing=Math.max(run.swing,Math.abs(sample.angle));
    run.maxMean=Math.max(run.maxMean,sample.current,Math.abs(sample.moment));
    const a=Math.max(...sample.i.map(Math.abs));
    if(a>run.peak){run.peak=a;run.peakTime=sample.t}
@@ -190,6 +190,29 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
  // Křivky a jejich podsvícení vykreslíme jednou. Při přehrávání odkrýváme
  // hotovou vrstvu po kurzor. Po změně rozměrů nebo měřítka ji přepočítáme.
  const layers=new WeakMap();
+ const rotorAngle=sample=>sample.delta/rad;
+ let angleScale;
+ function angleTicks(duration,second){
+  if(angleScale?.run===run&&angleScale.second===second&&angleScale.duration===duration)return angleScale.ticks;
+  // Stupnici určuje celé zobrazené časové okno, včetně zatím neodkryté části.
+  let low=0,high=0;
+  for(const record of second?[run,second]:[run]){
+   const endIndex=Math.min(record.samples.length-1,Math.round(duration*2000));
+   for(let i=0;i<=endIndex;i++){
+    const value=rotorAngle(record.samples[i]);
+    low=Math.min(low,value);high=Math.max(high,value)
+   }
+  }
+  const padding=(high-low)*.04;
+  if(low<0)low-=padding;
+  if(high>0)high+=padding;
+  const target=Math.max(1,(high-low)/5),power=10**Math.floor(Math.log10(target));
+  const step=[1,2,5,10].find(factor=>factor*power>=target)*power;
+  const first=Math.floor(low/step),last=Math.ceil(high/step);
+  const ticks=first===last?[-1,0,1]:Array.from({length:last-first+1},(_,i)=>(first+i)*step);
+  angleScale={run,second,duration,ticks};
+  return ticks
+ }
  function film(w,h,f){
   const q=M.at(run,t),other=compare?prev:null,cx=w*.179;
   const size=Math.max(0,Math.min(w*.342,h-7.9*f));
@@ -199,7 +222,7 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
   const keys=[['Síť',green],['Rotor','#ca660c'],['Moment',torque]];
   keys.forEach(([s,c],j)=>text(cx+(j-1)*7.1*f,2.9*f,s,c,'center',f,650));
   machine.update(q,{x:canvas.offsetLeft+cx-size/2,y:canvas.offsetTop+(h-size)/2,size});
-  text(cx,h-f*2.7,'Úhel   '+fmt(q.angle,2)+'°',gold,'center',1.2*f,650);
+  text(cx,h-f*2.7,'Poloha rotoru   '+fmt(q.angle,2)+'°',gold,'center',1.2*f,650);
   text(cx,h-f*1.08,'Rozdíl frekvencí   '+(q.df>=.0005?'+':'')+fmt(q.df,3)+' Hz',muted,'center',f);
 
   // Stejná, pevná časová základna pro oba grafy. Detail zapíná pouze student.
@@ -212,15 +235,14 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
   const maxCurrent=Math.max(run[key],alternative[key],other?.[key]||0);
   const unit=maxCurrent<.2 ? .025 : maxCurrent<1 ? .1 : maxCurrent<5 ? .25 : 1;
   const currentMax=Math.max(unit,Math.ceil(maxCurrent/unit)*unit);
-  const swing=Math.max(run.swing,alternative.swing,other?.swing||0);
-  const angleMax=[5,10,15,30,45,60,75,90,120,150,180].find(v=>v>=swing-1e-8);
   plot={L,R,duration};
-  function graph(T,B,scale,curves,decimals,isAngle=false){
-   const mid=(B+T)/2,Y=v=>mid-(B-T)*v/(2*scale);
+  function graph(T,B,levels,curves,decimals,isAngle=false){
+   const low=levels[0],high=levels.at(-1),Y=v=>T+(B-T)*(high-v)/(high-low);
+   const zero=Y(0);
    rect(L,T,R-L,B-T,'#f3f8f8',4);
-   for(const v of [-scale,0,scale]){
+   for(const v of levels){
     line(L,Y(v),R,Y(v),v?grid:'#92a8ac',v?1:1.55);
-    text(L-f*.52,Y(v),fmt(v,v?decimals:0),muted,'right',.92*f)
+    text(L-f*.52,Y(v),fmt(v,v?decimals:0)+(isAngle?'°':''),muted,'right',.92*f)
    }
    const ticks=zoom?6:5;
    for(let j=0;j<=ticks;j++){
@@ -231,7 +253,7 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
    const slot=isAngle?1:0;
    if(!layers.has(run))layers.set(run,[]);
    const cache=layers.get(run);
-   const layout=[w,h,canvas.width,canvas.height,scale,duration,zoom,compare,isAngle&&pair.checked].join(',');
+   const layout=[w,h,canvas.width,canvas.height,low,high,duration,zoom,compare,isAngle&&pair.checked].join(',');
    if(cache[slot]?.layout!==layout){
     const {a:sx,d:sy}=ctx.getTransform();
     const x0=Math.floor((L-4)*sx),y0=Math.floor((T-4)*sy);
@@ -244,26 +266,18 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
      const stride=Math.max(1,Math.floor(duration*2000/(R-L)));
      const paths=[];
      for(const [value,c] of curves){
-      let points=[];
-      function segment(){
-       if(points.length<2)return;
-       if(previous){
-        grey.moveTo(...points[0]);
-        for(let i=1;i<points.length;i++)grey.lineTo(...points[i])
-       }else if(isAngle)plotCurves(g,points[0][0],points.at(-1)[0],mid,[[points,tint||c,2.5,dash,dash.length?.6:1]]);
-       else paths.push([points,c,2.5,[],.85])
-      }
-      let lastValue;
+      const points=[];
       for(let i=0;;i=Math.min(to,i+stride)){
-       const sample=record.samples[i],v=value(sample);
-       // Přechod mezi +180° a −180° nesmí vytvořit falešný kmit přes nulu.
-       if(isAngle&&Math.abs(v-lastValue)>180){segment();points=[]}
-       points.push([X(sample.t),Y(v)]);lastValue=v;
+       const sample=record.samples[i];
+       points.push([X(sample.t),Y(value(sample))]);
        if(i===to)break
       }
-      segment()
+      if(previous){
+       grey.moveTo(...points[0]);
+       for(let i=1;i<points.length;i++)grey.lineTo(...points[i])
+      }else paths.push([points,tint||c,2.5,dash,isAngle?(dash.length?.6:1):.85])
      }
-     if(paths.length)plotCurves(g,L,X(record.samples[to].t),mid,paths)
+     if(paths.length)plotCurves(g,L,X(record.samples[to].t),zero,paths)
     }
     if(other)traces(other,true);
     if(isAngle&&paired){
@@ -281,13 +295,15 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
     ctx.beginPath();ctx.rect(L-4,T-4,cursor-L+4,B-T+8);ctx.clip()
    }
    ctx.resetTransform();ctx.drawImage(layer,x0,y0);ctx.restore();
-   if(isAngle&&run.firstSlip!==null&&run.firstSlip<=duration&&(!playing||q.t>=run.firstSlip)){
-    const slip=X(run.firstSlip);
-    line(slip,T,slip,B,pink,1.8,[6,4])
+   if(isAngle){
+    for(const [record,color] of paired||[[run,pink]]){
+     const slip=record.firstSlip;
+     if(slip!==null&&slip<=duration&&(!playing||q.t>=slip))line(X(slip),T,X(slip),B,color,1.8,[6,4])
+    }
    }
    line(cursor,T,cursor,B,ink,1.45,[4,4]);
    if(isAngle&&paired){
-    for(const [record,c] of paired)if(t<=record.end)dot(cursor,Y(M.at(record,t).angle),c,record.initial.damper?.43*f:.29*f,'white',1.3)
+    for(const [record,c] of paired)if(t<=record.end)dot(cursor,Y(rotorAngle(M.at(record,t))),c,record.initial.damper?.43*f:.29*f,'white',1.3)
    }else for(const [value,c] of curves)dot(cursor,Y(value(q)),c,.32*f,'white',1.4)
   }
   const header=1.05*f;
@@ -309,7 +325,7 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
    curves=[[s=>s.current,blue],[s=>s.moment,torque]]
   }
   if(zoom)text(R,header,'Špička   '+fmt(playing?q.recordedPeak:run.peak,3)+' p. u.',ink,'right',f,600);
-  graph(2.55*f,h/2-2*f,currentMax,curves,unit===.025?3:currentMax%1?2:0);
+  graph(2.55*f,h/2-2*f,[-currentMax,0,currentMax],curves,unit===.025?3:currentMax%1?2:0);
   const row=h/2+1.08*f;
   pairLabel.style.left=canvas.offsetLeft+R+'px';
   pairLabel.style.top=canvas.offsetTop+row+'px';
@@ -317,17 +333,17 @@ lesson({id:'sit',source:'sm12-synchronizing',title:'Přifázuj generátor',varia
   if(paired){
    text(L,row,'Úhel',ink,'left',1.02*f,650);
    paired.forEach(([record,c,dash,label],i)=>{
-    const x=L+3*f+i*(R-L-13*f)/2;
+    const x=L+3*f+i*(R-L-14.5*f)/2;
     line(x,row,x+1.55*f,row,c,2.8,dash);
-    const value=t>record.end?'—':fmt(M.at(record,t).angle,2)+'°';
+    const value=t>record.end?'—':fmt(rotorAngle(M.at(record,t)),2)+'°';
     text(x+1.95*f,row,label+'  '+value,c,'left',.96*f,650)
    })
   }else{
-   text(L,row,'Úhel rotoru (°)',ink,'left',1.06*f,650);
+   text(L,row,'Úhel rotoru',ink,'left',1.06*f,650);
    if(other)legend([['Minule','#72848d',[6,5]]],L+9*f,row);
    text(R-10.5*f,row,playing?'Zpomaleno '+slowdown()+'×':q.t===end()?'Konec záznamu':'Pozastaveno',muted,'right',f,600)
   }
-  graph(h/2+2.55*f,h-2*f,angleMax,[[s=>s.angle,angleColor]],0,true);
+  graph(h/2+2.55*f,h-2*f,angleTicks(duration,paired?alternative:other),[[rotorAngle,angleColor]],0,true);
   const valid=run.checks.every(Boolean);
   feedback(valid,run.endReason==='speed-limit'&&q.t===run.end?'Odchylka otáček překročila mez modelu.':
    run.firstSlip!==null&&q.t>=run.firstSlip?'První prokluz v čase '+fmt(run.firstSlip*1000,1)+' ms. Další průběh je orientační.':

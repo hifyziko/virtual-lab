@@ -155,12 +155,16 @@ const path=require('node:path'),assert=require('node:assert/strict');
   const machine=surface.locator('svg.sync-exercise-machine');
   const syncButton=name=>bar.getByRole('button',{name,exact:true});
   const previousAttempt=syncButton('Minulý pokus');
-  const graphAngles=async()=>{
-   const {x,width}=await canvas.boundingBox();
-   return surface.locator('.pl-canvas-math .pl-math[aria-label$="°"]:visible').evaluateAll((nodes,boundary)=>
-    nodes.filter(el=>el.getBoundingClientRect().left>boundary)
-     .sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left)
-     .map(el=>parseFloat(el.getAttribute('aria-label').replace('−','-').replace(',','.'))),x+width*.355);
+  const graphAngles=async(ticks=false)=>{
+   const {x,y,width,height}=await canvas.boundingBox();
+   const f=await canvas.evaluate(c=>Math.min(24,Math.max(16,Math.round(Math.min(c.clientWidth/75,c.clientHeight/26))))*c.getBoundingClientRect().width/c.clientWidth);
+   const left=x+width*.355,right=x+width*.36+4*f;
+   return surface.locator('.pl-canvas-math .pl-math[aria-label$="°"]:visible').evaluateAll((nodes,{left,right,mid,ticks})=>
+    nodes.filter(el=>{
+     const box=el.getBoundingClientRect();
+     return ticks?box.right>left&&box.right<right&&box.top>mid:box.left>=right
+    }).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left)
+     .map(el=>parseFloat(el.getAttribute('aria-label').replace('−','-').replace(',','.'))),{left,right,mid:y+height/2,ticks});
   };
   const rotorAngle=()=>machine.locator('g[transform^="translate(280 267) rotate("]').first().evaluate(g=>
    -90-parseFloat(g.getAttribute('transform').split('rotate(')[1]));
@@ -227,10 +231,23 @@ const path=require('node:path'),assert=require('node:assert/strict');
     await canvas.click({position:{x:w*.179-r*Math.sin(phase),y:h*.47-r*Math.cos(phase)}});
     await btn('Sepnout');await machine.waitFor();await ok(false);
     await adjust(2000);await painted();
-    const label=await surface.locator('.pl-canvas-math>span:visible').filter({hasText:'Úhel'}).locator('.pl-math[aria-label$="°"]').getAttribute('aria-label');
+    const label=await surface.locator('.pl-canvas-math>span:visible').filter({hasText:'Poloha rotoru'}).locator('.pl-math[aria-label$="°"]').getAttribute('aria-label');
     const angle=parseFloat(label.replace('−','-').replace(',','.'));
     assert(Math.abs(angle)<3,'Po ustálení má být údaj pod rotorem poblíž 0°, získáno '+label);
+    const slipping=await graphAngles();
+    const wideTicks=await graphAngles(true);
+    assert(slipping.some(value=>value<-3000),'Dolní graf má zahrnout celé otáčky po prokluzu');
+    assert(Math.min(...wideTicks)<Math.min(...slipping)&&wideTicks.includes(0),'Stupnice musí obsáhnout prokluz i nulu');
+    await dampingOverlay.uncheck();await painted();
+    assert(Math.min(...await graphAngles(true))>-1000,'Skrytý průběh bez klece nemá roztahovat stupnici');
+    await dampingOverlay.check();await painted();
+    assert.deepEqual(await graphAngles(true),wideTicks,'Porovnání musí obnovit společnou stupnici');
+    await btn('Špička');await painted();
+    assert(Math.min(...await graphAngles(true))>-1000,'Stupnice detailu má odpovídat jeho časovému oknu');
+    await btn('Přehled');await adjust(2000);await painted();
+    assert.deepEqual(await graphAngles(true),wideTicks,'Přehled musí obnovit stupnici celého záznamu');
     await damper.uncheck();await painted();
+    assert.deepEqual(await graphAngles(true),wideTicks,'Přepnutí klece musí zachovat stupnici při porovnání');
     assert.deepEqual(await syncInput.evaluate(a=>[+a.min,+a.max,+a.step,+a.value]),[0,2000,.5,2000],
      'Vypnutí klece po prokluzu musí zachovat rozsah i konec záznamu');
     await adjust(330);await painted();

@@ -237,3 +237,47 @@ body[data-lesson=jednofazovy] #settings:not(.paired-settings)>.control:has(#refH
 #settings.paired-settings .control>span[data-pair-label]::after{
   content:attr(data-pair-label);display:block;height:0;visibility:hidden;white-space:nowrap
 }
+
+/* FFT is an optional instrument in the single-phase bridge. The time plot
+   retains its native coordinate system, grid, controls and cursor. */
+.fftHead,.fftTools,.fftResults,#fftPoles>div,#fftTotals,#fftSelection{display:flex;align-items:center;gap:6px}
+.fftHead h2{margin:0}
+#fftToggle,#fftChannel,.fftTools :is(select,button),.fftResults button{padding:3px 8px;white-space:nowrap;line-height:1.28}
+#fftToggle[aria-pressed=true],.fftTools [aria-pressed=true]{color:white;background:#126b60;border-color:#105d54}
+#fftToggle:focus-visible,#fftPanel :focus-visible,#fftChannel:focus-visible{outline:2px solid #186eae;outline-offset:1px}
+#fftPanel :disabled{opacity:.45;cursor:default}
+body[data-lesson=jednofazovy] .scope.fft-active{grid-template-rows:auto minmax(0, .87fr) minmax(0,1.13fr)}
+.scope.fft-active #fftChannel{flex:1;min-width:0;max-width:245px}
+.scope.fft-active .scopeScale{margin-left:auto}
+.scope.fft-active .scopeHeader{flex-wrap:wrap}
+#fftPanel:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:4px;padding-top:5px;border-top:1px solid #bccfce;min-width:0;min-height:0}
+#fftPanel,#fftPoles{font-size:var(--lesson-text,16px);font-variant-numeric:tabular-nums}
+#fftPanel .katex,#fftPoles .katex{font-size:1.05em}
+#fftGraph{display:block;width:100%;height:100%;min-height:0;cursor:crosshair;touch-action:pan-y;user-select:none;overflow:visible}
+#fftGraph .axis{font-size:var(--fft-ink,15px);height:100%;display:flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
+#fftGraph foreignObject{overflow:visible}
+.scope-label-layer{pointer-events:none;position:absolute;inset:0;contain:paint}
+.scope-label-layer :is(.plotLegend,.axis) .katex{font-size:1em}
+html:not(.telefon) .placed-labels foreignObject{visibility:hidden}
+html.telefon .scope-label-layer{display:none}
+#fftGraph .axis .katex{font-size:1em}
+#fftResolution,#fftTotals{margin-left:auto}
+.fftTools,.fftResults,.fftHead{flex-wrap:wrap;row-gap:2px;min-width:0}
+#fftTotals,#fftSelection{gap:12px}
+#fftSelection,#fftPoles>div:last-child>.katex:last-child{color:#a44909}
+#fftSelection{margin-left:3px}
+#fftPoles:not([hidden]){padding-block:6px;border-top:1px solid #cadad8}
+#fftPoles>div{justify-content:space-between;flex-wrap:wrap;gap:3px 9px}
+#fftPoles>div+div{margin-top:5px}
+#fftPoles strong{font-weight:600}
+#plot #fftWave{stroke-width:2.4}
+@media(max-width:600px){
+  #fftPanel:not([hidden]){height:325px;flex:none}
+  #fftPanel,#fftPoles{font-size:13px}
+  .fftHead{gap:5px}
+  .fftTools,.fftResults{gap:4px}
+  #fftTotals,#fftSelection{gap:6px}
+  #fftPoles>div{gap:3px 6px}
+  .scope.fft-active .scopeScale{grid-column:1/-1;margin:0}
+  .scope.fft-active #fftChannel{max-width:44vw}
+}

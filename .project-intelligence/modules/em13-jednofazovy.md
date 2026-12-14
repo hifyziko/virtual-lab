@@ -4,12 +4,12 @@ Napětí H-můstku a přechod proudu mezi tranzistory a diodami.
 
 ID `em13-jednofazovy` · skupina `converters`
 
-Odborná kontrola implementace v samostatné poznámce zatím neevidována.
+[Ověřený rozbor implementace](../notes/em13-jednofazovy.md)
 
 ## Výukový pokus
 
-- Při obdélníkovém řízení vyhledejte změnu polarity napětí.
-- Porovnejte průchod proudu nulou u zátěže R a RL. Ve schématu sledujte, kdy vedou diody.
+- Při obdélníkovém řízení vyhledejte změnu polarity napětí. Porovnejte průchod proudu nulou u zátěže R a RL. Ve schématu sledujte, kdy vedou diody.
+- Zapněte FFT, zvolte Poslední perioda a potom Nosná. Při přechodu z bipolární na unipolární PWM porovnejte fáze napětí obou větví a velikost stejné složky na zátěži.
 
 ## Princip a omezení podle výkladu
 
@@ -44,6 +44,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.2.2, s. 
 - versions/vyvoj/m_files/menice/diagram.js
 - versions/vyvoj/m_files/menice/lessons.js
 - versions/vyvoj/m_files/menice/model.js
+- versions/vyvoj/m_files/menice/spectrum.js
 - versions/vyvoj/m_files/menice/style.css
 - versions/vyvoj/m_files/stridac/model.js
 

@@ -27,6 +27,14 @@ for(const record of p.preserved){
  if(record.kind==='html'){
   let source;vm.runInNewContext(chunks.get(record.key),{LabProgress:{accept(key,value){assert.equal(key,record.key);source=value;}}});
   assert(!visibleVersion.test(source),'Visible release version in '+record.key);
+  if(record.key==='lesson-tr09-mereni'){
+   assert.match(source,/<main\b[^>]*data-transformer-lesson="tr09-mereni"/);
+   assert.doesNotMatch(source,/<(?:link\b[^>]*\bhref|script\b[^>]*\bsrc)\s*=/i,'The measurement iframe must work offline');
+   for(const file of ['Web/transformator/mereni-data.js','Web/transformator/mereni-cad.js','Web/transformator/mereni-3d.js','fusion/particles/vendor/three.js','Web/transformator/shared.css','Web/transformator/lesson-frame.css','fusion/particles/vendor/katex.css','fusion/particles/vendor/katex.js']){
+    const asset=fs.readFileSync(path.join(root,'versions/vyvoj/m_files',file),'utf8');
+    assert.equal(source.split(asset).length,2,'Expected one inline copy of '+file);
+   }
+  }
   if(record.key==='lesson-sm01-princip'){
    const layout=source.match(/<style id="machine-window-layout">([\s\S]*?)<\/style>/)[1];
    assert.match(layout,/main\.uniform-module-layout\[data-machine-viewport="sm01-princip"\]\s*>\s*\.workspace\s*\{[^}]*flex:1 1 0;[^}]*height:auto;/);
@@ -54,6 +62,7 @@ assert.deepEqual(p.dependencies['dc18-dve-pole'],['dc-simple-fields']);
 assert.deepEqual(p.dependencies['em05-reluktance'],['armature-fields']);
 assert.deepEqual(p.dependencies['em07-elektron'],['fusion-em07-elektron']);
 assert.deepEqual(p.dependencies['fu15-vodivost'],['fusion-fu15-vodivost']);
+assert.deepEqual(p.dependencies['tr09-mereni'],['lesson-tr09-mereni']);
 assert(!html.includes('function relaxPlasma('),'Plasma trajectories load only on opening the lesson');
 assert(p.assets['dialog-transformer-field'],'Transformer field document must load on demand');
 assert.equal(p.preserved.find(item=>item.key==='dialog-transformer-field').sha256,

@@ -6,8 +6,8 @@
   function applyAreaPalette(){
     const id=location.hash.slice(1),group=Lab.catalog.find(m=>m.id===id)?.group||(id.startsWith('group-')?id.slice(6):'');
     const machines=['transformer','common','induction','sync','dc'];
-    const area=id==='group-area-drives'||group==='drive'||group==='converters'?'drives':id==='group-area-machines'||machines.includes(group)?'machines':id==='group-area-plasma'||group==='fusion'?'plasma':'electricity';
-    const palettes={drives:['#936024','#faf0df','#faf6ed','#563e25','#e8d7bd'],electricity:['#176659','#e9f3ed','#f5f7f2','#173f3a','#cbded4'],machines:['#285da2','#eaf1fb','#f1f4fa','#203b60','#cdd9eb'],plasma:['#725198','#f1ebf8','#f7f3fa','#49355c','#ded2e8']};
+    const area=id==='group-area-measurements'||group==='measurement-machines'?'measurements':id==='group-area-drives'||group==='drive'||group==='converters'?'drives':id==='group-area-machines'||machines.includes(group)?'machines':id==='group-area-plasma'||group==='fusion'?'plasma':'electricity';
+    const palettes={drives:['#936024','#faf0df','#faf6ed','#563e25','#e8d7bd'],electricity:['#176659','#e9f3ed','#f5f7f2','#173f3a','#cbded4'],machines:['#285da2','#eaf1fb','#f1f4fa','#203b60','#cdd9eb'],measurements:['#23616a','#e9f4f4','#f2f7f7','#203f47','#c9dee0'],plasma:['#725198','#f1ebf8','#f7f3fa','#49355c','#ded2e8']};
     const root=document.documentElement;if(id)root.dataset.tone='area';else delete root.dataset.tone;root.dataset.physicsArea=area;
     ['accent','wash','paper','ink','line'].forEach((key,i)=>root.style.setProperty('--tone-'+key,palettes[area][i]));
   }
@@ -42,6 +42,23 @@
     <path d="M65 107h332M65 206h332 M110 58v162m40 -162v162m40 -162v162m40 -162v162m40 -162v162m40 -162v162m40 -162v162" stroke="#365b65" fill="none"/>
     <path d="${trace(107,39,false)}" fill="none" stroke="#7ee6db" stroke-width="4"/><path d="${trace(206,48,true)} L390 206H70Z" fill="#f7ba5a" fill-opacity=".2" stroke="#edb464" stroke-width="3"/>
     <path class="theory-cursor" d="M70 60v158" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/><circle cx="423" cy="78" r="7" fill="#739298"/><circle cx="423" cy="103" r="7" fill="#739298"/><path d="M75 250v7h46v-7m231 0v7h46v-7" fill="#59727e"/></svg>`;
+  }
+  function measurementArt(){
+    return `<svg data-plain-svg viewBox="0 0 360 205" aria-hidden="true" focusable="false">
+      <g fill="none" stroke-linecap="round">
+        <path d="M146 145v16c0 26-30 30-58 21-23-8-34-27-48-47" stroke="#b97a36" stroke-width="6"/>
+        <path d="M214 145v16c0 26 30 30 58 21 23-8 34-27 48-47" stroke="#24776f" stroke-width="6"/>
+        <path d="m40 135-7-10m287 10 7-10" stroke="#274b57" stroke-width="5"/>
+      </g>
+      <rect x="99" y="23" width="162" height="133" rx="19" fill="#d5e5e6" stroke="#87a6ad" stroke-width="2"/>
+      <rect x="113" y="37" width="134" height="87" rx="11" fill="#173b48"/>
+      <path d="M130 94a60 60 0 0 1 100 0" fill="none" stroke="#9fcecc" stroke-width="2"/>
+      <path d="m135 89 7 6m5-18 6 7m9-14 3 8m15-11v8m18-5-3 8m18-1-6 7m18 5-7 6" fill="none" stroke="#b3e1dd" stroke-width="2" stroke-linecap="round"/>
+      <path class="measurement-needle" d="M177 111 180 68 183 111Z" fill="#f2bd6d"/>
+      <circle cx="180" cy="110" r="5" fill="#f2bd6d"/>
+      <circle cx="146" cy="141" r="7" fill="#b97a36" stroke="#f2f8f8" stroke-width="2"/>
+      <circle cx="214" cy="141" r="7" fill="#24776f" stroke="#f2f8f8" stroke-width="2"/>
+    </svg>`;
   }
   const tokamakCardArt = () => `<div class="iter-card-scene" aria-hidden="true">
     <picture>
@@ -91,7 +108,7 @@
       }
       hero.querySelector('h1').parentElement.append(branding);
     }
-    const art = id => id === 'theory' ? theoryArt() : id === 'plasma' ? tokamakCardArt() : id === 'drives' ? driveArt() : id === 'machines' ? machineArt() : fieldArt();
+    const art = id => id === 'theory' ? theoryArt() : id === 'plasma' ? tokamakCardArt() : id === 'drives' ? driveArt() : id === 'machines' ? machineArt() : id === 'measurements' ? measurementArt() : fieldArt();
     const scene = document.createElement('div');
     scene.className = 'wow-scene';
     scene.innerHTML = art(area || 'electricity') + '<span class="wow-scene-caption">POZOROVAT · ZKOUMAT · POROZUMĚT</span>';
@@ -156,13 +173,16 @@
  const toggle=document.createElement('button');toggle.className='lab-tree-toggle';toggle.textContent='☰ Moduly';toggle.type='button';toggle.setAttribute('aria-haspopup','dialog');
  const dialog=document.createElement('dialog');dialog.className='lab-tree-dialog';dialog.setAttribute('aria-label','Navigace mezi moduly');dialog.innerHTML='<header><h2>Moduly</h2><button type="button" aria-label="Zavřít navigaci">×</button></header><nav aria-label="Strom modulů"></nav>';document.body.append(toggle,dialog);
  const nav=dialog.querySelector('nav');let opened='';
- const areas=[['Elektřina a magnetismus',['electrostatics','electromagnetism','materials']],['Elektrické stroje',['transformer','common','induction','sync','dc']],['Pohony a výkonová elektronika',['converters','drive']],['Jaderná fúze a tokamaky',['fusion']]];
- const titles={electrostatics:'Elektrostatika',electromagnetism:'Elektromagnetické principy',materials:'Materiály',transformer:'Transformátory',common:'Vinutí',induction:'Asynchronní stroje',sync:'Synchronní stroje',dc:'Stejnosměrné stroje',converters:'Výkonové měniče',drive:'Elektrické pohony',fusion:'Jaderná fúze a tokamaky'};
- areas.unshift(['Teoretická elektrotechnika',['obvody']]);
- titles.obvody='Výkon, časové průběhy a magnetický tok';
+ const {areas,groupTitles}=Lab.directory;
+ const titles={...groupTitles,electromagnetism:'Elektromagnetické principy',drive:'Elektrické pohony',obvody:'Výkon, časové průběhy a magnetický tok'};
  function render(){nav.replaceChildren();const home=document.createElement('a');home.href='#';home.textContent='⌂ Hlavní rozcestník';home.className='lab-tree-home';home.title='Přejít na nejvyšší úroveň laboratoře';home.onclick=()=>dialog.close();nav.append(home);const id=location.hash.slice(1);let found=0;
   const available=(Lab.catalog||[]).filter(m=>Lab.modules.has(m.id));const selected=available.find(m=>m.id===id)?.group||opened;
-  for(const [area,groups]of areas){const section=document.createElement('section'),heading=document.createElement('h3');heading.textContent=area;section.append(heading);let count=0;for(const group of groups){const items=available.filter(m=>m.group===group);if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=titles[group]||group;details.append(summary);details.name='module-tree-topic';details.open=group===selected;details.addEventListener('toggle',()=>{if(details.open){for(const other of nav.querySelectorAll('details'))if(other!==details)other.open=false;opened=group;}else if(opened===group)opened='';});for(const m of items){const link=document.createElement('a');link.href='#'+m.id;link.textContent=m.title;if(m.id===id)link.setAttribute('aria-current','page');link.onclick=()=>dialog.close();details.append(link);}section.append(details);count+=items.length;}if(count){nav.append(section);found+=count;}}
+  for(const area of areas){const section=document.createElement('section'),heading=document.createElement('h3');heading.textContent=area.title;section.append(heading);let count=0;for(const group of area.groups){const items=available.filter(m=>m.group===group);if(!items.length)continue;const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=titles[group]||group;details.append(summary);details.name='module-tree-topic';details.open=group===selected;details.addEventListener('toggle',()=>{if(details.open){for(const other of nav.querySelectorAll('details'))if(other!==details)other.open=false;opened=group;}else if(opened===group)opened='';});for(const m of items){const link=document.createElement('a');link.href='#'+m.id;link.textContent=m.title;if(m.id===id)link.setAttribute('aria-current','page');link.onclick=()=>dialog.close();details.append(link);}section.append(details);count+=items.length;}
+   if(!count&&area.id==='measurements'){
+    const link=document.createElement('a');link.href='#group-area-measurements';link.textContent=titles['measurement-machines'];link.onclick=()=>dialog.close();section.append(link);
+   }
+   if(count||area.id==='measurements'){nav.append(section);found+=count;}
+  }
   if(!found){const p=document.createElement('p');p.textContent='Žádný dostupný modul.';nav.append(p);}
   const exercises=document.createElement('a');
   exercises.href='cviceni.html';exercises.className='lab-tree-exercises';

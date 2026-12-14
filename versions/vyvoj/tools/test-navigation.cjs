@@ -6,6 +6,7 @@ for(const script of scripts)new vm.Script(script);
 const base=JSON.parse(html.match(/Lab\.catalog=(\[[\s\S]*?\]);/)[1]);
 const entries=JSON.parse(html.match(/const entries=(\[.*?\]);\nfor\(const entry of entries\)/s)[1]);
 const catalog=[...entries.map(({source,...entry})=>entry),...base.filter(m=>!entries.some(e=>e.id===m.id))];
+assert.equal(catalog.find(m=>m.id==='tr09-mereni')?.group,'measurement-machines');
 for(const match of html.matchAll(/const entry=\{id:'(sm[^']+)'/g))if(!catalog.some(m=>m.id===match[1]))catalog.push({id:match[1],group:'sync'});
 const ordering=html.match(/<script id="sync-module-order">([\s\S]*?)<\/script>/)[1];
 for(const extra of [false,true]){
@@ -53,6 +54,7 @@ if(physicsPreview){
  context.HashChangeEvent=class {constructor(type,options){Object.assign(this,{type},options);}};
  context.dispatchEvent=event=>{for(const fn of listeners[event.type]||[])fn(event);};
  context.document.readyState='loading';
+ context.Lab.groupArt={};
  vm.runInNewContext(physicsPreview,context);
  context.Lab.home=home;
  context.document.readyState='interactive';
@@ -68,7 +70,7 @@ if(physicsPreview){
  const overviews=[
   '#group-area-electricity','#group-electromagnetism','#group-materials',
   '#group-area-machines','#group-transformer','#group-common','#group-induction','#group-sync','#group-dc','#group-drive',
-  '#group-area-plasma','#group-fusion'
+  '#group-area-plasma','#group-fusion','#group-area-measurements','#group-measurement-machines'
  ];
  for(const start of overviews){
   context.location=new URL(url+start);

@@ -58,6 +58,7 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Návaznosti
 
+- tr09-mereni
 - tr05-rozptylova-reaktance
 - 11-transformator
 

@@ -120,6 +120,21 @@ html[data-tone] body{background:var(--tone-paper)}
   .discovery-home.wow-home{zoom:min(1.65,calc(100vw / 1600px),calc(100vh / 900px))}
 }
 .wow-home .physics-area-link.area-theory{background:#edf5f5;border-color:#cddfe1}
+.wow-home .physics-area-link.area-measurements{background:#edf6f6;border-color:#c9dee0}
+.measurement-needle {
+  transform-origin: 180px 110px;
+  transform: rotate(27deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .measurement-needle { animation: measurement-sweep 5.2s ease-in-out infinite }
+}
+@keyframes measurement-sweep {
+  0%, 100% { transform: rotate(-29deg) }
+  27% { transform: rotate(34deg) }
+  39%, 54% { transform: rotate(27deg) }
+  76% { transform: rotate(-34deg) }
+  87% { transform: rotate(-27deg) }
+}
 .wow-home .physics-area-link.area-cviceni{
   background:linear-gradient(125deg,#11535b,#103746 87%);
   border-color:#0f4550;color:#fff;
@@ -255,6 +270,17 @@ html[data-tone] body{background:var(--tone-paper)}
   height: 52px;
   flex: 0 0 76px;
 }
+.discovery-home .measurement-topic-pending .group-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  margin: 0;
+  border: 0;
+  background: linear-gradient(110deg, #e5f1f1, #f8fbfb);
+}
+.measurement-topic-pending .group-banner > div { flex: 1; min-width: 0 }
+.measurement-topic-pending .group-banner h2 { margin: 0; font-size: clamp(16px, 3vw, 23px) }
 .discovery-home.wow-home .topic-group .cards {
   padding: 12px;
   gap: 10px;

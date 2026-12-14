@@ -15,3 +15,9 @@ Aktivní strom je versions/vyvoj/m_files. Některé pokusy mají samostatnou str
 Pro změnu modelu vyberte analytický nebo referenční případ. Ověřte jednotky, znaménka a meze platnosti. Změnu vzhledu zkontrolujte na vykreslené scéně. Sestavení zajišťuje node tools/build-release.cjs a společné kontroly node tools/project/check.cjs. Výstup je versions/aktualni/web. Publikovat lze jen výběr prepare-web a push vyžaduje výslovný pokyn autora.
 
 Karty jsou generované. Trvalý odborný doplněk ukládejte do samostatné poznámky a přidejte ji vědomě do výběru souborů. Stav rozpracovaného úkolu průběžně zapisujte podle tasks/SABLONA.md. Automatickou aktualizaci indexů spustí příkaz update, kontrolu bez zápisu check. Přenos přes Git nebo soukromý balíček popisuje PREDANI_PROJEKTU.md.
+
+## Elektrická měření
+
+Měření transformátoru `tr09-mereni` patří do oblasti Elektrická měření `#group-area-measurements`, podsekce Elektrické stroje `#group-measurement-machines`. Strom a piktogram Aronova zapojení jsou v `tools/physics-preview.js`. Analogový měřák je v `tools/physics-visual.js`, pohybuje se pouze jeho ručka a při nastaveném omezení pohybu stojí.
+
+Ověřeno 14. 12. 2026. Sestavení a kontrola postupného načítání prošly. Telefonní kopie souhlasila ve všech 467 souborech a v odkazech všech oblastí. V Chromu na PC a v Chromu a WebKitu při 360, 390 a 844 px prošlo ověření navigace, pohybu ručky i jeho vypnutí. Telefonní snímky byly vizuálně zkontrolovány.

@@ -48,6 +48,7 @@
     return ['pwm','jednofazovy'].includes(id)?['Řídicí signál','Nosný signál','Spínací povel'][k]:'';
   };
   let model, start=0, end=2400, animation=0, lastState='';
+  let spectrum=null;
   let count=2400, timeWindowStart=0, timeWindowWidth=0;
   let previousStepMode=null, preservedWidth=null, restoreWindowStart=null, manualTimebase=false;
   const timebase=$('timebase');
@@ -491,6 +492,9 @@
     }else if(model.initialEnd && timebase){
       const minimum=Math.min(model.period,Math.max(model.period*16/count,.25/(p.carrier||500)));
       timebase.value=1000*Math.log(model.initialWidth/model.period)/Math.log(minimum/model.period);
+      // The integer slider position is only an approximation of one cycle.
+      // Keep the intended width until the student adjusts the time base.
+      preservedWidth=model.initialWidth;
       timeWindowStart=model.initialEnd-model.initialWidth;timeWindowWidth=model.initialWidth;
       $('cursor').value=indexAt(model.initialEnd-model.initialWidth/2);
     }
@@ -571,6 +575,18 @@
     const minimum=Math.min(model.period,Math.max(model.period*16/count,.25/(p.carrier||500)));
     return preservedWidth ?? model.period*(minimum/model.period)**(Number(timebase.value)/1000);
   }
+  function lastCycle(){
+    const frequency=p.frequencyStep?p.afterHz:p.refHz;
+    if(!frequency)return;
+    stop();
+    const minimum=Math.min(model.period,Math.max(model.period*16/count,.25/(p.carrier||500)));
+    manualTimebase=true;
+    timeWindowWidth=preservedWidth=Math.min(model.period,1/frequency);
+    timeWindowStart=model.period-timeWindowWidth;
+    timebase.value=1000*Math.log(timeWindowWidth/model.period)/Math.log(minimum/model.period);
+    $('cursor').value=indexAt(timeWindowStart+timeWindowWidth/2);
+    plot();
+  }
   function plot(){
     if(!model)return;
     // Keep the time width constant in SVG units and give the traces the full
@@ -612,12 +628,15 @@
     let markup='', markerMarkup='', cursorPath='';
     curveMarkers=[];
     const keysByBand=Array.from({length:bandCount},()=>[]);
-    lesson.signals.forEach((sig,k)=>{if(available(k)&&enabled[k])keysByBand[sig[2]].push(k);});
+    const fft=spectrum?.active?spectrum:null;
+    const channel=fft?.channel();
+    lesson.signals.forEach((sig,k)=>{if(available(k)&&(fft?k===channel:enabled[k]))keysByBand[sig[2]].push(k);});
     for(const keys of keysByBand)for(const k of keys){
       if(k<probeStart||model.samples[0].values[k]!==undefined)continue;
       const probe=probes[k-probeStart];
       model.samples.forEach((s,n)=>{s.values[k]=probe.read(s,p,s.time??model.period*n/count);});
     }
+    fft?.measure(model,start,end);
     const shareVoltageScale=(isRectifier&&p.mode==='star');
     const sampleRange=keys=>{
       let min=Infinity,max=-Infinity;
@@ -629,7 +648,7 @@
     };
     const voltageRange=shareVoltageScale?sampleRange(keysByBand[0].concat(keysByBand[1])):null;
     const bands=keysByBand.map((_,band)=>band).filter(band=>keysByBand[band].length);
-    const strip=conductionStrip(bands.length?0:chartBottom);
+    const strip=fft?{height:0,markup:''}:conductionStrip(bands.length?0:chartBottom);
     const pitch=(chartBottom-strip.height)/Math.max(1,bands.length);
     const stripAfterSignals=(pulse||id==='pwm')&&bands[0]===0;
     const stripY=stripAfterSignals?pitch:0;
@@ -659,7 +678,11 @@
 
         if(!centerZero&&keys.some(k=>lesson.signals[k][1]==='1')){min=Math.min(0,min);max=Math.max(1,max);}
       }
-      const rangeKey=(pulse&&band===0?p.controlMode:'')+'output'+band;
+      if(fft){
+        const [low,high]=fft.extrema();
+        min=Math.min(min,low);max=Math.max(max,high);
+      }
+      const rangeKey=fft?'fft'+channel:(pulse&&band===0?p.controlMode:'')+'output'+band;
       if(!autoScale&&ranges.has(rangeKey))[min,max]=ranges.get(rangeKey);
       else ranges.set(rangeKey,[min,max]);
       if(centerZero){max=Math.max(.05,Math.abs(min),Math.abs(max));min=-max;}
@@ -671,7 +694,7 @@
       markup+='<foreignObject x="76" y="'+(top-legendSpace)+'" width="740" height="'+legendSpace+'"><div class="plotLegend'+(isRectifier&&keys.length>5?' wrappedLegend':'')+'">'+keys.map(k=>{
         const [,u,,kind]=lesson.signals[k],symbol=signalSymbol(k),name=kind?tex(symbol):channelName(k)||tex(symbol);
         return '<span><i style="border-top:2.25px '+(dashedSignal(k)?'dashed':'solid')+' '+signalColor(k)+'"></i>'+name+(unit(u)?' '+tex('['+u+']'):'')+'</span>';
-      }).join('')+'</div></foreignObject>';
+      }).join('')+(fft?fft.legend():'')+'</div></foreignObject>';
       for(let tick=0;tick<=gridDivisions;tick++){
         const x=76+740*tick/gridDivisions;
         markup+='<path class="grid" d="M'+x+' '+top+'v'+height+'"/>';
@@ -685,13 +708,14 @@
         drawOrder.splice(drawOrder.indexOf(1),1);
         drawOrder.unshift(1);
       }
+      if(fft)drawOrder.push('fft');
       for(const k of drawOrder){
         const step=(id==='pwm'&&p.wave==='step'&&k===0)||(['pwm','jednofazovy'].includes(id)&&(k===2||k===3))||(pulse&&k===2&&p.mode==='buck')||
           (id==='jednofazovy'&&p.mode==='six'&&p.load==='r'&&k===4);
         const x=n=>(76+740*position(n)).toFixed(3);
-        const value=n=>model.samples[n].values[k];
+        const value=k==='fft'?n=>fft.valueAt(n-start):n=>model.samples[n].values[k];
         let data='';
-        if(lesson.signals[k][3]==='diode'){
+        if(lesson.signals[k]?.[3]==='diode'){
           let previous=null;
           for(let n=start;n<=end;n++){
             const v=value(n);
@@ -725,12 +749,16 @@
               data+='L'+x(i)+' '+y(value(i)).toFixed(3);
           }
         }
+        if(k==='fft'){
+          markup+='<path id="fftWave" class="trace" clip-path="url(#bandClip'+band+')" stroke="'+fft.color+'" d="'+data+'"/>';
+          continue;
+        }
         const glow=id==='pwm'&&lesson.signals[k][0]==='i';
         const device=/^i_\{(?:\\mathrm\s*)?([VD])(\d+)\}/.exec(signalSymbol(k));
         markup+='<path data-device-curve="'+(device?device[1]+device[2]:'')+'" class="trace'+(glow?' glow-trace':'')+'" color="'+signalColor(k)+'" clip-path="url(#bandClip'+band+')" stroke="'+signalColor(k)+'" '+(dashedSignal(k)?'stroke-dasharray="5 4" ':'')+'d="'+data+'"/>';
       }
       for(const k of drawOrder){
-        markerMarkup+='<circle class="curve-marker" id="curveMarker'+k+'" clip-path="url(#bandClip'+band+')" r="5" fill="'+signalColor(k)+'"/>';
+        markerMarkup+='<circle class="curve-marker" id="curveMarker'+k+'" clip-path="url(#bandClip'+band+')" r="5" fill="'+(k==='fft'?fft.color:signalColor(k))+'"/>';
         curveMarkers.push({k,y});
       }
     }
@@ -779,7 +807,7 @@
     if(id==='pwm')$('readings').innerHTML=tex('\\langle u\\rangle_{T_s}='+decimal(values[7])+'\\,\\mathrm V');
     $('marker').setAttribute('transform','translate('+x+' 0)');
     for(const {k,y,dot} of curveMarkers){
-      const value=values[k];
+      const value=k==='fft'?spectrum.valueAt(pos-start):values[k];
       dot.style.display=value===null?'none':'';
       if(value!==null){
         dot.setAttribute('cx',x);
@@ -892,8 +920,18 @@
       motor:'V sériové zátěži nastavujete '+tex('u_i')+' jako indukované napětí. Napětí na svorkách zátěže je součtem indukovaného napětí, úbytku napětí na odporu a napětí na indukčnosti. '+tex('u=Ri+L\\,\\mathrm di/\\mathrm dt+u_i')+'.'
     };
     $('loadTheory').innerHTML=pulse&&p.mode==='boost'?'Výstupní zdroj udržuje nastavené napětí. Při kladném středním napětí na ideální tlumivce roste proud každou periodu a ustálený proud nevznikne.':loadTheory[p.load]+(!lesson.source?'':controlled?' <small>(Kůs, kap. 4.3.4–4.4.)</small>':isRectifier?' <small>(Kůs, kap. 4.2.1.)</small>':' <small>(Kůs, kap. 4.1 a 6.2–6.3.1.)</small>');
-    $('story').closest('dialog').showModal();
+    const dialog=$('story').closest('dialog');
+    if(spectrum){
+      // Keep the experiment in use at the top even on a short phone screen.
+      if(spectrum.active)$('story').prepend($('fftGuide'));
+      else $('loadTheory').before($('fftGuide'));
+    }
+    dialog.showModal();
+    if(spectrum)dialog.scrollTop=0;
   };
+  if(id==='jednofazovy')spectrum=ConverterSpectrum.mount({
+    $,tex,decimal,p,signals:lesson.signals,probes,available,signalColor,plot,lastCycle
+  });
   update();
   const sizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>plot()):null;
   sizeObserver?.observe($('plot'));

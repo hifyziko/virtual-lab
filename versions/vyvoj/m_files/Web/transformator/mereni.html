@@ -1,0 +1,3122 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Měření transformátoru naprázdno a nakrátko</title>
+<link rel="stylesheet" href="../../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="../module-ui.css">
+<script src="../../fusion/particles/vendor/katex.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--volts:#265ab0;--amps:#b64b2e;--watts:#007865;--secondary:#7753aa;--soft:#f4f8f7}
+main.uniform-module-layout[data-transformer-lesson="tr09-mereni"]{
+ --module-compact-fill-width:1!important;
+ display:grid!important;grid-template-rows:auto minmax(0,1fr);gap:var(--lesson-gap)!important;
+ height:var(--module-host-height,100dvh)!important;min-height:0!important;
+ padding:0!important;font-size:var(--lesson-text)
+}
+[hidden]{display:none!important}
+#bench{display:grid;grid-template-columns:42fr 58fr;min-height:0;gap:var(--lesson-gap)}
+#bench{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+#rig{grid-area:1/1}
+#ledger{grid-area:1/2}
+#charts{grid-area:2/1/3/3;min-width:0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lesson-gap)}
+#lab .card{background:white;display:flex;flex-direction:column;min-height:0;gap:var(--lesson-gap);padding:9px 11px}
+#lab h2{margin:0;line-height:1.3}
+.panel-head,.setting-bar,.pair,.action-set,.legend,#pageControls,.readout,.summary-line,.series-key,.loss-key{display:flex;align-items:center;gap:6px;min-width:0}
+.panel-head,.summary-line{justify-content:space-between;flex-wrap:wrap;min-height:1.7em}
+#lab button{min-height:30px;background:white;border:1px solid #acc6bf;color:#175246;border-radius:7px;padding:4px 9px;font:inherit;cursor:pointer;white-space:nowrap;line-height:1.18}
+#lab button:disabled{color:#677c7b;border-color:#d6e0de;background:#f4f6f6;cursor:default}
+#lab button:enabled:hover{background:#e8f4ef}
+#lab button[aria-pressed=true],#lab button.strong:not(:disabled){background:#007e6c;color:white;border-color:#007e6c}
+#lab button.strong:enabled:hover,#lab button[aria-pressed=true]:hover{background:#006c5e}
+#lab #modelToggle{background:#e8f2f3;border-color:#a1bfc5;color:#264e5a;font-weight:650}
+#lab #modelToggle:hover{background:#dcebed;border-color:#82a8b1}
+.setting-bar{border:1px solid #c8d8d5;background:#fff;border-radius:10px;padding:var(--lesson-control-padding);flex-wrap:wrap}
+#lab .pair{gap:0}
+#lab .pair button{border-radius:0}
+#lab .pair button:first-child{border-radius:7px 0 0 7px}
+#lab .pair button:last-child{border-radius:0 7px 7px 0}
+#lab .pair button+button{margin-left:-1px}
+#drive{flex:1;display:grid;align-items:center;grid-template-columns:auto minmax(105px,1fr) 6.5em;gap:7px;margin:0 7px;white-space:nowrap}
+#drive output{text-align:right;color:var(--volts)}
+input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#007e6c}
+#lab #record{min-width:7.8em}
+#machine{font:inherit;color:#145348;min-width:7em;padding:3px 6px;border:1px solid #acc6bf;border-radius:6px;background:white;font-weight:600;cursor:pointer}
+#rigMain{display:grid;grid-template-columns:40fr 60fr;gap:8px;flex:1;min-height:0}
+#meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:4px;min-height:0;container-type:inline-size}
+#wiring{display:flex;flex-direction:column;min-width:0;gap:5px;container-type:inline-size}
+#plate,#resistance{white-space:nowrap}
+#lab #origin{color:#356458;font-weight:600}
+#lab .instrument{min-height:0;min-width:0}
+.instrument{display:flex;flex-direction:column;align-items:center;border:1px solid #d6e2df;background:linear-gradient(white,#f7faf9);border-radius:9px;padding:2px 0 5px}
+.instrument svg{width:100%;min-height:0;flex:1;height:0}
+.instrument output{white-space:nowrap}
+#lab #meters .instrument output .katex{font-size:min(1.1em,5.5cqi)!important}
+#lab #wiring #resistance .katex{font-size:min(1.1em,4.45cqi)!important}
+#lab #wiring #origin{font-size:min(1em,4.5cqi)!important}
+.figure{position:relative;min-height:0;flex:1}
+.figure>svg,.plot>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bench .math-svg .katex{font-size:1em!important}
+.instrument{position:relative}
+.diagram-keys{position:absolute;inset:0;pointer-events:none;contain:paint}
+.diagram-keys>div{position:absolute;inset:0;transform-origin:top left;pointer-events:none}
+.diagram-keys .math-svg{position:absolute}
+.math-svg{text-align:center;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;height:100%}
+#lab .katex{pointer-events:none;font-size:1.05em}
+#lab .chart .panel-head{min-height:32px}
+#lab .chart output{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#lab .chart output .katex{font-size:1.04em}
+#lab .chart .series-key{gap:4px}
+#lab .chart .panel-head{padding-bottom:2px}
+#lab .chart .swatch{width:14px}
+#lab #ratioReport .worked{grid-template-columns:1fr 1fr}
+#lab #ratioReport table{flex:none;height:42%}
+#lab #ratioReport th,#lab #ratioReport td{width:auto}
+#lab #ratioReport th:first-child{width:20%}
+#lab #ratioReport #meanRatio{font-weight:600;color:#007865}
+#lab .action-set,#lab .action-set .pair{display:flex;flex-wrap:wrap}
+#lab .action-set button{min-height:26px}
+#lab .chart button,#lab .action-set button,#lab #pageControls button{padding:3px 7px}
+#lab .chart button{min-height:27px}
+.plot{flex:1;position:relative;min-height:0;cursor:crosshair;touch-action:pan-y;user-select:none;outline-offset:-2px}
+.plot-label{position:absolute;white-space:nowrap;line-height:1;transform:translate(-50%,-50%);pointer-events:none;color:#405b67}
+#lab .plot-label .katex{font-size:1em}
+.plot-label.tick-start{transform:translate(0,-50%)}
+.plot-label.tick-end{transform:translate(-100%,-50%)}
+.legend{color:#435c63;justify-content:space-between;flex-wrap:wrap}
+#estimate{display:flex;align-items:center;gap:6px;flex:1;min-width:12em;white-space:nowrap}
+#estimate input{min-width:3em;flex:1}
+#estimate output{min-width:3em}
+#lab .legend.assumed .keyInfo{display:none}
+.series-key{white-space:nowrap}
+.symbol{display:inline-block;width:10px;height:10px;border:2px solid #137c72;border-radius:50%}
+.symbol.saved{background:#137c72}
+.symbol.nominal{width:16px;height:0;border:none;border-top:2px dashed #7e8993;border-radius:0}
+#lab .readout{justify-content:space-between}
+#lab .readout>*{min-width:0}
+#lab .readout .katex{font-size:1.1em}
+#lab #ratio{color:var(--secondary)}
+#lab #factor{color:#a96007}
+#lab #ledger{gap:4px;container-type:inline-size;--protocol-row:28px}
+#lab #ledger table{font-size:min(var(--lesson-text),2.85cqi)}
+#lab #ledger table.precise{font-size:min(var(--lesson-text),2.52cqi)}
+#lab #ledger table.all-readings{min-width:760px;font-size:clamp(12px,1.9cqi,var(--lesson-text))}
+#lab #ledger table.all-readings :is(th,td){padding-inline:3px;white-space:nowrap}
+#lab #ledger table.all-readings :is(th,td).reading-total{background:#0076580c}
+#lab table{width:100%;table-layout:fixed;border-collapse:collapse;flex:1;font-size:var(--lesson-text);font-variant-numeric:tabular-nums}
+#lab th,#lab td{text-align:center;border-bottom:1px solid #dce7e3;padding:1px}
+#lab th{color:#35535c;background:var(--soft);height:2.1em}
+#lab td{color:#203e47}
+#lab #ledger .protocol-table{min-height:0;flex:1 1 0;overflow:auto;border:1px solid #d5e0dc;border-radius:6px;scrollbar-gutter:stable}
+#lab #ledger :is(.panel-head,#ledgerFooter){flex:none}
+#lab #ledger table{flex:none}
+#lab #ledger :is(th,td){box-sizing:border-box;height:var(--protocol-row);padding:2px clamp(4px,1.3cqi,12px);text-align:right;border-inline-end:1px solid #e3ebe8}
+#lab #ledger th{position:sticky;top:0;z-index:1}
+#lab #ledger :is(th,td):is(:first-child,:last-child){width:2em;text-align:center;padding:0}
+#lab #ledger :is(th,td):last-child{border-inline-end:0}
+#lab #ledger tbody tr:nth-child(even):not(.selected):not(:hover){background:#f5f9f8}
+#lab #ledger tbody td.empty-ledger{text-align:center;height:3em;border:0;color:#46646d}
+#lab #dcRows tr{height:16.666%}
+#lab #dcRows tr:hover{background:#e2f5ee}
+#lab #dcRows td button{padding:0 5px!important;min-height:0!important;line-height:1.05!important}
+#lab #dcRows :is(th,td){padding-block:1px!important}
+#lab th:first-child,#lab th:last-child{width:2em}
+#lab td .katex,#lab th .katex{font-size:1em}
+#lab tr[data-u]{cursor:pointer}
+#lab tr[data-u]:hover{background:#eff6f5}
+#lab tr.selected{background:#e1f4ec}
+#lab tr.selected td:first-child{box-shadow:inset 3px 0 #007e6c}
+#lab td button{border:0;min-height:0;line-height:1.1;background:transparent;padding:2px 4px;min-width:1.6em}
+#lab td button[data-delete]{color:#894334}
+#lab #ledgerFooter{justify-content:space-between;display:flex;align-items:center;gap:6px;min-block-size:2.1em}
+#lab #ledgerFooter>span{color:#46646d}
+#pageNumber{min-width:3.7em;text-align:center}
+#count{display:inline-block;min-inline-size:6.7em;color:#087564;white-space:nowrap}
+.worked{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:5px;font-size:var(--lesson-heading)}
+.worked .wide{grid-column:1/-1}
+#lab .worked .katex{font-size:1.03em}
+.swatch{width:17px;border-top:3px solid currentColor}
+#lab .derived .pending{justify-self:center;align-self:center;line-height:1.5;text-align:center;color:#47636c}
+@media(max-width:700px),(max-width:980px) and (max-height:540px) and (any-pointer:coarse){
+ main#lab.uniform-module-layout[data-transformer-lesson]{display:block!important;min-width:0!important;width:100%!important;height:auto!important;--lesson-text:14px;--lesson-heading:16px}
+ #bench{display:flex;flex-direction:column;margin-top:5px}
+ #lab .card{padding:8px!important}
+ .setting-bar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #chooseMode,#drive{grid-column:1/-1}
+ #chooseMode button{flex:1}
+ #drive{grid-template-columns:auto 1fr auto;margin:3px}
+ #rigMain{display:flex;flex-direction:column;gap:6px}
+ #lab #meters{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+ #lab #meters svg{height:66px;flex:none}
+ #lab #plate{font-size:12px;white-space:normal}
+ #lab #wiring{gap:4px}
+ #lab #resistance{font-size:12px}
+ #lab #meters .instrument output .katex{font-size:1.06em!important}
+ #lab #connection{flex:none;aspect-ratio:735/265}
+ #lab .readout{flex-wrap:wrap}
+ #lab .chart output{gap:3px 8px;font-size:12px}
+ #lab .chart .swatch{width:10px}
+ #lab #ratioReport .worked{grid-template-columns:1fr}
+ #lab #ledger .action-set{gap:4px}
+ #lab #ledger .action-set button{padding:3px 5px}
+ #lab #ledger table{font-size:12px}
+ #lab #ledger table.precise{font-size:11px}
+ #lab #ledger table .katex{font-size:.98em!important}
+ #lab #ledgerFooter{font-size:12px}
+ #lab #sourceStep{grid-column:1/-1}
+ #charts{display:flex;flex-direction:column}
+ #lab .plot{flex:none;height:215px}
+ #lab #lossGraph{height:300px}
+ #lab .legend,#lab .readout{font-size:12px}
+ #lab .panel-head>span{font-size:12px}
+ #lab .summary-line{font-size:13px}
+ #lab #ledger h2{font-size:14px!important}
+ #lab th:first-child,#lab th:last-child{width:1.85em}
+ #lab .worked{grid-template-columns:1fr;font-size:15px;gap:14px;padding:10px 0}
+ #lab #ledger{--protocol-row:30px}
+ #lab #ledger .protocol-table{flex:none;max-height:min(65dvh,520px)}
+ #lab #ledgerFooter{flex-wrap:nowrap}
+ #lab #ledgerFooter #pageControls{flex:none}
+ #lab #ledgerFooter>span{font-size:12px}
+ #lab td,#lab th{padding:1px!important}
+ #lab td button{padding:0!important;min-height:27px!important}
+ #lab .plot-label{font-size:13px}
+ #lab .loss-key{font-size:13px}
+}
+#lab.practice #bench,#lab.practice .setting-bar>:not(#chooseMode,#viewSwitch,#method,#practiceMachine,#modelToggle,#inlineModelToggle,#exampleData){display:none!important}
+#lab #method,#lab #practiceMachine,#lab #station select,#lab .entry{border:1px solid #aac5bf;color:#134940;background:white;border-radius:6px;padding:4px;font:inherit;min-width:0}
+#practiceMachine{margin-left:auto}
+#lab:not(.practice) #practiceMachine{display:none!important}
+#station{min-height:0;display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);gap:var(--lesson-gap);overflow:auto}
+#station .card{min-width:0;overflow:auto}
+#station .srow,:is(#copyForm,#pointDetail) .srow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:space-between}
+#station .srow input[type=range]{flex:1;min-width:85px}
+#station .surface{width:100%;flex:1;min-height:245px;background:#f6faf9;border-radius:8px;display:block}
+#lab #station #board{touch-action:none!important;user-select:none;-webkit-user-select:none;font:18px Arial,sans-serif;fill:#193e4a;text-anchor:middle}
+#station .jack,#board [data-plug]{cursor:grab;outline:none;touch-action:none}
+#board [data-plug]:hover rect,#station .jack.drop circle:first-child{stroke:#f3a528;stroke-width:4}
+#board.dragging,#board.dragging *{cursor:grabbing}
+#lab #station #board{aspect-ratio:620/480}
+#meterDiagram{touch-action:none;user-select:none;display:block;width:100%;flex:1.15;min-height:145px;background:#f6faf9;border-radius:8px}
+#lab #station #acMeters{width:100%;flex:1;min-height:210px}
+#lab #station #acPicture{flex:.65!important;min-height:125px!important}
+@media(max-width:850px){#lab #station #meterDiagram,#lab #station #acMeters{height:auto;flex:none;min-height:0}}
+#station .jack:hover circle:first-child,#station .jack:focus circle:first-child{stroke:#d18117;stroke-width:5}
+#station .hint{color:#006858;background:#e8f5f0;padding:7px;border-radius:6px;min-height:2em}
+#station .hint.bad,#copyError{color:#a53614;background:#fff2e9}
+#station .dcgrid{border-collapse:collapse;font:inherit;text-align:center;flex:1;width:100%;font-variant-numeric:tabular-nums}
+#station .dcgrid :is(th,td){padding:4px 2px;border-bottom:1px solid #dfece8;white-space:nowrap}
+#station .activeRow{background:#e2f5ee}
+#station .meterBox{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr);gap:7px}
+#lab #station .dcDigits{display:grid;gap:3px;align-content:center}
+#lab #station .dcDigits output{font-size:1.04em;padding:3px 1px}
+#lab #station #ammeterFace{width:100%;height:100%;min-height:90px;max-height:132px;border-radius:7px;background:#fffdf6;border:1px solid #d5dad6}
+#lab #station #soundSwitch{padding:2px;min-height:22px;font-size:.95em}
+@media(min-width:851px) and (max-height:700px){#lab #station #ammeterFace{max-height:99px}#lab #station #meterDiagram{min-height:116px}}
+@media(max-width:500px){#lab #station .dcDigits output{font-size:.87em}#lab #station #dcSet{min-width:76px}}
+#station .meterBox output,:is(#copyForm,#pointDetail) .readingValue{display:block;text-align:center;padding:8px 2px;background:#eff6f6;border:1px solid #d3e6e2;border-radius:6px;font-size:1.26em}
+#lab .entry{width:7em;max-width:100%;font-variant-numeric:tabular-nums}
+:is(#copyForm,#pointDetail){box-sizing:border-box;width:min(95vw,520px);border:1px solid #a7c3bb;border-radius:12px;color:#163d43;background:white;padding:clamp(8px,2.4vw,14px)}
+:is(#copyForm,#pointDetail)::backdrop{background:#123a4355}
+.readingGroups{display:grid;gap:7px}
+.readingGroup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 6px}
+.readingGroup h3{grid-column:1/-1;margin:0;font-size:.85em;color:#45616a}
+.readingGroup :is(label,.readingValue){min-width:0;margin:0}
+:is(#copyForm,#pointDetail) .readingValue{padding:4px 2px;font-size:clamp(.79em,2.9vw,1em)}
+.readingValue .katex{font-size:1em}
+#copyForm .entryWithUnit{display:flex;align-items:center;gap:3px;margin-top:3px;font-size:.83em}
+#copyForm .entry{width:100%;min-width:0;padding-inline:3px;text-align:right;font-size:1.1em}
+#pointDetail .srow{margin-top:8px}
+#copyTotals{display:flex;flex-wrap:wrap;gap:4px 16px;margin-block-start:8px;color:#007658}
+#copyTotals[hidden]{display:none}
+#copyError{margin:4px 0;min-height:1.2em}
+#station .math-svg .katex{font-size:1em!important}
+#station .eqs{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1}
+#station .eqs>div{display:grid;place-items:center;align-content:center;gap:10px;background:#f5f9f8;border-radius:6px;padding:6px}
+#station .eqs .wide{grid-column:1/-1}
+#lab #chooseMode{flex-wrap:wrap}
+#lab #chooseMode button{padding-inline:6px}
+#lab #chooseMode [data-mode="short"]{border-radius:0 7px 7px 0}
+#lab #chooseMode #endTab{border-radius:7px;white-space:nowrap}
+#lab #chooseMode .step-arrow{display:grid;place-items:center;min-width:24px;color:var(--ink,#22434d);font-size:1.13em}
+#lab .setting-bar{gap:4px}
+#lab #method{max-width:10em}
+#lab #station .dcgrid th{width:auto}
+#lab #station .dcgrid th:first-child{width:auto}
+#lab #station .dcgrid{height:auto;table-layout:auto}
+#lab #station .dcgrid thead tr{height:auto}
+@media(min-width:851px) and (max-height:690px){
+ #lab #station .dcgrid :is(th,td){padding:1px}
+ #lab #station .meterBox output{padding:3px}
+ #lab #station .surface{min-height:200px}
+}
+@media(max-width:850px){
+ #lab #station{display:flex;flex-direction:column;overflow:visible}
+ #lab #station .card{overflow:visible}
+ #lab #station .surface{flex:none;min-height:0;height:auto;aspect-ratio:620/400}
+ #lab #station .dcgrid{font-size:.92em}
+ #lab #station .eqs{grid-template-columns:1fr}
+ #lab #station .eqs>div{min-height:70px}
+ #lab #chooseMode{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;gap:3px}
+ #lab #chooseMode button{grid-column:span 2;padding-inline:2px;border-radius:6px}
+ #lab #chooseMode [data-mode="short"]{border-radius:6px}
+ #lab #chooseMode #endTab{grid-column:span 3}
+ #lab #practiceMachine,#lab #method{margin:0;width:100%;max-width:none}
+ #lab #drive{margin:0}
+}
+#modelPreview{box-sizing:border-box;width:min(94vw,920px);height:min(84dvh,670px);padding:4px;border:1px solid #aac5bf;border-radius:12px;background:#fff;color:#183541}
+#modelPreview::backdrop{background:#123a4355}
+#lab #modelPreview #modelPanel{display:flex;flex-direction:column;box-sizing:border-box;height:100%;margin:0}
+#lab #modelPreview .modelStage{flex:1;min-height:0;height:auto}
+#modelPreview .srow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#modelPreview :is(#modelExpand,#cordChoice){display:none}
+#modelLayers{display:none}
+#modelPreview #modelLayers{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:3px 0 0;padding:4px 3px;border:0;border-top:1px solid #d5e0dc}
+#modelPreview #modelLayers legend{padding-inline:3px 7px;font-size:.83em;color:#45616a}
+#modelPreview #modelLayers label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:0;font-size:.86em}
+#modelPanel .modelStage{position:relative;min-height:240px;flex:1;background:#f1f6f5;border-radius:8px;overflow:hidden}
+#lab #modelCanvas{position:absolute;inset:0;display:block;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+#lab #modelCanvas:active{cursor:grabbing}
+#lab #station.wideModel{grid-template-columns:1fr}
+#station.wideModel>section:first-child,#station.wideModel #protocol{display:none!important}
+#lab #station.withModel:not(.wideModel){grid-template-columns:minmax(0,34fr) minmax(0,35fr) minmax(0,31fr)}
+#lab #station.withModel #modelPanel{order:1}
+#lab #station.withModel #protocol{order:2}
+#lab #station.withModel .srow{gap:4px}
+#lab #station.withModel:not(.wideModel) .card{padding:6px}
+#lab #station.withModel .entry{width:5.9em}
+#lab #station.withModel #dcRows{font-size:.92em}
+#lab #station.withModel #meterDiagram{min-height:120px}
+#lab #station.withModel .srow input[type=range]{min-width:64px}
+#lab #station.withModel .dcDigits output{font-size:.93em}
+#lab #station.withModel #modelPanel label{white-space:nowrap}
+#lab #station.withModel #protocol table{table-layout:auto}
+#lab #station #acMeters{background:#fff}
+@media(min-width:851px) and (max-width:1180px){
+ #lab #station.withModel:not(.wideModel){grid-template-columns:minmax(0,33fr) minmax(0,33fr) minmax(0,34fr)}
+ #lab #station.withModel .entry{width:5.5em}
+ #lab #station.withModel .srow{font-size:.92em}
+ #lab #station.withModel .meterBox{grid-template-columns:45fr 55fr}
+}
+
+#cadLoad{position:absolute;inset:0;background:#f6faf9e6;display:grid;place-content:center;justify-items:center;gap:12px}
+#cadLoad progress{width:min(380px,65vw);height:26px;accent-color:#007e6c}
+#lab #modelPanel .srow{justify-content:flex-start}
+#modelPanel h2,#modelPanel label{margin-right:auto}
+#lab #modelPanel select{max-width:13em}
+@media(max-width:850px){#lab #modelPanel .modelStage{flex:none;height:clamp(305px,96vw,70vh)}#lab #modelToggle{grid-column:1/-1}#lab #modelExpand{display:none}}
+.acTotals .phase-origin{display:grid;place-items:center;min-block-size:2.55em;line-height:1.15;font-size:.76em;text-align:center;color:#45616a}
+.acTotals{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;font-size:.85em!important}#acFaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+#acFaces:has(>div:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+#acFaces>div{border:1px solid #c8d8d5;background:#fbfcf8;border-radius:6px;padding:3px 0;text-align:center;font-size:.94em}
+#lab #station #acFaces svg{display:block;width:100%;height:auto;max-height:86px}
+#lab #station #acRange{flex:1;min-width:60px}
+#lab #station #acFaces strong{white-space:nowrap;font-size:.92em}
+#lab #station #acFaces b{font-weight:600;color:#2d4850}
+#station #wireAll{background:#e2f5ee}
+#lab #station .dcgrid{font-size:clamp(11px,1vw,15px)}
+#lab #station .dcgrid .katex{font-size:1em}
+#lab #station .dcgrid .phaseCalc{color:#006959;background:#00836f08}
+#lab #station #dcRows td{height:2.55em}
+#lab #station #dcRows{font-size:1em}
+#lab #station #dcRows td button{padding:0 3px!important}
+@media(max-width:850px){#lab #station .dcgrid{font-size:clamp(10px,3vw,14px)}}
+#lab #station #board{background:#e2edeb;border:1px solid #b1c9c4;font-weight:600;box-sizing:border-box}
+#lab #station #board .jack text{font-weight:600;fill:#0c2938}
+#lab #station .cordMuted{opacity:.19}
+#lab #station .cordFocus[data-wire] path:nth-child(2){stroke-width:9}
+#lab #station .cordFocus[data-lead] path:last-child{stroke-width:6}
+#lab #station #board .cordSocket circle:first-child{stroke:#df8100;stroke-width:5;fill:#ffe7a7}
+#lab #station #board .cordFocus[data-plug] rect:nth-of-type(2){stroke:#ffb32a;stroke-width:3}
+#lab #station #board.dragging .cordMuted{opacity:1}
+#lab #station #rDisplay{width:7.7em;text-align:right;white-space:nowrap}#lab #station #dcPct{width:4.7em;text-align:right;white-space:nowrap}#lab #station #dcSet{flex:1;min-width:60px}#lab #station .meterBox,#lab #station.withModel .meterBox{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lab #station .dcDigits :is(#ammeterFace,#voltmeterFace){width:100%;height:auto;min-height:0;max-height:125px;border-radius:7px;background:var(--meter-fill);border:1px solid var(--meter-edge)}
+#lab #station #soundSwitch{font-size:.87em;padding:3px 6px}
+#reviewDialog{width:min(94vw,480px);padding:14px;border:1px solid #aac5bf;border-radius:12px;color:#183541}
+#reviewDialog::backdrop{background:#123a4355}
+#reviewForm{display:grid;gap:6px;max-height:80vh;grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#reviewForm p{margin:0}
+#reviewBody{overflow:auto}
+#reviewForm fieldset{margin:4px 0;padding:4px;border:1px solid #bdd4ce;border-radius:6px}
+#reviewForm :is(label,.reviewHead){display:grid;align-items:center;text-align:center;grid-template-columns:1fr 1.15fr 1fr 1fr;gap:4px;padding:3px}
+#reviewForm input{min-width:0;width:100%;text-align:center}
+#reviewForm b{font-size:.9em;color:#007358}
+#reviewForm .outside{background:#fff0d9}
+#reviewForm .outside b{color:#a53614}
+#reviewForm .srow{display:flex;justify-content:space-between}
+#station #dcReview,#station #acReview{font-size:.92em;padding:3px 6px}
+#lab #station #protocol.ratioPanel{gap:6px}
+#lab [data-meter-kind=voltage]{--meter-fill:#edf4f7;--meter-edge:#cbdce4}
+#lab [data-meter-kind=current]{--meter-fill:#f7efed;--meter-edge:#ead7d2}
+#lab [data-meter-kind=power]{--meter-fill:#eef5ef;--meter-edge:#d5e4d7}
+#lab #station #acFaces>[data-meter-kind],#lab #station .dcDigits[data-meter-kind] output{background:var(--meter-fill);border-color:var(--meter-edge)}
+#lab #meters .instrument[data-meter-kind]{background:linear-gradient(white,var(--meter-fill));border-color:var(--meter-edge)}
+#lab #station.quietMeters .ratioPanel #acFaces strong{color:#2c4c58}
+#lab #station .ratioPanel #acMeters{min-height:180px}
+#lab #station .ratioPanel #acFaces svg{max-height:132px}
+#lab #station .ratioPanel #acFaces>div{background:var(--meter-fill);padding:6px 0;border-color:var(--meter-edge);color:#184357}
+#lab #station .ratioPanel #acFaces strong{display:block;color:#154fa8;font-size:1.28em}
+#lab #station .ratioPanel #acFaces b{font-size:1.07em}
+#ratioLive{display:flex;align-items:center;justify-content:center;gap:12px;background:#e8f5f2;color:#035c53;border:1px solid #c1e0d9;border-radius:8px;padding:7px 3px;font-size:1.15em}
+#ratioLive .katex{font-size:1.05em}
+@media(max-width:850px){#lab #station .ratioPanel #acMeters{min-height:0}#ratioLive{font-size:1em}}
+#lab #station #liveCurve{display:flex;flex-direction:column;flex:1;min-height:210px;overflow:visible;padding:0;border:0}
+#lab #station #liveCurve .plot{cursor:default}
+
+#lab tr.demoRow td:first-child button{color:#5d407b}
+#lab #eqPicture{min-height:220px}
+#lab #station:has(.equivalent-results){grid-template-columns:minmax(0,39fr) minmax(0,61fr);overflow:hidden}
+#lab #station .equivalent-results{min-height:0;overflow-y:auto;overscroll-behavior:contain;container-type:inline-size}
+#lab #station .calculation{display:grid;flex:none;gap:8px}
+#lab #station .calculation section{min-width:0;padding:0 8px 8px;border:1px solid #d5e0dc;border-inline-start:4px solid var(--calc-accent,#347a72);border-radius:8px;background:var(--calc-surface,#f7fbfa)}
+#lab #station .calculation h3{margin:0 -8px 7px;padding:6px 9px;border-radius:0 7px 0 0;background:var(--calc-heading,#e7f2ef);color:var(--calc-accent,#27685f);font-size:1em}
+#lab #station [data-calc-block="resistance"]{--calc-accent:#8c4429;--calc-heading:#f6e8df;--calc-surface:#fdf8f3}
+#lab #station [data-calc-block="ratio"]{--calc-accent:#654198;--calc-heading:#ede6f5;--calc-surface:#fbf8fd}
+#lab #station [data-calc-block="short"]{--calc-accent:#214d87;--calc-heading:#e6eefb;--calc-surface:#f6f9fe}
+#lab #station [data-calc-block="open"]{--calc-accent:#176659;--calc-heading:#e1f1ed;--calc-surface:#f4faf8}
+#lab #station [data-calc-block="verification"]{--calc-accent:#516524;--calc-heading:#edf2df;--calc-surface:#fafbf5}
+#lab #station .calculation .calc-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px;min-width:0;margin:3px 0}
+#lab #station .calculation .calc-fragment{flex:none;min-width:0;max-width:100%;white-space:nowrap}
+#lab #station .calculation .calc-line.parameter-highlight{background:#ffefb8;outline:1px solid #d5ab45;border-radius:3px}
+#lab #station .calculation .calc-stage{margin:12px 0 5px;padding:5px 0 0;border-top:1px solid #d8e2de;color:var(--calc-accent,#27685f);font-size:.92em;font-weight:650}
+#lab #station .calculation h3+.calc-stage{margin-top:0;border-top:0;padding-top:0}
+@container (min-width:610px){
+ #lab #station #parameters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lab #station #parameters>*{grid-column:1/-1}
+ #lab #station #parameters>:is([data-calc-block="resistance"],[data-calc-block="ratio"]){grid-column:auto}
+}
+#lab #eqPicture .parameter-hit{fill:transparent;stroke:transparent;pointer-events:all}
+#lab #eqPicture [role=button]{cursor:pointer}
+#lab #eqPicture [data-equivalent-element]:is(.parameter-highlight,:focus-visible) .parameter-hit{fill:#fff0b5;fill-opacity:.28;stroke:#aa7500;stroke-width:1.6}
+@media(max-width:850px){
+ #lab #station:has(.equivalent-results),#lab #station .equivalent-results{overflow:visible}
+}
+#lab .verify-panel{display:grid;gap:6px;padding:8px;border:1px solid #a9c8bf;border-inline-start:4px solid #007658;border-radius:8px;background:#f0f8f4}
+#lab .verify-panel h3{margin:0;color:#153f35}
+#lab #verifyAction{align-self:center;white-space:nowrap;min-height:32px}
+#lab .verify-panel .verify-reference{margin:5px 0 0;color:#294a44}
+#lab #verifyCircuit table{width:100%;margin:6px 0 8px;background:#fff;border:1px solid #d5e0dc}
+#lab #verifyCircuit table tr+tr{border-top:1px solid #e0ebe6}
+#lab #verifyCircuit th:first-child{width:10em}
+#lab #verifyCircuit tr:first-child :is(th,td){background:#edf2df}
+#lab #verifyCircuit tr:first-child th{color:#425613;font-weight:650}
+#lab #verifyCircuit :is(th,td){padding:6px 3px;text-align:center}
+#lab #station #liveCurve output{font-size:.84em}
+@media(max-width:850px){
+ #lab #station #liveCurve{flex:none;height:auto}
+ #lab #station #liveCurve .plot{height:245px;flex:none}
+ #lab #station #acFaces{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:851px) and (max-width:1550px){
+ #lab:not(.practice) .setting-bar button,#lab:not(.practice) .setting-bar select{font-size:.92em;padding-inline:5px}
+ #lab:not(.practice) #drive{grid-template-columns:auto minmax(75px,1fr) 5.5em;margin-inline:2px}
+}
+#lab #viewSwitch{flex:none;margin-inline:6px;border:1px solid #266590;border-radius:8px;overflow:hidden;background:#eff6fc}
+#lab #viewSwitch button{font-weight:650;background:transparent;color:#194e76;border-color:transparent;padding-inline:9px}
+#lab #viewSwitch button[aria-pressed=true]{background:#205b87;color:white;cursor:default}
+#lab #viewSwitch button[aria-pressed=false]:hover{background:#d6e8f8}
+#lab #viewSwitch button:focus-visible{outline-offset:-3px}
+@media(max-width:850px){#lab #viewSwitch{grid-column:1/-1;width:100%;margin:0}#lab #viewSwitch button{flex:auto}}
+</style>
+</head>
+<body>
+<main id="lab" data-plain-text class="uniform-module-layout" data-transformer-lesson="tr09-mereni">
+<div class="setting-bar">
+ <div class="pair" id="chooseMode" role="group" aria-label="Zkouška">
+  <button id="dcTab">Odpory</button><button data-mode="ratio">Převod</button><button data-mode="open">Naprázdno</button><button data-mode="short">Nakrátko</button><span class="step-arrow" aria-hidden="true">→</span><button id="endTab">Náhradní schéma</button>
+ </div>
+ <div id="viewSwitch" class="pair" role="group" aria-label="Pohled na měření"><button id="connectTab">Zapojení</button><button id="acGraphs">Grafy a protokol</button></div>
+ <button id="exampleData" type="button">Doplnit ukázku</button>
+ <button id="modelToggle" type="button" aria-haspopup="dialog">Prohlídka 3D</button><button id="inlineModelToggle" type="button" hidden>Zobrazit model u zapojení</button><select id="practiceMachine" aria-label="Transformátor"></select><select id="method" aria-label="Režim měření"><option value="auto">Automaticky</option><option value="guided">S vedením</option><option value="manual">Poloautomaticky</option></select><label id="drive"><span id="driveName"></span><input id="setting" type="range"><output id="setpoint" for="setting"></output></label>
+ <button id="sourceStep" title="Nastavit další původní odečet ze zkušebního protokolu">Bod z protokolu</button>
+ <button id="rated">Jmenovitý bod</button>
+ <button id="record" class="strong">+ Zapsat bod</button>
+</div>
+<div id="station" hidden></div><dialog id="modelPreview" aria-label="Prohlídka transformátoru ve 3D"></dialog><dialog id="reviewDialog"><form id="reviewForm"><h2>Kontrola odečtů</h2><p>Tolerance je 2 % nebo polovina posledního dílku, podle toho, co je větší. Odchylku můžeš ponechat.</p><div class="reviewHead"><b>Veličina</b><b>Zápis</b><b>Přístroj</b><b>Shoda</b></div><div id="reviewBody"></div><div class="srow"><button type="button" id="reviewClose">Zpět</button> <button class="strong">Uložit opravy</button></div></form></dialog><dialog id="copyForm"><form id="copyInputs"><h2>Odečty přístrojů</h2><div id="copyFields" class="readingGroups"></div><div id="copyTotals" aria-live="polite"></div><p id="copyError" role="status"></p><div class="srow"><button id="cancelCopy" type="button">Zpět</button><button class="strong">Potvrdit odečty</button></div></form></dialog><dialog id="pointDetail" aria-labelledby="pointTitle"><h2 id="pointTitle"></h2><div id="pointFields" class="readingGroups"></div><form method="dialog" class="srow"><button>Zavřít</button><button type="button" class="strong" id="pointSet">Nastavit tento bod</button></form></dialog><div id="bench">
+ <section id="rig" class="card">
+  <div class="panel-head">
+   <select id="machine" aria-label="Měřený transformátor"></select>
+   <span id="plate"></span>
+  </div>
+  <div id="rigMain">
+   <div id="meters"></div>
+   <div id="wiring">
+    <div class="figure" id="connection"></div>
+    <div class="readout"><span id="ratio"></span><span id="factor"></span></div>
+    <div class="readout"><span id="origin" title="Původ napětí, proudu a příkonu"></span><span id="resistance"></span></div>
+   </div>
+  </div>
+  <div class="legend">
+   <span class="series-key keyInfo"><i class="symbol"></i>Odečet</span>
+   <span class="series-key keyInfo"><i class="symbol saved"></i>Zapsaný bod</span>
+   <label id="estimate" hidden title="Odhad stejnosměrných odporů jako podíl jejich horní meze">Odhad odporů <input type="range" min="10" max="100" step="1" id="shareR"><output id="shareValue"></output></label>
+   <span class="series-key" id="target"><i class="symbol nominal"></i><span id="nominal"></span></span>
+  </div>
+ </section>
+ <div id="charts"></div>
+ <section id="ledger" class="card">
+  <div class="panel-head">
+   <h2>Protokol <span id="count" aria-live="polite"></span></h2>
+   <div class="action-set">
+    <div class="pair" id="ledgerView"><button data-view="readings">Odečty</button><button data-view="parts">Ztráty</button><button data-view="phases">Fáze</button></div>
+    <button id="undo" title="Vrátit poslední změnu v této zkoušce">Vrátit</button>
+    <button id="clear" title="Vymazat body této zkoušky">Vymazat</button>
+    <button id="csv" title="Stáhnout všechny zkoušky tohoto transformátoru jako CSV">CSV ↓</button>
+   </div>
+  </div>
+  <div class="protocol-table" tabindex="0" role="region" aria-label="Zapsané body"><table aria-label="Zapsané body"><thead id="columns"></thead><tbody id="results"></tbody></table></div>
+  <div id="ledgerFooter"><span id="reference"></span><div id="pageControls">
+    <button id="prev" aria-label="Předchozí strana">‹</button><span id="pageNumber"></span><button id="next" aria-label="Další strana">›</button>
+  </div></div>
+ </section>
+</div>
+<details class="learning-explanation" hidden>
+<summary>Měření a vyhodnocení</summary>
+<h3>Odpory vinutí · Ohmova metoda</h3>
+<p>Začni na MF a zvol <b>S vedením</b>. Táhni ze zdířky na druhou nebo je postupně označ. Za barevnou rukojeť přesuň banánek do jiné zdířky. Po změně měřené dvojice zůstávají vodiče na místě. Pustíš-li banánek mimo zdířku, zůstane volný. Uchop ho znovu a zasuň do zdířky. Kliknutím na vodič odstraníš celý kabel. Červeně orámované konce označují chybný spoj. V režimu S vedením ho můžeš opravit tlačítkem Opravit spoj. Tlačítko Zpět obnoví i odstraněný vodič. Zapoj zdroj, reostat a ampérmetr do série s vybranou dvojicí svorek. Schéma vpravo kreslí pouze tvoje skutečné vodiče. Barvy odpovídají svorkovnici. Prázdné kroužky označují volné zdířky. Křížení vodičů bez vyznačeného uzlu je nespojuje. Voltmetr připoj paralelně ke svorkám vinutí. Ampérmetr může být i ve zpětném vodiči. Vývody reostatu R1 a R2 jsou zaměnitelné. Posuň zelený jezdec přímo ve schématu nebo použij táhlo Reostat. Zvětši odpor a sleduj pokles proudu. Simulace používá pro každou stranu pevné napětí zdroje, posuvný reostat a ideální měřicí přístroje. Připoj voltmetr na přístrojích ke stejným dvěma uzlům jako vinutí. Prohoď V1 a V2. Odečet zůstane stejný, protože zobrazujeme velikost napětí.</p>
+<p>Prohoď v simulaci banánky ampérmetru a zapni zdroj. Proud stále teče, jeho směr vůči svorkám přístroje se však obrátil. Moment na pohyblivé cívce má opačný směr a ručka narazí na levý doraz. Cvaknutí lze vypnout. Na jednostranné stupnici nelze v této poloze odečíst proud. Vypni zdroj, prohoď A+ a A− a zopakuj měření. Údaj podílu jmenovitého proudu u reostatu je cílová hodnota po ustálení.</p>
+<p>Zapni virtuální zdroj. Nastav například <span data-tex="15\,\%"></span>, nejvýše <span data-tex="20\,\%"></span> jmenovitého proudu příslušné strany. Při posunu reostatu sleduj obě ručky. Po každé změně počkej na ustálení. Zapiš hodnoty s jedním desetinným místem v jednotkách přístroje. Ve zlomku sleduj jednotky odečtů. Podíl milivoltů a ampérů vyjde v miliohmech. Při výpočtu se používají základní jednotky. Zaokrouhlení odečtů může způsobit malé rozdíly vypočtených odporů. Zdroj má stálé napětí. Při zapnutí se proud vlivem indukčnosti zvětšuje postupně a na reostatu roste úbytek napětí. U indukčnosti by proto předčasný podíl napětí a proudu při zapnutí vyšel příliš velký. Časová konstanta animace je ilustrační, vypnutí včetně vybití simuluje pracoviště automaticky.</p>
+<p data-tex="I_{\infty}=\frac{U_\mathrm{zdroj}}{R+R_\mathrm{sv}},\qquad U=U_\mathrm{zdroj}-RI"></p>
+<p>V režimu <b>Poloautomaticky</b> zapojuj bez zvýraznění. V obou ručních režimech opiš zobrazené hodnoty v uvedených jednotkách. Po zápisu můžeš otevřít tlačítkem Kontrola porovnání s přístroji. Tolerance je větší ze dvou hodnot, 2 % odečtu a polovina posledního zobrazeného dílku. Odchylka nebrání zápisu. Oprava hodnoty se promítne do výsledků. Režim <b>Automaticky</b> připraví vodiče a přenese odečty. Nastavení i zápis bodu zůstávají na tobě. Dodrž sled U, V, W. Ve schématu naprázdno a nakrátko vidíš ampérmetry v jednotlivých fázích, voltmetr mezi fázemi a dva wattmetry v Aronově zapojení. Jejich proudovými cívkami prochází proudy L1 a L3, napěťové cívky mají společný vývod L2. Součet obou výkonů odpovídá celkovému příkonu třívodičové soustavy. Zapojení vinutí je dané štítkem.</p>
+<p>Změř UV, VW a WU na obou stranách vždy jednou. Kliknutím na řádek vybereš dvojici. V každém řádku vyděl napětí proudem. Svorkový odpor u hvězdy vyděl dvěma, u trojúhelníku jej vynásob třemi a vyděl dvěma. Po třetím odečtu porovnej průměrné odpory fází na obou stranách. Porovnej zapojení Y, kde měříš dvě fáze v sérii, a Δ, kde je jedna fáze paralelně ke dvěma zbývajícím.</p>
+<p data-tex="R_\mathrm{sv}=\frac13\sum_{j=1}^3\frac{U_j}{I_j},\qquad R_\mathrm{f,Y}=\frac{R_\mathrm{sv}}{2},\qquad R_{\mathrm{f},\Delta}=\frac32 R_\mathrm{sv}"></p>
+<p>DC odečty jsou simulované pro souměrné vinutí při teplotě zkoušky nakrátko. Po dokončení strany se její výsledek použije při rozdělení ztrát. Do té doby se uplatní referenční odpor. Naprázdno se zachovává poměr odporů pro teploty obou zkoušek. TNC-10 vychází z odhadu, který se po prvním DC zápisu uzamkne. Pro jeho změnu smaž DC odečty.</p>
+<h3>Kabely na modelu</h3>
+<p>Model se otevře se svorkovnicí. Po skrytí ho vrať tlačítkem <b>Transformátor 3D</b>. Stejná barva označuje tentýž vodič v obou pohledech. Odpoj jediný banánek, znovu jej připoj a sleduj jeho druhý konec. Najeď na kabel nebo na jeho čáru ve schématu. Zvýrazní se i obě zdířky. V seznamu vyber jeden vodič, aby ostatní zeslábly. Tažením model otáčej, kolečkem nebo tlačítky měň přiblížení. Volba <b>Svorky</b> ukáže zapojení shora.</p>
+<p>Všechna měření používají společnou výukovou geometrii se dvanácti konci vinutí. Číslice 1 a 2 před písmenem rozlišují strany VN a NN, za písmenem začátek a konec vinutí. Mosazné propojky určují spojení podle štítku. Sleduj, jak propojení konců vytváří uzel hvězdy a propojení konce jedné fáze se začátkem další uzavírá trojúhelník. Tvar přístrojů a trasy kabelů jsou ilustrační. Skutečné čtyři stroje se rozměry liší.</p>
+<h3>Od přístrojů ke grafům</h3>
+<p>Tlačítkem <b>Prohlídka 3D</b> otevřeš samostatný model z každé karty. Tlačítkem <b>Svorky</b> si zobraz svorkovnici shora a porovnej mosazné propojení hvězdy a trojúhelníku. Tažením model otočíš. V nabídce <b>Části transformátoru</b> skryj svorkovnici, kostru a izolaci a prohlédni si, jak vinutí obepínají sloupky jádra.</p>
+<p>Ve volbě <b>Primár</b> ponech původní stranu podle protokolu, nebo při vypnutém zdroji vyber VN či NN pro všechny tři zkoušky. Každá strana má vlastní body. V horní liště přepínej mezi <b>Zapojením</b> a pohledem <b>Grafy a protokol</b>. V nabídce nad měřáky přepni schéma na průběh a postupně zapisuj body. Porovnej proud při stejném poměrném napětí. Na straně s vyšším napětím je při stejném zdánlivém výkonu proud menší. Opačný směr je modelový přepočet podle štítkového převodu. Naprázdno zachovává ztráty v železe a přepočítá ztráty napájeného vinutí. Nakrátko zachovává celkové ztráty.</p>
+<p>Zapoj přístroje jednotlivě nebo zvol <b>Zapojit</b>. Před přepojením vypni zdroj. Při zkoušce naprázdno a nakrátko zapoj ampérmetry A₁, A₂ a A₃ po řadě do fází L1, L2 a L3, které odpovídají svorkám U, V a W. Jejich odečty značíme I₁, I₂ a I₃. Proudové cívky wattmetrů zapoj do U a W, svorky označené šipkou směrem ke zdroji. Šipkou označené napěťové svorky připoj na odpovídající fázi u transformátoru, oba protější konce na fázi V. Voltmetr U₁ měří mezi L1 a L2, U₂ mezi L2 a L3, oba na napájené straně. Při zkoušce nakrátko spoj na sekundáru všechny tři svorky. Sdružené výstupní napětí U–V měř při samostatné zkoušce převodu. Index 1 značí napájenou stranu, index 2 protější stranu. Na kartě Převod napájej stranu NN. Měň napětí a sleduj číselné dosazení pod schématem. Při dvojnásobném vstupním napětí se výstupní napětí zdvojnásobí a jejich poměr zůstane stejný.</p>
+<p>Zapni zdroj a zvyšuj napětí. Sleduj, kdy jeden wattmetr ukáže zápornou hodnotu. Při malém účiníku překročí úhel mezi jeho napětím a proudem pravý úhel. V protokolu uvidíš obě sdružená napětí, všechny tři proudy a oba odečty wattmetrů. Pro výpočty a grafy použijeme průměr napětí U₁ a U₂. Pro grafy a náhradní schéma se proud počítá jako aritmetický průměr tří odečtů a příkon jako algebraický součet obou wattmetrů. Rozdělení příkonu mezi wattmetry je modelový odhad pro souměrnou sinusovou soustavu z průměrného proudu a celkového příkonu. Přístroje zobrazují přímo hodnoty na stroji. Body ukládej při pohledu na zapojení a potom otevři <b>Grafy a protokol</b>.</p>
+<p>Tlačítko <b>Doplnit ukázku</b> doplní chybějící body, abys mohl projít grafy a náhradní schéma. V krátkých řadách doplní další modelové body od nízkého buzení až nad jmenovité napětí. Označené ukázkové body můžeš stejným tlačítkem odebrat.</p>
+<p>Začni na MF. Táhlem nastavuj napětí. Prázdné kroužky sledují odečet, plné značky vzniknou až po stisknutí <b>Zapsat bod</b> nebo Enter na táhle. Zkus také táhnout přímo v grafu. Klepnutím na údaje v řádku otevřeš detail bodu. Číslo řádku nebo bod v grafu vrátí napětí na původní nastavení. V detailu je pro totéž tlačítko Nastavit tento bod. Spojnice vedou pouze mezi zapsanými body. Křížek maže řádek, Vymazat celou zobrazenou řadu a Vrátit obnoví předchozí stav. Každý stroj má během otevřeného měření vlastní záznamy. Před zavřením nebo obnovením stránky si stáhni odečty tlačítkem CSV. Výstup obsahuje hodnoty v základních jednotkách.</p>
+<p><b>Bod z protokolu</b> nastaví další původní napětí naprázdno. <b>Jmenovitý bod</b> nastaví jmenovité napětí naprázdno nebo napětí potřebné ke jmenovitému proudu nakrátko. Obě tlačítka ponechávají zápis na tobě. Čárkovaná čára ukazuje jmenovitou hodnotu.</p>
+<h3>Naprázdno a rozdělení ztrát</h3>
+<p>Sekundární svorky nech rozpojené. Napětí, proud a příkon odečti na primáru. Při napájení ze strany zapojené do hvězdy sleduj zejména A₂. Ve výukovém modelu má prostřední sloupek menší magnetický odpor, takže jeho vinutí potřebuje menší magnetizační proud. Při napájení trojúhelníku protéká každým ampérmetrem rozdíl proudů dvou větví a pořadí velikostí se může změnit. Charakteristika poskytuje střední velikost proudu a celkový příkon. Rozdělení proudů mezi virtuální svorky počítáme podle jádra a zapojení, protože označení měřicích kanálů ve zdrojových protokolech nemáme ověřené vůči sloupkům jádra.</p>
+<p>U MF, ABB a KONČAR napájej stranu nižšího napětí (NN), stranu vyššího napětí (VN) nech rozpojenou. Na MF zapiš body po <span data-tex="80\,\mathrm V"></span> až do <span data-tex="400\,\mathrm V"></span>. Potom postupuj po <span data-tex="20\,\mathrm V"></span> až do <span data-tex="480\,\mathrm V"></span>. Porovnej proud potřebný ke stejnému přírůstku napětí před nasycením a v něm.</p>
+<p>Vlevo na vodorovné ose odečti proud naprázdno <span data-tex="I_0"></span>. Napětí <span data-tex="U_0"></span> čti na levé stupnici a účiník <span data-tex="\lambda"></span> na pravé. Při nasycení roste proud mnohem rychleji než napětí. Zdánlivý příkon roste rychleji než činný, proto účiník klesá.</p>
+<p data-tex="S_\mathrm n=\sqrt3\,U_\mathrm n I_\mathrm n,\qquad \lambda=\frac{\Delta P_0}{\sqrt3\,U_0 I_0}"></p>
+<p>Napětí jsou sdružená, proudy síťové a příkon je součet za všechny tři fáze. U nesouměrných odečtů používáme jako ve skriptech aritmetické průměry, takže účiník je přibližný. Při nulovém zdánlivém příkonu není definován. Při zkreslení proudu se může lišit od kosinu fázového posunu základních harmonických.</p>
+<p>Vpravo je vodorovnou osou napětí. Wattmetr ukazuje celkové ztráty <span data-tex="\Delta P_0"></span>. Z odporu mezi dvěma svorkami napájeného vinutí urči Jouleovy ztráty. Zbytek připadá na ztráty v železe. Pro obě zapojení platí při shodných odporech fází stejný součinitel.</p>
+<p data-tex="\Delta P_{j0}=\tfrac32 R_\mathrm{NN}I_0^2,\qquad \Delta P_\mathrm{Fe}=\Delta P_0-\Delta P_{j0}"></p>
+<p>Pro <span data-tex="\Delta P_{j0}"></span> použij pravou stupnici. Podívej se na její jednotku. Při malém proudu jsou tyto ztráty tak malé, že křivky celkových ztrát a ztrát v železe prakticky splývají. Přepni protokol na Ztráty a porovnej čísla. Při jediném kmitočtu z měření neoddělíš hysterezní ztráty od ztrát vířivými proudy.</p>
+<h3>Převod transformátoru</h3>
+<p>Napájej zvolenou stranu třemi různými sníženými napětími. Tlačítko Další napětí nabídne postupně <span data-tex="10\,\%,\,20\,\%,\,30\,\%"></span> jmenovitého napětí. Při každém nastavení odečti všechna tři sdružená napětí na obou stranách. Z jejich průměrů urči svorkový převod. Po třetím zápisu porovnej průměr převodů se směrnicí grafu. V počátku nelze poměr určit.</p>
+<p data-tex="k=\frac{U_\mathrm{VN}}{U_\mathrm{NN}}"></p>
+<p>Poměr počtů závitů jedné fáze vyplývá z fázových napětí. U hvězdy je napětí fáze menší než sdružené, u trojúhelníku jsou stejná. Změň MF na ABB a všimni si, na které straně je hvězda.</p>
+<p data-tex="\frac{N_\mathrm{VN}}{N_\mathrm{NN}}\simeq \begin{cases}\sqrt3\,k&amp;\mathrm{Dy}\\ k/\sqrt3&amp;\mathrm{Yd}\end{cases}"></p>
+<h3>Nakrátko a rozdělení ztrát</h3>
+<p><span data-tex="U_{k,\mathrm f}"></span> je fázové napětí nakrátko na napájeném vinutí. V zapojení do hvězdy je rovno <span data-tex="U_k/\sqrt3"></span>, v trojúhelníku platí <span data-tex="U_{k,\mathrm f}=U_k"></span>.</p>
+<p>Propoj všechny tři svorky sekundáru. Primár napájej sníženým napětím a odečítej na něm napětí, proud a příkon. Začni jmenovitým proudem a rychle změř asi čtyři body směrem k menším proudům. V laboratoři tak omezíš vliv ohřevu na odpor. V obou grafech je na vodorovné ose proud <span data-tex="I_k"></span>. Z levého grafu odečti napětí a účiník. Když proud klesne na polovinu, napětí na téměř stálé impedanci klesne také na polovinu. Jak se změní příkon?</p>
+<p data-tex="\lambda=\frac{\Delta P_k}{\sqrt3\,U_k I_k},\qquad u_k=\frac{U_k(I_\mathrm n)}{U_{1,\mathrm n}}"></p>
+<p>V pravém grafu mají všechny křivky stejnou stupnici. Při malém napětí zanedbáme ztráty v železe. Proud sekundáru pro výpočet Jouleových ztrát odhadni z proudu primáru a napěťového převodu. Součet Jouleových ztrát v obou vinutích odečti od příkonu. Rozdíl jsou přídavné ztráty. Patří sem například ztráty vyvolané rozptylovým polem.</p>
+<p data-tex="\Delta P_{jk}=\tfrac32\left(R_\mathrm{VN}I_\mathrm{VN}^2+R_\mathrm{NN}I_\mathrm{NN}^2\right)"></p>
+<p data-tex="\Delta P_d=\Delta P_k-\Delta P_{jk}"></p>
+<h3>Výpočet parametrů náhradního schématu</h3>
+<p>Zapiš oba jmenovité body. Při výpočtu příčné větve zohledni úbytek naprázdno na odporu a rozptylové reaktanci vstupního vinutí.</p>
+<p>Podélné parametry jedné fáze se vztahují ke spojení strany, na níž měříš. Pro hvězdu zvol <span data-tex="c=1"></span>, pro trojúhelník <span data-tex="c=3"></span>. Odpor <span data-tex="R_k"></span> zahrnuje i vliv přídavných ztrát.</p>
+<p data-tex="Z_k=\frac{c\,U_k}{\sqrt3\, I_k},\quad R_k=\frac{c\,\Delta P_k}{3I_k^2},\quad X_k=\sqrt{Z_k^2-R_k^2}"></p>
+<h3>Náhradní schéma jedné fáze vstupního vinutí</h3>
+<p>Dokonči obě řady odporů, zapiš tři body převodu a jmenovité body naprázdno i nakrátko. Karta <b>Náhradní schéma</b> tě vrátí ke každému chybějícímu měření. V náhradním schématu odpovídá strana 1 napájenému vinutí a strana 2 výstupnímu. Čárkou se značí veličiny přepočtené ze strany 2 na stranu 1. Přepočítej sekundární odpor čtvercem závitového převodu <span data-tex="p"></span>. Ze zkoušky nakrátko urči celkový odpor <span data-tex="R_k"></span>. Rozdíl mezi ním a <span data-tex="R_1"></span> v náhradním schématu zastupuje <span data-tex="R_2^{\prime}"></span>, který zahrnuje i přídavné ztráty. Najeď na součástku ve schématu a sleduj její rovnici v odvození. Kliknutí nebo klepnutí zvýraznění ponechá. Klikni na <b>Ověřit v obvodu</b>. Z vypočtené hodnoty zátěže a jmenovitého napájení urči napětí a proud na výstupu. Porovnej výsledky se štítkem a sleduj jejich odchylku. Přepni naprázdno a porovnej proud a příkon modelu se zapsaným bodem. Úbytky v sériové větvi sníží svorkové napětí.</p>
+<p data-tex="R_k=\frac{\Delta P_k}{3I_{1\mathrm f}^2},\quad Z_k=\frac{U_{k\mathrm f}}{I_{1\mathrm f}},\quad X_k=\sqrt{Z_k^2-R_k^2},\quad X_{1\sigma}+X'_{2\sigma}=X_k"></p>
+<p>Index f označuje fázi skutečného vinutí. Zkouška nakrátko určuje celkový rozptyl. V T schématu předpokládáme, že stejná polovina připadá na každé vinutí.</p>
+<p><span data-tex="\overline{U}_{\mathrm{i}}"></span> je vnitřní indukované fázové napětí vztažené k napájenému vinutí.</p>
+<p data-tex="\overline{U}_{\mathrm{i}}=U_{0\mathrm f}-\overline{I}_{0\mathrm f}\left(R_1+\mathrm j X_{1\sigma}\right)"></p>
+<p>Od ztrát naprázdno odečti ztráty ve vstupním vinutí a od jalového příkonu odečti jalový výkon v jeho rozptylové reaktanci. Výpočet používá ekvivalentní sinusový proud. Odhad jalového příkonu z efektivních hodnot zahrnuje také vliv zkreslení.</p>
+<p data-tex="Q_0\simeq\sqrt{3U_0^2 I_0^2-\Delta P_0^2},\qquad Q_\mu=Q_0-3I_{0\mathrm f}^2 X_{1\sigma}"></p>
+<p data-tex="R_{\mathrm{Fe}}=\frac{3|\overline{U}_{\mathrm{i}}|^2}{\Delta P_0-3I_{0\mathrm f}^2R_1},\qquad X_\mu=\frac{3|\overline{U}_{\mathrm{i}}|^2}{Q_\mu}"></p>
+<h3>Školní transformátor TNC-10</h3>
+<p>Vyber TNC-10 a tlačítkem Bod z protokolu projdi původní řadu. Každý bod ulož. V této úloze jsou obě zkoušky napájeny ze strany <span data-tex="380\,\mathrm V"></span> podle skutečného zapojení na VŠB. Pro ztráty naprázdno proto dosaď do vztahu pro <span data-tex="\Delta P_{j0}"></span> odpor <span data-tex="R_\mathrm{VN}"></span>. Rozsah zahrnuje i původní odečty nad <span data-tex="1{,}2\,U_\mathrm n"></span> a nad jmenovitým proudem.</p>
+<p>Nakrátko porovnej účiník při malém a jmenovitém proudu. Před zápisem DC odečtů zkus se stejnými uloženými body posunout <b>Odhad odporů</b>. Co se změní v grafu ztrát? Celkový příkon zůstává stejný. Bez nezávislého změření odporů nelze určit, kolik připadá na každou složku.</p>
+<p>Pro model volíme stejné Jouleovy ztráty obou vinutí. Aby ve všech původních bodech vyšly nezáporné přídavné ztráty, musí součet odporů přepočtených na VN splnit</p>
+<p data-tex="R_\mathrm{VN}+k^2R_\mathrm{NN}\leq\frac{2}{3}\min_{I_k&gt;0}\frac{\Delta P_k}{I_k^2}."></p>
+<p>Táhlo udává podíl této horní meze. Výchozích <span data-tex="90\,\%"></span> je výuková volba. Přepočítají se i dříve zapsané složky ztrát. V zapojení Yy odpovídá poměr závitů svorkovému převodu. Hodnota <span data-tex="k\simeq2{,}58"></span> vychází z měření. Napětí NN bylo z převodu odvozeno, na štítku uvedeno není.</p>
+<h3>Odkud pocházejí body</h3>
+<p>Označení <b>Protokol</b> platí pro napájecí napětí, vstupní proud a příkon v doložených bodech. U ABB a KONČAR jde o efektivní napětí a příkon před korekcí na sinusový průběh. <b>Přepočet</b> označuje výsledek zkoušky nakrátko přepočtený na jmenovitý proud při uvedené teplotě. Ostatní polohy jsou označeny <b>Model</b>.</p>
+<p>Mezi body naprázdno používáme monotónní kubickou interpolaci. Pod prvním bodem předpokládáme kvadratický průběh příkonu a nelineární magnetizační proud. Nad posledním bodem prodlužujeme mocninný průběh podle posledních dvou odečtů, nejvýše do <span data-tex="1{,}2\,U_\mathrm n"></span>. Tvar mimo měřený rozsah je odhad. Napětí druhé strany a její proud dopočítáváme z převodu bez úbytků. Naprázdno zobrazujeme u ABB, KONČAR a TNC-10 doložené síťové proudy. Mezi odečty interpolujeme jejich rozložení a mimo měřený rozsah použijeme poměry nejbližšího bodu. U MF a při napájení z druhé strany s odlišným spojením počítáme rozložení proudů z modelu třísloupkového jádra. Předpokládaná větší reluktance krajních sloupků ovlivní nečinnou složku a spojení vinutí určí síťové proudy. Jednofázové náhradní schéma dál používá průměrný síťový proud.</p>
+<p>U výrobních protokolů máme pro zvolenou odbočku jediný jmenovitý bod nakrátko. Při stálé impedanci a teplotě model dává přímku napětí, stálý účiník a kvadratické ztráty.</p>
+<ul>
+<li><a href="https://fileserver-az.core.ac.uk/download/84396176.pdf#page=29" target="_blank" rel="noopener">M. Všetula, Paralelní chod transformátorů</a>, VŠB–TU Ostrava, 2016, s. 20–27, tab. 1 a 2. Čtrnáct bodů naprázdno a jedenáct nakrátko na TNC-10. Používáme tabulkové průměry, účiník přepočítáváme z napětí, proudu a výkonu. Jmenovitému proudu odpovídá v přesnosti tabulky bod <span data-tex="15{,}19\,\mathrm A"></span>. Nakrátko interpolujeme proud a podíl <span data-tex="\Delta P_k/I_k^2"></span>, pod prvním bodem zachováváme jeho impedanci. Rozdělení ztrát je modelové.</li>
+<li><a href="https://www.mftrasformatori.it/word/wp-content/uploads/2015/11/tenuta-al-corto-250-o-290932_1-ita.pdf#page=9" target="_blank" rel="noopener">MF 290932/1, CESI MP-93/020879</a>, s. 3 a 9, odbočka 3. Dva body naprázdno při <span data-tex="400\,\mathrm V"></span> a <span data-tex="440\,\mathrm V"></span>. Odpory při <span data-tex="24{,}4\,^\circ\mathrm C"></span> bereme jako sdružené. Pro zkoušku nakrátko při <span data-tex="75\,^\circ\mathrm C"></span> je násobíme <span data-tex="310/259{,}4"></span>. Měď je předpoklad, rozdělení ztrát je proto odhad.</li>
+<li><a href="https://cdn.www.gob.pe/uploads/document/file/5581617/4959274-pgapcb.pdf#page=122" target="_blank" rel="noopener">ABB 201554, protokol 2017-046</a>, s. 1 a 4–7, odbočka 3. Pět bodů naprázdno, výkon <span data-tex="20\,\mathrm{MVA}"></span>, kmitočet <span data-tex="60\,\mathrm{Hz}"></span>. Fázové odpory při <span data-tex="75\,^\circ\mathrm C"></span> převádíme na sdružené podle spojení.</li>
+<li><a href="https://epubl.ktu.edu/object/elaba%3A168762682/168762682.pdf#page=63" target="_blank" rel="noopener">KONČAR TRP 55000-123/B, ET1412, č. 464908</a>, odd. 2.1, 2.3 a 3.1, odbočka 10. Tři body naprázdno s průměry zaokrouhlenými v protokolu. Nakrátko používáme výsledky při <span data-tex="24\,^\circ\mathrm C"></span>. Výpočet ze zaokrouhlených odporů se mírně liší od rozdělení ztrát v protokolu.</li>
+</ul>
+<p>Asymetrii proudu naprázdno u třísloupkového jádra popisují I. Boldea a S. A. Nasar, <i>Electric Machines</i>, kap. 2.12.1. <a href="https://studylib.net/doc/27632739/electric-machines-steady-state--transients-and-design-wit..." target="_blank" rel="noopener">Výklad magnetického obvodu</a></p>
+<p>Postup a dvojice grafů podle V. Bartoše a B. Skaly, <i>Měření na elektrických strojích</i>, ZČU v Plzni, 2002, s. 32–38, obr. 3.1, 3.2, 3.5 a 3.6, vztahy (3.1)–(3.25). V obr. 3.6 se popisky napětí a proudu rozcházejí s textem. Zde je na vodorovné ose <span data-tex="I_k"></span> a na svislé <span data-tex="U_k"></span> podle vztahu (3.17).</p>
+</details>
+</main>
+<script src="mereni-data.js"></script>
+<script src="../../fusion/particles/vendor/three.js"></script>
+<script src="mereni-cad.js"></script>
+<script src="mereni-3d.js"></script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const math=tex=>katex.renderToString(tex,{output:'html',throwOnError:true});
+const number=(x,digits=2)=>(Math.round((x+Math.abs(x)*Number.EPSILON)*10**digits)/10**digits).toFixed(digits).replace('.','{,}');
+const quantity=(x,unit,digits=2)=>number(x,digits)+(unit?'\\,\\mathrm{'+unit+'}':'');
+const raw=String.raw;
+const colors=['#174ec2','#c33719','#007658','#7525a9','#a65200','#106884','#b0125c','#4346a0'];
+const allTests=['open','ratio','short'];
+const voltageKeys=['uLine1','uLine2'],currentKeys=['a','b','c'],wattKeys=['w1','w2'];
+const measuredChannels=test=>test==='ratio'?['u1','u2']:[...voltageKeys,...currentKeys,...wattKeys];
+const meanCurrent=amps=>(amps[0]+amps[1]+amps[2])/3;
+function validInstrumentValue(key,value){return Number.isFinite(value)&&(wattKeys.includes(key)||value>=0)}
+function instrumentReadings(test,row){
+ if(test==='ratio')return {u1:row.u1,u2:row.u2};
+ const [a,b,c]=row.amps,[w1,w2]=row.watts??wattmeters(row);
+ const [uLine1,uLine2]=row.lineVolts??row.volts;
+ return {uLine1,uLine2,a,b,c,w1,w2};
+}
+let rowCount=1;
+const books=new Map();
+let machine,spec,settings,series,historyByTest,pages,mode='open',current,view='readings';
+function refHigh(test){return test==='short'||test==='open'&&!!machine.openHV}
+function fedHigh(test){return machine.primary??refHigh(test)}
+function feedScale(test){return fedHigh(test)===refHigh(test)?1:fedHigh(test)?machine.k:1/machine.k}
+function ratedI(){return machine.current/feedScale('short')}
+function openR(){return feedScale('open')===1?machine.r0:fedHigh('open')?machine.rHigh:machine.rLow}
+function measure(test,u){
+ const scale=feedScale(test),ref=u/scale;
+ const r=transformerTests.measure(machine,test,ref);
+ if(scale===1)return r;
+ r.origin='Model · přepočet';r.u1=u;
+ r.volts=r.volts.map(v=>v*scale);
+ if(test==='ratio'){r.u2=ref;r.high=Array(3).fill(ref);return r}
+ r.i1/=scale;r.amps=r.amps.map(i=>i/scale);
+ if(test==='open'){
+  r.joule=1.5*openR()*r.i1**2;r.p1=r.iron+r.joule;
+  r.amps=transformerTests.modelOpenCurrents(machine,fedHigh(test),u,r.i1,r.p1);
+  r.factor=r.i1?r.p1/(Math.sqrt(3)*u*r.i1):null;
+ }
+ return r;
+}
+function changePrimary(high){
+ const book=books.get(machine.id),old={};
+ book.other??={};
+ for(const test of allTests)if(fedHigh(test)!==(high??refHigh(test))){
+  old[test]={rows:[...series[test]].map(([u,r])=>[u,r.entry,r.demo]),setting:settings[test],history:historyByTest[test],page:pages[test]};
+ }
+ machine.primary=high;configure(machine);
+ for(const test of Object.keys(old)){
+  const prev=book.other[test];
+  book.other[test]=old[test];
+  series[test]=new Map((prev?.rows||[]).map(([u,e,demo])=>[u,recordedPoint(test,u,e,demo)]));
+  settings[test]=prev?.setting??spec[test].rated??Math.round(spec[test].max/3);
+  historyByTest[test]=prev?.history||[];pages[test]=prev?.page||0;
+  completed.delete(machine.id+test);
+ }
+ refreshExampleButton();openStation(work);
+}
+function nice(max){
+ const pow=10**Math.floor(Math.log10(max));
+ return [1,1.2,1.5,2,2.5,3,3.5,4,4.5,5,6,7,8,9,10].find(v=>v*pow>=max-1e-10)*pow;
+}
+function configure(t){
+ machine=t;
+ t.reference??=[t.rHigh,t.rLow,t.r0];
+ const nominal=fedHigh('open')?t.hv:t.lv,ratioV=fedHigh('ratio')?t.hv:t.lv;
+ const openStep=t.openHV?.01:1;
+ const ratedOpen=Number((openStep*Math.round(nominal/openStep)).toFixed(4));
+ const sc=v=>Number((v*feedScale('short')).toFixed(4));
+ spec={
+  open:{max:Math.max(nominal*1.2,t.open.at(-1).u*feedScale("open")),step:openStep,rated:ratedOpen,label:'Naprázdno',channels:['u1','i1','p1']},
+  ratio:{max:Math.round(ratioV*.3),step:1,label:'Převod',channels:['u1','u2']},
+  short:{max:sc(t.short?.at(-1).u??t.uk),step:!fedHigh("short") ? .0001 : t.short ? .01 : .1,rated:sc(t.uk),label:'Nakrátko',channels:['u1','i1','p1']},
+ };
+ for(const test of allTests){
+  const d=spec[test];
+  d.last=measure(test,d.max);
+  d.ranges=d.channels.map(k=>nice(d.last[k]));
+  if(test!=='ratio')benchRanges(test);
+ }
+ if(!books.has(t.id)){
+  const fields=fn=>Object.fromEntries(allTests.map(k=>[k,fn()]));
+  books.set(t.id,{dc:Array(6).fill(null),series:fields(()=>new Map()),historyByTest:fields(()=>[]),pages:fields(()=>0),
+   settings:{open:ratedOpen,ratio:Math.round(ratioV*.1),short:spec.short.rated}});
+ }
+ ({series,historyByTest,pages,settings}=books.get(t.id));
+ byId('machine').value=t.id;
+ refreshExampleButton();
+}
+function ordered(test=mode){return Array.from(series[test].values()).sort((a,b)=>a.u1-b.u1)}
+function recordedPoint(test,u,entry,demo=false){
+ const r=measure(test,u);
+ if(demo)return {...recordedPoint(test,u,instrumentReadings(test,r)),demo:true,origin:'Ukázka · '+r.origin};
+ const keys=measuredChannels(test);
+ if(entry&&test!=='ratio'&&entry.uLine1==null&&currentKeys.every(key=>validInstrumentValue(key,entry[key])))entry={...entry,uLine1:entry.u1};
+ const individual=entry&&keys.filter(key=>key!=='uLine2').every(key=>validInstrumentValue(key,entry[key]));
+ const aggregate=entry&&spec[test].channels.every(key=>validInstrumentValue(key,entry[key]));
+ if(!individual&&!aggregate)return r;
+ entry=Object.fromEntries((individual?keys:spec[test].channels).map(key=>[key,entry[key]]));
+ if(individual&&test!=='ratio'){
+  r.lineVolts=[entry.uLine1,entry.uLine2??null];
+  r.u1=(entry.uLine1+(entry.uLine2??entry.uLine1))/2;
+  r.amps=currentKeys.map(key=>entry[key]);
+  r.watts=wattKeys.map(key=>entry[key]);
+  r.i1=meanCurrent(r.amps);
+  r.p1=r.watts[0]+r.watts[1];
+ }else if(test!=='ratio'){
+  // Older manual protocols stored only the average current and total power.
+  r.lineVolts=[entry.u1,null];
+  r.amps=[null,null,null];
+  r.watts=[null,null];
+  delete r.phaseOrigin;
+ }
+ Object.assign(r,entry,{entry,setpoint:u,origin:feedScale(test)===1?'Odečet':'Odečet · přepočet'});
+ const {u1,i1,p1,u2}=r;
+ if(test==='ratio'){r.ratio=fedHigh(test)?(u2?u1/u2:null):(u1?u2/u1:null);return r}
+ r.factor=u1&&i1?p1/(Math.sqrt(3)*u1*i1):null;
+ if(test==='open'){
+  r.joule=1.5*openR()*i1**2;r.iron=p1-r.joule;
+ }else{
+  const i2=fedHigh(test)?i1*machine.k:i1/machine.k;
+  const [ih,il]=fedHigh(test)?[i1,i2]:[i2,i1];
+  r.joule=1.5*(machine.rHigh*ih**2+machine.rLow*il**2);r.extra=p1-r.joule;
+ }
+ return r;
+}
+function checkTolerance(input,ref,halfDigit){
+ return Math.abs(input-ref)<=Math.max(Math.abs(ref)*.02,halfDigit)+1e-10;
+}
+function reviewPoints(){
+ const dc=work==='dc',rows=dc?dcBook().map((a,k)=>a&&[k,a]).filter(Boolean):[...series[work]];
+ if(!rows.length)return;
+ const dialog=byId('reviewDialog'),form=byId('reviewForm'),body=byId('reviewBody');
+ const refs=[];
+ body.innerHTML=rows.map(([k,a],j)=>{
+  const scales=dc?dcUnits(machine,k<3?0:1):null;
+  const ref=dc?a.expected:measure(work,k);
+  const title=dc?tags[k]:spec[work].label+' · '+(j+1);
+  if(!ref)return '<p>'+title+' · starší záznam bez předlohy</p>';
+  const saved=dc?a:a.watts?.[0]===null?a:instrumentReadings(work,a);
+  const reference=dc?ref:{...ref,...instrumentReadings(work,ref)};
+  const keys=dc?['v','i']:a.watts?.[0]===null?spec[work].channels:measuredChannels(work).filter(key=>saved[key]!=null);
+  const fields=keys.map(key=>{
+   const d=dc?null:descriptor(key,work);
+   const multiplier=dc?(key==='v'?scales.u:scales.i):1/d.scale;
+   const str=dc?(ref[key]*multiplier).toFixed(1):numeric(reference[key],d).replace('{,}','.');
+   const val=saved[key]*multiplier;
+   const unit=dc?(multiplier===1000?'m':'')+(key==='v'?'V':'A'):d.unit;
+   const symbol=dc?(key==='v'?'U':'I'):math(d.tex);
+   refs.push({key,k,multiplier,target:+str,half:.5*10**(-(str.split('.')[1]?.length||0)),dc});
+   return '<label><span>'+symbol+' ['+unit+']</span><input inputmode="decimal" required class="entry" value="'+Number(val.toPrecision(10)).toString().replace('.',',')+'"><span>'+str.replace('.',',')+'</span><b></b></label>';
+  });
+  return '<fieldset><legend>'+title+'</legend>'+fields.join('')+'</fieldset>';
+ }).join('');
+ const inputs=[...body.querySelectorAll('input')];
+ function check(){
+  let valid=true;
+  inputs.forEach((el,i)=>{
+   const v=readNumber(el),{target,half,dc}=refs[i];
+   const ok=el.value.trim()&&Number.isFinite(v)&&(dc?v>0:validInstrumentValue(refs[i].key,v));
+   if(!ok)valid=false;
+   const pass=ok&&checkTolerance(v,target,half);
+   el.parentElement.classList.toggle('outside',!pass);
+   el.parentElement.lastElementChild.textContent=pass?'✓':ok?'Odchylka':'Číslo?';
+  });
+  return valid;
+ }
+ check();form.oninput=check;
+ form.onsubmit=e=>{
+  e.preventDefault();if(!check())return;
+  const edits=new Map();
+  inputs.forEach((el,i)=>{
+   if(el.defaultValue===el.value)return;
+   const {k,key,multiplier}=refs[i],r=dc?dcBook()[k]:series[work].get(k);
+   if(!edits.has(k))edits.set(k,dc?{...r}:r.watts?.[0]===null?{...r.entry}:instrumentReadings(work,r));
+   edits.get(k)[key]=readNumber(el)/multiplier;
+  });
+  for(const [k,item] of edits)if(dc)dcBook()[k]=item;else series[work].set(k,recordedPoint(work,k,item));
+  if(dc){applyResistance();dcRows();refreshExampleButton()}else{changed();benchReadings()}
+  dialog.close();
+ };
+ dialog.showModal();
+}
+function descriptor(key,test=mode){
+ const short=test==='short',ratio=test==='ratio';
+ const inputSide=fedHigh(test)?'VN':'NN',outputSide=inputSide==='VN'?'NN':'VN';
+ const data={
+  u1:[short?'U_k':ratio?'U_\\mathrm{'+inputSide+'}':'U_0','V',colors[0]],
+  i1:[short?'I_k':'I_0','A',colors[1]],
+  p1:[short?'\\Delta P_k':'\\Delta P_0','W',colors[2]],
+  u2:['U_\\mathrm{'+outputSide+'}','V',colors[3]],
+
+  factor:['\\lambda','',colors[4]],ratio:['k','',colors[3]],
+  joule:[short?'\\Delta P_{jk}':'\\Delta P_{j0}','W',colors[1]],
+  iron:['\\Delta P_\\mathrm{Fe}','W',colors[0]],
+  extra:['\\Delta P_d','W',colors[3]]
+ };
+ const volt=voltageKeys.indexOf(key),phase=currentKeys.indexOf(key),watt=wattKeys.indexOf(key);
+ if(volt!==-1)return {...descriptor('u1',test),tex:'U_'+(volt+1)};
+ if(phase!==-1){
+  const d=descriptor('i1',test);
+  return {...d,tex:'I_'+(phase+1)};
+ }
+ if(watt!==-1){
+  const d=descriptor('p1',test);
+  return {...d,tex:'W_'+(watt+1)};
+ }
+ const [tex,base,color]=data[key];
+ const maximum=spec[test].last[key];
+ const watts=short?spec.short.last.p1:maximum;
+ const peak=base==='W'?watts:maximum;
+ const scale=!base?1:peak>=1e6?1e6:peak>=1000?1000:peak>0&&peak<1&&(base==='W'||base==='A')?.001:1;
+ const unit=(scale===.001?'m':scale===1000?'k':scale===1e6?'M':'')+base;
+ const digits=!base?3:base==='W'&&scale>=1000?3:base==='V'&&short&&!fedHigh(test)?4:base==='V'&&machine.openHV?2:base==='V'&&key==='u1'?(scale===1000?3:0)+(short?1:0):
+  base==='V'&&scale===1?0:maximum/scale<10?3:maximum/scale<100?2:1;
+ return {tex,unit,color,digits,scale};
+}
+function numeric(x,d){
+ const v=x/d.scale;
+ const precision=v&&Math.abs(v)<.1?Math.max(d.digits,1-Math.floor(Math.log10(Math.abs(v)))):d.digits;
+ return number(v,Math.min(6,precision));
+}
+function valueTex(key,row,test=mode){
+ if(row[key]==null)return '\\text{—}';
+ const d=descriptor(key,test);
+ return numeric(row[key],d)+(d.unit?'\\,\\mathrm{'+d.unit+'}':'');
+}
+function axisTitle(key){
+ const {tex,unit}=descriptor(key);
+ return tex+'\\;[\\mathrm{'+(unit||'-')+'}]';
+}
+function plateText(t){
+ if(t.openHV)return math(raw`10\,\mathrm{kVA}\quad 380\,\mathrm V\quad \mathrm{Yy0}\quad 50\,\mathrm{Hz}`);
+ const pair=t.hv>=60000?number(t.hv/1000,0)+'/'+number(t.lv/1000,t.lv%1000?1:0)+'\\,\\mathrm{kV}':t.hv+'/'+t.lv+'\\,\\mathrm V';
+ return math([t.s>=1e6?quantity(t.s/1e6,'MVA',0):quantity(t.s/1000,'kVA',0),pair,'\\mathrm{'+t.group+'}',quantity(t.hz,'Hz',0)].join('\\quad '));
+}
+function ratedTex(test){
+ return test==='open'?'U_\\mathrm{n}='+valueTex('u1',{u1:spec.open.rated},test):'I_\\mathrm{n}='+valueTex('i1',{i1:ratedI()},test);
+}
+function displayValue(id,tex,value){
+ const output=byId(id);
+ output.innerHTML=math(tex);
+ if(value==null)delete output.dataset.value;
+ else output.dataset.value=value;
+}
+function svgLabel(x,y,tex,color='#19313b',size=21,width=112){
+ const height=size*2;
+ return `<foreignObject x="${x-width/2}" y="${y-height/2}" width="${width}" height="${height}"><div xmlns="http://www.w3.org/1999/xhtml" class="math-svg" style="color:${color};font-size:${size}px">${math(tex)}</div></foreignObject>`;
+}
+// Scaled foreignObject content in WebKit can lose the SVG viewport transform.
+// Keep the original KaTeX nodes, applying the drawing's matrix once to their layer.
+function fitDiagramLabels(){
+ for(const svg of document.querySelectorAll('#connection>svg,#acPicture>svg,#eqPicture>svg,.instrument>svg')){
+  const matrix=svg.getScreenCTM();
+  if(!matrix||!svg.clientWidth)continue;
+  const holder=svg.parentElement;
+  let layer=holder.querySelector('.diagram-keys');
+  if(!layer){
+   layer=document.createElement('div');
+   layer.className='diagram-keys';
+   layer.setAttribute('aria-hidden','true');
+   const group=document.createElement('div');
+   layer.append(group);
+   holder.append(layer);
+  }
+  for(const box of svg.querySelectorAll('foreignObject')){
+   const label=box.firstElementChild;
+   label.dataset.font=parseFloat(label.style.fontSize);
+   if(box.closest('.verify-load'))label.dataset.verifyLabel='';
+   for(const [attribute,property] of [['x','left'],['y','top'],['width','width'],['height','height']]){
+    label.style[property]=box[attribute].baseVal.value+'px';
+   }
+   layer.firstChild.append(label);
+   box.remove();
+  }
+  const origin=layer.getBoundingClientRect();
+  const {a,b,c,d,e,f}=matrix;
+  const scale=Math.hypot(a,b);
+  if(!scale)continue;
+  const minimum=holder.classList.contains('instrument')?10:11;
+  for(const label of layer.firstChild.children){
+   label.style.setProperty('font-size',Math.max(Number(label.dataset.font),minimum/scale)+'px','important');
+  }
+  layer.firstChild.style.transform=`matrix(${a},${b},${c},${d},${e-origin.left},${f-origin.top})`;
+ }
+}
+function line(d,color='#253943',thickness=2.4){
+ return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${thickness}" stroke-linejoin="round"/>`;
+}
+function dot(x,y,r=4,fill='#253943'){
+ return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+}
+function arrow(x,y,length,color,rotation=0){
+ return `<path transform="translate(${x} ${y}) rotate(${rotation})" d="M0 -1.5H${length-13}V-6L${length} 0l-13 6v-4.5H0Z" fill="${color}"/>`;
+}
+function instrument(x,y,symbol,color){
+ return dot(x,y,26,color)+dot(x,y,23.5,'white')+svgLabel(x,y,'\\mathrm{'+symbol+'}',color,26,52);
+}
+function acSource(x,y,color,r=22){
+ return dot(x,y,r,color)+dot(x,y,r-2.4,'white')+
+  line('M'+(x-r*.66)+' '+y+' q'+(r*.33)+' '+(-r*.64)+' '+(r*.66)+' 0 t'+(r*.66)+' 0',color,2.4);
+}
+function displayCircuit(){
+ const short=mode==='short',t=machine,hv=fedHigh(mode);
+ const [v,i,p,v2]=colors,wire='#253943';
+ const hint=short?'Protilehlé svorky spojené nakrátko':'Protilehlé svorky naprázdno';
+ let art=line('M8 25H89V245H8Z M128 25H227V245H128Z');
+ art+=svgLabel(49,76,'3\\,{\\sim}',wire,24,70)+acSource(46,125,wire,22)+arrow(27,202,54,wire,-42);
+ const phaseWidth=3.4;
+ function winding(flip,delta){
+  let s='';
+  const reflected=t.group==='YNd11';
+  const yAt=y=>delta&&reflected?270-y:y;
+  for(const row of [62,135,208]){
+   const y=yAt(row);
+   let path='M343 '+y+'h15'+'a12 12 0 0 1 24 0'.repeat(4)+'h20';
+   if(delta){
+    if(row===208){
+     path+='V'+yAt(238)+'H325V'+yAt(215)+
+      ' C335 '+yAt(215)+' 335 '+yAt(201)+' 325 '+yAt(201)+
+      ' V'+yAt(142)+' C335 '+yAt(142)+' 335 '+yAt(128)+' 325 '+yAt(128)+' V'+yAt(62)+'H343';
+    }else{
+     path+='V'+yAt(row+32)+'H343V'+yAt(row+73);
+    }
+   }
+   s+=line(path,wire,phaseWidth);
+  }
+  if(delta)for(const y of [62,135,208])s+=dot(343,y,4.2);
+  else s+=line('M474 62V208',wire,phaseWidth)+dot(474,135);
+  return flip?`<g transform="translate(978 0) scale(-1 1)">${s}</g>`:s;
+ }
+ const highD=t.group.startsWith('D'),lowD=t.group.includes('d');
+ const crosses=t.group==='YNd11'?[62,135]:[135,208];
+ const inputDelta=hv?highD:lowD;
+ const outputDelta=hv?lowD:highD;
+ art+=winding(false,inputDelta)+winding(true,outputDelta);
+ function phaseLead(y,mirror,bridge){
+  const path=bridge?`M227 ${y}H328 M337 ${y}H343`:`M227 ${y}H343`;
+  return mirror?'<g transform="translate(978 0) scale(-1 1)">'+line(path,wire,phaseWidth)+'</g>':line(path,wire,phaseWidth);
+ }
+
+ art+=line('M485 35V220 M493 35V220','#84999e',1.65);
+ for(let j=0;j<3;j++){
+  const y=62+j*73;
+  art+=line(`M89 ${y}H128 M751 ${y}H768`,wire,phaseWidth);
+  art+=phaseLead(y,false,inputDelta&&crosses.includes(y));
+  art+=phaseLead(y,true,outputDelta&&crosses.includes(y));
+  art+=dot(311,y,5)+dot(311,y,2.5,'white')+dot(768,y,5)+dot(768,y,2.5,'white');
+  art+=svgLabel(302,y-23,(hv?'UVW':'uvw')[j],wire,25,42);
+  art+=svgLabel(749,y-23,(hv?'uvw':'UVW')[j],wire,25,42);
+  if(mode==='ratio')art+=instrument(177.5,y,'V',v);
+  else art+=instrument(177.5,y,['V','A','W'][j],[v,i,p][j]);
+ }
+ if(short){
+  art+=line('M768 62V208',wire,4.6)+dot(768,135,6);
+ }else if(mode==='ratio'){
+  art+=line('M691 62V135')+dot(691,62)+dot(691,135);
+  art+=instrument(691,100,'V',v2);
+  art+=svgLabel(722,243,descriptor('u2').tex,v2,22,92);
+ }
+ art+=svgLabel(268,99,descriptor('u1').tex,v,24,75)+arrow(243,74,50,v,90);
+ if(mode!=='ratio')art+=arrow(237,40,43,i)+svgLabel(254,17,descriptor('i1').tex,i,22,58);
+ art+=svgLabel(400,18,hv?'\\mathrm{VN}':'\\mathrm{NN}',wire,23,88);
+ art+=svgLabel(576,18,hv?'\\mathrm{NN}':'\\mathrm{VN}',wire,23,88);
+ byId('connection').innerHTML=`<svg viewBox="0 -6 792 265" role="img" aria-label="Třífázové měření. ${hint}">${art}</svg>`;
+}
+function buildMeters(){
+ byId('meters').innerHTML=spec[mode].channels.map((id,index)=>{
+  const maximum=spec[mode].ranges[index];
+  function tick(k,radius){
+   const angle=(k-10)*.095;
+   return [110+radius*Math.sin(angle),128-radius*Math.cos(angle)];
+  }
+  const guide=ticks(maximum,7),step=guide[1],major=guide.filter(v=>v<maximum-step*.55);
+  major.push(maximum);
+  const position=(v,r)=>tick(20*v/maximum,r);
+  let scale='';
+  for(const [i,value] of major.entries()){
+   scale+=line('M'+position(value,96)+'L'+position(value,84),'#344d57',2);
+   const [x,y]=position(value,111);
+   scale+=svgLabel(x,y,tickNumber(value/descriptor(id).scale),'#274852',14,54);
+   if(i+1<major.length){
+    for(let sub=1;sub<5;sub++){
+     const v=value+(major[i+1]-value)*sub/5;
+     scale+=line('M'+position(v,96)+'L'+position(v,91),'#344d57',1);
+    }
+   }
+  }
+  return `<div class="instrument" data-meter-kind="${id==='i1'?'current':id==='p1'?'power':'voltage'}" style="color:${descriptor(id).color}">
+    <svg viewBox="-5 0 230 135" aria-hidden="true">
+     ${scale} <path d="M110 128L108 83L110 30L112 83Z" fill="currentColor" id="needle-${id}"/>
+     ${dot(110,128,6,descriptor(id).color)}
+    </svg>
+    <output id="${id}"></output>
+   </div>`;
+ }).join('');
+}
+function showMeters(){
+ spec[mode].channels.forEach((key,i)=>{
+  const fraction=current[key]/spec[mode].ranges[i];
+  byId('needle-'+key).setAttribute('transform',`rotate(${(fraction-.5)*1.9*180/Math.PI} 110 128)`);
+  displayValue(key,descriptor(key).tex+'='+valueTex(key,current),current[key]);
+ });
+ const ratio=mode==='ratio';
+ byId('ratio').hidden=!ratio;
+ displayValue('ratio','k=U_\\mathrm{VN}/U_\\mathrm{NN}='+valueTex('ratio',current),current.ratio);
+ if(ratio){byId('factor').textContent='';delete byId('factor').dataset.value}
+ else displayValue('factor','\\lambda='+valueTex('factor',current),current.factor);
+ byId('origin').textContent=current.origin;
+ byId('origin').title=machine.source+' · '+current.origin;
+ const r=mode==='short'?machine.rHigh:openR();
+ const ohm=resistanceTex;
+ byId('resistance').innerHTML=ratio?'':math(mode==='short'?raw`R_\mathrm{VN}=${ohm(r)}\quad R_\mathrm{NN}=${ohm(machine.rLow)}`:raw`R_\mathrm{${fedHigh('open')?'VN':'NN'}}=${ohm(r)}`);
+}
+function ledgerKeys(){
+ if(mode==='ratio')return ['u1','u2','ratio'];
+ const losses=mode==='open'?['iron','joule']:['joule','extra'];
+ if(view==='parts')return ['u1','i1','p1',...losses];
+ if(view==='phases')return ['u1',...currentKeys,'i1'];
+ return [...voltageKeys,'u1',...currentKeys,'i1',...wattKeys,'p1','factor'];
+}
+function updateColumns(){
+ const ledger=byId('columns').closest('table');
+ ledger.classList.toggle('precise',mode==='open'&&view==='parts');
+ ledger.classList.toggle('all-readings',mode!=='ratio'&&view==='readings');
+ byId('ledgerView').hidden=mode==='ratio';
+ for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===view);
+ byId('columns').innerHTML='<tr><th>Č.</th>'+ledgerKeys().map(key=>{
+  const {color,tex,unit}=descriptor(key);
+  const title=key==='u1'&&mode!=='ratio'?' title="Průměr napětí U₁ a U₂"':key==='i1'?' title="Průměr tří proudů"':key==='p1'?' title="Součet wattmetrů"':'';
+  return `<th${title} class="${title?'reading-total':''}" style="color:${color}">${math(unit?axisTitle(key):tex)}</th>`;
+ }).join('')+'<th></th></tr>';
+}
+function formatCell(key,row){
+ if(mode==='open'&&view==='parts'&&(key==='iron'||key==='p1')){
+  const {scale}=descriptor(key);
+  return math(number(row[key]/scale,scale===1000?6:3));
+ }
+ const value=instrumentReadings(mode,row)[key]??row[key];
+ return value==null?'—':math(numeric(value,descriptor(key)));
+}
+for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>{
+ view=button.dataset.view;
+ updateColumns();
+ table();
+};
+const protocolViewport=byId('results').closest('.protocol-table');
+function protocolCapacity(){
+ if(!protocolViewport.clientHeight)return rowCount;
+ const rowHeight=parseFloat(getComputedStyle(byId('ledger')).getPropertyValue('--protocol-row'));
+ const style=getComputedStyle(protocolViewport),maxHeight=parseFloat(style.maxHeight);
+ const scrollbar=protocolViewport.offsetHeight-protocolViewport.clientHeight;
+ const viewportHeight=Number.isFinite(maxHeight)?maxHeight-scrollbar:protocolViewport.clientHeight;
+ return Math.max(1,Math.floor((viewportHeight-byId('columns').offsetHeight-.5)/rowHeight));
+}
+function table(){
+ const rows=ordered(),capacity=protocolCapacity();
+ if(capacity!==rowCount){
+  const start=pages[mode]*rowCount;
+  const selectedIndex=rows.findIndex(r=>(r.setpoint??r.u1)===settings[mode]);
+  const anchor=selectedIndex>=start&&selectedIndex<start+rowCount?selectedIndex:start;
+  rowCount=capacity;
+  pages[mode]=Math.floor(anchor/rowCount);
+ }
+ const pagesTotal=Math.max(1,Math.ceil(rows.length/rowCount));
+ const page=pages[mode]=Math.min(pagesTotal-1,Math.max(0,pages[mode]));
+ let markup=rows.length?'':'<tr><td class="empty-ledger" colspan="'+(ledgerKeys().length+2)+'">Zatím bez zapsaných bodů</td></tr>';
+ for(let k=page*rowCount;k<Math.min(rows.length,(page+1)*rowCount);k++){
+  const row=rows[k];
+  markup+=`<tr data-u="${row.setpoint??row.u1}" tabindex="0" title="${row.origin}${view==='phases'&&row.phaseOrigin?' · proudy: '+row.phaseOrigin:''}" class="${row.demo?'demoRow':''}"><td><button data-pick="${row.setpoint??row.u1}" aria-label="Nastavit bod ${k+1}">${k+1}</button></td>`;
+  for(const key of ledgerKeys())markup+='<td'+(key==='u1'&&mode!=='ratio'||key==='i1'||key==='p1'?' class="reading-total"':'')+'>'+formatCell(key,row)+'</td>';
+  markup+=`<td><button data-delete="${row.setpoint??row.u1}" title="Smazat bod" aria-label="Smazat bod ${k+1}">×</button></td></tr>`;
+ }
+ byId('results').innerHTML=markup;
+ byId('count').textContent='('+rows.length+')'+(rows.some(row=>row.demo)?' · Ukázka':'');
+ byId('prev').disabled=page===0;
+ byId('next').disabled=page===pagesTotal-1;
+ byId('pageControls').hidden=pagesTotal===1;
+ byId('pageNumber').innerHTML=math((page+1)+'\\,/\\,'+pagesTotal);
+ byId('undo').disabled=!historyByTest[mode].length;
+ byId('clear').disabled=!rows.length;
+ byId('csv').disabled=!allTests.some(k=>series[k].size);
+ const saved=ratedPoint(mode);
+ byId('reference').innerHTML=mode==='ratio'?'Různá napětí '+math(rows.length+'\\,/\\,3'):
+  saved?math(descriptor('p1').tex+'='+valueTex('p1',saved)):'Zapiš bod při '+math(ratedTex(mode));
+ highlight();
+}
+function highlight(){
+ const u=settings[mode];
+ for(const row of byId('results').querySelectorAll('tr[data-u]'))row.classList.toggle('selected',+row.dataset.u===u);
+ const row=series[mode].get(u);
+ byId('record').disabled=!!(row&&!row.demo)||(mode==='ratio'&&u===0);
+ byId('record').textContent=row?.demo?'Nahradit ukázku':row?'Zapsáno ✓':'+ Zapsat bod';
+}
+function reveal(){
+ const index=ordered().findIndex(r=>(r.setpoint??r.u1)===settings[mode]);
+ const next=Math.floor(index/rowCount);
+ if(index>=0&&pages[mode]!==next){pages[mode]=next;table()}
+ else highlight();
+}
+function changed(){
+ refreshExampleButton();
+ const index=ordered().findIndex(r=>(r.setpoint??r.u1)===settings[mode]);
+ if(index>=0)pages[mode]=Math.floor(index/rowCount);
+ table();
+ drawCharts();
+}
+function save(confirmed=false,entry){
+ if(byId('record').disabled)return;
+ if(!isAuto()&&confirmed!==true)return copyReadings();
+ const u=settings[mode],previous=series[mode].get(u);
+ historyByTest[mode].push(previous?{restore:[previous]}:{remove:u});
+ series[mode].set(u,recordedPoint(mode,u,entry??instrumentReadings(mode,current)));
+ changed();
+}
+byId('record').onclick=save;
+byId('results').onclick=event=>{
+ const row=event.target.closest('tr[data-u]');
+ if(!row)return;
+ const u=Number(row.dataset.u);
+ if(event.target.closest('[data-delete]')){
+  historyByTest[mode].push({restore:[series[mode].get(u)]});
+  series[mode].delete(u);
+  changed();
+ }else if(event.target.closest('[data-pick]'))setValue(u);
+ else showPointDetail(series[mode].get(u),u);
+};
+byId('results').onkeydown=event=>{
+ if(event.key!=='Enter'||!event.target.matches('tr[data-u]'))return;
+ const u=Number(event.target.dataset.u);
+ showPointDetail(series[mode].get(u),u);
+};
+byId('clear').onclick=()=>{
+ historyByTest[mode].push({restore:ordered()});
+ series[mode].clear();
+ changed();
+};
+byId('undo').onclick=()=>{
+ const operation=historyByTest[mode].pop();
+ if(!operation)return;
+ if(operation.restore)for(const row of operation.restore)series[mode].set(row.setpoint??row.u1,recordedPoint(mode,row.setpoint??row.u1,row.entry,row.demo));
+ else series[mode].delete(operation.remove);
+ changed();
+};
+byId('prev').onclick=()=>{pages[mode]--;table()};
+byId('next').onclick=()=>{pages[mode]++;table()};
+byId('csv').onclick=()=>{
+ const lines=['Zkouška;U [V];I [A];ΔP [W];U VN [V];I NN [A];Účiník;k;ΔPj [W];ΔPFe [W];ΔPd [W];Transformátor;Původ U I P;Napájení;I VN [A];I1 [A];I2 [A];I3 [A];U I [V];U II [V];U III [V];U VN I [V];U VN II [V];U VN III [V];R NN [Ω];R VN [Ω];S n [VA];U NN n [V];U VN n [V];f [Hz];Spojení'];
+ const t=machine;
+ if(t.openHV)lines[0]+=';U NN [V];Odhad odporů [% meze]';
+ lines[0]+=';W1 [W];W2 [W];U1 [V];U2 [V]';
+ for(const test of allTests)for(const r of ordered(test)){
+  const short=test==='short',hv=fedHigh(test);
+  const line=[spec[test].label,r.u1,r.i1,r.p1,short?null:hv?r.u1:test==='ratio'?r.u2:null,short&&!hv?r.i1:null,
+   r.factor,test==='ratio'?r.ratio:null,r.joule,r.iron,r.extra,t.label,r.origin+(r.phaseOrigin?' · proudy: '+r.phaseOrigin:''),hv?'VN':'NN',short&&hv?r.i1:null,
+   ...(r.amps||[null,null,null]),r.volts[0],r.volts[1],r.volts[2],...((test==="ratio"&&hv?r.volts:r.high)||[null,null,null]),
+   short||t.openHV?t.rLow:t.r0,hv?t.rHigh:null,t.s,t.openHV?null:t.lv,t.hv,t.hz,t.group];
+  if(t.openHV)line.push(short?null:!hv?r.u1:test==='ratio'?r.u2:null,t.share);
+  line.push(...(test==='ratio'?[null,null,null,null]:[...(r.watts??wattmeters(r)),...(r.lineVolts??r.volts).slice(0,2)]));
+  lines.push(line.map(v=>typeof v==='number'?String(+v.toFixed(10)).replace('.',','):v??'').join(';'));
+ }
+ downloadCsv(lines,'mereni');
+};
+function downloadCsv(lines,prefix){
+ const file=new Blob(['\ufeff'+lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+ const anchor=document.createElement('a');
+ anchor.href=URL.createObjectURL(file);
+ anchor.download=prefix+'-'+machine.id+'.csv';
+ document.body.append(anchor);
+ anchor.click();
+ anchor.remove();
+ setTimeout(()=>URL.revokeObjectURL(anchor.href),5000);
+};
+
+// Tick labels stay in the document coordinate system, independent of SVG zoom.
+function ticks(max,divisions=5){
+ const requested=(max>0?max:1)/divisions;
+ const unit=10**Math.floor(Math.log10(requested));
+ const step=[1,2,2.5,5,10].find(n=>n*unit>=requested*(1-1e-10))*unit;
+ const count=Math.ceil((max>0?max:1)/step-1e-10);
+ return Array.from({length:count+1},(_,i)=>i*step);
+}
+function tickNumber(value){
+ const digits=Array.from({length:8},(_,n)=>n).find(n=>Math.abs(value*10**n-Math.round(value*10**n))<1e-7)??7;
+ return number(value,digits);
+}
+function axes(plot,xTicks,yTicks,xTitle,yTitle,nominal,second){
+ const w=plot.clientWidth,h=plot.clientHeight;
+ const em=parseFloat(getComputedStyle(plot).fontSize);
+ const left=em*3.6,right=w-em*(second?3.6:1.65),top=em*2.1,bottom=h-em*2.65;
+ const maxX=xTicks.at(-1),x=value=>left+value/maxX*(right-left);
+ const y=value=>bottom-value/yTicks.at(-1)*(bottom-top);
+ const y2=value=>bottom-value/second.ticks.at(-1)*(bottom-top);
+ let labels='',grid='';
+ function label(px,py,tex,color='#405b67',anchor=''){
+  labels+=`<span class="plot-label ${anchor}" style="left:${px}px;top:${py}px;color:${color}">${math(tex)}</span>`;
+ }
+ const axisColor='#45646c';
+ grid+=`<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="#f7faf9" rx="4"/>`;
+ for(const t of xTicks){
+  if(t)grid+=line(`M${x(t)} ${top}V${bottom}`,'#dce7e5',1);
+  grid+=line(`M${x(t)} ${bottom}v4`,axisColor,1.3);
+  label(x(t),bottom+em*.98,tickNumber(t/nominal.xScale),axisColor);
+ }
+ for(const v of yTicks){
+  if(v)grid+=line(`M${left} ${y(v)}H${right}`,'#dce7e5',1);
+  grid+=line(`M${left-4} ${y(v)}h4`,nominal.yColor,1.3);
+  label(left-em*.55,y(v),tickNumber(v/nominal.yScale),nominal.yColor,'tick-end');
+ }
+ grid+=line(`M${left} ${top}V${bottom}`,nominal.yColor,1.4);
+ grid+=line(`M${left} ${bottom}H${right}`,axisColor,1.4);
+ label(left,em*.79,yTitle,nominal.yColor,'tick-start');
+ label((left+right)/2,h-em*.55,xTitle,axisColor);
+ if(second){
+  grid+=line(`M${right} ${top}V${bottom}`,second.color,1.4);
+  label(right,em*.79,second.title,second.color,'tick-end');
+  for(const t of second.ticks){
+   grid+=line(`M${right} ${y2(t)}h5`,second.color,1.5);
+   label(right+em*.58,y2(t),tickNumber(t/second.scale),second.color,'tick-start');
+  }
+ }
+ if(nominal.value!=null){
+  const n=nominal.horizontal?y(nominal.value):x(nominal.value);
+  const path=nominal.horizontal?`M${left} ${n}H${right}`:`M${n} ${top}V${bottom}`;
+  grid+=`<path d="${path}" stroke="#7e8993" stroke-width="1.55" stroke-dasharray="6 5" fill="none"/>`;
+  if(nominal.horizontal)label(right-em*.95,n-em*.7,nominal.tex);
+  else label(n+(n>right-2*em?-em*.55:em*.55),top+em*.86,nominal.tex,axisColor,n>right-2*em?'tick-end':'tick-start');
+ }
+ function install(content){
+  plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${grid}${content}</svg>${labels}`;
+ }
+ return {x,y,y2,left,right,top,bottom,w,maxX,install};
+}
+function polyline(points,color,width=2.6){
+ if(points.length<2)return '';
+ return line(points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(''),color,width);
+}
+function marker(x,y,color,voltage,r=5.3){
+ return `<circle data-u="${voltage}" cx="${x}" cy="${y}" r="${r}" stroke="white" stroke-width="1.6" fill="${color}"/>`;
+}
+const plots=new Map();
+// The header can wrap after the values change without resizing the chart card.
+const plotSizes=new ResizeObserver(drawCharts);
+function chartSetup(){
+ plotSizes.disconnect();
+ const open=mode==='open',ratio=mode==='ratio';
+ const defs=ratio?[['u2','Napěťový převod']]:
+  [['u1',open?'Charakteristika naprázdno':'Charakteristika nakrátko'],['p1',open?'Ztráty naprázdno':'Ztráty nakrátko']];
+ byId('charts').innerHTML=defs.map(([key,title])=>
+  `<section class="card chart" data-y="${key}"><div class="panel-head"><h2>${title}</h2><output></output></div><div class="plot" aria-label="${title}"></div></section>`
+ ).join('')+(ratio?`<section class="card" id="ratioReport"><div class="panel-head"><h2>Sdružená napětí</h2><span id="ratioCount"></span></div>
+  <table><thead id="voltageHeaders"></thead><tbody id="phaseValues"></tbody></table>
+  <div class="worked"><span id="kLine"></span><span id="meanRatio"></span><span id="turns" class="wide"></span></div></section>`:'');
+ for(const plot of byId('charts').querySelectorAll('.plot')){
+  enablePlot(plot);
+  plotSizes.observe(plot);
+ }
+}
+function drawCharts(){
+ plots.clear();
+ const open=mode==='open',ratio=mode==='ratio';
+ const points=ordered(),last=spec[mode].last;
+ for(const chart of document.querySelectorAll('#charts .chart,#liveCurve')){
+  const primary=chart.dataset.y,plot=chart.querySelector('.plot');
+  if(!plot.clientWidth||!plot.clientHeight)continue;
+  const xKey=ratio||open&&primary==='p1'?'u1':'i1';
+  const keys=ratio?['u2']:primary==='u1'?['u1','factor']:open?['p1','iron','joule']:['p1','joule','extra'];
+  const right=ratio?null:primary==='u1'?'factor':open?'joule':null;
+  const em=parseFloat(getComputedStyle(plot).fontSize);
+  const columns=Math.max(3,Math.min(8,Math.floor((plot.clientWidth-7.2*em)/(3.25*em))));
+  const rows=Math.max(3,Math.min(5,Math.round((plot.clientHeight-4.75*em)/(2.55*em))));
+  const maximum=key=>Math.max(last[key],...points.map(point=>point[key]??0));
+  const alt=right?{title:axisTitle(right),ticks:ticks(right==='factor'?Math.max(1,...points.map(point=>point.factor??0)):maximum(right),rows),...descriptor(right)}:null;
+  const yDesc=descriptor(primary);
+  const nominal={value:ratio?null:open?spec.open.rated:ratedI(),
+   tex:open?'U_\\mathrm n':'I_\\mathrm n',horizontal:open&&primary==='u1',
+   xScale:descriptor(xKey).scale,yScale:yDesc.scale,yColor:yDesc.color};
+  const yTitle=primary==='p1'?'\\Delta P\\;[\\mathrm{'+yDesc.unit+'}]':axisTitle(primary);
+  const ax=axes(plot,ticks(maximum(xKey),columns),ticks(maximum(primary),rows),axisTitle(xKey),yTitle,nominal,alt);
+  let art='';
+  const layers=[];
+  for(const key of keys){
+   const {color}=descriptor(key),y=key===right?ax.y2:ax.y;
+   const valid=points.filter(row=>row[key]!=null);
+   const coords=valid.map(row=>[ax.x(row[xKey]),y(row[key])]);
+   const overlap=open&&key==='iron';
+   const path=polyline(coords,color,key==='p1'?3.4:2.6);
+   art+=`<g data-key="${key}">${overlap?path.replace('<path','<path stroke-dasharray="8 6"'):path}`+
+    coords.map(([x,y],k)=>marker(x,y,color,valid[k].setpoint??valid[k].u1,overlap?3.5:key==='p1'?6:5)).join('')+
+    `<g class="locator" fill="none" stroke="${color}"><path stroke-width="1.3" stroke-dasharray="3 4" opacity=".8"/><circle r="${key==='p1'?10:7.5}" stroke-width="2.6"/></g></g>`;
+   layers.push({key,y,color,overlap});
+  }
+  ax.install(art);
+  const output=chart.querySelector('output');
+  output.innerHTML=layers.map(({color,overlap})=>`<span class="series-key" style="color:${color}"><i class="swatch" style="border-top-style:${overlap?'dashed':'solid'}"></i><span></span></span>`).join('');
+  for(const [i,l] of layers.entries()){
+   l.loc=plot.querySelector('[data-key='+l.key+'] .locator');
+   l.out=output.children[i].lastElementChild;
+  }
+  plots.set(plot,{...ax,xKey,points,layers});
+ }
+ cursors();
+}
+function ratioReadings(){
+ const rows=ordered(),n=rows.length;
+ const symbols=['uv','vw','wu'];
+ byId('voltageHeaders').innerHTML='<tr><th>Strana</th>'+symbols.map(s=>'<th>'+math('U_{'+s+'}')+'</th>').join('')+'<th>Průměr</th></tr>';
+ byId('phaseValues').innerHTML=[[fedHigh(mode)?'VN':'NN',current.volts,'u1'],[fedHigh(mode)?'NN':'VN',current.high,'u2']].map(([label,values,key])=>{
+  const d=descriptor(key);
+  return '<tr><th>'+label+' '+math('[\\mathrm{'+d.unit+'}]')+'</th>'+[...values,current[key]].map(v=>'<td>'+math(numeric(v,d))+'</td>').join('')+'</tr>';
+ }).join('');
+ const need=3;
+ byId('ratioCount').textContent=n>=3?'Počet měření '+n:n+' ze 3 požadovaných bodů';
+ byId('kLine').innerHTML=math(raw`\displaystyle k=\frac{U_\mathrm{VN}}{U_\mathrm{NN}}=${valueTex('ratio',current)}`);
+ const k=n<need?null:rows.reduce((sum,r)=>sum+r.ratio,0)/n;
+ displayValue('meanRatio',k==null?'k_\\text{prům}=\\text{—}':'k_\\text{prům}='+number(k,4),k);
+ const d=machine.group.startsWith('D'),yy=machine.group.startsWith('Yy');
+ const expression=yy?'k_\\text{prům}':d?'\\sqrt{3}\\,k_\\text{prům}':'\\frac{k_\\text{prům}}{\\sqrt{3}}';
+ byId('turns').innerHTML=math(raw`\displaystyle\frac{N_\mathrm{VN}}{N_\mathrm{NN}}\simeq ${expression}=${k==null?'\\text{—}':number(k*(yy?1:d?Math.sqrt(3):1/Math.sqrt(3)),4)}`);
+}
+function cursors(){
+ if(mode==='ratio')ratioReadings();
+ for(const axis of plots.values()){
+  const x=axis.x(current[axis.xKey]);
+  for(const layer of axis.layers){
+   const {key,loc,out}=layer;
+   const value=current[key];
+   out.innerHTML=math(descriptor(key).tex+'='+valueTex(key,current));
+   loc.style.display=value==null?'none':'';
+   if(value==null)continue;
+   const y=layer.y(value),edge=key==='factor'||(key==='joule'&&mode==='open')?axis.right:axis.left;
+   loc.querySelector('path').setAttribute('d',`M${edge} ${y}H${x}V${axis.bottom}`);
+   const ring=loc.querySelector('circle');
+   ring.setAttribute('cx',x);
+   ring.setAttribute('cy',y);
+   ring.setAttribute('fill',series[mode].has(current.u1)?'none':'white');
+  }
+ }
+}
+function voltageForCurrent(target){
+ const {max}=spec[mode];
+ if(mode==='short'&&!machine.short)return target*spec.short.rated/ratedI();
+ let lo=0,hi=max;
+ for(let i=0;i<24;i++){
+  const m=(lo+hi)/2;
+  if(measure(mode,m).i1<target)lo=m;
+  else hi=m;
+ }
+ return (lo+hi)/2;
+}
+function enablePlot(plot){
+ let drag=null;
+ function point(event){
+  const ax=plots.get(plot);
+  if(!ax)return;
+  const bounds=plot.getBoundingClientRect();
+  const x=(event.clientX-bounds.left)*ax.w/bounds.width;
+  const fraction=(x-ax.left)/(ax.right-ax.left);
+  let value=fraction*ax.maxX;
+  if(ax.xKey==='i1')value=voltageForCurrent(value);
+  let best=8*ax.w/bounds.width;
+  for(const row of ax.points){
+   const dist=Math.abs(ax.x(row[ax.xKey])-x);
+   if(dist<best){best=dist;value=row.setpoint??row.u1}
+  }
+  setValue(value);
+ }
+ plot.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,active:e.pointerType!=='touch'};
+  plot.setPointerCapture(e.pointerId);
+  if(drag.active)point(e);
+ };
+ plot.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(!drag.active){
+   const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+   if(Math.max(dx,dy)<8)return;
+   if(dy>=dx){drag=null;return}
+   if(dx<dy*1.35)return;
+   drag.active=true;
+  }
+  point(e);
+ };
+ plot.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(drag.active||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)point(e);
+  drag=null;
+ };
+ plot.onpointercancel=plot.onlostpointercapture=()=>{drag=null};
+}
+
+function ratedPoint(test){return series[test].get(spec[test].rated)}
+function voltageStep(test,input){
+ const {step,max}=spec[test];
+ return Number((step*Math.round(Math.max(0,Math.min(max,input))/step)).toFixed(4));
+}
+function setValue(input){
+ const v=voltageStep(mode,input);
+ settings[mode]=v;
+ const slider=byId('setting');
+ slider.value=v;
+ slider.setAttribute('aria-valuetext',String(v).replace('.',',')+' V');
+ byId('setpoint').innerHTML=math(valueTex('u1',{u1:v}));
+ current=measure(mode,v);
+ showMeters();
+ reveal();
+ cursors();
+}
+function showView(which,connected){
+ byId('viewSwitch').hidden=!allTests.includes(which);
+ byId('connectTab').setAttribute('aria-pressed',String(connected));
+ byId('acGraphs').setAttribute('aria-pressed',String(!connected));
+}
+let resumeView=null;
+function select(test){
+ resumeView=null;
+ leaveStation();showView(test,false);
+ mode=test;
+ const ratio=test==='ratio';
+ byId('sourceStep').title=feedScale(test)===1?'Další bod z protokolu':'Bod přepočtený na zvolený primár';
+ byId('sourceStep').textContent=feedScale(test)===1?'Bod z protokolu':'Přepočtený bod';
+ byId('sourceStep').hidden=test!=='open'&&!(test==='short'&&machine.short);
+ const assumed=!!machine.short&&!ratio;
+ byId('estimate').hidden=!assumed;
+ byId('estimate').parentNode.classList.toggle('assumed',assumed);
+ if(assumed){
+  byId('shareR').disabled=dcBook().some(Boolean);
+  byId('shareR').value=machine.share;
+  byId('shareValue').innerHTML=math(machine.share+'\\,\\%');
+ }
+ byId('rated').textContent=ratio?'Další napětí':'Jmenovitý bod';
+ for(const button of document.querySelectorAll('[data-mode]'))button.setAttribute('aria-pressed',button.dataset.mode===test);
+ const {max,step}=spec[test];
+ Object.assign(byId('setting'),{min:0,max,step});
+ byId('driveName').innerHTML='Napětí '+math(descriptor('u1').tex);
+ plots.clear();
+  byId('plate').innerHTML=plateText(machine);
+  byId('target').hidden=ratio;
+  byId('nominal').innerHTML=ratio?'':math(ratedTex(test));
+  view='readings';
+  buildMeters();
+  displayCircuit();
+  chartSetup();
+  updateColumns();
+  table();
+  setValue(settings[test]);
+  fitDiagramLabels();
+  drawCharts();
+}
+byId('setting').oninput=e=>setValue(e.target.valueAsNumber);
+byId('setting').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
+function nextVoltage(values){
+ const i=values.indexOf(settings[mode]);
+ const next=values.slice(i+1).concat(values.slice(0,i+1));
+ setValue(next.find(u=>!series[mode].has(u))??next[0]);
+}
+byId('sourceStep').onclick=()=>{
+ const values=machine[mode].map(row=>Number((row.u*feedScale(mode)).toFixed(4)));
+ nextVoltage(mode==='short'?values.reverse():values);
+};
+byId('shareR').oninput=e=>{
+ transformerTests.setShare(machine,e.target.valueAsNumber);
+ machine.reference=[machine.rHigh,machine.rLow,machine.r0];
+ for(const test of ['open','short']){
+  for(const u of series[test].keys())series[test].set(u,recordedPoint(test,u,series[test].get(u)?.entry,series[test].get(u)?.demo));
+  spec[test].last=measure(test,spec[test].max);
+  benchRanges(test);
+ }
+ byId('shareValue').innerHTML=math(machine.share+'\\,\\%');
+ updateColumns();
+ table();
+ setValue(settings[mode]);
+ drawCharts();
+};
+byId('rated').onclick=()=>mode==='ratio'?nextVoltage([1,2,3].map(v=>Math.round(v*(fedHigh('ratio')?machine.hv:machine.lv)/10))):setValue(spec[mode].rated);
+byId('machine').innerHTML=transformerTests.cases.map(t=>`<option value="${t.id}">${t.label}</option>`).join('');
+byId('machine').onchange=e=>{
+ configure(transformerTests.cases.find(t=>t.id===e.target.value));
+ side=pair=0;choose(mode);
+};
+for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>choose(button.dataset.mode);
+for(const el of document.querySelectorAll('[data-tex]'))el.innerHTML=math(el.dataset.tex);
+// Workbench. A wire joins two posts in an electrical net, independently of click order.
+const station=byId('station'),method=byId('method'),lab=byId('lab');
+const pairs=['UV','VW','WU'],sides=['VN','NN'],tags=sides.flatMap(s=>pairs.map(p=>s+' '+p));
+let work='',side=0,pair=0,wires=[],nets=[],posts={},selected='',powered=false,settleTimer,stable=false,sliderR=100;
+const completed=new Set(),circuitMemory=new Map();
+const dcBook=()=>books.get(machine.id).dc;
+const isAuto=()=>method.value==='auto';
+const fnum=n=>Number(n.toPrecision(6)).toString().replace('.',',');
+const readNumber=el=>Number(el.value.trim().replace(',','.'));
+const quietMeters=()=>work==='dc'||work==='ratio';
+
+const delta=i=>i?machine.group.includes('d'):machine.group.startsWith('D');
+const phaseCoef=i=>delta(i)?1.5:.5;
+function meanR(i){
+ const a=dcBook().slice(i*3,i*3+3);
+ return a.filter(Boolean).length===3?a.reduce((s,v)=>s+v.v/v.i,0)/3:null;
+}
+function applyResistance(){
+ const hi=meanR(0),lo=meanR(1);
+ machine.rHigh=hi??machine.reference[0];machine.rLow=lo??machine.reference[1];
+ machine.r0=machine.openHV?machine.rHigh:machine.reference[2]*machine.rLow/machine.reference[1];
+ for(const test of ['open','short'])for(const u of series[test].keys())series[test].set(u,recordedPoint(test,u,series[test].get(u)?.entry,series[test].get(u)?.demo));
+}
+// Both the board and the CAD viewer consume the same ordered list of endpoints.
+const modelPanel=document.createElement('section');
+modelPanel.className='card';modelPanel.id='modelPanel';modelPanel.hidden=true;
+modelPanel.innerHTML='<div class="srow"><h2>Výukový model · <span id="modelGroup"></span></h2><button id="modelExpand">Zvětšit</button><button id="modelBack">Skrýt 3D</button></div>'+
+ '<div class="modelStage"><canvas id="modelCanvas" aria-label="Zapojení přístrojů a svorek transformátoru ve 3D"></canvas><div id="cadLoad"><progress aria-label="Příprava modelu"></progress></div></div>'+
+ '<div class="srow"><button id="modelAll">Celek</button><button id="modelTop">Svorky</button><button id="modelIn" aria-label="Přiblížit">+</button><button id="modelOut" aria-label="Oddálit">−</button><label><input id="tagTerminals" type="checkbox" checked> Popisky</label><select id="cordChoice" aria-label="Zvýraznit vodič"></select></div>'+
+ '<fieldset id="modelLayers"><legend>Části transformátoru</legend>'+
+ [['core','Jádro'],['hv','Vinutí VN'],['lv','Vinutí NN'],['insulation','Izolace'],['leads','Vývody'],['terminals','Svorkovnice'],['frame','Kostra']].map(([key,title])=>
+  '<label><input type="checkbox" value="'+key+'" checked> '+title+'</label>').join('')+'</fieldset>';
+let modelViewer=null,modelPending=false;
+const modelButton=byId('modelToggle'),modelDialog=byId('modelPreview'),inlineToggle=byId('inlineModelToggle');
+let inlineBeforePreview=null;
+const modelControl=id=>modelPanel.querySelector('#'+id);
+const modelLayers=modelControl('modelLayers');
+function updateModelLayers(){
+ modelViewer?.layers(Array.from(modelLayers.querySelectorAll('input:checked'),input=>input.value));
+}
+modelLayers.onchange=updateModelLayers;
+function syncModel(){
+ if(modelPanel.hidden||!modelPanel.isConnected)return;
+ byId('modelGroup').textContent=machine.group;
+ const chooser=byId('cordChoice'),old=chooser.selectedOptions[0]?.textContent;
+ chooser.replaceChildren(new Option('Všechny vodiče','-1'));
+ const visibleWires=modelDialog.open?[]:wires;
+ visibleWires.forEach(([a,b],i)=>{
+  const t=plugName(a)+' ↔ '+plugName(b);chooser.add(new Option(t,i,false,t===old));
+ });
+ if(!modelViewer)return;
+ modelViewer.update({test:modelDialog.open?'preview':work,feedHigh:fedHigh(work),group:machine.group,delta:[delta(0),delta(1)],wires:visibleWires,colors});
+ modelViewer.select(+chooser.value);
+ if(modelDialog.open)updateModelLayers();
+}
+function showModel(value){
+ if(!modelPanel.isConnected||!byId('protocol'))return;
+ modelPanel.hidden=!value;station.classList.toggle('withModel',value);
+ inlineToggle.hidden=value;
+ if(!value){
+  focusCord(-1);station.classList.remove('wideModel');byId('modelExpand').textContent='Zvětšit';requestAnimationFrame(fitDiagramLabels);return;
+ }
+ loadModel();
+ if(inlineToggle===document.activeElement&&matchMedia('(max-width:850px)').matches)modelPanel.scrollIntoView({block:'nearest'});
+}
+function loadModel(){
+ syncModel();
+ if(!modelViewer&&!modelPending){
+  modelPending=true;
+  const loading=byId('cadLoad');
+  loading.hidden=false;loading.innerHTML='<progress aria-label="Příprava modelu"></progress>';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+   modelPending=false;
+   if(modelPanel.hidden||!modelPanel.isConnected)return;
+   try{
+    modelViewer=window.createWiringModel(byId('modelCanvas'));
+    modelViewer.labels(modelControl('tagTerminals').checked);
+    syncModel();loading.hidden=true;
+   }catch(error){
+    console.error(error);
+    loading.innerHTML='<span>Model vyžaduje WebGL 2.</span><button>Opakovat</button>';
+    loading.querySelector('button').onclick=loadModel;
+   }
+  }));
+ }
+}
+function prepareModel(){
+ station.append(modelPanel);
+ modelControl('modelBack').textContent='Skrýt 3D';
+ showModel(false);
+}
+modelControl('modelBack').onclick=()=>{if(modelDialog.open)modelDialog.close();else showModel(false)};
+modelControl('modelExpand').onclick=e=>{
+  const wide=station.classList.toggle('wideModel');e.target.textContent=wide?'Zmenšit':'Zvětšit';
+ };
+modelControl('modelAll').onclick=()=>modelViewer?.reset('all');
+modelControl('modelTop').onclick=()=>modelViewer?.reset('terminals');
+modelControl('modelIn').onclick=()=>modelViewer?.scale(1.2);
+modelControl('modelOut').onclick=()=>modelViewer?.scale(1/1.2);
+modelControl('tagTerminals').onchange=e=>modelViewer?.labels(e.target.checked);
+modelControl('cordChoice').onchange=e=>focusCord(+e.target.value);
+function releaseModelCanvas(){
+ if(!modelViewer)return;
+ modelViewer.dispose();
+ modelViewer=null;
+ const old=modelControl('modelCanvas'),fresh=old.cloneNode(false);
+ for(const key of Object.keys(fresh.dataset))delete fresh.dataset[key];
+ old.replaceWith(fresh);
+}
+inlineToggle.onclick=()=>showModel(true);
+modelButton.onclick=()=>{
+ inlineBeforePreview=modelPanel.parentElement===station?{visible:!modelPanel.hidden,work}:null;
+ // WebKit can lose the compositing layer when a live canvas is moved into a modal.
+ releaseModelCanvas();
+ modelDialog.append(modelPanel);
+ modelControl('modelBack').textContent='Zavřít';
+ modelPanel.hidden=false;
+ modelDialog.showModal();
+ loadModel();
+ modelViewer?.reset('all');
+};
+modelDialog.onclose=()=>{
+ if(modelPanel.parentElement!==modelDialog)return;
+ releaseModelCanvas();
+ if(inlineBeforePreview?.work===work&&byId('protocol')){
+  station.append(modelPanel);
+  modelControl('modelBack').textContent='Skrýt 3D';
+  modelPanel.hidden=!inlineBeforePreview.visible;
+  if(inlineBeforePreview.visible)loadModel();
+ }else{
+  modelPanel.hidden=true;
+  modelPanel.remove();
+ }
+ inlineBeforePreview=null;
+};
+window.addEventListener('pagehide',e=>{if(!e.persisted)modelViewer?.dispose()});
+
+function leaveStation(){
+ byId('liveCurve')?.remove();
+ modelPanel.hidden=true;inlineToggle.hidden=true;
+ station.classList.remove('wideModel','withModel');
+ cancelAnimationFrame(settleTimer);settleTimer=0;cancelAnimationFrame(needleFrame);powered=false;stable=false;selected='';
+ work='';station.hidden=true;lab.classList.remove('practice');
+ byId('dcTab').setAttribute('aria-pressed','false');byId('endTab').setAttribute('aria-pressed','false');
+}
+function note(msg,bad=false){
+ const el=byId('helpStep');if(el){el.textContent=msg;el.classList.toggle('bad',bad)}
+}
+function wattmeters(row){
+ const qOverRootThree=Math.sqrt(Math.max(0,(row.u1*row.i1)**2-row.p1**2/3));
+ return [(row.p1-qOverRootThree)/2,(row.p1+qOverRootThree)/2];
+}
+function benchRanges(test){
+ const d=spec[test];
+ const reference=(machine[test]||[]).map(row=>row.u*feedScale(test)).filter(u=>u<=d.max);
+ const samples=[...reference,...Array.from({length:97},(_,i)=>d.max*i/96)].map(u=>measure(test,u));
+ const wattSamples=samples.map(wattmeters);
+ d.currentRange=nice(1.02*Math.max(...samples.flatMap(row=>[row.i1,...row.amps])));
+ d.wattmeters=[0,1].map(index=>{
+  const readings=wattSamples.map(row=>row[index]);
+  const peak=Math.max(...readings.map(Math.abs));
+  return {range:nice(1.04*peak),signed:Math.min(...readings)<-peak*.0001};
+ });
+}
+function benchReadings(){
+ const row=powered?current:measure(work,0),d=spec[work],ratio=work==='ratio';
+ const gauges=[];
+ function meter(name,val,range,unit,signed=false,origin='',key){
+  const readout=key?math(numeric(val,descriptor(key,work))+'\\,\\mathrm{'+descriptor(key,work).unit+'}'):null;
+  const kind=unit==='V'?'voltage':unit==='A'?'current':'power';
+  const c=unit==='V'?blue:unit==='A'?red:green;
+  const scale=range>=1e6?1e6:range>=1000?1000:range<1?.001:1;
+  val/=scale;range/=scale;
+  unit=(scale===1e6?'M':scale===1000?'k':scale===.001?'m':'')+unit;
+  const frac=signed?.5+.5*val/range:val/range;
+  const angle=(Math.max(0,Math.min(1,frac))-.5)*110;
+  const text=n=>Number(n.toPrecision(4)).toLocaleString('cs-CZ',{maximumSignificantDigits:4}).replace('-','−');
+  let ticks='';
+  for(let i=0;i<=20;i++)ticks+=trace('M77 18v'+(i%5?4:8),lead,1.3,'transform="rotate('+(i*5.5-55)+' 77 66)"');
+  const limits=caption(29,31,text(signed?-range:0),lead,10.5)+caption(77,13,text(signed?0:range/2),lead,10.5)+caption(125,31,text(range),lead,10.5);
+  gauges.push('<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="0 0 154 76">'+ticks+limits+trace('M77 66V18',c,2.4,'transform="rotate('+angle+' 77 66)"')+dot(77,66,4,lead)+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>');
+ }
+ if(!ratio){
+  const volts=instrumentReadings(work,row);
+  meter('U₁',volts.uLine1,d.ranges[0],'V',false,'','uLine1');
+  for(const j of [0,1,2])meter(['A₁','A₂','A₃'][j],row.amps?.[j]??row.i1,d.currentRange,'A',false,row.phaseOrigin,currentKeys[j]);
+  meter('U₂',volts.uLine2,d.ranges[0],'V',false,'','uLine2');
+  wattmeters(row).forEach((value,i)=>{
+   const {range,signed}=d.wattmeters[i];
+   meter(i===0?'W₁':'W₂',value,range,'W',signed,'',wattKeys[i]);
+  });
+ }
+ if(!ratio)gauges.push('<div class="acTotals shortTotals"><span>'+math('P=W_1+W_2')+'</span><b>'+math(valueTex('p1',row))+'</b><span>'+math(descriptor('i1',work).tex+'='+valueTex('i1',row))+'</span>'+(work==='open'&&row.phaseOrigin?'<span class="phase-origin">Proudy · '+row.phaseOrigin+'</span>':'')+'</div>');
+ if(ratio)ratioBenchMeters(row,d);else byId('acFaces').innerHTML=gauges.join('');
+ byId('acNominal').disabled=!powered;
+ byId('acValue').innerHTML=math(valueTex('u1',row));
+ byId('acRange').disabled=!powered;
+ byId('acSave').disabled=!powered||byId('record').disabled;
+ byId('acSave').textContent=powered?byId('record').textContent:'Zapsat bod';
+ byId('acReview').disabled=!series[work].size;byId('acReview').onclick=reviewPoints;
+ byId('acCount').textContent=series[work].size+' b.';
+ byId('checkWire').textContent=powered?'Vypnout zdroj':'Zapnout zdroj';
+ for(const id of ['feed','wireClear','wireHelp','wireAll'])byId(id).disabled=powered;
+}
+function acPanel(){
+ const d=spec[work];
+ byId('protocol').innerHTML='<div class="srow"><select id="acWindow" aria-label="Okno nad měřáky"><option value="">Schéma zapojení</option><option value="curve">Průběh</option><option value="losses">Ztráty</option></select></div><svg data-plain-svg id="acMeters" aria-label="Zapojení přístrojů"></svg><div id="acFaces"></div><div class="srow"><label for="acRange">Napětí</label><input id="acRange" type="range" min="0" max="'+d.max+'" step="'+d.step+'" value="0"><output id="acValue"></output></div><div class="srow"><button id="acNominal">Jmenovitý bod</button><button id="acReview">Kontrola · <span id="acCount"></span></button><button class="strong" id="acSave">Zapsat bod</button></div>';
+ if(work==='ratio'){
+  byId('protocol').classList.add('ratioPanel');
+  byId('acFaces').insertAdjacentHTML('beforebegin','<div id="ratioLive" aria-label="Převod sdružených napětí"></div>');
+ }
+ const menu=byId('acWindow');
+ if(work==='ratio')menu.remove(2);
+ const charts=byId('charts').querySelectorAll('.chart');
+ menu.options[1].textContent=work==='ratio'?'Převod':'Charakteristika';
+ menu.onchange=()=>{
+  const prev=byId('liveCurve');
+  if(prev){plotSizes.unobserve(prev.querySelector('.plot'));prev.remove()}
+  byId('acMeters').hidden=!!menu.value;
+  byId('acMeters').style.display=menu.value?'none':'';
+  if(menu.value){
+   if(!powered)setValue(0);
+   const panel=charts[menu.selectedIndex-1].cloneNode(true);
+   panel.id='liveCurve';panel.querySelector('h2').remove();
+   byId('acMeters').after(panel);
+   plotSizes.observe(panel.querySelector('.plot'));
+  }
+  drawCharts();
+ };
+ byId('acRange').oninput=e=>{setValue(+e.target.value);benchReadings()};
+ byId('acNominal').hidden=work==='ratio';
+ byId('acNominal').onclick=()=>{if(powered){byId('acRange').value=d.rated;setValue(d.rated);benchReadings()}};
+ byId('acGraphs').onclick=()=>{if(!work||!allTests.includes(work))return;if(!powered&&(!isAuto()||inspect().bad||inspect().next)&&!completed.has(machine.id+work)&&!ordered(work).some(row=>row.demo))return note('Nejprve zapoj obvod a zapni zdroj.',true);const previous={id:machine.id,mode:work,powered,window:menu.value};select(work);resumeView=previous};
+ byId('acSave').onclick=()=>{save();benchReadings()};
+}
+
+function openStation(which){
+ if(which!=="dc"&&which!=="end"){select(which);completed.delete(machine.id+which)}
+ leaveStation();showView(which,true);work=which;station.classList.toggle('quietMeters',quietMeters());lab.classList.add('practice');station.hidden=false;station.scrollTop=0;
+ byId('practiceMachine').value=machine.id;
+ for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',b.dataset.mode===which);
+ byId('dcTab').setAttribute('aria-pressed',which==='dc');byId('endTab').setAttribute('aria-pressed',which==='end');
+ if(which==='end')return equivalent();
+ const dc=which==='dc';
+ station.innerHTML='<section class="card"><div class="srow"><h2>'+(dc?'Ohmova metoda · DC':spec[which].label+' · AC')+'</h2><span>'+plateText(machine)+'</span></div>'+
+ '<div class="srow" id="choices"></div><svg data-plain-svg id="board" class="surface" viewBox="0 0 620 480" aria-label="Svorkovnice s vinutím"></svg>'+
+ '<div class="srow"><button id="wireAll" title="Sestavit celé zapojení">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button><button id="checkWire" class="strong">'+'Zapnout zdroj'+'</button></div>'+
+ '<div id="helpStep" role="status" class="hint"></div></section><section class="card" id="protocol"></section>';
+ byId('wireHelp').hidden=method.value==='manual';
+ byId('wireUndo').onclick=()=>{selected='';if(wireHistory.length)wires=wireHistory.pop();paint()};
+ byId('wireClear').onclick=()=>{selected='';rememberWires();wires=[];paint()};
+ byId('wireHelp').onclick=()=>{
+  const result=inspect();
+  if(work==='dc'&&!result.bad&&!result.next&&dcPath.direction<0){
+   rememberWires();wires=wires.map(edge=>edge.map(id=>reversePost(id,'A')));selected='';paint();return;
+  }
+  if(result.wrong){
+   const [a,b]=result.wrong;
+   const dest=id=>nets.find(g=>g.includes(id))?.find(v=>v!==id&&!wires.some(e=>e.includes(v)&&e.includes(id)));
+   const fixed=[a,b].find(id=>!id.startsWith('VN')&&!id.startsWith('NN')&&dest(id))||[a,b].find(dest);
+   if(fixed){
+    rememberWires();
+    wires[wires.findIndex(e=>e.includes(a)&&e.includes(b))]=[fixed,dest(fixed)];
+    return paint();
+   }
+   rememberWires();wires=wires.filter(e=>!(e.includes(a)&&e.includes(b)));return paint();
+  }
+  if(result.bad)return note(result.bad,true);
+  if(result.next){rememberWires();wires.push(result.next);paint()}
+ };
+ byId('checkWire').onclick=()=>{
+  if(powered){
+   if(dc)return off();
+   powered=false;byId('acRange').value=0;setValue(0);paint();return;
+  }
+  const result=inspect();
+  if(result.bad||result.next)return note(result.bad||'Obvod není uzavřený. '+hint(result.next),true);
+  if(dc){prepareSound();energize()}
+  else{completed.add(machine.id+which);powered=true;selected='';setValue(+byId('acRange').value);paint()}
+ };
+ if(dc)dcControls();
+ else{
+  const high=fedHigh(which);
+  byId('choices').innerHTML='Primár <select id="feed"><option>VN</option><option>NN</option></select><span>'+machine.group+' · '+machine.hz+' Hz</span>';
+  byId('feed').add(new Option('Protokol · '+(refHigh(which)?'VN':'NN'),'auto'));
+  byId('feed').setAttribute('aria-label','Primár pro všechny zkoušky');
+  byId('feed').value=machine.primary==null?'auto':high?'VN':'NN';
+  byId('feed').onchange=e=>changePrimary(e.target.value==='auto'?undefined:e.target.value==='VN');
+  acPanel();
+ }
+ prepareModel();setupBoard();showModel(true);requestAnimationFrame(fitDiagramLabels);
+}
+function setupBoard(keep=false){
+ const previous=keep?wires:circuitMemory.get(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'))??[];wireHistory=[];
+ wires=[];selected='';posts={};nets=[];
+ const dc=work==='dc',p=pairs[pair],short=work==='short';
+ const add=(id,x,y,label=id)=>posts[id]={x,y,label};
+ const box=(x,y,w,h,title)=>{
+  const tag=title==='Ampérmetr'?'A':title==='Voltmetr'?'V':title;
+  const wide=work==='dc'||work==='ratio',top=y-(wide?23:5),cx=x+w/2;
+  const plate='<rect x="'+x+'" y="'+top+'" width="'+w+'" height="'+(y+h-top)+'" rx="12" fill="white" stroke="#90aaa7" stroke-width="2"/>';
+  return plate+caption(cx,top+(wide?43:30),tag,lead,wide?21:20);
+ };
+ let base='';
+ if(dc){
+  ['Zdroj DC','Reostat','Ampérmetr','Voltmetr'].forEach((title,i)=>{
+   const a=['B','R','A','V'][i],x=10+153*i;
+   base+=box(x,14,140,110,title);
+   if(a==='R'){add('R1',x+37,91);add('R2',x+103,91)}
+   else if(a==='V'){add('V1',x+37,91);add('V2',x+103,91)}
+   else{add(a+'+',x+37,91);add(a+'−',x+103,91)}
+  });
+  const a=sides[side]+p[0],b=sides[side]+p[1];
+  nets=[['B+','R1'],['R2','A+'],['A−',a,'V1'],['B−',b,'V2']];
+ }else{
+  const feed=sides[(fedHigh(work)?0:1)],out=feed==='VN'?'NN':'VN',ratio=work==='ratio';
+  const unit=(title,ids,x,y,w,labels=ids)=>{
+   base+=box(x,y-78,w,107,title);
+   ids.forEach((id,j)=>add(id,x+w*(j+.5)/ids.length,y,labels[j]));
+  };
+  unit('Zdroj 3~',['L1','L2','L3'],10,ratio?91:-100,160);
+  if(ratio){
+   unit('U '+feed,['H1','H2'],204,91,177);
+   unit('U '+out,['V1','V2'],420,91,180);
+   nets=[['L1',feed+'U','H1'],['L2',feed+'V','H2'],['L3',feed+'W']];
+  }else{
+   ['U','V','W'].forEach((l,i)=>unit(['A₁','A₂','A₃'][i],['A'+l+'1','A'+l+'2'],180+i*144,-100,138,['1','2']));
+   unit('W₁',['W1I','W1O','W1U','W1N'],8,91,195,['I→','I','U→','U']);
+   unit('W₂',['W2I','W2O','W2U','W2N'],209,91,195,['I→','I','U→','U']);
+   unit('U₁',['H1','H2'],410,91,98,['1','2']);
+   unit('U₂',['V1','V2'],512,91,98,['1','2']);
+   nets=[['L1','AU1'],['L2','AV1'],['L3','AW1'],['AU2','W1I'],['AW2','W2I'],
+     ['W1O',feed+'U','W1U','H1'],['AV2',feed+'V','W1N','W2N','H2','V1'],['W2O',feed+'W','W2U','V2']];
+  }
+  if(short)nets.push([out+'U',out+'V',out+'W']);
+  else if(ratio)nets.push(['V1',out+'U'],['V2',out+'V']);
+ }
+ sides.forEach((s,i)=>{
+  const x=10+308*i;
+  const offset=dc||work==='ratio'?146:58;
+  base+='<g transform="translate(0 '+offset+')">'+windingPanel(x,s,i)+'</g>';
+  [...'UVW'].forEach((l,j)=>add(s+l,x+50+j*96,267+offset,l));
+ });
+ byId('board').setAttribute('viewBox',dc||work==='ratio'?'0 -16 620 642':'0 -190 620 728');
+ byId('board').style.aspectRatio=dc||work==='ratio'?'620/642':'620/728';
+ byId('board').dataset.base=base;
+ const automatic=nets.flatMap(g=>g.slice(1).map((v,i)=>{
+  // Voltage leads land on the two transformer posts, independently of wattmeter wiring.
+  if(/^H[12]$/.test(v)||!dc&&work!=='ratio'&&/^V[12]$/.test(v))return [g[1],v];
+  return [i>1?g[i]:g[0],v];
+ }));
+ byId('wireAll').onclick=()=>{if(powered)return;rememberWires();selected='';wires=automatic.map(e=>e.slice());paint()};
+ wires=previous.map(edge=>edge.slice());
+ if(isAuto()&&(keep||!circuitMemory.has(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'))))wires=automatic.map(e=>e.slice());
+ paint();
+}
+let dcPath;
+function reversePost(id,meter){
+ return id===meter+'+'?meter+'−':id===meter+'−'?meter+'+':id;
+}
+// Enumerate series order, rheostat direction and measured terminal polarity.
+// Each node contains all posts at the same potential, regardless of lead order.
+function dcTopology(){
+ const [first,second]=[...pairs[pair]].map(l=>sides[side]+l);
+ let best;
+ for(const order of ['RAT','ART','RTA','ATR','TAR','TRA']){
+  for(const [left,right] of [[first,second],[second,first]]){
+   for(const r of [['R1','R2'],['R2','R1']])for(const direction of [1,-1])for(const [v1,v2] of [['V1','V2'],['V2','V1']]){
+    const ends={A:direction===1?['A+','A−']:['A−','A+'],R:r,T:[left,right]};
+    const groups=[['B+']];
+    for(const key of order){
+     groups.at(-1).push(ends[key][0]);
+     if(key==='T')groups.at(-1).push(v1);
+     groups.push(key==='T'?[right,v2]:[ends[key][1]]);
+    }
+    groups.at(-1).push('B−');
+    for(const g of groups)g.sort((a,b)=>Number(/^(VN|NN|V[12])/.test(a))-Number(/^(VN|NN|V[12])/.test(b)));
+    const score=edges=>edges.filter(([a,b])=>groups.some(g=>g.includes(a)&&g.includes(b))).length;
+    const matched=score(wires),candidate={order,left,right,ends,groups,matched,direction};
+    if(matched===wires.length)return candidate;
+    if(!best||matched>best.matched)best=candidate;
+   }
+  }
+ }
+ return best;
+}
+function loose(id){return id.startsWith('~')}
+function plugName(id){return loose(id)?'volný konec':id}
+function inspect(){
+ if(work==='dc'){
+  dcPath=dcTopology();nets=dcPath.groups;
+ }else{
+  for(const [a,b] of [['H1','H2'],['V1','V2'],...['U','V','W'].map(l=>['A'+l+'1','A'+l+'2'])]){
+   const x=nets.find(g=>g.includes(a)),y=nets.find(g=>g.includes(b));
+   if(!x||!y)continue;
+   const score=(v,g)=>wires.filter(e=>e.includes(v)&&e.some(k=>k!==v&&g.includes(k))).length;
+   if(score(a,y)+score(b,x)>score(a,x)+score(b,y)){
+    x[x.indexOf(a)]=b;y[y.indexOf(b)]=a;
+   }
+  }
+ }
+
+ if(wires.some(e=>e.some(loose)))return {loose:true,bad:'Volný banánek. Zasuň ho do zdířky nebo kliknutím na vodič kabel odstraň.'};
+ const net=id=>nets.find(g=>g.includes(id));
+ const link=Object.fromEntries(Object.keys(posts).map(k=>[k,k]));
+ for(const [a,b] of wires){
+  if(!net(a)||net(a)!==net(b))return {wrong:[a,b],bad:'Chybné spojení '+a+' – '+b+'. Přesuň banánek nebo klikni na vodič.'};
+  const old=link[b];for(const k in link)if(link[k]===old)link[k]=link[a];
+ }
+ for(const g of nets)for(const b of g)if(link[b]!==link[g[0]])return {next:[g[0],b]};
+ return {};
+}
+const hint=next=>method.value==='manual'?'Zapoj měřicí obvod podle schématu.':'Propoj '+next.join(' a ')+'.';
+// Local SVG coordinates keep the winding, cable ends and contact targets aligned at every scale.
+const copper='#ac501f',lead='#274e56',blue='#265ab0',red='#b54529',green='#007563';
+function trace(d,c=lead,w=3,attr=''){
+ return '<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round" stroke-linejoin="round" '+attr+'/>';
+}
+function caption(x,y,t,c=lead,size=18){
+ return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" text-anchor="middle" font-family="Arial,sans-serif">'+t+'</text>';
+}
+function windingEdge(x,y,X,Y,color=copper,turns=5){
+ const len=Math.hypot(X-x,Y-y),r=Math.min(9,(len-12)/(2*turns)),pad=len/2-turns*r;
+ return '<g data-winding="" transform="translate('+x+' '+y+') rotate('+Math.atan2(Y-y,X-x)*180/Math.PI+')">'+trace('M0 0H'+pad+'M'+(len-pad)+' 0H'+len)+trace('M'+pad+' 0'+('a'+r+' '+r+' 0 0 1 '+(2*r)+' 0').repeat(turns),color,4)+'</g>';
+}
+function windingPanel(x,s,i){
+ const U=x+50,V=x+146,W=x+242,top=267,bot=433;
+ const active=work==='dc'&&side===i;
+ const color=j=>active&&(delta(i)||pairs[pair].includes('UVW'[j]))?copper:work==='dc'?'#557682':copper;
+ let g='<rect x="'+x+'" y="242" width="292" height="230" rx="13" fill="white" stroke="'+(active?green:'#729995')+'" stroke-width="2"/>';
+ if(delta(i)){
+  g+=trace('M'+U+' '+top+'V'+bot+'M'+V+' '+top+'V310M'+W+' '+top+'V'+bot);
+  g+=windingEdge(U,bot,V,310,color(0))+windingEdge(V,310,W,bot,color(1))+windingEdge(W,bot,U,bot,color(2));
+  g+=dot(V,310,4,lead)+dot(U,bot,4,lead)+dot(W,bot,4,lead);
+ }else{
+  for(const [j,h] of [U,V,W].entries())g+=trace('M'+h+' '+top+'V305')+windingEdge(h,305,h,bot,color(j));
+  g+=trace('M'+U+' '+bot+'H'+W)+dot(V,bot,5,lead);
+ }
+ return g+caption(V,462,s+'  ·  '+(delta(i)?'Δ':'Y'),active?green:lead,20);
+}
+function dial(x,y,t,c,r=20){
+ const kind=c===red?'current':c===green?'power':'voltage';
+ return '<g data-meter-kind="'+kind+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="var(--meter-fill)" stroke="#819da0" stroke-width="2.2"/>'+caption(x,y+7,t,'#34525a',21)+'</g>';
+}
+function simplifyLead(points){
+ return points.filter(([x,y],i)=>{
+  if(i===0||i===points.length-1)return true;
+  const [a,b]=points[i-1],[c,d]=points[i+1];
+  return (x-a)*(d-y)!==(y-b)*(c-x);
+ });
+}
+function bridgedLead(points,underneath){
+ let arc=false,d='M'+points[0].join(' ');
+ for(let i=1;i<points.length;i++){
+  const [x,y]=points[i-1],[X,Y]=points[i];
+  const dx=X-x,dy=Y-y,length=Math.hypot(dx,dy),radius=6;
+  if(length<2*radius){d+='L'+X+' '+Y;continue}
+  const bends=new Set();
+  for(const other of underneath)for(let j=1;j<other.length;j++){
+   const [u,v]=other[j-1],[U,V]=other[j];
+   const sx=U-u,sy=V-v,det=dx*sy-dy*sx;
+   if(!det)continue;
+   const t=((u-x)*sy-(v-y)*sx)/det,k=((u-x)*dy-(v-y)*dx)/det;
+   if(k>0&&k<1&&t*length>radius&&(1-t)*length>radius)bends.add(t);
+  }
+  const along=t=>[x+t*dx,y+t*dy].join(' ');
+  const sign=dx<0||dx===0&&dy<0?-1:1;
+  let previous=-Infinity;
+  for(const t of [...bends].sort((a,b)=>a-b)){
+   if((t-previous)*length<2*radius)continue;
+   const step=radius/length;
+   d+='L'+along(t-step)+'Q'+[x+t*dx+sign*dy*step*1.9,y+t*dy-sign*dx*step*1.9].join(' ')+' '+along(t+step);
+   previous=t;arc=true;
+  }
+  d+='L'+X+' '+Y;
+ }
+ return {d,arc};
+}
+// Schematic pins and the CAD cables share the very same wire list.
+// Route wires on an orthogonal grid, leaving component bodies and other contacts free.
+function liveLines(pins,blocks,width,height,taps=new Map(),railLeads=new Set()){
+ const nx=width/10+1,ny=height/10+1,n=nx*ny;
+ const at=([x,y])=>x/10+y/10*nx;
+ const blocked=new Set(Object.values(pins).map(at)),used=new Set();
+ for(const [x,y,w,h] of blocks)for(let a=x;a<=x+w;a+=10)for(let b=y;b<=y+h;b+=10)blocked.add(at([a,b]));
+ const xy=k=>[(k%nx)*10,Math.floor(k/nx)*10];
+ function route(a,b){
+  const first=at(a),last=at(b),dist=new Float64Array(2*n).fill(Infinity),prev=new Int32Array(2*n).fill(-1);
+  const queue=[first,first+n];dist[first]=dist[first+n]=0;
+  let best=Infinity;
+  for(let head=0;head<queue.length;head++){
+   const k=queue[head],u=k%n;
+   if(dist[k]>=best)continue;
+   for(const step of [1,-1,nx,-nx]){
+    const v=u+step,axis=Math.abs(step)===1?0:n;
+    if(v<nx||v>=n-nx||v%nx===0||v%nx===nx-1||v===first||v!==last&&blocked.has(v))continue;
+    const cost=dist[k]+1+(axis===k-u?0:4)+(v!==last&&used.has(v)?9:0);
+    if(cost>=dist[v+axis]||cost>=best)continue;
+    prev[v+axis]=k;dist[v+axis]=cost;
+    if(v===last)best=cost;else queue.push(v+axis);
+   }
+  }
+  if(!Number.isFinite(best))return [a,b];
+  const path=[];
+  for(let k=dist[last]<dist[last+n]?last:last+n;k!==-1;k=prev[k]){
+   path.push(xy(k%n));if(k%n!==last&&k%n!==first)used.add(k%n);
+  }
+  return path.reverse();
+ }
+ // A voltage tap terminates at the junction on its own rail.
+ const junctions=[];
+ if(work==='dc')for(const v of ['V1','V2']){
+  const g=dcPath.groups.find(group=>group.includes(v)),others=g.filter(id=>id!==v);
+  const edges=wires.filter(e=>e.every(k=>g.includes(k)));
+  const [x,y]=pins[v],rail=y<120?50:190,node=[x,rail];
+  if(edges.length===2&&new Set(edges.flat()).size===3){
+   const branch=edges.find(e=>e.includes(v)),main=edges.find(e=>e!==branch);
+   if(!main.includes(v)){
+    taps.set(branch,[pins[v],node]);taps.set(main,others.map(id=>pins[id]));
+   }else{
+    taps.set(branch,[pins[v],node,pins[branch.find(k=>k!==v)]]);
+    taps.set(main,[node,pins[main.find(k=>k!==v)]]);
+   }
+   junctions.push(dot(x,rail,4,lead));
+  }else if(edges.length===1&&edges[0].includes(v)){
+   taps.set(edges[0],[pins[v],node,pins[edges[0].find(k=>k!==v)]]);
+  }
+ }
+ const underneath=[];
+ const leads=wires.map(([a,b],i)=>{
+  if(loose(a)||loose(b))return '';
+  const points=simplifyLead(taps.get(wires[i])||route(pins[a],pins[b]));
+  const rail=railLeads.has(wires[i]);
+  const {d,arc}=bridgedLead(points,rail?[]:underneath);
+  underneath.push(points);
+  const stroke=rail?trace(d,lead,4.5):trace(d,'white',7)+trace(d,colors[i%colors.length],3.7);
+  return '<g data-lead="'+i+'" data-from="'+a+'" data-to="'+b+'"'+(rail?' data-short-rail=""':'')+(arc?' data-crossing-bridge=""':'')+'><title>'+a+' ↔ '+b+'</title>'+stroke+'</g>';
+ }).join('');
+ const nodes=Object.entries(pins).map(([id,[x,y]])=>{
+  const voltage=/^W[12][UN]$/.test(id),current=/^W[12][IO]$/.test(id);
+  const c=voltage?blue:current?red:lead;
+  return '<circle data-pin="'+id+'" cx="'+x+'" cy="'+y+'" r="'+(voltage?3.3:4.3)+'" stroke="'+c+'" stroke-width="2" fill="'+(wires.some(e=>e.includes(id)&&!e.some(loose))?c:'white')+'"/>';
+ }).join('');
+ return leads+junctions.join('')+nodes;
+}
+// The ratio measurement has two independent line-voltage bridges. Keep the
+// three phases aligned and put the voltmeter leads on their actual nodes.
+function ratioCircuit(){
+ const feed=(fedHigh(work)?0:1),svg=byId('acMeters'),pins={},blocks=[[90,150,430,260]];
+ const xs=[120,300,480],paths=new Map(),junctions=[];
+ const input=sides[feed],output=sides[1-feed];
+ let art='<rect x="14" y="126" width="572" height="308" rx="18" fill="#f3f8f7" stroke="#bfd3cf" stroke-width="2"/>';
+ const label=(x,y,t,c=lead,size=20)=>caption(x,y,t,c,size);
+ const coil=(x,y,X,Y)=>{
+  const length=Math.hypot(X-x,Y-y),l=Math.min(100,length-8),gap=(length-l)/2;
+  return '<g transform="translate('+x+' '+y+') rotate('+Math.atan2(Y-y,X-x)*180/Math.PI+')">'+trace('M0 0H'+gap+'M'+(gap+l)+' 0H'+length)+windingEdge(gap,0,gap+l,0,copper,5)+'</g>';
+ };
+ const pair=(v,w,first)=>{
+  const g=nets.find(g=>g.includes(first));
+  return g?.includes(w)?[w,v]:[v,w];
+ };
+ const h=pair('H1','H2','L1'),v=pair('V1','V2',output+'U');
+ for(const [j,l] of [...'UVW'].entries()){
+  const x=xs[j];
+  pins['L'+(j+1)]=[x,40];
+  art+=label(x,26,'L'+(j+1),lead,21);
+  for(const [s,y] of [[input,150],[output,410]]){
+   pins[s+l]=[x,y];art+=label(x+25,y+7,l,lead,19);
+  }
+ }
+ for(const i of [feed,1-feed]){
+  const top=i===feed,y=top?150:410,sign=top?1:-1,z=y+sign*98,center=y+sign*50;
+  art+='<g font-weight="bold">'+label(57,center-5,sides[i],lead,22)+label(57,center+22,delta(i)?'Δ':'Y',copper,23)+'</g>';
+  if(delta(i)){
+   // Three winding branches, with the three terminal leads outside the triangle.
+   art+=trace('M120 '+y+'V'+z+'M480 '+y+'V'+z+'M300 '+y+'v'+sign*10);
+   art+=coil(120,z,480,z)+coil(120,z,300,y+sign*10)+coil(300,y+sign*10,480,z);
+   for(const [x,Y] of [[120,z],[300,y+sign*10],[480,z]])art+=dot(x,Y,4,lead);
+  }else{
+   for(const x of xs)art+=coil(x,y,x,z);
+   art+=trace('M120 '+z+'H480')+dot(300,z,5,lead);
+  }
+ }
+ art+=trace('M86 275H514M86 285H514','#84999e',1.65);
+ for(const [ids,y] of [[h,90],[v,500]]){
+  pins[ids[0]]=[170,y];pins[ids[1]]=[250,y];
+  blocks.push([180,y-20,60,40]);
+  art+=trace('M170 '+y+'H250',blue)+dial(210,y,'V',blue,25);
+  art+='<g font-weight="bold" id="'+(y===90?'ratioIn':'ratioOut')+'"></g>';
+ }
+ for(let j=0;j<3;j++){
+  const x=xs[j],a='L'+(j+1),b=input+'UVW'[j],m=h[j];
+  const direct=wires.find(e=>e.includes(a)&&e.includes(b));
+  if(direct)paths.set(direct,[pins[a],pins[b]]);
+  if(j===2)continue;
+  const tap=[x,90];
+  const branches=wires.filter(e=>e.includes(m)&&(e.includes(a)||e.includes(b)));
+  if(direct&&branches.length)junctions.push(dot(x,90,5,lead));
+  branches.forEach((e,n)=>{
+   const at=e.includes(a)?a:b;
+   paths.set(e,direct?[tap,pins[m]]:n?[pins[at],tap]:[pins[at],tap,pins[m]]);
+   if(n)junctions.push(dot(x,90,5,lead));
+  });
+  const out=output+'UV'[j],edge=wires.find(e=>e.includes(v[j])&&e.includes(out));
+  if(edge)paths.set(edge,[pins[out],[x,500],pins[v[j]]]);
+ }
+ svg.setAttribute('viewBox','0 0 600 550');
+ svg.innerHTML=art+liveLines(pins,blocks,600,550,paths)+junctions.join('');
+}
+function benchScale(max,point,radius){
+ const count=[5,4,6,3,7].find(n=>{
+  const step=max/n,mantissa=step/10**Math.floor(Math.log10(step));
+  return [1,1.5,2,2.5,3,5].some(value=>Math.abs(mantissa-value)<1e-8);
+ });
+ const guide=count?Array.from({length:count+1},(_,i)=>i*max/count):ticks(max,5);
+ const major=guide.filter(v=>v<max-(guide[1]-guide[0])*.55);
+ major.push(max);
+ const angle=v=>116*v/max-58;
+ let art=trace('M'+point(-58,radius)+' A'+radius+' '+radius+' 0 0 1 '+point(58,radius),'#52656b',1.25);
+ for(const [i,v] of major.entries()){
+  const a=angle(v),[x,y]=point(a,radius+14);
+  art+=trace('M'+point(a,radius)+'L'+point(a,radius-11),'#52656b',1.8);
+  art+=caption(x,y+5,tickNumber(v).replace('{,}',','),'#345059',15);
+  if(i+1<major.length){
+   for(let j=1;j<5;j++){
+    const a=angle(v+(major[i+1]-v)*j/5);
+    art+=trace('M'+point(a,radius)+'L'+point(a,radius-5),'#768489',1);
+   }
+  }
+ }
+ return art;
+}
+function ratioBenchMeters(row,d){
+ const text=x=>Number(x.toPrecision(5)).toLocaleString('cs-CZ',{maximumSignificantDigits:5});
+ const sideLabels=fedHigh(work)?['VN','NN']:['NN','VN'];
+ for(const [i,value] of [row.u1,row.u2].entries()){
+  const display=descriptor(i?'u2':'u1',work);
+  const label='U<tspan baseline-shift="sub" font-size=".72em">'+sideLabels[i]+'</tspan>'+
+   (powered?'<tspan> = '+text(value/display.scale)+' '+display.unit+'</tspan>':'');
+  byId(i?'ratioOut':'ratioIn').innerHTML=caption(210,i?463:53,label,'#34525a',21);
+ }
+ const n=x=>String(Number(x.toPrecision(6))).replace('.','{,}');
+ const [vn,nn]=fedHigh(work)?[row.u1,row.u2]:[row.u2,row.u1];
+ byId('ratioLive').innerHTML=math('k=\\dfrac{U_\\mathrm{VN}}{U_\\mathrm{NN}}'+(nn?'=\\dfrac{'+n(vn)+'}{'+n(nn)+'}='+n(vn/nn):'=\\text{—}'));
+ byId('acFaces').innerHTML=[row.u1,row.u2].map((val,i)=>{
+  const display=descriptor(i?'u2':'u1',work);
+  val/=display.scale;
+  const max=d.ranges[i]/display.scale,angle=116*val/max-58;
+  const point=(a,r)=>[140+r*Math.sin(a*Math.PI/180),122-r*Math.cos(a*Math.PI/180)];
+  let face=benchScale(max,point,97);
+  face+=caption(140,75,display.unit,blue,24)+caption(140,92,'~',lead,18)+
+   '<path transform="rotate('+angle+' 140 122)" d="M137 124L139 27H141L143 124Z" fill="'+blue+'"/>'+dot(140,122,6,lead);
+  return '<div data-meter-kind="voltage"><b>'+math(display.tex)+'</b><svg data-plain-svg viewBox="0 -3 280 137">'+face+'</svg><strong>'+text(val)+' '+display.unit+'</strong></div>';
+ }).join('');
+}
+function diagramsForMeters(){
+ if(work==='ratio')return ratioCircuit();
+ const pins={},blocks=[];
+ if(work==='dc'){
+  const {left,right,order,ends}=dcPath;
+  const [upper,lower]=order.split('T');
+  let art=trace('M30 50V103M30 127V190M10 103H50M19 127H41')+caption(54,98,'+',red)+caption(54,137,'−',blue)+caption(57,163,'DC');
+  pins['B+']=[30,50];pins['B−']=[30,190];blocks.push([10,60,40,120]);
+  for(const top of [true,false]){
+   const y=top?50:190,items=top?[...upper]:[...lower].reverse();
+   items.forEach((key,j)=>{
+    const cx=items.length===1?170:120+j*120,w=key==='A'?30:40;
+    pins[ends[key][top?0:1]]=[cx-w,y];pins[ends[key][top?1:0]]=[cx+w,y];
+    blocks.push([cx-w+10,y-20,2*w-20,40]);
+    if(key==='A'){
+     const sign=(top?1:-1)*dcPath.direction;
+     art+=trace('M'+(cx-w)+' '+y+'h60')+dial(cx,y,'A',red)+caption(cx-sign*28,y-13,'+',red,16)+caption(cx+sign*28,y-13,'−',blue,16);
+    }else{
+     const sign=ends.R[top?0:1]==='R1'?1:-1;
+     art+='<g id="rheostat" transform="translate('+cx+' '+y+') scale('+sign+' '+(top?1:-1)+')" style="touch-action:none;cursor:ew-resize">'+
+       '<title>Posuň jezdec reostatu</title>'+trace('M-40 0H-30V-9H30V9H-30V0M34 0H40')+
+       '<g id="rTap"></g><rect x="-37" y="-15" width="74" height="58" fill="transparent"/></g>'+caption(cx,y+(top?-22:30),'R',lead,16);
+     blocks.push([cx-30,y+(top?20:-40),60,20]);
+    }
+   });
+  }
+  const high=dcPath.groups.find(g=>g.includes(left)).includes('V1')?'V1':'V2',low=high==='V1'?'V2':'V1';
+  pins[high]=[320,80];pins[low]=[320,160];
+  blocks.push([300,90,40,60],[290,70,20,20],[290,150,20,20],[310,80,0,80],[330,80,0,80]);
+  art+=trace('M320 80V160',blue)+dial(320,120,'V',blue)+caption(300,86,high[1],blue)+caption(300,166,low[1],blue);
+  const other=sides[1-side],both=wires.some(edge=>edge.some(id=>id.startsWith(other)));
+  for(const i of both?[side,1-side]:[side]){
+   const x=i===side?390:590,third=[...'UVW'].find(l=>l!==left.at(-1)&&l!==right.at(-1));
+   const a=sides[i]+left.at(-1),b=sides[i]+right.at(-1),c=sides[i]+third;
+   pins[a]=[x,50];pins[b]=[x,190];pins[c]=[x+110,120];
+   art+=caption(x,34,a)+caption(x,215,b)+caption(x+133,126,third)+caption(x+71,34,delta(i)?'Δ':'Y',copper,21);
+   blocks.push([x,60,100,120]);
+   if(delta(i)){
+    art+=windingEdge(x,50,x,190)+trace('M'+x+' 50h110M'+x+' 190h110')+windingEdge(x+110,50,x+110,120,copper,3)+windingEdge(x+110,120,x+110,190,copper,3);
+   }else{
+    art+=windingEdge(x,50,x,120,copper,3)+windingEdge(x,120,x,190,copper,3)+dot(x,120,4,lead)+windingEdge(x,120,x+110,120,'#789296');
+   }
+  }
+  const width=both?750:560,svg=byId('meterDiagram');
+  svg.setAttribute('viewBox','0 0 '+width+' 230');
+  svg.innerHTML=art+liveLines(pins,blocks,width,230);
+  const rail=byId('rheostat');
+  const move=e=>{
+   const dx=new DOMPoint(e.clientX,e.clientY).matrixTransform(rail.getScreenCTM().inverse()).x;
+   const control=byId('dcSet');
+   control.value=(dx+30)*15;
+   if(sliderR!==+control.value)control.dispatchEvent(new Event('input'));
+  };
+  rail.onpointerdown=e=>{if(e.isPrimary&&e.button===0){rail.setPointerCapture(e.pointerId);move(e)}};
+  rail.onpointermove=e=>{if(rail.hasPointerCapture(e.pointerId))move(e)};
+  drawTap();
+ }else{
+  const feed=fedHigh(work)?0:1;
+  const xs=[100,270,440];
+  let art='';
+  blocks.push([60,380,420,150]);
+  for(const [j,l] of [...'UVW'].entries()){
+   const x=xs[j];
+   pins['L'+(j+1)]=[x,30];
+   art+=caption(x,21,'L'+(j+1));
+   {
+    pins['A'+l+'1']=[x,60];pins['A'+l+'2']=[x,120];
+    art+=trace('M'+x+' 60v60')+dial(x,90,['A₁','A₂','A₃'][j],red)+caption(x+34,96,l);
+    blocks.push([x-20,70,40,40]);
+   }
+   for(const i of [feed,1-feed]){
+    const y=i===feed?370:540,dir=i===feed?1:-1;
+    pins[sides[i]+l]=[x,y];
+    art+=caption(x+23,y-dir*12+5,l)+windingEdge(x,y,x,y+dir*66,copper,4);
+    if(!j)art+=caption(32,y+dir*32,sides[i]+' '+(delta(i)?'Δ':'Y'),lead,17);
+    if(delta(i)){
+     const next=(j+(machine.group==='YNd11'?2:1))%3;
+     const back=next===0?65:490,mid=(xs[next]+x)/2;
+     art+=trace('M'+x+' '+(y+dir*66)+(Math.abs(j-next)===2?'V'+(y+dir*74)+'H'+back+'V'+y+'H'+xs[next]:'H'+mid+'V'+y+'H'+xs[next]),lead,3.7);
+    }else if(j===1)art+=trace('M100 '+(y+dir*66)+'H440',lead,3.7)+dot(270,y+dir*66);
+   }
+  }
+  const upperWindingEdge=370+(delta(feed)?74:66);
+  const lowerWindingEdge=540-(delta(1-feed)?74:66);
+  const coreCenter=(upperWindingEdge+lowerWindingEdge)/2;
+  art+=trace('M60 '+(coreCenter-4)+'H480M60 '+(coreCenter+4)+'H480','#84999e',1.65,'data-core-lines=""');
+  {
+   for(const [x,sign,id,label] of [[100,1,'W1','W₁'],[440,-1,'W2','W₂']]){
+    pins[id+'I']=[x,160];pins[id+'O']=[x,240];
+    pins[id+'U']=[x-sign*50,200];pins[id+'N']=[x+sign*50,200];
+    art+=trace('M'+x+' 160v80',red,3.8)+trace('M'+(x-50)+' 200h100',blue,2.4)+dial(x,200,label,green,23)+'<g transform="translate('+(x-10)+' 159) scale(.34)">'+arrow(0,0,41,red,90)+'</g>'+
+      '<g transform="translate('+(x-sign*50)+' 189) scale(.34)">'+arrow(0,0,41,blue,sign>0?0:180)+'</g>';
+    blocks.push([x-30,170,60,60]);
+   }
+  }
+  const y=300;
+  for(const [x,a,b,label] of [[190,'H1','H2','U₁'],[350,'V1','V2','U₂']]){
+   pins[a]=[x-40,y];pins[b]=[x+40,y];
+   art+=trace('M'+(x-40)+' '+y+'h80',blue)+dial(x,y,'V',blue)+caption(x,265,label,blue,19);
+   blocks.push([x-30,250,60,70]);
+  }
+  const height=590,railY=572;
+  const paths=new Map(),railLeads=new Set(),secondary=sides[1-feed];
+  if(work==='short'){
+   const terminals=new Set([... 'UVW'].map(phase=>secondary+phase));
+   for(const edge of wires){
+    const [a,b]=edge;
+    if(!edge.every(pin=>terminals.has(pin)))continue;
+    const [x,y]=pins[a], [X,Y]=pins[b];
+    paths.set(edge,[[x,y],[x,railY],[X,railY],[X,Y]]);
+    railLeads.add(edge);
+   }
+  }
+  const svg=byId('acMeters');
+  svg.setAttribute('viewBox','0 0 540 '+height);
+  svg.innerHTML=art+liveLines(pins,blocks,540,height,paths,railLeads);
+  if(new Set([...railLeads].flat()).size===3){
+   svg.insertAdjacentHTML('beforeend',dot(xs[1],railY,4.3,lead));
+  }
+ }
+}
+let wireHistory=[];
+function rememberWires(){
+ wireHistory.push(wires.map(edge=>edge.slice()));
+ if(wireHistory.length>100)wireHistory.shift();
+}
+function plugPos(index,end){
+ const id=wires[index][end],p=posts[id],near=[];
+ if(loose(id)){const [x,y]=id.slice(1).split(':').map(Number);return {x,y,loose:true}}
+ wires.forEach((edge,i)=>{if(edge.includes(id))near.push(i)});
+ const offset=(near.indexOf(index)-(near.length-1)/2)*(work!=='dc'&&p.y<267?21:27);
+ return {x:p.x+offset,y:p.y+(p.y>=267?-34:34)};
+}
+function cable(p,q,c,i){
+ if(work!=='dc'&&Math.min(p.y,q.y)<0&&Math.max(p.y,q.y)>0){
+  const [a,b]=p.y<0?[p,q]:[q,p];
+  const gap=[5,206,407,511,615].sort((x,y)=>Math.abs(x-b.x)-Math.abs(y-b.x))[0]+(i%3-1)*4;
+  const d='M'+a.x+' '+a.y+' C'+a.x+' 0 '+gap+' -51 '+gap+' 4 V106 Q'+gap+' 154 '+b.x+' '+b.y;
+  return trace(d,'white',10)+trace(d,c,6)+trace(d,'transparent',14);
+ }
+ const common=p.y===q.y,control=p.y<0&&q.y<0?-24:common&&p.y<140?163+Math.abs(q.x-p.x)*.22:common?p.y-48-Math.abs(q.x-p.x)*.15:(p.y+q.y)/2+(i%4-1.5)*16;
+ const d='M'+p.x+' '+p.y+(Math.abs(p.y-q.y)===27?' L':' C'+p.x+' '+control+' '+q.x+' '+control+' ')+q.x+' '+q.y;
+ return trace(d,'white',12)+trace(d,c,7.5)+trace(d,'transparent',16);
+}
+function attachDrag(svg){
+ let drag=null;
+ const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ function nearest(p){
+  let r=30,id='';
+  for(const [key,q] of Object.entries(posts)){
+   const d=Math.hypot(p.x-q.x,p.y-q.y);
+   if(d<r){r=d;id=key}
+  }
+  return id;
+ }
+ svg.onpointerdown=e=>{
+  const jack=e.target.closest('[data-jack]'),plug=e.target.closest('[data-plug]');
+  if(powered||(!jack&&!plug)||!e.isPrimary||e.button!==0)return;
+  const i=plug?+plug.dataset.plug:-1,end=plug?+plug.dataset.end:0;
+  const from=plug?wires[i][1-end]:jack.dataset.jack;
+  drag={id:e.pointerId,i,end,from,origin:point(e),moving:false};
+  (jack||plug).setPointerCapture(e.pointerId);
+ };
+ svg.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=point(e),{origin,i,end,from}=drag;
+  if(!drag.moving&&Math.hypot(p.x-origin.x,p.y-origin.y)<5)return;
+  if(!drag.moving){
+   drag.moving=true;svg.classList.add('dragging');
+   if(i>=0)for(const el of svg.querySelectorAll('[data-wire="'+i+'"],[data-plug="'+i+'"][data-end="'+end+'"]'))el.style.visibility='hidden';
+  }
+  const id=nearest(p),c=colors[(i<0?wires.length:i)%colors.length];
+  svg.querySelectorAll('.jack').forEach(el=>el.classList.toggle('drop',id===el.dataset.jack));
+  svg.querySelector('.preview').innerHTML=cable(i<0?posts[from]:plugPos(i,1-end),id?posts[id]:p,c,i+1)+dot(p.x,p.y,10,c);
+ };
+ function stop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const {moving,i,end,from}=drag;drag=null;
+  svg.classList.remove('dragging');
+  if(!moving)return;
+  let id=e.type==='pointerup'?nearest(point(e)):'';
+  if(e.type==='pointerup'&&i>=0&&!id){
+   const p=point(e),bounds=svg.viewBox.baseVal;
+   const clamp=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n)));
+   id='~'+clamp(p.x,17,603)+':'+clamp(p.y,bounds.y+28,462);
+  }
+  if(!powered&&id&&id!==from&&!wires.some(edge=>edge.includes(id)&&edge.includes(from))){
+   rememberWires();
+   if(i>=0)wires[i][end]=id;
+   else wires.push([from,id]);
+  }
+  selected='';paint();
+ }
+ svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=stop;
+}
+function focusCord(index){
+ if(index>=wires.length)index=-1;
+ for(const el of station.querySelectorAll('[data-wire],[data-plug],[data-lead]')){
+  const n=+(el.dataset.wire??el.dataset.plug??el.dataset.lead);
+  el.classList.toggle('cordMuted',index>=0&&n!==index);
+  el.classList.toggle('cordFocus',index===n);
+ }
+ for(const el of station.querySelectorAll('[data-jack]'))el.classList.toggle('cordSocket',!!wires[index]?.includes(el.dataset.jack));
+ if(!modelPanel.hidden)modelViewer?.select(index);
+}
+function wireFocus(){
+ let hover=-1;
+ const restore=()=>{hover=-1;focusCord(modelPanel.hidden?-1:+byId('cordChoice').value)};
+ for(const svg of [byId('board'),byId(work==='dc'?'meterDiagram':'acMeters')]){
+  svg.onpointerover=e=>{
+   if(e.pointerType!=='mouse'||e.buttons)return;
+   const el=e.target.closest('[data-wire],[data-plug],[data-lead]');
+   if(!el){if(hover>=0)restore();return}
+   const n=+(el.dataset.wire??el.dataset.plug??el.dataset.lead);
+   if(hover!==n){hover=n;focusCord(n)}
+  };
+  svg.onpointerleave=restore;
+ }
+ if(!modelPanel.hidden&&+byId('cordChoice').value>=0)restore();
+}
+function paint(){
+ circuitMemory.set(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'),wires.map(edge=>edge.slice()));
+ const svg=byId('board'),result=inspect();
+ let art=svg.dataset.base,handles='';
+ wires.forEach(([a,b],i)=>{
+  const c=colors[i%colors.length],p=plugPos(i,0),q=plugPos(i,1);
+  const wrong=result.wrong?.includes(a)&&result.wrong.includes(b);
+  art+='<g data-wire="'+i+'" style="cursor:pointer">'+cable(p,q,c,i)+'</g>';
+  [a,b].forEach((id,end)=>{
+   const pos=end?q:p,post=posts[id],x=pos.x,y=pos.y;
+   if(post)art+=trace('M'+post.x+' '+post.y+'L'+x+' '+y,c,7);
+   handles+='<g '+(pos.loose?'data-loose="true" ':'')+'data-plug="'+i+'" data-end="'+end+'" transform="translate('+x+' '+y+')"><title>Přetáhnout banánek · '+plugName(id)+'</title>'+(pos.loose?trace('M0 -23V-11','#86632e',6)+trace('M0 -23V-11','#f9d991',3):'')+(wrong?'<circle r="16" stroke="#b12d1d" stroke-width="2.5" fill="#ffe1ce"/>':'')+'<rect x="-13" y="-13" width="26" height="26" fill="transparent"/><rect x="-9" y="-14" width="18" height="28" rx="5" stroke="white" stroke-width="1.5" fill="'+c+'"/>'+trace('M-5 -4h10M-5 1h10M-5 6h10','#ffffffaa',2)+'</g>';
+  });
+ });
+ for(const [id,p] of Object.entries(posts)){
+  const mark=selected===id,guide=method.value==='guided'&&result.next?.includes(id);
+  const voltage=/^W[12][UN]$/.test(id),current=/^W[12][IO]$/.test(id);
+  const c=voltage?blue:current?red:'#163e49',surface=voltage?'#deebf8':current?'#f5e2dc':'#dfebe8';
+  const label=p.y>=267?caption(30,6,p.label):caption(0,-24,p.label,c,p.label.startsWith('OUT')?12:16);
+  art+='<g class="jack" role="button" tabindex="0" aria-label="'+id+'" data-jack="'+id+'" transform="translate('+p.x+' '+p.y+')"><circle r="17" fill="transparent"/><circle r="'+(voltage?13:17)+'" stroke="'+(guide?'#ce8013':c)+'" stroke-width="'+(voltage?3:3.8)+'" fill="'+(mark?'#f4af39':guide?'#fff3cb':surface)+'"/><circle r="'+(voltage?7.4:10)+'" fill="#091e2b"/>'+label+'</g>';
+ }
+ svg.innerHTML=art+handles+'<g class="preview" pointer-events="none"></g>';
+ diagramsForMeters();syncModel();wireFocus();if(work!=='dc'){if(result.bad||result.next)completed.delete(machine.id+work);benchReadings()}
+ attachDrag(svg);
+ byId('wireAll').disabled=powered;byId('wireUndo').disabled=powered||!wireHistory.length;
+ byId('wireHelp').disabled=powered||!!result.loose;byId('wireHelp').textContent=(work==='dc'&&!result.bad&&!result.next&&dcPath.direction<0)?'Prohodit banánky':result.wrong?'Opravit spoj':'Další vodič';
+ function click(el){
+  if(!el)return;
+  if(powered)return note('Před přepojením vypni zdroj.',true);
+  if(el.hasAttribute('data-wire')){rememberWires();wires.splice(+el.dataset.wire,1);selected=''}
+  else{
+   const id=el.dataset.jack;
+   if(!selected)selected=id;
+   else{if(id!==selected&&!wires.some(w=>w.includes(id)&&w.includes(selected))){rememberWires();wires.push([selected,id])}selected=''}
+  }
+  paint();if(el.dataset.jack)svg.querySelector('[data-jack="'+el.dataset.jack+'"]').focus({preventScroll:true});
+ }
+ svg.onclick=e=>click(e.target.closest('[data-jack],[data-wire]'));
+ svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click(e.target.closest('[data-jack]'))}};
+ note(selected?'Vybráno '+selected+' · zvol druhou svorku.':result.bad||(result.next?hint(result.next):'Zapojení je správné.'),!!result.bad);
+}
+function dcControls(){
+ const i=side*3+pair;
+ byId('choices').innerHTML='<label>Svorky <select aria-label="Měřená dvojice" id="dcPair">'+tags.map((s,k)=>'<option value="'+k+'">'+s+'</option>').join('')+'</select></label><span>'+math('I_\\mathrm{n}='+quantity(machine.s/(Math.sqrt(3)*(side?machine.lv:machine.hv)),'A',2))+'</span><span>'+(machine.short?'Model odporů':machine.temp+' °C')+'</span>';
+ byId('dcPair').value=i;
+ byId('dcPair').onchange=e=>pick(+e.target.value);
+ byId('protocol').innerHTML='<div class="srow"><h2>Odpory vinutí</h2><button type="button" id="soundSwitch"></button><button id="dcReview">Kontrola · <span id="dcCount"></span></button><button id="dcCsv">CSV ↓</button></div>'+
+ '<svg data-plain-svg id="meterDiagram" viewBox="0 0 560 205" aria-label="Zapojení ampérmetru a voltmetru"></svg>'+
+ '<div class="meterBox"><div class="dcDigits" data-meter-kind="voltage"><svg data-plain-svg id="voltmeterFace" viewBox="0 0 270 120" aria-label="Ručkový voltmetr"></svg><output id="dcV" style="color:var(--volts)"></output></div><div class="dcDigits" data-meter-kind="current"><svg data-plain-svg id="ammeterFace" viewBox="0 0 270 120" aria-label="Ručkový ampérmetr"></svg><output id="dcI" style="color:var(--amps)"></output></div></div>'+
+ '<label class="srow">Reostat<input type="range" min="0" max="900" step="0.1" id="dcSet" value="'+sliderR+'"><span id="rDisplay"></span><span id="dcPct"></span></label>'+
+ '<form class="srow" id="dcForm"><label>U <input class="entry" inputmode="decimal" id="voltEntry" required> <span id="voltUnit"></span></label><label>I <input class="entry" id="ampEntry" inputmode="decimal" required> <span id="ampUnit"></span></label><button class="strong" id="dcSave">Zapsat bod</button></form>'+
+ '<table class="dcgrid"><thead><tr><th>Svorky</th><th>'+math('U/I')+'</th><th>'+math('R_{\\text{sv}}')+'</th><th>'+math('R_{\\text{f}}')+'</th><th></th></tr></thead><tbody id="dcRows"></tbody></table><div class="srow" id="means"></div>';
+ byId('dcCsv').onclick=()=>downloadCsv(['Svorky;U [V];I [A];Rsv [Ω];Zapojení;Přepočet;Rf [Ω];Stroj;Původ;Teplota [°C]',...dcBook().flatMap((a,k)=>a?[[tags[k],fnum(a.v),fnum(a.i),fnum(a.v/a.i),delta(k<3?0:1)?'Δ':'Y',delta(k<3?0:1)?'× 3/2':'÷ 2',fnum(a.v/a.i*phaseCoef(k<3?0:1)),machine.label,a.demo?'Ukázka · simulace DC':'Simulace DC',machine.temp??'odhad'].join(';')]:[])],'odpory');
+ makeAmmeter();
+ byId('dcSet').oninput=e=>moveRheostat(e.target.valueAsNumber);
+ byId('dcForm').onsubmit=e=>{
+  e.preventDefault();if(!stable||!powered||dcPath.direction<0)return;
+  const v=readNumber(byId('voltEntry')),a=readNumber(byId('ampEntry'));
+  if(!Number.isFinite(v)||!Number.isFinite(a)||v<=0||a<=0)return note('Oprav zápis. Napětí i proud musí být kladná čísla.',true);
+  const db=dcBook(),scale=dcUnits(machine,side);
+  db[i]={v:v/scale.u,i:a/scale.i,pct:100*a/scale.i/nominalDC(),expected:{v:+byId('dcV').dataset.n/scale.u,i:+byId('dcI').dataset.n/scale.i}};
+  applyResistance();refreshExampleButton();dcRows();off();
+  const j=db.findIndex(r=>!r);
+  if(j===-1)note('Šest odporů uloženo. Pokračuj na Převod.');
+  else pick(j);
+ };
+ byId('dcRows').onclick=e=>{
+  const tr=e.target.closest('tr');if(!tr)return;
+  const k=+tr.dataset.k;
+  if(e.target.closest('button')){dcBook()[k]=null;applyResistance();refreshExampleButton()}
+  pick(k);
+ };
+ dcRows();off();
+}
+function pick(idx){
+ off();side=idx<3?0:1;pair=idx%3;dcControls();setupBoard(true);
+}
+function resistanceTex(r){
+ const a=Number(Math.abs(r).toPrecision(3));
+ const [factor,prefix]=a>=1e6?[1e-6,'\\mathrm{M}']:a>=1e3?[.001,'\\mathrm{k}']:a>=1||!a?[1,'']:a>=.001?[1000,'\\mathrm{m}']:[1e6,'\\mu'];
+ const value=Number((r*factor).toPrecision(3));
+ const places=value?Math.max(0,2-Math.floor(Math.log10(Math.abs(value)))):0;
+ return number(value,Math.min(places,6))+'\\,'+prefix+'\\Omega';
+}
+function dcQuantity(n,scale,unit){
+ const val=n*scale;
+ const txt=Math.abs(val*10-Math.round(val*10))<1e-8?number(val,1):fnum(val).replace(',','{,}');
+ return txt+'\\,\\mathrm{'+(scale===1000?'m':'')+unit+'}';
+}
+function dcRows(){
+ const db=dcBook();
+ byId('dcRows').innerHTML=Array.from(db,(a,k)=>{
+  const i=k<3?0:1,tri=delta(i),r=a?a.v/a.i:0;
+  const op=tri?'\\times\\frac{3}{2}':'\\div 2';
+  const units=dcUnits(machine,i);
+  const expr=a?math('\\dfrac{'+dcQuantity(a.v,units.u,'V')+'}{'+dcQuantity(a.i,units.i,'A')+'}'):'—';
+  return '<tr data-k="'+k+'" style="cursor:pointer" class="'+(k===side*3+pair?'activeRow':'')+'"><th'+(a?.demo?' title="Ukázkový odečet"':'')+'>'+tags[k]+' '+(tri?'Δ':'Y')+'</th>'+
+   '<td>'+expr+'</td><td>'+(a?math('='+resistanceTex(r)):'—')+'</td>'+
+   '<td class="phaseCalc">'+math(op+(a?'='+resistanceTex(r*phaseCoef(i)):'=\\text{—}'))+'</td>'+
+   '<td>'+(a?'<button type="button" aria-label="Smazat odečet">×</button>':'')+'</td></tr>';
+ }).join('');
+ byId('dcReview').disabled=!db.some(Boolean);byId('dcReview').onclick=reviewPoints;
+ byId('dcCount').textContent=db.filter(Boolean).length+' / 6'+(db.some(row=>row?.demo)?' · Ukázka':'');
+ byId('means').innerHTML='<b>Průměr</b>'+sides.map((s,i)=>math('R_{\\mathrm{f,'+s+'}}='+(meanR(i)?resistanceTex(meanR(i)*phaseCoef(i)):'\\text{—}'))).join('');
+}
+let needleFrame=0,audioCtx,soundEnabled=true,liveAmps=0;
+const nominalDC=()=>machine.s/(Math.sqrt(3)*(side?machine.lv:machine.hv));
+function dcOperatingPoint(){
+ const winding=machine.reference[side],r=winding*sliderR/300;
+ const source=.2*nominalDC()*winding;
+ return {source,r,target:source/(winding+r)};
+}
+function prepareSound(){
+ if(!soundEnabled)return;
+ try{
+  audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+ }catch{} // The visual stop still works without Web Audio.
+}
+function clack(strength){
+ if(!audioCtx||!soundEnabled||audioCtx.state==='closed')return;
+ const t=audioCtx.currentTime;
+ // Brief resonances of the pointer and the case, with no external audio file.
+ for(const [hz,level,decay] of [[810,.13,.043],[1850,.075,.026],[3260,.043,.017]]){
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.frequency.value=hz;
+  gain.gain.setValueAtTime(.0001,t);
+  gain.gain.exponentialRampToValueAtTime(level*strength,t+.001);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+decay);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(t);osc.stop(t+decay+.005);
+ }
+}
+function drawTap(){
+ const tap=byId('rTap');if(!tap)return;
+ const pos=-30+sliderR/15;
+ tap.innerHTML=trace('M34 0V33H'+pos,lead,2.4)+
+  '<path d="M-2 33V21H-7L0 9L7 21H2V33Z" transform="translate('+pos+' 0)" fill="'+green+'"/>'+
+  dot(pos,33,6,green);
+}
+function dcUnits(t,i){
+ const maxI=.2*t.s/(Math.sqrt(3)*(i?t.lv:t.hv));
+ return {u:maxI*t.reference[i]<2?1000:1,i:maxI<1?1000:1};
+}
+function setVoltageNeedle(amps){
+ const face=byId('voltmeterFace'),{source,r}=dcOperatingPoint();
+ const v=powered?Math.abs(source-r*amps):0;
+ byId('voltageNeedle').setAttribute('transform','rotate('+(-58+116*Math.min(1,v/+face.dataset.range))+' 135 107)');
+}
+function makeAmmeter(){
+ const button=byId('soundSwitch');
+ function label(){
+  button.textContent=soundEnabled?'Zvuk zapnutý':'Zvuk vypnutý';
+  button.setAttribute('aria-pressed',String(soundEnabled));
+ }
+ button.onclick=()=>{soundEnabled=!soundEnabled;label();if(soundEnabled)prepareSound()};
+ label();
+ const scales=dcUnits(machine,side);
+ for(const voltage of [true,false]){
+ const face=byId(voltage?'voltmeterFace':'ammeterFace');
+ const scale=voltage?scales.u:scales.i,unit=(scale===1000?'m':'')+(voltage?'V':'A');
+ byId(voltage?'voltUnit':'ampUnit').textContent=unit;
+ const range=nice(voltage?dcOperatingPoint().source:.2*nominalDC());
+ face.dataset.range=range;
+ const point=(angle,r)=>[135+r*Math.sin(angle*Math.PI/180),107-r*Math.cos(angle*Math.PI/180)];
+ const art=benchScale(range*scale,point,88);
+ const [sx,sy]=point(-74,82);
+ face.innerHTML=art+caption(135,59,voltage?'V · Voltmetr':'A · Ampérmetr','#345059',15)+caption(135,80,unit+' ⎓',lead,15)+
+  (voltage?'':'<circle cx="'+sx+'" cy="'+sy+'" r="4" fill="#6f706d"/>')+
+  '<g id="'+(voltage?'voltageNeedle':'dcNeedle')+'" transform="rotate(-58 135 107)"><path d="M132.5 114L134.4 17H135.6L137.5 114Z" fill="'+(voltage?blue:red)+'"/></g>'+dot(135,107,6,lead);
+ }
+}
+function setNeedle(angle){
+ byId('dcNeedle').setAttribute('transform','rotate('+angle+' 135 107)');
+}
+function pointerMotion(){
+ cancelAnimationFrame(needleFrame);
+ const start=performance.now();
+ let last=-1;
+ function tick(now){
+  if(!powered||work!=='dc')return;
+  const elapsed=Math.max(0,now-start);
+  {
+   const impact=Math.min(2,Math.floor((elapsed-125)/132));
+   if(impact>=0&&impact>last){
+    clack([1,.48,.21][impact]);last=impact;
+    byId('ammeterFace').dataset.impact=String(impact+1);
+   }
+   const rebound=impact<0?0:Math.min(1,(elapsed-125-impact*132)/132);
+   setNeedle(impact<0?-58-13*(elapsed/125)**2:-71+[8,3,1][impact]*4*rebound*(1-rebound));
+   if(elapsed>=530){return}
+  }
+  needleFrame=requestAnimationFrame(tick);
+ }
+ needleFrame=requestAnimationFrame(tick);
+}
+function dcDisplay(amps){
+ const {source,r,target}=dcOperatingPoint();
+ liveAmps=amps;
+ const backwards=powered&&dcPath.direction<0;
+ const voltage=powered?Math.abs(source-r*amps):0;setVoltageNeedle(amps);
+ const scale=dcUnits(machine,side);
+ byId('rDisplay').innerHTML=math('R='+resistanceTex(r));
+ byId('dcSet').setAttribute('aria-valuetext',fnum(r)+' Ω');
+ byId('dcPct').innerHTML=math(number(100*target/nominalDC(),1)+'\\,\\%\\,I_\\mathrm{n}');
+ for(const [k,n,unit,field] of [['dcV',voltage*scale.u,byId('voltUnit').textContent,'voltEntry'],['dcI',amps*scale.i,byId('ampUnit').textContent,'ampEntry']]){
+  const el=byId(k),txt=n.toFixed(1).replace('.',',');
+  const unreadable=backwards&&k==='dcI';
+  el.dataset.n=unreadable?'':txt.replace(',','.');
+  el.innerHTML=math((k==='dcV'?'U':'I')+'_{\\mathrm{DC}}='+(unreadable?'\\text{—}':txt.replace(',','{,}')+'\\,\\mathrm{'+unit+'}'));
+  byId(field).value=stable&&isAuto()&&!backwards?txt:'';
+  byId(field).disabled=isAuto()||!stable||backwards;
+ }
+ byId('dcSave').disabled=!stable||backwards;
+}
+function powerUI(){
+ for(const id of ['wireAll','wireClear','wireUndo','wireHelp','dcPair'])byId(id).disabled=powered;
+ byId('wireUndo').disabled=powered||!wireHistory.length;
+ byId('checkWire').textContent=powered?'Vypnout zdroj':'Zapnout zdroj';
+}
+function off(){
+ cancelAnimationFrame(settleTimer);settleTimer=0;cancelAnimationFrame(needleFrame);powered=false;stable=false;
+ drawTap();setNeedle(-58);byId('ammeterFace').dataset.impact='0';powerUI();dcDisplay(0);note('Zdroj vypnutý.');
+}
+let dcLast=0,dcChanged=0,dcPainted=0;
+function advanceDC(now){
+ const target=dcOperatingPoint().target;
+ liveAmps+=(target-liveAmps)*(-Math.expm1(-Math.max(0,now-dcLast)/230));
+ dcLast=now;
+}
+function dcTick(){
+ settleTimer=0;
+ if(work!=='dc')return;
+ if(!powered){dcDisplay(0);return}
+ const now=performance.now(),reverse=dcPath.direction<0;
+ advanceDC(now);
+ const done=now-dcChanged>=1800;
+ if(done){liveAmps=dcOperatingPoint().target;stable=!reverse}
+ setVoltageNeedle(liveAmps);
+ if(!reverse)setNeedle(-58+116*liveAmps/Number(byId('ammeterFace').dataset.range));
+ if(done||now-dcPainted>=50){dcDisplay(liveAmps);dcPainted=now}
+ if(!done)settleTimer=requestAnimationFrame(dcTick);
+ else if(!reverse)note(isAuto()?'Proud ustálen. Potvrď zápis.':'Opiš oba údaje a potvrď zápis.');
+}
+function moveRheostat(value){
+ if(sliderR===value)return;
+ const now=performance.now();
+ if(powered)advanceDC(now);
+ sliderR=value;dcChanged=now;drawTap();
+ if(stable){
+  stable=false;byId('dcSave').disabled=true;
+  for(const id of ['voltEntry','ampEntry']){byId(id).value='';byId(id).disabled=true}
+  note('Proud se ustaluje…');
+ }
+ if(!settleTimer)settleTimer=requestAnimationFrame(dcTick);
+}
+function energize(){
+ cancelAnimationFrame(settleTimer);
+ powered=true;stable=false;selected='';powerUI();dcDisplay(0);
+ dcPainted=dcLast=dcChanged=performance.now();
+ const backwards=dcPath.direction<0;
+ if(backwards)pointerMotion();
+ note(backwards?'Ručka je na levém dorazu. Vypni zdroj a prohoď A+ a A−.':'Proud se ustaluje…',backwards);
+ settleTimer=requestAnimationFrame(dcTick);
+}
+function readingGroups(test){
+ return test==='ratio'
+  ? [['Napětí',['u1','u2']]]
+  : [['Napětí',voltageKeys],['Proudy',currentKeys],['Výkony',wattKeys]];
+}
+function renderReadingGroups(groups,render){
+ return groups.map(([title,keys])=>'<section class="readingGroup" aria-label="'+title+'"><h3>'+title+'</h3>'+keys.map(render).join('')+'</section>').join('');
+}
+function showPointDetail(row,u){
+ if(!row)return;
+ const dialog=byId('pointDetail'),test=mode;
+ const groups=readingGroups(test);
+ if(test!=='ratio'){
+  groups.push(['Průměry a příkon',['u1','i1','p1']],['Účiník',['factor']],['Ztráty',test==='open'?['iron','joule']:['joule','extra']]);
+ }else groups.push(['Převod',['ratio']]);
+ const values={...row,...instrumentReadings(test,row)};
+ byId('pointTitle').textContent=spec[test].label+' · Bod '+(ordered(test).indexOf(row)+1);
+ byId('pointFields').innerHTML=renderReadingGroups(groups,key=>{
+  const d=descriptor(key,test);
+  return '<p class="readingValue" style="color:'+d.color+'">'+math(d.tex+'='+valueTex(key,values,test))+'</p>';
+ });
+ byId('pointSet').onclick=()=>{dialog.close();setValue(u)};
+ dialog.showModal();
+}
+function copyReadings(){
+ const form=byId('copyForm'),test=mode,reading=instrumentReadings(test,current);
+ byId('copyFields').innerHTML=renderReadingGroups(readingGroups(test),key=>{
+  const d=descriptor(key,test),shown=numeric(reading[key],d);
+  const inputMode=wattKeys.includes(key)?'text':'decimal';
+  return '<label><span class="readingValue" style="color:'+d.color+'">'+math(d.tex+'='+shown)+'</span><span class="entryWithUnit"><input class="entry" required inputmode="'+inputMode+'" data-read="'+shown.replace('{,}','.')+'" data-key="'+key+'" aria-label="Odečet '+d.tex+'"> '+d.unit+'</span></label>';
+ });
+ byId('copyError').textContent='';
+ const inputs=[...form.querySelectorAll('input')],totals=byId('copyTotals');
+ totals.hidden=test==='ratio';
+ function readInput(el){
+  const key=el.dataset.key,v=readNumber(el);
+  return el.value.trim()&&validInstrumentValue(key,v)?v*descriptor(key,test).scale:NaN;
+ }
+ function showTotals(){
+  if(test==='ratio')return;
+  const entry=Object.fromEntries(inputs.map(el=>[el.dataset.key,readInput(el)]));
+  const u1=(entry.uLine1+entry.uLine2)/2,i1=meanCurrent(currentKeys.map(key=>entry[key])),p1=entry.w1+entry.w2;
+  const show=(key,value)=>Number.isFinite(value)?valueTex(key,{[key]:value},test):'\\text{—}';
+  totals.innerHTML='<span>'+math(descriptor('u1',test).tex+'=\\frac{U_1+U_2}{2}='+show('u1',u1))+'</span><span>'+math(descriptor('i1',test).tex+'=\\frac{I_1+I_2+I_3}{3}='+show('i1',i1))+'</span><span>'+math('P=W_1+W_2='+show('p1',p1))+'</span>';
+ }
+ const formFields=byId('copyInputs');
+ formFields.oninput=showTotals;
+ formFields.onsubmit=e=>{
+  e.preventDefault();
+  const entry={};
+  for(const el of inputs){
+   const key=el.dataset.key,v=readInput(el);
+   if(!Number.isFinite(v)||test==='ratio'&&key==='u1'&&!v){byId('copyError').textContent='Zadej číselnou hodnotu ve vyznačené jednotce.';el.focus();return}
+   entry[key]=v;
+  }
+  form.close();save(true,entry);if(work&&byId('acSave'))benchReadings();
+ };
+ showTotals();
+ form.showModal();
+}
+function activeExample(){
+ return dcBook().some(row=>row?.demo)||allTests.some(test=>Array.from(series[test].values()).some(row=>row.demo));
+}
+function refreshExampleButton(){
+ const button=byId('exampleData');
+ const enabled=activeExample();
+ button.textContent=enabled?'Odebrat ukázku':'Doplnit ukázku';
+ button.title=enabled?'Odebrat doplněné body pro aktuální protokol':'Doplnit chybějící body ze zkušebního protokolu a modelu';
+}
+function exampleVoltages(test){
+ const {rated}=spec[test],reference=machine[test];
+ const samples=test==='ratio'?[.1,.2,.3].map(f=>f*(fedHigh(test)?machine.hv:machine.lv))
+  :reference?.map(row=>row.u*feedScale(test))??[.2,.4,.6,.8,1].map(f=>f*rated);
+ if(test==='open'&&reference.length<5){
+  // Sample the model from low excitation to just beyond the nominal point.
+  samples.push(...[.2,.4,.6,.75,.85,.95,1.05,1.1].map(f=>f*rated));
+ }
+ if(rated)samples.push(rated);
+ return [...new Set(samples.map(u=>voltageStep(test,u)).filter(Boolean))];
+}
+function addExamplePoints(test){
+ const rows=series[test];
+ for(const u of exampleVoltages(test)){
+  if(!rows.has(u))rows.set(u,recordedPoint(test,u,undefined,true));
+ }
+}
+byId('exampleData').onclick=()=>{
+ const remove=activeExample();
+ const dc=dcBook();
+ for(let index=0;index<dc.length;index++){
+  if(remove){
+   if(dc[index]?.demo)dc[index]=null;
+  }else if(!dc[index]){
+   const sideIndex=Math.floor(index/3);
+   const nominalVoltage=sideIndex?machine.lv:machine.hv;
+   const i=.15*machine.s/(Math.sqrt(3)*nominalVoltage);
+   dc[index]={i,v:i*machine.reference[sideIndex],demo:true};
+  }
+ }
+ applyResistance();
+ for(const test of allTests){
+  if(remove){
+   for(const [u,row] of series[test])if(row.demo)series[test].delete(u);
+   historyByTest[test]=historyByTest[test].flatMap(event=>{
+    if(!event.restore)return [event];
+    const restore=event.restore.filter(row=>!row.demo);
+    return restore.length?[{restore}]:[];
+   });
+   continue;
+  }
+  addExamplePoints(test);
+ }
+ refreshExampleButton();
+ if(work==='end'||work==='dc'&&!remove)openStation('end');
+ else if(work==='dc')dcRows();
+ else {
+  setValue(settings[mode]);table();drawCharts();
+  if(work)benchReadings();
+ }
+};
+function equivalent(){
+ const o=ratedPoint('open'),k=ratedPoint('short'),rs=ordered('ratio');
+ const checks=[['dc','Odpory vinutí',dcBook().filter(Boolean).length,6],['ratio','Převod',rs.length,3],['open','Naprázdno · jmenovitý bod',+!!o,1],['short','Nakrátko · jmenovitý bod',+!!k,1]];
+ const ready=checks.every(([,,a,b])=>a>=b);
+ const names=['R_1','X_{1\\sigma}','R_2^{\\prime}','X_{2\\sigma}^{\\prime}','R_{\\mathrm{Fe}}','X_\\mu'];
+
+ const high=fedHigh('open'),from=high?0:1,to=1-from;
+ const input=30,output=590,source=-25,loadX=645;
+ const axis=310,branchLeft=238,branchRight=382;
+ let drawing=trace(`M${input} 92H${output} M${input} 321H${output} M${axis} 92V145H${branchLeft}V321 M${axis} 145H${branchRight}V321`);
+ const positions=[[92,92],[212,92],[528,92],[408,92],[branchRight,233],[branchLeft,233]];
+ const parameterIds=['primary-resistance','primary-leakage','secondary-resistance','secondary-leakage','iron-resistance','magnetizing-reactance'];
+ const parameterNames=['Odpor vstupního vinutí','Rozptylová reaktance vstupního vinutí','Přepočtený odpor výstupního vinutí','Přepočtená rozptylová reaktance výstupního vinutí','Odpor ztrát v železe','Magnetizační reaktance'];
+ positions.forEach(([x,y],i)=>{
+  const coil=[1,3,5].includes(i),color=coil?colors[0]:colors[1];
+  const hitX=i===5?-93:i===4?-24:-48;
+  const hitY=i>=4?-49:-56;
+  const hit='<rect class="parameter-hit" x="'+hitX+'" y="'+hitY+'" width="'+(i>=4?117:96)+'" height="'+(i>=4?98:78)+'" rx="6"/>';
+  drawing+='<g data-equivalent-element="'+i+'" data-parameter="'+parameterIds[i]+'" transform="translate('+x+' '+y+')"><g transform="rotate('+(i===4||i===5?90:0)+')"><rect x="-45" y="-19" width="90" height="38" fill="#f6faf9"/><path stroke="'+color+'" stroke-width="3" fill="none" d="'+(coil?'M-45 0h5'+'a10 10 0 0 1 20 0'.repeat(4)+'h5':'M-45 0h10v-14h70v28h-70v-14M35 0h10')+'"/></g>'+hit+'</g>'+svgLabel(x+(i===4?55:i===5?-55:0),y+(i===4||i===5?0:-38),names[i],color,23,95);
+ });
+ drawing+=dot(axis,92,5,lead)+dot(axis,145,3.8,lead);
+ drawing+='<g data-equivalent-source="">'+trace(`M${input} 92H${source}V183m0 44V321H${input}`,blue)+acSource(source,205,blue,22)+'</g>';
+ drawing+=dot(output,92,4,lead)+dot(output,321,4,lead);
+ const sideName=i=>sides[i]+' · '+(delta(i)?'Δ':'Y');
+ drawing+=svgLabel(source+37,253,'U_{1\\mathrm f}',blue,17,60);
+ const directionArrows=[
+  ['entry-current',-24,67,48,0,-1,42,'I_1',red],
+  ['excitation-current',334,105,32,90,365,120,'I_0',red],
+  ['output-current',591,67,48,0,615,42,'I_2^{\\prime}',red],
+  ['output-voltage',609,115,184,90,578,207,'U_{2\\mathrm f}^{\\prime}',blue]
+ ];
+ for(const [role,x,y,length,rotation,labelX,labelY,tex,color] of directionArrows){
+  drawing+='<g data-equivalent-arrow="'+role+'">'+arrow(x,y,length,color,rotation)+svgLabel(labelX,labelY,tex,color,19,64)+'</g>';
+ }
+ station.innerHTML='<section class="card"><div class="srow"><h2>Náhradní schéma · fáze '+sides[from]+'</h2>'+plateText(machine)+'</div><div class="figure surface" id="eqPicture"><svg viewBox="-70 0 760 400">'+drawing+caption(126,370,'Vstup · '+sideName(from),lead,19)+caption(494,370,'Výstup · '+sideName(to),lead,19)+'</svg></div></section><section class="card equivalent-results" aria-label="Výpočet náhradního schématu"><h2>'+machine.label+' · vyhodnocení</h2><div class="calculation" id="parameters"></div><div id="verifyCircuit" hidden></div></section>';
+ requestAnimationFrame(fitDiagramLabels);
+ const panel=byId('parameters');
+ if(activeExample())panel.insertAdjacentHTML('beforebegin','<div>Výpočet zahrnuje ukázková data.</div>');
+ if(!ready){
+  panel.innerHTML=checks.map(([id,label,a,b])=>'<div class="wide"><button data-jump="'+id+'">'+label+' · '+a+' / '+b+(a>=b?' ✓':'')+'</button></div>').join('');
+  for(const el of panel.querySelectorAll('button'))el.onclick=()=>el.dataset.jump==='dc'?openStation('dc'):choose(el.dataset.jump);
+  return;
+ }
+ if(rs.some(row=>!row.ratio)||!k.u1||!k.i1||k.factor>1||!o.u1||!o.i1||o.factor>=1){
+  panel.innerHTML='<div class="wide">Z odečtů nelze určit náhradní schéma. Zkontroluj jmenovité body a převod.</div>';return;
+ }
+ const phaseRatio=Math.sqrt(phaseCoef(0)/phaseCoef(1));
+ const pointRatios=rs.map(row=>high?row.ratio*phaseRatio:1/(row.ratio*phaseRatio));
+ const p=pointRatios.reduce((sum,value)=>sum+value,0)/pointRatios.length;
+ const shortSide=fedHigh('short')?0:1;
+ const sc=(delta(shortSide)?3:1)*(shortSide===from?1:p**2);
+ const r1=meanR(from)*phaseCoef(from);
+ const z=sc*k.u1/(Math.sqrt(3)*k.i1),rk=sc*k.p1/(3*k.i1**2);
+ const x=Math.sqrt(Math.max(0,z*z-rk*rk));
+ const q=Math.sqrt(Math.max(0,3*o.u1**2*o.i1**2-o.p1**2));
+ const windingLeakage=x/2;
+ const n=(v,d=4)=>number(v,d);
+ const val=(v,unit)=>{
+  const magnitude=Math.abs(v);
+  const scale=magnitude>=1e6?1e6:magnitude>=1000?1000:magnitude>=1||!magnitude?1:magnitude>=.001?.001:1e-6;
+  const prefix=scale===1e6?'M':scale===1000?'k':scale===.001?'m':scale===1e-6?'\\mu ':'';
+  const rounded=Number((v/scale).toPrecision(5));
+  const digits=rounded?Math.max(0,4-Math.floor(Math.log10(Math.abs(rounded)))):0;
+  return n(rounded,Math.min(7,digits)).replace(/0+$/u,s=>digits?'':s).replace(/\{,\}$/u,'')+'\\,\\mathrm{'+prefix+unit+'}';
+ };
+ const related=(parameters,tex)=>({parameters,tex});
+ const stage=heading=>({heading});
+ function equationParts(tex){
+  const starts=[0];
+  let depth=0,seenEquals=false;
+  for(let i=0;i<tex.length;i++){
+   const character=tex[i];
+   if(tex[i-1]!=='\\'&&character==='{')depth++;
+   if(tex[i-1]!=='\\'&&character==='}')depth--;
+   if(character==='='&&depth===0){
+    if(seenEquals)starts.push(i);
+    seenEquals=true;
+   }
+  }
+  return starts.map((start,i)=>tex.slice(start,starts[i+1]));
+ }
+ function lines(steps){
+  const rows=[];
+  for(const step of steps){
+   if(step.heading){rows.push(step);continue}
+   const part=typeof step==='string'?{tex:step}:step;
+   const previous=rows.at(-1);
+   if(part.tex.startsWith('=')&&Array.isArray(previous))previous.push(part);
+   else rows.push([part]);
+  }
+  return rows.map(row=>{
+   if(row.heading)return '<h4 class="calc-stage">'+row.heading+'</h4>';
+   const parameters=row.flatMap(part=>part.parameters?.split(' ')??[]);
+   const link=parameters.length?' data-equation-parameters="'+[...new Set(parameters)].join(' ')+'"':'';
+   const fragments=row.flatMap(part=>equationParts(part.tex));
+   return '<div class="calc-line"'+link+'>'+fragments.map(tex=>'<span class="calc-fragment">'+math('\\displaystyle '+tex)+'</span>').join('')+'</div>';
+  }).join('');
+ }
+ const block=(kind,title,steps,description='')=>'<section data-calc-block="'+kind+'"><h3>'+title+'</h3>'+description+lines(steps)+'</section>';
+ const ohm=resistanceTex;
+ const rawWinding=meanR(to)*phaseCoef(to);
+ const phaseVoltageFactor=i=>delta(i)?1:Math.sqrt(3);
+ const lineFactor=i=>delta(i)?Math.sqrt(3):1;
+ const factorVoltageTex=i=>delta(i)?'1':'\\sqrt3';
+ const factorCurrentTex=i=>delta(i)?'\\sqrt3':'1';
+ const complex=([real,imag],unit)=>'\\left('+val(real,unit)+(imag<0?'-':'+')+'\\,\\mathrm j\\,'+val(Math.abs(imag),unit)+'\\right)';
+ const multiply=([a,b],[c,d])=>[a*c-b*d,a*d+b*c];
+ const u0=o.u1/phaseVoltageFactor(from),i0=o.i1/lineFactor(from);
+ const excitationCurrent=[o.p1/(3*u0),-q/(3*u0)];
+ function fitShunt(){
+  const primarySeries=[r1,windingLeakage];
+  const drop=multiply(excitationCurrent,primarySeries);
+  const internalVoltage=[u0-drop[0],-drop[1]];
+  const voltageSquared=internalVoltage[0]**2+internalVoltage[1]**2;
+  const copperLoss=3*i0**2*r1;
+  const leakagePower=3*i0**2*primarySeries[1];
+  const iron=o.p1-copperLoss,magnetizingPower=q-leakagePower;
+  const valid=voltageSquared>0&&iron>0&&magnetizingPower>0;
+  return {primarySeries,drop,internalVoltage,voltageSquared,copperLoss,leakagePower,iron,magnetizingPower,valid,
+   ironResistance:3*voltageSquared/iron,magnetizingReactance:3*voltageSquared/magnetizingPower};
+ }
+ const shunt=fitShunt();
+ const invalidShunt='Úbytky ve vstupním vinutí jsou vzhledem k příkonu naprázdno příliš velké. Zkontroluj odečty naprázdno a odpor vstupního vinutí.';
+
+ function fill(){
+  const resistanceMean=sides.map((side,i)=>'\\overline R_{\\mathrm{sv,'+side+'}}='+ohm(meanR(i))).join(',\\quad ');
+  const ratioMean='p_{\\text{prům}}='+n(p);
+  const relation=shortSide===from?'1':n(p)+'^2';
+  const uk=k.u1/phaseVoltageFactor(shortSide);
+  const ik=k.i1/lineFactor(shortSide);
+  const shortSteps=[
+   stage('Odečty a převod na fázi'),
+   'U_k='+val(k.u1,'V')+'\\quad\\text{(odečtené sdružené napětí)}',
+   delta(shortSide)
+    ? 'U_{k,\\mathrm f}=U_k='+val(uk,'V')
+    : 'U_{k,\\mathrm f}=\\frac{U_k}{\\sqrt3}=\\frac{'+val(k.u1,'V')+'}{\\sqrt3}='+val(uk,'V'),
+   'I_k='+val(k.i1,'A')+'\\quad\\text{(odečtený síťový proud)}',
+   delta(shortSide)
+    ? 'I_{k,\\mathrm f}=\\frac{I_k}{\\sqrt3}=\\frac{'+val(k.i1,'A')+'}{\\sqrt3}='+val(ik,'A')
+    : 'I_{k,\\mathrm f}=I_k='+val(ik,'A'),
+   stage('Impedance nakrátko'),
+   'Z_k='+relation+'\\cdot\\frac{'+val(uk,'V')+'}{'+val(ik,'A')+'}='+ohm(z),
+   'R_k='+relation+'\\cdot\\frac{'+val(k.p1,'W')+'}{3\\,('+val(ik,'A')+')^2}='+ohm(rk),
+   'X_k=\\sqrt{('+ohm(z)+')^2-('+ohm(rk)+')^2}='+ohm(x),
+   stage('Prvky sériových větví'),
+   related('primary-resistance','R_1=\\overline R_{\\mathrm{sv,'+sides[from]+'}}\\cdot'+(delta(from)?'\\tfrac32':'\\tfrac12')+'='+ohm(meanR(from))+'\\cdot'+(delta(from)?'\\tfrac32':'\\tfrac12')+'='+ohm(r1)),
+   'R_{2,\\mathrm{DC}}^{\\prime}=p^2R_{2,\\mathrm{DC}}=('+n(p)+')^2\\cdot'+ohm(rawWinding)+'='+ohm(p**2*rawWinding),
+   related('secondary-resistance','R_2^{\\prime}=R_k-R_1='+ohm(rk)+'-'+ohm(r1)+'=' +ohm(rk-r1)),
+   related('primary-leakage secondary-leakage','X_{1\\sigma}=X_{2\\sigma}^{\\prime}=\\frac{X_k}{2}=\\frac{'+ohm(x)+'}{2}='+ohm(windingLeakage))
+  ];
+  const openSteps=[
+   stage('Napětí, proud a příkon'),
+   'U_{0\\mathrm f}=\\frac{'+val(o.u1,'V')+'}{'+factorVoltageTex(from)+'}='+val(u0,'V'),
+   'I_{0\\mathrm f}=\\frac{'+val(o.i1,'A')+'}{'+factorCurrentTex(from)+'}='+val(i0,'A'),
+   'S_0=\\sqrt3\\cdot'+val(o.u1,'V')+'\\cdot'+val(o.i1,'A')+'='+val(Math.sqrt(3)*o.u1*o.i1,'VA'),
+   'Q_0=\\sqrt{('+val(Math.sqrt(3)*o.u1*o.i1,'VA')+')^2-('+val(o.p1,'W')+')^2}='+val(q,'var'),
+   '\\overline I_{0\\mathrm f}=\\frac{\\Delta P_0-\\mathrm j Q_0}{3U_{0\\mathrm f}}',
+   '=\\frac{'+val(o.p1,'W')+'-\\mathrm j\\,'+val(q,'var')+'}{3\\cdot'+val(u0,'V')+'}='+complex(excitationCurrent,'A'),
+   stage('Úbytek na vstupním vinutí'),
+   '\\overline Z_1=R_1+\\mathrm j X_{1\\sigma}='+complex(shunt.primarySeries,'\\Omega'),
+   '\\Delta\\overline U_1=\\overline I_{0\\mathrm f}\\,\\overline Z_1',
+   '='+complex(excitationCurrent,'A')+'\\cdot'+complex(shunt.primarySeries,'\\Omega')+'='+complex(shunt.drop,'V'),
+   '\\overline{U}_{\\mathrm{i}}=U_{0\\mathrm f}-\\Delta\\overline U_1',
+   '='+val(u0,'V')+'-'+complex(shunt.drop,'V')+'='+complex(shunt.internalVoltage,'V'),
+   stage('Parametry příčné větve'),
+   '\\Delta P_{j0}=3\\,('+val(i0,'A')+')^2\\cdot'+ohm(r1)+'='+val(shunt.copperLoss,'W'),
+   '\\Delta P_{\\mathrm{Fe}}='+val(o.p1,'W')+'-'+val(shunt.copperLoss,'W')+'='+val(shunt.iron,'W'),
+   'Q_{1\\sigma}=3\\,('+val(i0,'A')+')^2\\cdot'+ohm(shunt.primarySeries[1])+'='+val(shunt.leakagePower,'var'),
+   'Q_\\mu='+val(q,'var')+'-'+val(shunt.leakagePower,'var')+'='+val(shunt.magnetizingPower,'var')
+  ];
+  if(shunt.valid){
+   const [real,imag]=shunt.internalVoltage,square=shunt.voltageSquared;
+   const scale=square>=1e6?1e6:1;
+   const squareV=String(Number((square/scale).toPrecision(5))).replace('.','{,}')+'\\,\\mathrm{'+(scale===1e6?'kV':'V')+'}^2';
+   openSteps.push(
+    related('iron-resistance magnetizing-reactance','|\\overline{U}_{\\mathrm{i}}|^2=\\left|'+complex(shunt.internalVoltage,'V')+'\\right|^2'),
+    '=\\left('+val(real,'V')+'\\right)^2+\\left('+val(imag,'V')+'\\right)^2='+squareV,
+    related('iron-resistance','R_{\\mathrm{Fe}}=\\frac{3|\\overline{U}_{\\mathrm{i}}|^2}{\\Delta P_{\\mathrm{Fe}}}'),
+    related('iron-resistance','=\\frac{3\\cdot'+squareV+'}{'+val(shunt.iron,'W')+'}='+val(shunt.ironResistance,'\\Omega')),
+    related('magnetizing-reactance','X_\\mu=\\frac{3|\\overline{U}_{\\mathrm{i}}|^2}{Q_\\mu}'),
+    related('magnetizing-reactance','=\\frac{3\\cdot'+squareV+'}{'+val(shunt.magnetizingPower,'var')+'}='+val(shunt.magnetizingReactance,'\\Omega'))
+   );
+  }
+  panel.innerHTML=block('resistance','Průměrné odpory mezi svorkami',[resistanceMean])+block('ratio','Převod',[ratioMean])+
+   block('short','Zkouška nakrátko · '+sides[shortSide],shortSteps,'<p>Index '+math('\\mathrm f')+' označuje hodnotu jedné fáze napájeného vinutí.</p>')+block('open','Zkouška naprázdno · '+sides[from],openSteps,shunt.valid?'':'<p>'+invalidShunt+'</p>');
+  requestAnimationFrame(fitCalculation);
+ }
+ const verify=byId('verifyCircuit');
+ const verification=document.createElement('section');
+ verification.className='verify-panel';
+ verification.setAttribute('aria-labelledby','verifyTitle');
+ verification.innerHTML='<div class="srow"><h3 id="verifyTitle">Ověření výpočtu</h3><button type="button" class="strong" id="verifyAction" aria-expanded="false" aria-controls="verifyCircuit">Ověřit v obvodu</button></div>';
+ panel.before(verification);
+ verification.append(verify);
+ const control=byId('verifyAction');
+ verify.innerHTML='<div class="srow"><label for="verifyMode">Stav sekundáru</label><select id="verifyMode"><option value="rated">Jmenovitá odporová zátěž</option><option value="open">Naprázdno</option></select></div><div id="verifyReadings"></div>';
+ const terminals=byId('eqPicture').querySelector('svg');
+ control.onclick=()=>{
+  verify.hidden=!verify.hidden;
+  control.textContent=verify.hidden?'Ověřit v obvodu':'Skrýt ověření';
+  control.setAttribute('aria-expanded',String(!verify.hidden));
+  simulate();
+ };
+ function simulate(){
+  terminals.querySelector('.verify-load')?.remove();
+  byId('eqPicture').querySelectorAll('[data-verify-label]').forEach(label=>label.remove());
+  if(verify.hidden)return;
+  const loaded=byId('verifyMode').value==='rated';
+  const ratedVoltage=[machine.hv,machine.lv];
+  const phaseVoltage=ratedVoltage.map((voltage,side)=>voltage/(delta(side)?1:Math.sqrt(3)));
+  const inverse=([re,im])=>{const d=re*re+im*im;return [re/d,-im/d]};
+  const add=([a,b],[c,d])=>[a+c,b+d];
+  if(!shunt.valid){byId('verifyReadings').textContent=invalidShunt;return}
+  const {primarySeries,ironResistance,magnetizingReactance}=shunt;
+  const secondarySeries=[rk-r1,windingLeakage];
+  const load=3*(phaseVoltage[to]*p)**2/machine.s;
+  const branch=add(secondarySeries,[load,0]);
+  const magnetizing=[1/ironResistance,-1/magnetizingReactance];
+  const branchAdmittance=loaded?inverse(branch):[0,0];
+  const parallelAdmittance=add(magnetizing,branchAdmittance);
+  const middle=inverse(parallelAdmittance);
+  const impedance=add(primarySeries,middle);
+  const u1=loaded?ratedVoltage[from]:o.u1;
+  const v=u1/(delta(from)?1:Math.sqrt(3));
+  const y=inverse(impedance);
+  const i1=v*Math.hypot(...y)*lineFactor(from);
+  const p1=3*v*v*y[0];
+  const sourceCurrent=[v*y[0],v*y[1]];
+  const middleVoltage=multiply(sourceCurrent,middle);
+  const outputCurrent=loaded?multiply(middleVoltage,branchAdmittance):[0,0];
+  const iOut=Math.hypot(...outputCurrent);
+  const vOut=loaded?iOut*load:Math.hypot(...middleVoltage);
+  const u2=vOut/p*(delta(to)?1:Math.sqrt(3));
+  const i2=iOut*p*lineFactor(to);
+  const edge=loadX;
+  const loadPath=loaded
+   ? trace('M'+output+' 92H'+edge+'V173m0 64V321H'+output,blue,3)+
+     '<rect x="'+(edge-12)+'" y="173" width="24" height="64" rx="2" fill="white" stroke="'+blue+'" stroke-width="2.5"/>'+
+     svgLabel(edge,199,'Z_z^{\\prime}',blue,18,42)
+   : '';
+  if(loaded)terminals.insertAdjacentHTML('beforeend','<g class="verify-load">'+loadPath+'</g>');
+  const reading=(symbol,value,unit)=>{
+   const scale=value>=1000?1000:value>0&&value<1?.001:1;
+   const prefix=scale===1000?'k':scale===.001?'m':'';
+   return math(symbol+'='+quantity(value/scale,prefix+unit,2));
+  };
+  const side=high?'NN':'VN';
+  const uLoad='U_\\mathrm{'+side+'}',iLoad='I_\\mathrm{'+side+'}';
+  const compare=loaded
+   ? ['Štítek',reading('U_{\\mathrm{'+side+'},n}',ratedVoltage[to],'V'),reading('I_{\\mathrm{'+side+'},n}',machine.s/(Math.sqrt(3)*ratedVoltage[to]),'A')]
+   : ['Zapsaný bod',reading('I_0',o.i1,'A'),reading('P_0',o.p1,'W')];
+  const result=loaded
+   ? [reading(uLoad,u2,'V'),reading(iLoad,i2,'A')]
+   : [reading('I_0',i1,'A'),reading('P_0',p1,'W')];
+  const row=([title,...values])=>'<tr><th scope="row">'+title+'</th>'+values.map(value=>'<td>'+value+'</td>').join('')+'</tr>';
+  const reference=loaded?[ratedVoltage[to],machine.s/(Math.sqrt(3)*ratedVoltage[to])]:[o.i1,o.p1];
+  const calculated=loaded?[u2,i2]:[i1,p1];
+  const deviation=calculated.map((value,i)=>reference[i]===0?'—':math(number(100*(value/reference[i]-1),2)+'\\,\\%'));
+  const verificationSteps=[
+   stage('Napájení a sériové větve'),
+   'U_{1\\mathrm f}=\\frac{'+val(u1,'V')+'}{'+factorVoltageTex(from)+'}='+val(v,'V'),
+   '\\overline Z_1=R_1+\\mathrm j X_{1\\sigma}='+complex(primarySeries,'\\Omega'),
+   '\\overline Z_2^{\\prime}=R_2^{\\prime}+\\mathrm j X_{2\\sigma}^{\\prime}='+complex(secondarySeries,'\\Omega')
+  ];
+  if(loaded){
+   verificationSteps.push(
+    stage('Zátěž na výstupu'),
+    'U_{2\\mathrm f,n}=\\frac{'+val(ratedVoltage[to],'V')+'}{'+factorVoltageTex(to)+'}='+val(phaseVoltage[to],'V'),
+    'Z_z=\\frac{3('+val(phaseVoltage[to],'V')+')^2}{'+val(machine.s,'VA')+'}='+ohm(load/p**2),
+    'Z_z^{\\prime}=('+n(p)+')^2\\cdot'+ohm(load/p**2)+'='+ohm(load),
+    '\\overline Z_{\\text{větev}}=\\overline Z_2^{\\prime}+Z_z^{\\prime}',
+    '='+complex(secondarySeries,'\\Omega')+'+'+ohm(load)+'='+complex(branch,'\\Omega')
+   );
+  }
+  verificationSteps.push(
+   stage('Příčná větev a vstupní impedance'),
+   '\\overline Y_0=\\frac{1}{'+val(ironResistance,'\\Omega')+'}-\\frac{\\mathrm j}{'+val(magnetizingReactance,'\\Omega')+'}='+complex(magnetizing,'S'),
+   ...(loaded?[
+    '\\overline Y_{\\text{větev}}=\\frac{1}{'+complex(branch,'\\Omega')+'}='+complex(branchAdmittance,'S'),
+    '\\overline Y_p=\\overline Y_0+\\overline Y_{\\text{větev}}',
+    '='+complex(magnetizing,'S')+'+'+complex(branchAdmittance,'S')+'='+complex(parallelAdmittance,'S')
+   ]:[]),
+   '\\overline Z_p=\\frac{1}{'+complex(parallelAdmittance,'S')+'}='+complex(middle,'\\Omega'),
+   '\\overline Z_{\\mathrm{vst}}=\\overline Z_1+\\overline Z_p',
+   '='+complex(primarySeries,'\\Omega')+'+'+complex(middle,'\\Omega')+'='+complex(impedance,'\\Omega'),
+   '\\overline I_{1\\mathrm f}=\\frac{U_{1\\mathrm f}}{\\overline Z_{\\mathrm{vst}}}=\\frac{'+val(v,'V')+'}{'+complex(impedance,'\\Omega')+'}='+complex(sourceCurrent,'A'),
+   '\\overline{U}_{\\mathrm{i}}=\\overline I_{1\\mathrm f}\\,\\overline Z_p',
+   '='+complex(sourceCurrent,'A')+'\\cdot'+complex(middle,'\\Omega')+'='+complex(middleVoltage,'V')
+  );
+  if(loaded){
+   verificationSteps.push(
+    stage('Výstupní proud a napětí'),
+    '\\overline I_{2\\mathrm f}^{\\prime}=\\frac{\\overline{U}_{\\mathrm{i}}}{\\overline Z_{\\text{větev}}}',
+    '=\\frac{'+complex(middleVoltage,'V')+'}{'+complex(branch,'\\Omega')+'}='+complex(outputCurrent,'A'),
+    'U_{2\\mathrm f}^{\\prime}=|\\overline I_{2\\mathrm f}^{\\prime}|Z_z^{\\prime}='+val(iOut,'A')+'\\cdot'+ohm(load)+'='+val(vOut,'V'),
+    uLoad+'=\\frac{'+val(vOut,'V')+'}{'+n(p)+'}\\cdot'+factorVoltageTex(to)+'='+val(u2,'V'),
+    iLoad+'='+val(iOut,'A')+'\\cdot'+n(p)+'\\cdot'+factorCurrentTex(to)+'='+val(i2,'A')
+   );
+  }else{
+   verificationSteps.push(
+    stage('Proud a příkon naprázdno'),
+    'I_0=|\\overline I_{1\\mathrm f}|\\cdot'+factorCurrentTex(from)+'='+val(Math.hypot(...sourceCurrent),'A')+'\\cdot'+factorCurrentTex(from)+'='+val(i1,'A'),
+    'P_0=3\\,U_{1\\mathrm f}\\operatorname{Re}(\\overline I_{1\\mathrm f})=3\\cdot'+val(v,'V')+'\\cdot'+val(sourceCurrent[0],'A')+'='+val(p1,'W')
+   );
+  }
+  verificationSteps.push(stage('Porovnání hodnot'));
+  const units=loaded?['V','A']:['A','W'];
+  verificationSteps.push(...calculated.flatMap((value,i)=>reference[i]===0?[]:[
+   '\\delta_{'+(loaded?(i?'I_2':'U_2'):(i?'P_0':'I_0'))+'}=\\left(\\frac{'+val(value,units[i])+'}{'+val(reference[i],units[i])+'}-1\\right)100\\,\\%='+n(100*(value/reference[i]-1),2)+'\\,\\%'
+  ]));
+  const table='<table><tbody>'+row(['Výpočet z náhradního schématu',...result])+row(compare)+row(['Odchylka',...deviation])+'</tbody></table>';
+  const referenceNote=loaded?'Porovnání výstupního napětí a proudu se štítkem.':'Porovnání proudu a příkonu s bodem, ze kterého byla určena příčná větev.';
+  byId('verifyReadings').innerHTML='<p class="verify-reference">'+referenceNote+'</p>'+table+
+   '<div class="calculation">'+block('verification','Dosazení do náhradního schématu',verificationSteps)+'</div>';
+  requestAnimationFrame(()=>{fitDiagramLabels();fitCalculation()});
+ }
+ byId('verifyMode').onchange=simulate;
+ fill();
+ const calculator=panel.closest('.equivalent-results');
+ const elements=[...byId('eqPicture').querySelectorAll('[data-equivalent-element]')];
+ let pinned='',timer;
+ function highlightParameter(key,scroll=false){
+  if(!panel.isConnected)return;
+  for(const element of elements){
+   element.classList.toggle('parameter-highlight',element.dataset.parameter===key);
+   if(element.hasAttribute('aria-pressed'))element.setAttribute('aria-pressed',String(element.dataset.parameter===pinned));
+  }
+  let first=null;
+  for(const line of panel.querySelectorAll('[data-equation-parameters]')){
+   const matches=!!key&&line.dataset.equationParameters.split(' ').includes(key);
+   line.classList.toggle('parameter-highlight',matches);
+   if(matches&&!first)first=line;
+  }
+  if(!scroll||!first)return;
+  const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+  if(getComputedStyle(calculator).overflowY==='auto'){
+   const viewport=calculator.getBoundingClientRect(),target=first.getBoundingClientRect();
+   if(target.top<viewport.top+8||target.bottom>viewport.bottom-8){
+    calculator.scrollTo({top:calculator.scrollTop+target.top-viewport.top-16,behavior});
+   }
+  }else if(scroll==='activate')first.scrollIntoView({block:'center',behavior});
+ }
+ elements.forEach((element,index)=>{
+  const key=element.dataset.parameter;
+  if(!panel.querySelector('[data-equation-parameters~="'+key+'"]'))return;
+  element.setAttribute('role','button');
+  element.setAttribute('tabindex','0');
+  element.setAttribute('aria-label','Zobrazit odvození · '+parameterNames[index]);
+  element.setAttribute('aria-pressed','false');
+  element.addEventListener('pointerenter',event=>{
+   if(event.pointerType!=='mouse'||pinned)return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>highlightParameter(key,true),110);
+  });
+  element.addEventListener('pointerleave',()=>{
+   clearTimeout(timer);
+   if(element!==document.activeElement)highlightParameter(pinned);
+  });
+  element.addEventListener('focus',()=>highlightParameter(key,true));
+  element.addEventListener('blur',()=>highlightParameter(pinned));
+  element.addEventListener('click',()=>{
+   clearTimeout(timer);
+   pinned=pinned===key?'':key;
+   highlightParameter(pinned,pinned?'activate':false);
+  });
+  element.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();element.dispatchEvent(new Event('click'))}
+   if(event.key==='Escape'){clearTimeout(timer);pinned='';highlightParameter('')}
+  });
+ });
+}
+function choose(test){
+ if(work||!isAuto()&&!completed.has(machine.id+test))openStation(test);
+ else select(test);
+}
+byId('dcTab').onclick=()=>{if(work!=='dc')openStation('dc')};
+byId('endTab').onclick=()=>openStation('end');
+byId('connectTab').onclick=()=>{
+ if(work)return;
+ const prev=resumeView;
+ openStation(mode);
+ if(prev?.id!==machine.id||prev.mode!==mode)return;
+ if(prev.window){byId('acWindow').value=prev.window;byId('acWindow').onchange()}
+ if(prev.powered&&!inspect().bad&&!inspect().next){
+  byId('acRange').value=settings[mode];byId('checkWire').click();
+ }
+};
+byId('practiceMachine').innerHTML=byId('machine').innerHTML;
+byId('practiceMachine').onchange=e=>{
+ configure(transformerTests.cases.find(t=>t.id===e.target.value));side=pair=0;openStation(work);
+};
+method.onchange=()=>{
+ completed.clear();
+ if(work)openStation(work);else choose(mode);
+};
+byId('reviewClose').onclick=()=>byId('reviewDialog').close();
+byId('cancelCopy').onclick=()=>byId('copyForm').close();
+
+configure(transformerTests.cases[0]);
+select('open');
+method.value='guided';
+openStation('dc');
+function fitCalculation(){
+ for(const fragment of station.querySelectorAll('.calculation .calc-fragment')){
+  const equation=fragment.firstElementChild;
+  equation.style.removeProperty('font-size');
+  const available=fragment.parentElement.clientWidth;
+  const natural=equation.getBoundingClientRect().width;
+  if(available&&natural>available){
+   const font=parseFloat(getComputedStyle(equation).fontSize);
+   equation.style.setProperty('font-size',font*(available-2)/natural+'px','important');
+  }
+ }
+}
+new ResizeObserver(()=>{if(protocolCapacity()!==rowCount)table()}).observe(protocolViewport);
+new ResizeObserver(()=>{if(work)fitDiagramLabels();if(work==='end')fitCalculation()}).observe(station);
+document.fonts.ready.then(fitCalculation);
+const diagrams=new ResizeObserver(fitDiagramLabels);
+for(const id of ['connection','meters'])diagrams.observe(byId(id));
+document.fonts.ready.then(drawCharts);
+</script>
+</body>
+</html>

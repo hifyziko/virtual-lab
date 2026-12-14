@@ -1,5 +1,13 @@
 # Cvičení v hlavním rozcestníku
 
+## Přifázuj generátor, 13. prosince 2026
+
+Dolní graf ve `versions/vyvoj/m_files/cviceni/sit.js` po sepnutí zobrazuje spojitý elektrický úhel rotoru vůči síti ze vzorků `Synchronizing.simulate`. Odečet polohy pod strojem používá úhel v hlavním intervalu. Svislá stupnice grafu zahrnuje nulu a krajní hodnoty právě viditelných záznamů v daném časovém okně. Během přehrávání je pevná a při porovnání klecí je společná. Oba grafy mají společnou časovou osu od sepnutí, v přehledu do konce záznamu a v detailu do konce zvětšeného okna. První prokluz značí čárkovaná svislice. Fyzikální model a dvousekundové trvání záznamu se nemění.
+
+V dialogu Ovládání a výklad zkus při 50 Hz sepnout poblíž −170° a pozoruj obě křivky do konce záznamu. S klecí se rotor blíží k poloze odpovídající −360°, bez klece úhel dál klesá přibližně k −4 900°. Vypni porovnání a sleduj každý záznam na vlastní stupnici. Každý další rozdíl 360° značí jednu elektrickou otáčku rotoru vůči síti.
+
+V sestavení `versions/aktualni/web` prošel test všech 34 zadání v bezokenním Chromu. Ověřil zachycení prokluzu, zúžení stupnice po skrytí druhé křivky a v detailu špičky, návrat k přehledu a společné měřítko po přepnutí klece. Při sepnutí na 50 a 45 Hz přibližně při −170° se odečty a přepínač nepřekrývaly v rozlišeních 1024 × 640, 1080 × 720, 1366 × 768 a 1920 × 1080. Prošla úplná kontrola `node tools/project/check.cjs` i kontrola projektového indexu.
+
 ## Stav k 12. prosinci 2026
 
 Rozpracovaná galerie má osm témat a 34 zadání. Registrace v tools/build-exercises.cjs spojuje cvičení s devíti výkladovými moduly. Obě nové karty mají obrázky zachycené z vykreslených grafů. Zpětný odkaz na cvičení z karty synchronního stroje otevírá přímo druhé zadání. Následuje společná korektura s autorem. Návrh PWM nebyl přijat.

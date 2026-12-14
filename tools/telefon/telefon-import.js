@@ -157,6 +157,21 @@ main[data-transformer-lesson="tr06-hodinove-cislo"] .guide .nav{grid-column:1/-1
 main[data-transformer-lesson="tr06-hodinove-cislo"] .steps{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .schema-body{grid-template-columns:minmax(0,1fr)!important}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .schema-parameters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* Keep the meter scales legible and match each reading to its needle. */
+main[data-transformer-lesson="tr09-mereni"] #meters svg{height:auto!important;max-height:116px!important}
+main[data-transformer-lesson="tr09-mereni"] #meters output{color:inherit}
+main[data-transformer-lesson="tr09-mereni"] #charts .plot{height:250px!important;flex:none!important}
+main[data-transformer-lesson="tr09-mereni"] #results :is(button,td){min-height:28px!important;padding:1px!important}
+main[data-transformer-lesson="tr09-mereni"] #results tr{height:30px!important}
+main[data-transformer-lesson="tr09-mereni"] .action-set button{padding-inline:6px!important}
+main[data-transformer-lesson="tr09-mereni"] #ledger table.all-readings{min-width:760px!important;max-width:none!important}
+main[data-transformer-lesson="tr09-mereni"] #ledger :is(th,td){padding-inline:4px!important}
+main[data-transformer-lesson="tr09-mereni"] #ledger :is(th,td):is(:first-child,:last-child){padding-inline:1px!important}
+main#lab[data-transformer-lesson="tr09-mereni"] #station #liveCurve .plot{position:relative!important;height:245px!important;min-height:245px!important;flex:none!important}
+main[data-transformer-lesson="tr09-mereni"] .chart output{color:var(--ink-series)}
+@media (min-width:620px){
+main[data-transformer-lesson="tr09-mereni"] #meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
 main.uniform-module-layout,main :is(.angle-card,.plot-wrap,.plot,.chart-shell,.power-frames,.phasor-stage,.machine-wrap,.operating-mini,.schema-scroll,.graph-panel,.angle-panels,.machine-card,.chart-card){contain:none!important}
 main .rotor-graphs,main .torque-mini,main .schema-scroll,main .harmonics .card,main .harm-row,main .harm-picks,main .harmonics .harm-row .harm-picks,main .operating-content .characteristic-pictogram,main .load-controls{
   min-height:0!important;height:auto!important;flex:0 0 auto!important;max-height:none!important;
