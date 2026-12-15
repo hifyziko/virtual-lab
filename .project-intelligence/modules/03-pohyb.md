@@ -31,7 +31,7 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 - tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/build-learning-release.cjs
 - versions/vyvoj/m_files/Web/harmonic-motion.js
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/uniform-module-layout.css
 - versions/vyvoj/m_files/Web/winding-window-layout.css
@@ -75,7 +75,7 @@ V evidenci nedoloženo.
 
 - versions/vyvoj/m_files/Web/build-learning-release.cjs
 - versions/vyvoj/m_files/Web/harmonic-motion.js
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Výuková videa

@@ -1,5 +1,11 @@
 # Aktuální stav předání
 
+## Sestavení rozcestníku z oddělených zdrojů – 15. prosince 2026
+
+Šablona `versions/vyvoj/m_files/Web/lab-shell.html` má 1,34 MB. Pracovní soubor `interaktivni-elektricke-stroje.html` vzniká při sestavení z této šablony a stávajících zdrojů lekcí a animací. Původní stav `73e19fa` je v místní záložní větvi `codex/zaloha-pred-rozdelenim-html-20261215`. Kontrolní součty všech 470 souborů místní dodávky a seznam jejích odložených dat se shodují s původním sestavením. Prošly kontroly navigace, postupného načítání a znalostní mapy.
+
+Stejnou dodávku vytvořilo kontrolní sestavení z kopie obsahující pouze soubory z veřejného seznamu zdrojů. Místní příprava balíčku pro Pages zahrnula všech 77 odložených souborů. Změna je připravená na místní pracovní větvi.
+
 ## Cvičení s fázovým posuvem a momentem motoru – 12. prosince 2026
 
 Rozpracovaná [Cvičení](versions/aktualni/web/cviceni.html) mají osm témat a 34 zadání. Fázový posuv proudu (#posuv) porovnává tři samostatná zapojení. Karta Moment motoru otevírá asynchronní motor (#motory), druhé zadání pro synchronní motor má vlastní odkaz (#motory-sm). Každá varianta odkazuje na odpovídající výklad. Podrobnosti jsou v [.project-intelligence/tasks/cviceni.md](.project-intelligence/tasks/cviceni.md). Počet výkladových modulů se nezměnil. PWM se nezařazuje. Další krok je společná korektura cvičení. Podsvícení v grafech cvičení i výkladu plynule slábne od křivky směrem k ose podle [pravidel pro grafy](.project-intelligence/tasks/grafy-stroju-a-vinuti.md).

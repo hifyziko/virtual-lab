@@ -25,7 +25,7 @@ try{
  put(tool,fs.readFileSync(tool));put(folder+'/modules/.fixture','');
  put(folder+'/catalog-routes.json','[{"id":"demo","title":"Demo","group":"test"}]');
  put('tools/module-guide-data.js','window.ModuleGuideData={entries:{demo:{points:["Pokus"]}},sources:{}}');
- put(src+'interaktivni-elektricke-stroje.html','Lab.catalog=[];');
+ put(src+'lab-shell.html','Lab.catalog=[];');
  put(src+'integrate-transformers.cjs','');
  put('tools/em-wave-navigation.js','const entries=[];const videos={};const related={};Lab.lessonVideos=()=>[];');
  put('tools/particle-library-navigation.js','const entries=[];');

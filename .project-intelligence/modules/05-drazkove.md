@@ -27,7 +27,7 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/uniform-module-layout.css
 
@@ -68,7 +68,7 @@ V evidenci nedoloženo.
 
 ## Registrace a integrace nativního pokusu
 
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
+- versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Výuková videa

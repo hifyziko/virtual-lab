@@ -1,3 +1,4 @@
+require('./build-lab-shell.cjs')();
 require('./build-am-resistance.cjs');
 require('./build-am-torque.cjs');
 require('./build-am-princip.cjs');

@@ -30,7 +30,6 @@ Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovni
 - tools/module-guide-data.js
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 
 ## Stránka aparatury
 
@@ -71,7 +70,6 @@ V evidenci nedoloženo.
 
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 
 ## Výuková videa
 

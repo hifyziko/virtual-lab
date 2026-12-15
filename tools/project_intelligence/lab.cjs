@@ -36,7 +36,7 @@ function search(){
  console.log(rows.sort((a,b)=>a[0]-b[0]).slice(0,limit).map(r=>r[1]).join('\n')||'Bez shody.');
 }
 function build(){
- const shell=src+'Web/interaktivni-elektricke-stroje.html',guide='tools/module-guide-data.js';
+ const shell=src+'Web/lab-shell.html',guide='tools/module-guide-data.js';
  const ctx={window:{}};vm.runInNewContext(read(guide),ctx,{timeout:2000});
  const {entries,sources,aliases={},subpages={}}=ctx.window.ModuleGuideData;
  const html=read(shell),meta=new Map();

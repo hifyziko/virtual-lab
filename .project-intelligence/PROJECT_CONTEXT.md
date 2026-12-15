@@ -16,6 +16,10 @@ Pro změnu modelu vyberte analytický nebo referenční případ. Ověřte jedno
 
 Karty jsou generované. Trvalý odborný doplněk ukládejte do samostatné poznámky a přidejte ji vědomě do výběru souborů. Stav rozpracovaného úkolu průběžně zapisujte podle tasks/SABLONA.md. Automatickou aktualizaci indexů spustí příkaz update, kontrolu bez zápisu check. Přenos přes Git nebo soukromý balíček popisuje PREDANI_PROJEKTU.md.
 
+## Zdroj rozcestníku
+
+Šablona `versions/vyvoj/m_files/Web/lab-shell.html` obsahuje společný rozcestník a nativní části pokusů. `integrate-transformers.cjs` z ní založí pracovní HTML a doplní samostatné lekce a data. Výsledek `Web/interaktivni-elektricke-stroje.html` je odvozený soubor pro integrační nástroje a testy. Do Gitu a soukromého balíčku patří šablona, skripty a samostatné zdroje potřebné pro sestavení. Závěrečný krok připraví rozcestník a odložené soubory v `versions/aktualni/web`.
+
 ## Elektrická měření
 
 Měření transformátoru `tr09-mereni` patří do oblasti Elektrická měření `#group-area-measurements`, podsekce Elektrické stroje `#group-measurement-machines`. Strom a piktogram Aronova zapojení jsou v `tools/physics-preview.js`. Analogový měřák je v `tools/physics-visual.js`, pohybuje se pouze jeho ručka a při nastaveném omezení pohybu stojí.

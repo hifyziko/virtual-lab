@@ -30,7 +30,6 @@ V. Bartoš, B. Skala, Měření na elektrických strojích, ZČU v Plzni, 2002, 
 - tools/module-guide-data.js
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/transformator/apply-lesson-frame.cjs
 - versions/vyvoj/m_files/Web/transformator/mereni.html
 

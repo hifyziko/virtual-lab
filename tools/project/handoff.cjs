@@ -19,6 +19,8 @@ if(process.argv.includes('--with-window-review')){
  for(const p of C.walk(path.join(review,'snimky')))files.add(C.relative(p));
  for(const name of ['review-capture.cjs','review-extra.cjs','review-type.cjs','compact-all.cjs','check-review-ui.cjs'])files.add('tmp/'+name);
 }
+// The integrated preview is rebuilt from the tracked shell and lesson sources.
+files.delete('versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html');
 for(const rel of [...files].sort())C.copy(C.inside(root,rel),C.inside(folder,rel));
 const currentRelease=C.json(path.join(root,'versions/aktualni/manifest.json'));
 const release=[];for(const rel of C.webFiles(currentRelease)){const r='versions/aktualni/web/'+rel,p=C.inside(root,r),b=fs.readFileSync(p);C.copy(p,C.inside(folder,r));release.push({path:rel,bytes:b.length,sha256:C.sha(b)});}

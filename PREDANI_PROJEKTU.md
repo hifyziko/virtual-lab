@@ -8,17 +8,18 @@ Historii změn tvoří commity, nikoli další kopie adresářů verzí.
 
 ### Nový počítač
 
-Potřebujete Node.js 24, Git a Git LFS. Běžné sestavení nevyžaduje Python,
+Pro aktuální zdroje potřebujete Node.js 24 a Git. Běžné sestavení nevyžaduje Python,
 Ansys, přepočet FEM ani instalaci balíčků npm. Git autora a přihlášení nastavte
 na každém počítači samostatně; hesla a tokeny do souborů projektu nepatří.
 
-S GitHubem: naklonujte repozitář, spusťte `git lfs install --local`,
-`git lfs pull`, `git config --local core.autocrlf false` a
-`git config --local pull.ff only`.
+Po naklonování nastavte `git config --local core.autocrlf false` a
+`git config --local pull.ff only`. Pro starší větve s LFS nainstalujte Git LFS,
+spusťte `git lfs install --local` a stáhněte jejich data pomocí `git lfs pull`.
 
 Se soukromým ZIPem: rozbalte do nové prázdné složky a spusťte
 `node tools/project/restore.cjs`. Obnova ověří SHA-256, obnoví Git historii
 a aktuální LFS objekty, nastaví origin a zachová soukromou literaturu mimo Git.
+Obnova soukromého balíčku používá Git LFS.
 S internetem poté proveďte `git fetch origin` a zkontrolujte stav před Pull.
 Nikdy nerozbalujte balíček přes jinou rozpracovanou kopii.
 
@@ -29,6 +30,9 @@ Nikdy nerozbalujte balíček přes jinou rozpracovanou kopii.
 3. S čistým stromem spusťte `git pull --ff-only`; odchylky řešte vědomým
    sloučením, nikdy resetem s odstraněním práce ani force pushem.
 4. Upravujte zdroje v `versions/vyvoj/m_files`, nikoli pouze výsledné HTML.
+   Společný rozcestník má šablonu `Web/lab-shell.html`. Sestavení z ní,
+   sestavovacích skriptů, lekcí a dat vytvoří pracovní výstup
+   `Web/interaktivni-elektricke-stroje.html` pro integrační nástroje a testy.
 5. Sestavte `node tools/build-release.cjs`, ověřte `node tools/project/check.cjs`.
    Úplné sestavení připravuje mezikroky v `tmp/release-build-*`; aktuální
    rozcestník zůstává dostupný. Teprve kompletní dodávka včetně fúzní navigace

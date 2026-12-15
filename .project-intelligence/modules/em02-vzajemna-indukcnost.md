@@ -31,7 +31,6 @@ Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové v
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/foundation-window-layout.css
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Stránka aparatury

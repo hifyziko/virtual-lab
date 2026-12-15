@@ -31,7 +31,6 @@ Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovni
 - tools/module-guide-data.js
 - tools/module-guide.js
 - versions/vyvoj/m_files/Web/energy-experiments/ui.js
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Stránka aparatury
@@ -72,7 +71,6 @@ V evidenci nedoloženo.
 ## Registrace a integrace nativního pokusu
 
 - versions/vyvoj/m_files/Web/energy-experiments/ui.js
-- versions/vyvoj/m_files/Web/interaktivni-elektricke-stroje.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Výuková videa
