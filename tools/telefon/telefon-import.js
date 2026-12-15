@@ -112,7 +112,7 @@ main[data-machine-viewport="sm07-dq"] .steps, main[data-machine-viewport="sm08-r
 main[data-machine-viewport="sm10-pmsm-drive"] .insight>div:has(#statusTitle){display:none!important}
 main[data-machine-viewport="sm12-synchronizing"] #switch{height:auto!important;min-height:100px!important}
 main[data-machine-viewport="sm12-synchronizing"] #circuit{width:100%!important;height:auto!important}
-main[data-machine-viewport="sm-stability"] #power, main[data-machine-viewport="sm-stability"] #history,main #torquePlot,main #tractionPlot,main #map,main #chartU,main #chartI,main #currentPlot,main #voltagePlot,main #momentCurve,main #abcChart,main #dqChart,main #timeTrace,main #characteristic,main #envelopePlot,main #wavePlot,main #forcePlot,main #lower,main #upper,main #barPlot,main #profile,main #crossPlot,main #history,main #plot.plot,main #power,main #phasors.diagram{height:clamp(210px,67vw,355px)!important}
+main[data-machine-viewport="sm-stability"] #power, main[data-machine-viewport="sm-stability"] #history,main #torquePlot,main #tractionPlot,main #map,main #chartU,main #chartI,main #currentPlot,main #voltagePlot,main #momentCurve,main #abcChart,main #dqChart,main #timeTrace,main #characteristic,main #envelopePlot,main #wavePlot,main #forcePlot,main #lower,main #upper,main #barPlot,main #profile,main #crossPlot,main #history,main #plot.plot,main #power:not(button),main #phasors.diagram{height:clamp(210px,67vw,355px)!important}
 main #voltagePlot,main #forcePlot,main #wavePlot{height:clamp(155px,47vw,240px)!important}
 main #torquePlot,main #tractionPlot,main #map,main.angle-lab #upper,main #plot.plot{height:clamp(280px,86vw,440px)!important}
 main .machine-view>.machine,main .angle-card #vector,main #circuit,main #machine,main #rotorView,main #statorView,main #res,main #phasor,main #relativeMachine {max-height:420px!important}
@@ -158,20 +158,58 @@ main[data-transformer-lesson="tr06-hodinove-cislo"] .steps{grid-template-columns
 main[data-transformer-lesson="tr08-zkratovy-proud"] .schema-body{grid-template-columns:minmax(0,1fr)!important}
 main[data-transformer-lesson="tr08-zkratovy-proud"] .schema-parameters{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
 /* Keep the meter scales legible and match each reading to its needle. */
-main[data-transformer-lesson="tr09-mereni"] #meters svg{height:auto!important;max-height:116px!important}
-main[data-transformer-lesson="tr09-mereni"] #meters output{color:inherit}
-main[data-transformer-lesson="tr09-mereni"] #charts .plot{height:250px!important;flex:none!important}
-main[data-transformer-lesson="tr09-mereni"] #results :is(button,td){min-height:28px!important;padding:1px!important}
-main[data-transformer-lesson="tr09-mereni"] #results tr{height:30px!important}
-main[data-transformer-lesson="tr09-mereni"] .action-set button{padding-inline:6px!important}
-main[data-transformer-lesson="tr09-mereni"] #ledger table.all-readings{min-width:760px!important;max-width:none!important}
-main[data-transformer-lesson="tr09-mereni"] #ledger :is(th,td){padding-inline:4px!important}
-main[data-transformer-lesson="tr09-mereni"] #ledger :is(th,td):is(:first-child,:last-child){padding-inline:1px!important}
-main#lab[data-transformer-lesson="tr09-mereni"] #station #liveCurve .plot{position:relative!important;height:245px!important;min-height:245px!important;flex:none!important}
-main[data-transformer-lesson="tr09-mereni"] .chart output{color:var(--ink-series)}
-@media (min-width:620px){
-main[data-transformer-lesson="tr09-mereni"] #meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice .setting-bar{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.75fr)!important;
 }
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice #practiceMachine{grid-column:1;grid-row:2;min-height:42px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice #method{grid-column:2;grid-row:2;min-height:42px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice span#practiceMachine{
+  display:grid!important;align-content:center;white-space:normal!important;padding-block:2px!important;line-height:1.15!important;
+}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice :is(select#practiceMachine,#method){
+  white-space:nowrap!important;padding-inline:5px!important;font-size:12px!important;
+}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice #viewSwitch{grid-column:3;grid-row:2}
+main#lab[data-transformer-lesson="tr09-mereni"] #station #acFaces{flex:none;grid-auto-rows:auto}
+main#lab[data-transformer-lesson="tr09-mereni"]:not(.practice) .graph-controls{
+  grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;
+}
+main#lab[data-transformer-lesson="tr09-mereni"] .graph-controls #sourceStep{grid-column:1}
+main#lab[data-transformer-lesson="tr09-mereni"] .graph-controls #rated{grid-column:2}
+main#lab[data-transformer-lesson="tr09-mereni"] .graph-controls button{
+  min-width:0!important;white-space:normal!important;padding-inline:2px!important;min-height:44px!important;
+}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice #viewSwitch button{min-height:40px!important;padding-inline:5px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #meters svg{height:auto!important;max-height:116px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #meters output{color:inherit}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #charts .plot{height:250px!important;flex:none!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #results :is(button,td){min-height:28px!important;padding:1px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #results tr{height:30px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) .action-set button{padding-inline:6px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #ledger table.all-readings{min-width:760px!important;max-width:none!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #ledger :is(th,td){padding-inline:4px!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #ledger :is(th,td):is(:first-child,:last-child){padding-inline:1px!important}
+main#lab:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #station #liveCurve .plot{position:relative!important;height:245px!important;min-height:245px!important;flex:none!important}
+main#lab[data-transformer-lesson="tr09-mereni"] #station #acWindowSpace #liveCurve{
+  position:absolute!important;inset:0!important;height:100%!important;min-height:0!important;overflow:hidden!important;
+}
+main#lab[data-transformer-lesson="tr09-mereni"] #station #acWindowSpace :is(#acMeters,#meterDiagram){
+  position:absolute!important;inset:0!important;height:100%!important;min-height:0!important;max-height:100%!important;
+}
+main#lab[data-transformer-lesson="tr09-mereni"] #station #acWindowSpace #liveCurve .plot{
+  height:auto!important;min-height:0!important;flex:1 1 0!important;
+}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) .chart output{color:var(--ink-series)}
+@media (min-width:620px){
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+html[data-telefon] #lab #copyForm[open]{
+  position:fixed!important;inset:var(--reading-dialog-top,8px) auto auto 50%!important;
+  transform:translateX(-50%)!important;margin:0!important;
+  max-height:var(--reading-dialog-height,310px)!important;max-width:calc(100% - 14px)!important;
+  box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+}
+html[data-telefon] #lab #copyForm .srow{position:sticky;bottom:0;background:#fff;padding-top:5px}
 main.uniform-module-layout,main :is(.angle-card,.plot-wrap,.plot,.chart-shell,.power-frames,.phasor-stage,.machine-wrap,.operating-mini,.schema-scroll,.graph-panel,.angle-panels,.machine-card,.chart-card){contain:none!important}
 main .rotor-graphs,main .torque-mini,main .schema-scroll,main .harmonics .card,main .harm-row,main .harm-picks,main .harmonics .harm-row .harm-picks,main .operating-content .characteristic-pictogram,main .load-controls{
   min-height:0!important;height:auto!important;flex:0 0 auto!important;max-height:none!important;
@@ -202,7 +240,7 @@ main #rod-scene{height:clamp(170px,48vw,330px)!important}
 main #phasor,main.angle-lab #vector,main #voltage.voltage,main #plot.plot,main #voltage.voltage:not(.graph){height:clamp(260px,86vw,410px)!important}
 main #field:not(.field-svg){height:clamp(270px,81vw,420px)!important}
 main .operating-mini #power{height:clamp(205px,54vw,270px)!important}
-main #upper,main #lower,main #power,main #history,main #momentCurve,main #characteristic,main #timeTrace,main #abcChart,main #dqChart,main #envelopePlot{height:clamp(190px,57vw,340px)!important}
+main #upper,main #lower,main #power:not(button),main #history,main #momentCurve,main #characteristic,main #timeTrace,main #abcChart,main #dqChart,main #envelopePlot{height:clamp(190px,57vw,340px)!important}
 main.angle-lab #upper{height:clamp(295px,89vw,430px)!important}
 main .torque-mini-legend{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
 main .transform-guide .recipe-live,main .transform-guide .numbers,main .transform-guide .insight,main .transform-guide .recipe-row{display:flex!important;flex-wrap:wrap!important;height:auto!important}
@@ -378,6 +416,34 @@ main[data-foundation-module="mag02-hystereze"] #sample{max-height:400px!importan
     new doc.defaultView.MutationObserver(()=>select(active)).observe(settings,{childList:true});
     liveReading(doc,update);
   }
+  function pinReadingDialog(doc,frame){
+    const dialog=doc.getElementById('copyForm'),win=doc.defaultView;
+    if(!dialog||!frame||!win)return;
+    const viewport=window.visualViewport,header=frame.closest('.workspace')?.querySelector('.modulehead');
+    let live=false,tick=0;
+    function fit(){
+      tick=0;if(!dialog.open||!frame.isConnected)return;
+      const r=frame.getBoundingClientRect(),hr=header?.getBoundingClientRect();
+      const scale=r.height/Math.max(1,frame.offsetHeight)||1;
+      const viewTop=viewport?.offsetTop||0,viewBottom=viewTop+(viewport?.height||window.innerHeight);
+      const top=Math.max(viewTop+8,hr&&hr.bottom>viewTop&&hr.bottom<viewBottom?hr.bottom+4:0,r.top+4);
+      const bottom=Math.min(viewBottom-7,r.bottom-4);
+      dialog.style.setProperty('--reading-dialog-top',Math.max(4,(top-r.top)/scale)+'px');
+      dialog.style.setProperty('--reading-dialog-height',Math.max(130,(bottom-top)/scale)+'px');
+    }
+    function queue(){if(!tick)tick=win.requestAnimationFrame(fit);}
+    function sync(){
+      if(live===dialog.open)return;live=dialog.open;
+      for(const [target,event,capture] of [[window,'resize',false],[window,'scroll',true],[viewport,'resize',false],[viewport,'scroll',false]]){
+        if(!target)continue;
+        if(live)target.addEventListener(event,queue,{passive:true,capture});else target.removeEventListener(event,queue,capture);
+      }
+      if(live){fit();queue();}
+    }
+    new win.MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:['open']});
+    win.addEventListener('pagehide',()=>{if(dialog.open)dialog.close();sync()},{once:true});
+    sync();
+  }
   window.phoneImported = (doc,id,frame) => {
     if(!doc?.head || !doc.body || !doc.querySelector('main.uniform-module-layout'))return;
     if(doc.getElementById('telefon-import-style'))return;
@@ -386,6 +452,7 @@ main[data-foundation-module="mag02-hystereze"] #sample{max-height:400px!importan
     // Added after the lessons' individual desktop styles and their fixed grid dimensions.
     style.textContent=base.replace(/(^|\n)(main[^{]+)\{/g,'$1:is(html[data-telefon],#tel#tel#tel) body :where($2){');
     doc.head.append(style);
+    if(id==='tr09-mereni'||id==='am06-mereni')pinReadingDialog(doc,frame);
     if(['mag02-hystereze','mag03-hysterezni-ztraty','mag04-virive-proudy','em01-indukovane-napeti','sm09-pmsm-phasor'].includes(id)){
       for(const svg of doc.querySelectorAll('main svg:has(foreignObject)')){
         window.phoneSvgLabels?.(svg,id==='mag04-virive-proudy'&&svg.id==='section'?10:0);

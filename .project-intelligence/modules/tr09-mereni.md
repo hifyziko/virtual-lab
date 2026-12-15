@@ -1,6 +1,6 @@
 # Měření transformátoru naprázdno a nakrátko
 
-Na kartě Schéma po změření odporů, převodu a jmenovitých bodů změň podíl rozptylu VN. Proč zůstane součet obou reaktancí stejný?
+Na MF zvol NN. Sleduj, jak se při přechodu z měření naprázdno na měření nakrátko mění zapojení svorek VN. V náhradním schématu vyhledej, které parametry určíš z každé zkoušky.
 
 ID `tr09-mereni` · skupina `neurčeno`
 
@@ -9,11 +9,11 @@ ID `tr09-mereni` · skupina `neurčeno`
 ## Výukový pokus
 
 - Začni na kartě Odpory. Táhni vodiče mezi zdířkami. Barevné banánky přesuň na další dvojici. Po ustálení stačí jeden odečet na dvojici. Automatický režim připraví vodiče i odečty.
-- Převod změř při třech snížených napětích. Naprázdno zjemni krok v oblasti nasycení. Nakrátko postupuj od jmenovitého proudu k menším. Ulož oba jmenovité body.
+- Pro všechny tři zkoušky ponech stejný primár. Převod změř při třech snížených napětích. Naprázdno zjemni krok v oblasti nasycení. Nakrátko postupuj od jmenovitého proudu k menším. Ulož oba jmenovité body.
 
 ## Princip a omezení podle výkladu
 
-- Na kartě Schéma po změření odporů, převodu a jmenovitých bodů změň podíl rozptylu VN. Proč zůstane součet obou reaktancí stejný?
+- Na MF zvol NN. Sleduj, jak se při přechodu z měření naprázdno na měření nakrátko mění zapojení svorek VN. V náhradním schématu vyhledej, které parametry určíš z každé zkoušky.
 - Naprázdno otevři Grafy a protokol a ukládej body při stejných přírůstcích napětí. Rozsah os se přizpůsobí odečtům. Porovnej proud a účiník na začátku a u nasycení. Můžeš také použít tlačítko Doplnit ukázku.
 - Nakrátko porovnej ztráty při plném a polovičním proudu. Jakou část příkonu nevysvětlují odpory vinutí?
 
@@ -43,6 +43,7 @@ V. Bartoš, B. Skala, Měření na elektrických strojích, ZČU v Plzni, 2002, 
 - versions/vyvoj/m_files/Web/transformator/mereni-3d.js
 - versions/vyvoj/m_files/Web/transformator/mereni-cad.js
 - versions/vyvoj/m_files/Web/transformator/mereni-data.js
+- versions/vyvoj/m_files/Web/transformator/mereni-rig.js
 - versions/vyvoj/m_files/Web/transformator/shared.css
 
 ## Testy odkazující na ID

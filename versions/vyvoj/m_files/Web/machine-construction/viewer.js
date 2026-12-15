@@ -213,6 +213,13 @@ if(!T||typeof window.MachineGeometry!=='function'){error();return;}
 const data=window.MachineGeometry(T,q.get('machine'));
 if(!Array.isArray(data?.parts)||!data.parts.length)throw Error('Missing model geometry');
 if(new Set(data.parts.map(p=>p.id)).size!==data.parts.length)throw Error('Duplicate part ID');
+const lesson=$('lesson'),lessonOpen=$('lesson-open');
+if(data.lesson&&lesson&&lessonOpen){
+ document.getElementById('viewer').setAttribute('data-has-lesson','');
+ lessonOpen.hidden=false;
+ lessonOpen.addEventListener('click',()=>lesson.showModal());
+ lesson.addEventListener('close',()=>lessonOpen.focus());
+}
 const winding=enhanceWindings(T,data);
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setClearColor(0x000000,0);
@@ -329,6 +336,13 @@ function updateLabels(){
  canvas.setAttribute('aria-label',tr('canvas'));$('guide').textContent=tr(mobile.matches?'touch':'guide');
  $('intro').textContent=loc(data.intro);
  $('intro').hidden=!$('intro').textContent;
+ if(data.lesson&&lesson){
+  const label=lang==='cs'?'Ovládání a výklad':'Controls and explanation';
+  lessonOpen.textContent=$('lesson-title').textContent=label;
+  $('lesson-close').textContent=lang==='cs'?'Zavřít':'Close';
+  $('lesson-text').textContent=loc(data.lesson);
+  $('reset').title=tr('reset');
+ }
  options($('view'),['iso','end','side','top'],view);
  options($('mode'),['all',...(placements.some(p=>p.group==='housing')?['inside']:[]),...(placements.some(p=>p.group==='stator')?['stator']:[]),...(!data.disableSpin&&placements.some(p=>p.rotor||p.group==='rotor')?['rotor']:[]),...['coil','rotorcoil','roebel'].filter(k=>placements.some(p=>p.viewOnly===k))],mode);
  $('view').setAttribute('aria-label',tr('view'));$('mode').setAttribute('aria-label',tr('assembly'));

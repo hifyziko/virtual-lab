@@ -1,0 +1,75 @@
+/* Pouze odlišnosti stroje. Rozvržení stanice a protokolu je přímo z tr09-mereni. */
+#lab>.top{display:none}
+#lab #practiceMachine{padding:3px 8px;white-space:nowrap}
+#lab.practice .setting-bar #practiceMachine{display:block}
+#lab #station #acFaces [data-meter-kind]{container-type:inline-size;min-width:0}
+#lab #station #protocol:not(.ratioPanel) #acFaces strong{font-size:min(.92em,15cqi)!important}
+#lab #station .ratioPanel #acFaces{grid-template-columns:repeat(3,minmax(0,1fr))}
+#lab #station .ratioPanel #acFaces strong{font-size:min(1.2em,15cqi)!important}
+#lab #station .ratioPanel #acFaces [data-meter-kind=current] strong{color:#b54529}
+#lab #station #ratioLive[hidden]{display:none}
+#lab #station #diagram{flex:1;min-height:110px}
+#lab #station #protocol>.srow:first-child{flex:none;min-block-size:calc(1.5em + 10px)}
+#lab #station #acFaces{flex:none}
+#lab #station #feed{min-width:9em}
+#lab #station .machine-plate{justify-content:space-between}
+#lab #station .wire-toolbar{justify-content:space-between}
+#lab #station .srow:has(#auxiliaryStrip){container-type:inline-size;flex-wrap:nowrap}
+#lab #station .srow:has(#auxiliaryStrip) button{font-size:min(var(--lesson-text),3.7cqi)!important;white-space:nowrap!important;padding-inline:1cqi}
+#lab #station #auxiliaryStrip[aria-pressed=true]{background:#087868;color:white}
+#lab #station #wireHint.running{font-weight:650;font-variant-numeric:tabular-nums;color:#964021}
+#lab #station .hint{margin:0;min-height:1.75em}
+#lab #station #board{aspect-ratio:620/728;min-height:0}
+#lab #station #protocol{overflow:auto}
+#lab #station #board .jack:focus-visible circle:first-child{stroke:#d18117;stroke-width:5}
+#lab #station .motor-diagram{flex:1.1;min-height:120px}
+.motor-diagram svg{display:block;width:100%;height:100%;min-height:0}
+#lab #acFaces>div,#lab #meters>div{min-width:0}
+#lab #acFaces strong{display:block;font-variant-numeric:tabular-nums}
+#lab #meters .instrument svg{min-height:0}
+
+#lab #protocol #voltage{flex:1;min-width:60px}
+#lab #protocol #voltageValue{min-width:3.85em;text-align:right;font-variant-numeric:tabular-nums}
+#lab #station #protocol .srow:last-child{justify-content:space-between}
+#lab #station #modelPanel .modelStage{min-height:0}
+#lab #modelPreview{overflow:hidden;padding:7px}
+#lab #modelPreview[open]{display:flex;flex-direction:column}
+#lab #motorFallback{height:100%;width:100%}
+#modelPreview form{order:2;text-align:right;margin:4px 0 0}
+#lab #modelPreview #modelPanel{flex:1;min-height:0}
+#lab #modelPreview #modelCanvas{touch-action:none}
+#lab #modelPreview #inlineModelToggle{display:none}
+#lab #modelPreview h2{font-size:var(--lesson-heading,16px);line-height:1.2}
+#lab #mechanical{margin-left:auto}
+.motor-scene-key{position:absolute;left:8px;bottom:6px;background:#f9fcfde8;border:1px solid #d3e1e4;padding:2px 6px;border-radius:4px;pointer-events:none}
+#shaftSpeed{left:auto;right:8px;top:6px;bottom:auto}
+#lab .motor-plot svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+#lab .motor-plot-legend{display:flex;justify-content:flex-end;gap:4px 8px;flex-wrap:wrap;font-size:.88em}
+#lab .motor-plot-legend span{white-space:nowrap}
+#lab .motor-plot-legend b{margin-right:3px}
+#lab .motor-caption{font-size:.92em;color:#395963;line-height:1.2}
+#lab #empty{padding:3px;color:#496568}
+#lab #bench #graphFeed{font:inherit;border:1px solid #aac5bf;color:#134940;border-radius:6px}
+#lab #bench #graphDiagram{overflow:hidden}
+#lab #ledger #ledgerFooter{min-height:1.5em}
+#lab .meter-subtitle{font-size:.88em;color:#45616a}
+#lab[data-motor-narrow]{--lesson-text:14px;--lesson-heading:16px}
+/* Optical room for the original frame's scaled typography. */
+@media(max-width:850px){
+ #lab #station{display:flex;flex-direction:column}
+ #lab #station .motor-diagram{flex:none;height:clamp(225px,65vw,305px)}
+ #lab #station #board{height:auto;max-height:510px}
+ #lab #station #modelPanel .modelStage{height:300px;min-height:230px}
+ #lab #station #modelCanvas{touch-action:pan-y}
+ #lab #station #protocol{overflow:visible}
+ #lab #bench .motor-plot{height:215px}
+ #lab #station #acFaces{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #lab #station .wire-toolbar{row-gap:5px}
+}
+#motorHelp{max-width:min(750px,92vw);border:1px solid #b9d1d0;border-radius:12px;padding:16px}
+#motorHelp::backdrop{background:#0b283377}#motorHelp section{margin-bottom:1em}
+
+#lab #ledger #count{min-inline-size:0}
+#lab #ledger .panel-head{flex-wrap:wrap}
+#lab #ledger #pageNumber{white-space:nowrap}
+@media (max-width:850px){#lab #station #protocol .motor-diagram{flex:none;height:clamp(225px,65vw,305px)}#lab #station #acFaces{flex:none}}

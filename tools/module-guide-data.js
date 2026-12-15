@@ -10,6 +10,7 @@
   magnetic:'Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové vazby); Fitzgerald: Electric Machinery, kap. 1.2–1.4 (materiály a střídavé buzení).',
   energy:'Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovnice); Fitzgerald: Electric Machinery, kap. 3 (síla, moment a energetická bilance).',
   transformer:'Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradní schéma).',
+  inductionTests:'V. Bartoš, B. Skala: Měření na elektrických strojích, ZČU, kap. 4.1, 4.3 a 4.4, s. 47–53.',
   transformerTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, ZČU v Plzni, 2002, kap. 3.1–3.4, s. 32–38, obr. 3.2 a 3.6. A. E. Fitzgerald, C. Kingsley Jr., S. D. Umans, Electric Machinery, 6. vyd., 2003, kap. 2.5, s. 77–80. Zkušební protokoly jednotlivých strojů jsou uvedeny u modelu.',
   winding:'Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé pole a napětí).',
   induction:'Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor rotoru).',
@@ -78,10 +79,15 @@
  add('tr03-schema','transformer',
   ['Měňte zátěž a porovnávejte napětí, proudy a úbytky na prvcích schématu.','Sledujte zvlášť příčnou větev a podélné impedance.'],
   ['Příčná větev reprezentuje magnetování a ztráty v železe; podélné prvky odpor vinutí a rozptyl.','Přepočet na jednu stranu zachovává výkonovou bilanci; přepočtený proud není skutečný proud druhého vinutí.'],null,['tr09-mereni','tr04-pricna-vetev','tr05-rozptylova-reaktance']);
+ if(window.Lab?.catalog?.some(m=>m.id==='am06-mereni'))add('am06-mereni','inductionTests',
+  ['Připoj zdroj a přístroje přes oddělené uzly X1 až X5. V režimu S vedením sleduj zvýrazněnou dvojici zdířek. Naprázdno nastav před sepnutím 400 V. Sleduj pokles proudu, jak se rotor rozbíhá. Čas rozběhu je třikrát zpomalený.',
+   'Naprázdno počkej na ustálení otáček a zapiš bod. Nakrátko zajisti hřídel, krátce sepni zdroj a opiš zadržený odečet.'],
+  ['Po rozběhu sniž napětí a sleduj otáčky a proud. Při stejném kmitočtu se synchronní rychlost nemění. Při nižším napětí potřebuje motor na pokrytí ztrát větší skluz.',
+   'V grafech Měření ZČU porovnej laboratorní průběh s čárkovanou simulací při nízkém napětí. Sleduj, kde při zpomalování začne proud znovu růst.'],null,['tr09-mereni','am01-princip']);
  add('tr09-mereni','transformerTests',
   ['Začni na kartě Odpory. Táhni vodiče mezi zdířkami. Barevné banánky přesuň na další dvojici. Po ustálení stačí jeden odečet na dvojici. Automatický režim připraví vodiče i odečty.',
-   'Převod změř při třech snížených napětích. Naprázdno zjemni krok v oblasti nasycení. Nakrátko postupuj od jmenovitého proudu k menším. Ulož oba jmenovité body.'],
-  ['Na kartě Schéma po změření odporů, převodu a jmenovitých bodů změň podíl rozptylu VN. Proč zůstane součet obou reaktancí stejný?',
+   'Pro všechny tři zkoušky ponech stejný primár. Převod změř při třech snížených napětích. Naprázdno zjemni krok v oblasti nasycení. Nakrátko postupuj od jmenovitého proudu k menším. Ulož oba jmenovité body.'],
+  ['Na MF zvol NN. Sleduj, jak se při přechodu z měření naprázdno na měření nakrátko mění zapojení svorek VN. V náhradním schématu vyhledej, které parametry určíš z každé zkoušky.',
    'Naprázdno otevři Grafy a protokol a ukládej body při stejných přírůstcích napětí. Rozsah os se přizpůsobí odečtům. Porovnej proud a účiník na začátku a u nasycení. Můžeš také použít tlačítko Doplnit ukázku.',
    'Nakrátko porovnej ztráty při plném a polovičním proudu. Jakou část příkonu nevysvětlují odpory vinutí?'],null,
   ['tr02-magnetizacni','tr03-schema','tr04-pricna-vetev','tr05-rozptylova-reaktance','tr08-zkratovy-proud']);

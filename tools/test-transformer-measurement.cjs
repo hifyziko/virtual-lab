@@ -257,6 +257,10 @@ async function exercise(page, url) {
     plate = machines[id];
     series = records[id];
     await mode('open');
+    // The CSV fixtures below use the original supply side of each lab test.
+    await field('connectTab').click();
+    await field('feed').selectOption('auto');
+    await field('acGraphs').click();
     await checkSeries();
   }
 
@@ -481,6 +485,7 @@ async function exercise(page, url) {
   assert.doesNotMatch(await field('helpStep').textContent(), /Chybné/);
   await field('wireClear').click();
   // Student circuit with a reversed ammeter in the return lead.
+  await field('auxiliaryStrip').click();
   for(const id of ['B+','VNU','B−','R1','R2','A+','A−','VNV','V1','VNU','V2','VNV'])await jack(id);
   await field('checkWire').click();
   assert.equal(await field('checkWire').textContent(),'Vypnout zdroj');
@@ -519,6 +524,7 @@ async function exercise(page, url) {
   await field('reviewClose').click();
   await lesson.locator('#dcRows button').first().click();
   await lesson.locator('[data-mode="ratio"]').click();
+  await field('feed').selectOption('auto');
   for(let i=0;i<7;i++)await field('wireHelp').click();
   assert.equal(await lesson.locator('#acMeters [data-lead]').count(),7);
   await field('checkWire').click();
@@ -645,6 +651,7 @@ async function exercise(page, url) {
     assert.equal(await frame.locator('#machine').inputValue(), 'mf');
     for (const id of ['open','ratio','short']) {
       await frame.locator(`[data-mode="${id}"]`).click();
+      assert.equal(await frame.locator('#feed').inputValue(), 'NN', 'MF má jeden primár pro všechny zkoušky');
       assert.equal(await frame.locator('#results tr[data-u], #charts circle[data-u]').count(), 0, 'Nová karta má vlastní řady');
     }
     // Complete a second student's DC protocol independently of the AC tests above.
@@ -761,27 +768,84 @@ async function checkStationSwitch(page) {
   const viewport = page.viewportSize();
   await page.setViewportSize({width: 1200, height: 850});
   const station = lessonFor(page);
-  const board = station.locator('#board');
-  const bounds = () => board.evaluate(async element => {
+  const bounds = selectors => station.locator('#lab').evaluate(async (element, selectors) => {
     const doc = element.ownerDocument;
     await doc.fonts.ready;
     await new Promise(resolve => doc.defaultView.requestAnimationFrame(resolve));
-    return ['#board', '#modelCanvas', '#board [data-jack="VNU"] circle'].map(selector => {
+    return selectors.map(selector => {
       const {x,y,width,height} = doc.querySelector(selector).getBoundingClientRect();
       return [x,y,width,height];
     });
-  });
+  }, selectors);
+  async function checkTabs(selectors, tabs) {
+    const before = await bounds(selectors);
+    for (const tab of tabs) {
+      await station.locator(tab).click();
+      const after = await bounds(selectors);
+      if (selectors.includes('#board') && tab !== '#dcTab') {
+        assert.equal(await station.locator('#feed').inputValue(), 'NN');
+      }
+      selectors.forEach((selector, i) => {
+        assert(after[i].every((value, j) => Math.abs(value - before[i][j]) < 1),
+          `${tab} moved ${selector} from ${before[i]} to ${after[i]}`);
+      });
+    }
+  }
+  async function checkSave(range, button, sample, neighbors) {
+    let before;
+    for (const [value, label] of [[sample, /Nahradit/], ['399', /Zapsat/], [sample, /Nahradit/], [null, /Zapsáno/], ['398', /Zapsat/]]) {
+      if (value === null) await station.locator(button).click();
+      else await station.locator(range).fill(value);
+      assert.match(await station.locator(button).innerText(), label);
+      const current = await bounds([button, range, ...neighbors]);
+      before ??= current;
+      assert.deepEqual(current, before, button + ' mění polohu ovladačů při změně popisku');
+    }
+  }
   try {
     await station.locator('#dcPair').waitFor();
-    const before = await bounds();
-    for (const selector of ['[data-mode="open"]','#dcTab']) {
-      await station.locator(selector).click();
-      const after = await bounds();
-      assert(after.every((rect,i) => rect.every((value,j) => Math.abs(value-before[i][j]) < 1)),
-        'Switching resistance and no-load must keep the board, model and winding terminals aligned');
-    }
+    const panels = ['#board', '#board [data-jack="VNU"] circle', '#protocol'];
+    const tabs = ['[data-mode="open"]', '[data-mode="short"]', '[data-mode="ratio"]', '#dcTab'];
+    await checkTabs([...panels, '#modelCanvas'], tabs);
+    await station.locator('[data-mode="ratio"]').click();
+    const ratio = await bounds(['#acWindowSpace', '#ratioLive', '#acFaces', '#acRange']);
+    assert(ratio[0][3] > 2 * ratio[2][3], 'Převod vyžaduje velké schéma nad dvěma voltmetry');
+    assert(ratio.slice(1).every((rect,i) => rect[1] >= ratio[i][1] + ratio[i][3]), 'Překryv v panelu převodu');
+    await station.locator('#dcTab').click();
+    await page.setViewportSize({width: 1366, height: 620});
+    await station.locator('[data-mode="open"]').click();
+    await checkTabs(['#acWindowSpace', '#acFaces'], ['[data-mode="short"]', '[data-mode="open"]']);
+    assert(await station.locator('#acFaces').evaluate(faces => faces.scrollHeight <= faces.clientHeight + 1),
+      'Součet výkonů nesmí zasahovat do ovládání napětí');
+    // Even an incomplete or incorrect cable must leave U, V and W legible.
+    for (const id of ['VNU', 'W2U']) await station.locator('#board [data-jack=' + id + '] circle:first-child').click();
+    assert(await station.locator('#acMeters').evaluate(svg => {
+      const labels = [...svg.querySelectorAll('text')].filter(el => /^[UVW]$/.test(el.textContent) && +el.getAttribute('y') > 530);
+      const cable = svg.querySelector('[data-lead] path');
+      if (labels.length !== 3 || !cable) return false;
+      const boxes = labels.map(t => t.getBBox()), margin = +cable.getAttribute('stroke-width') / 2;
+      for (let i = 0, len = cable.getTotalLength(); i < len; i++) {
+        const {x,y} = cable.getPointAtLength(i);
+        if (boxes.some(b => x > b.x-margin && x < b.x+b.width+margin && y > b.y-margin && y < b.y+b.height+margin)) return false;
+      }
+      return true;
+    }), 'Vodič překrývá označení spodního vinutí');
+    await station.locator('#wireClear').click();
+    await station.locator('#modelBack').click();
+    await checkTabs(panels, tabs);
+    await page.setViewportSize({width: 1280, height: 720});
+    await station.locator('#method').selectOption('auto');
+    await station.locator('[data-mode="open"]').click();
+    await page.locator('[data-child-action=exampleData]').click();
+    await station.locator('#checkWire').click();
+    await checkSave('#acRange', '#acSave', '400', ['#acFaces','#acReview','#acNominal']);
+    await station.locator('#acGraphs').click();
+    await station.locator('#bench').waitFor();
+    await checkSave('#setting', '#record', '340', ['#rated','#charts']);
+    await checkTabs(['#rig', '#charts', '#ledger'], ['[data-mode="ratio"]', '[data-mode="short"]', '[data-mode="open"]']);
   } finally {
     await page.setViewportSize(viewport);
+    await page.reload();
   }
 }
 
@@ -798,6 +862,11 @@ async function main() {
     if (!direct) url.hash = 'tr09-mereni';
     await page.goto(url.href);
     if (!direct) await checkStationSwitch(page);
+    if (process.argv.includes('--layout') && !direct) {
+      assert.deepEqual(errors, []);
+      console.log('PASS tr09-mereni: poloha panelů při přepínání zkoušek s 3D, bez 3D a v grafech.');
+      return;
+    }
     await exercise(page, url.href);
     assert.deepEqual(errors, []);
     console.log('PASS tr09-mereni: MF, ABB, TNC-10, Končar, převod, rozdělení ztrát, grafy, protokoly, CSV, čistý start a geometrie.');

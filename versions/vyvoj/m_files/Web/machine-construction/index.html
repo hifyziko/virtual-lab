@@ -13,6 +13,7 @@
   <header class="machine-header">
     <a id="mc-back" href="../../index.html" data-text="back">← Elektrické stroje</a>
     <h1 id="mc-title">Konstrukce elektrických strojů</h1>
+    <button id="mc-lesson-open" type="button" aria-haspopup="dialog" hidden>Ovládání a výklad</button>
     <button id="mc-language" type="button" lang="en" aria-label="English">EN</button>
     <button id="mc-reset" type="button" data-text="reset">Výchozí pohled</button>
   </header>
@@ -44,6 +45,11 @@
       <ul id="mc-parts" class="mc-parts"></ul>
     </aside>
   </div>
+  <dialog id="mc-lesson" class="mc-lesson" aria-labelledby="mc-lesson-title">
+    <h2 id="mc-lesson-title">Ovládání a výklad</h2>
+    <p id="mc-lesson-text"></p>
+    <form method="dialog"><button id="mc-lesson-close" type="submit" autofocus>Zavřít</button></form>
+  </dialog>
 </main>
 </body>
 </html>

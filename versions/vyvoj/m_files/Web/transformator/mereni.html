@@ -186,13 +186,14 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
  #lab .plot-label{font-size:13px}
  #lab .loss-key{font-size:13px}
 }
-#lab.practice #bench,#lab.practice .setting-bar>:not(#chooseMode,#viewSwitch,#method,#practiceMachine,#modelToggle,#inlineModelToggle,#exampleData){display:none!important}
+#lab.practice #bench,#lab.practice .setting-bar>:not(#chooseMode,#viewSwitch,#method,#practiceMachine,#modelToggle,#inlineModelToggle,#exampleData,#measurementSound){display:none!important}
 #lab #method,#lab #practiceMachine,#lab #station select,#lab .entry{border:1px solid #aac5bf;color:#134940;background:white;border-radius:6px;padding:4px;font:inherit;min-width:0}
 #practiceMachine{margin-left:auto}
 #lab:not(.practice) #practiceMachine{display:none!important}
 #station{min-height:0;display:grid;grid-template-columns:minmax(0,57fr) minmax(0,43fr);gap:var(--lesson-gap);overflow:auto}
 #station .card{min-width:0;overflow:auto}
 #station .srow,:is(#copyForm,#pointDetail) .srow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:space-between}
+#lab #station :is(#choices,.measurement-feed){flex:none;min-block-size:calc(1.5em + 10px)}
 #station .srow input[type=range]{flex:1;min-width:85px}
 #station .surface{width:100%;flex:1;min-height:245px;background:#f6faf9;border-radius:8px;display:block}
 #lab #station #board{touch-action:none!important;user-select:none;-webkit-user-select:none;font:18px Arial,sans-serif;fill:#193e4a;text-anchor:middle}
@@ -315,6 +316,25 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #lab #station #acFaces svg{display:block;width:100%;height:auto;max-height:86px}
 #lab #station #acRange{flex:1;min-width:60px}
 #lab #station #acFaces strong{white-space:nowrap;font-size:.92em}
+/* Let the wattmeters set the row height even when the phase source is shown. */
+#lab #station #acFaces .shortTotals{container-type:size;min-width:0}
+#lab #station #acFaces .shortTotals>:is(span,b){font-size:min(1em,13cqi,17cqb)!important;line-height:1.15}
+#lab #station #acFaces .shortTotals .katex{white-space:nowrap;font-size:1em!important}
+#lab #station #acFaces .shortTotals .phase-origin{font-size:min(.76em,10cqi,13cqb)!important}
+#lab #station #protocol .srow:has(#acSave){container-type:inline-size;flex-wrap:nowrap}
+#lab #station #acSave{flex:none;white-space:nowrap!important}
+#lab #station #acValue{min-width:6.7em;text-align:right;font-variant-numeric:tabular-nums}
+#lab #station #acSave::after,#lab .graph-controls #record::after{
+ content:"Nahradit ukázku";display:block;height:0;visibility:hidden;white-space:nowrap
+}
+#lab #station #protocol:not(.ratioPanel) :is(#acNominal,#acReview,#acSave){
+ font-size:min(var(--lesson-text),4cqi)!important;padding-inline:min(9px,1cqi);white-space:nowrap!important
+}
+#lab #station #acWindowSpace{position:relative;min-width:0;flex:1;min-height:210px}
+@media(min-width:851px){#lab #station #acWindowSpace:has(#meterDiagram){flex:1.15;min-height:120px}}
+#lab #station #acWindowSpace>:is(#acMeters,#liveCurve,#meterDiagram){position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0}
+#lab #station #acWindowSpace #liveCurve .plot{min-height:0;flex:1}
+@media(max-width:850px){#lab #station #acWindowSpace{flex:none;height:clamp(225px,65vw,305px)}}
 #lab #station #acFaces b{font-weight:600;color:#2d4850}
 #station #wireAll{background:#e2f5ee}
 #lab #station .dcgrid{font-size:clamp(11px,1vw,15px)}
@@ -348,21 +368,22 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #reviewForm .outside b{color:#a53614}
 #reviewForm .srow{display:flex;justify-content:space-between}
 #station #dcReview,#station #acReview{font-size:.92em;padding:3px 6px}
-#lab #station #protocol.ratioPanel{gap:6px}
 #lab [data-meter-kind=voltage]{--meter-fill:#edf4f7;--meter-edge:#cbdce4}
 #lab [data-meter-kind=current]{--meter-fill:#f7efed;--meter-edge:#ead7d2}
 #lab [data-meter-kind=power]{--meter-fill:#eef5ef;--meter-edge:#d5e4d7}
 #lab #station #acFaces>[data-meter-kind],#lab #station .dcDigits[data-meter-kind] output{background:var(--meter-fill);border-color:var(--meter-edge)}
 #lab #meters .instrument[data-meter-kind]{background:linear-gradient(white,var(--meter-fill));border-color:var(--meter-edge)}
 #lab #station.quietMeters .ratioPanel #acFaces strong{color:#2c4c58}
-#lab #station .ratioPanel #acMeters{min-height:180px}
+#lab #station #protocol.ratioPanel{gap:6px}
+#lab #station .ratioPanel #acFaces{flex:none;grid-auto-rows:auto}
+@media(min-width:851px){#lab #station .ratioPanel #acWindowSpace{flex:1;min-height:180px}}
 #lab #station .ratioPanel #acFaces svg{max-height:132px}
 #lab #station .ratioPanel #acFaces>div{background:var(--meter-fill);padding:6px 0;border-color:var(--meter-edge);color:#184357}
 #lab #station .ratioPanel #acFaces strong{display:block;color:#154fa8;font-size:1.28em}
 #lab #station .ratioPanel #acFaces b{font-size:1.07em}
 #ratioLive{display:flex;align-items:center;justify-content:center;gap:12px;background:#e8f5f2;color:#035c53;border:1px solid #c1e0d9;border-radius:8px;padding:7px 3px;font-size:1.15em}
 #ratioLive .katex{font-size:1.05em}
-@media(max-width:850px){#lab #station .ratioPanel #acMeters{min-height:0}#ratioLive{font-size:1em}}
+@media(max-width:850px){#lab #station .ratioPanel #acWindowSpace{height:clamp(265px,94vw,420px)}#ratioLive{font-size:1em}}
 #lab #station #liveCurve{display:flex;flex-direction:column;flex:1;min-height:210px;overflow:visible;padding:0;border:0}
 #lab #station #liveCurve .plot{cursor:default}
 
@@ -420,6 +441,16 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #lab #viewSwitch button[aria-pressed=false]:hover{background:#d6e8f8}
 #lab #viewSwitch button:focus-visible{outline-offset:-3px}
 @media(max-width:850px){#lab #viewSwitch{grid-column:1/-1;width:100%;margin:0}#lab #viewSwitch button{flex:auto}}
+/* Keep the same tab strip height even when the current test has no graphs. */
+#lab:has(#dcTab) #viewSwitch[hidden]{display:flex!important;visibility:hidden}
+#lab .graph-controls{display:contents}
+@media(min-width:851px){
+ #lab:has(#dcTab) #chooseMode{flex:none;flex-wrap:nowrap}
+ #lab:not(.practice) .graph-controls{
+  display:flex;align-items:center;gap:4px;flex:1 0 calc(35em + 145px);
+ }
+ #lab:not(.practice) .graph-controls #drive{grid-template-columns:auto minmax(75px,1fr) 5.5em;margin-inline:2px}
+}
 </style>
 </head>
 <body>
@@ -430,10 +461,14 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
  </div>
  <div id="viewSwitch" class="pair" role="group" aria-label="Pohled na měření"><button id="connectTab">Zapojení</button><button id="acGraphs">Grafy a protokol</button></div>
  <button id="exampleData" type="button">Doplnit ukázku</button>
- <button id="modelToggle" type="button" aria-haspopup="dialog">Prohlídka 3D</button><button id="inlineModelToggle" type="button" hidden>Zobrazit model u zapojení</button><select id="practiceMachine" aria-label="Transformátor"></select><select id="method" aria-label="Režim měření"><option value="auto">Automaticky</option><option value="guided">S vedením</option><option value="manual">Poloautomaticky</option></select><label id="drive"><span id="driveName"></span><input id="setting" type="range"><output id="setpoint" for="setting"></output></label>
- <button id="sourceStep" title="Nastavit další původní odečet ze zkušebního protokolu">Bod z protokolu</button>
- <button id="rated">Jmenovitý bod</button>
- <button id="record" class="strong">+ Zapsat bod</button>
+ <button id="measurementSound" type="button" aria-pressed="true">Zvuk zapnutý</button>
+ <button id="modelToggle" type="button" aria-haspopup="dialog">Prohlídka 3D</button><button id="inlineModelToggle" type="button" hidden>Zobrazit 3D</button><select id="practiceMachine" aria-label="Transformátor"></select><select id="method" aria-label="Režim měření"><option value="auto">Automaticky</option><option value="guided">S vedením</option><option value="manual">Poloautomaticky</option></select>
+ <div class="graph-controls">
+  <label id="drive"><span id="driveName"></span><input id="setting" type="range"><output id="setpoint" for="setting"></output></label>
+  <button id="sourceStep" title="Nastavit další původní odečet ze zkušebního protokolu">Bod z protokolu</button>
+  <button id="rated">Jmenovitý bod</button>
+  <button id="record" class="strong">+ Zapsat bod</button>
+ </div>
 </div>
 <div id="station" hidden></div><dialog id="modelPreview" aria-label="Prohlídka transformátoru ve 3D"></dialog><dialog id="reviewDialog"><form id="reviewForm"><h2>Kontrola odečtů</h2><p>Tolerance je 2 % nebo polovina posledního dílku, podle toho, co je větší. Odchylku můžeš ponechat.</p><div class="reviewHead"><b>Veličina</b><b>Zápis</b><b>Přístroj</b><b>Shoda</b></div><div id="reviewBody"></div><div class="srow"><button type="button" id="reviewClose">Zpět</button> <button class="strong">Uložit opravy</button></div></form></dialog><dialog id="copyForm"><form id="copyInputs"><h2>Odečty přístrojů</h2><div id="copyFields" class="readingGroups"></div><div id="copyTotals" aria-live="polite"></div><p id="copyError" role="status"></p><div class="srow"><button id="cancelCopy" type="button">Zpět</button><button class="strong">Potvrdit odečty</button></div></form></dialog><dialog id="pointDetail" aria-labelledby="pointTitle"><h2 id="pointTitle"></h2><div id="pointFields" class="readingGroups"></div><form method="dialog" class="srow"><button>Zavřít</button><button type="button" class="strong" id="pointSet">Nastavit tento bod</button></form></dialog><div id="bench">
  <section id="rig" class="card">
@@ -481,6 +516,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 <p>Zapni virtuální zdroj. Nastav například <span data-tex="15\,\%"></span>, nejvýše <span data-tex="20\,\%"></span> jmenovitého proudu příslušné strany. Při posunu reostatu sleduj obě ručky. Po každé změně počkej na ustálení. Zapiš hodnoty s jedním desetinným místem v jednotkách přístroje. Ve zlomku sleduj jednotky odečtů. Podíl milivoltů a ampérů vyjde v miliohmech. Při výpočtu se používají základní jednotky. Zaokrouhlení odečtů může způsobit malé rozdíly vypočtených odporů. Zdroj má stálé napětí. Při zapnutí se proud vlivem indukčnosti zvětšuje postupně a na reostatu roste úbytek napětí. U indukčnosti by proto předčasný podíl napětí a proudu při zapnutí vyšel příliš velký. Časová konstanta animace je ilustrační, vypnutí včetně vybití simuluje pracoviště automaticky.</p>
 <p data-tex="I_{\infty}=\frac{U_\mathrm{zdroj}}{R+R_\mathrm{sv}},\qquad U=U_\mathrm{zdroj}-RI"></p>
 <p>V režimu <b>Poloautomaticky</b> zapojuj bez zvýraznění. V obou ručních režimech opiš zobrazené hodnoty v uvedených jednotkách. Po zápisu můžeš otevřít tlačítkem Kontrola porovnání s přístroji. Tolerance je větší ze dvou hodnot, 2 % odečtu a polovina posledního zobrazeného dílku. Odchylka nebrání zápisu. Oprava hodnoty se promítne do výsledků. Režim <b>Automaticky</b> připraví vodiče a přenese odečty. Nastavení i zápis bodu zůstávají na tobě. Dodrž sled U, V, W. Ve schématu naprázdno a nakrátko vidíš ampérmetry v jednotlivých fázích, voltmetr mezi fázemi a dva wattmetry v Aronově zapojení. Jejich proudovými cívkami prochází proudy L1 a L3, napěťové cívky mají společný vývod L2. Součet obou výkonů odpovídá celkovému příkonu třívodičové soustavy. Zapojení vinutí je dané štítkem.</p>
+<p>Pomocná svorkovnice má pět oddělených bloků X1 až X5. Tři zdířky každého bloku jsou navzájem spojené. Ke každé použité svorce transformátoru veď jeden přívod. Odbočky k měřicím přístrojům připoj na stejný blok. Při měření převodu použij tři bloky pro napájení a dva pro voltmetr na otevřeném vinutí. Při vypnutém zdroji a odpojených vodičích můžeš svorkovnici skrýt.</p>
 <p>Změř UV, VW a WU na obou stranách vždy jednou. Kliknutím na řádek vybereš dvojici. V každém řádku vyděl napětí proudem. Svorkový odpor u hvězdy vyděl dvěma, u trojúhelníku jej vynásob třemi a vyděl dvěma. Po třetím odečtu porovnej průměrné odpory fází na obou stranách. Porovnej zapojení Y, kde měříš dvě fáze v sérii, a Δ, kde je jedna fáze paralelně ke dvěma zbývajícím.</p>
 <p data-tex="R_\mathrm{sv}=\frac13\sum_{j=1}^3\frac{U_j}{I_j},\qquad R_\mathrm{f,Y}=\frac{R_\mathrm{sv}}{2},\qquad R_{\mathrm{f},\Delta}=\frac32 R_\mathrm{sv}"></p>
 <p>DC odečty jsou simulované pro souměrné vinutí při teplotě zkoušky nakrátko. Po dokončení strany se její výsledek použije při rozdělení ztrát. Do té doby se uplatní referenční odpor. Naprázdno se zachovává poměr odporů pro teploty obou zkoušek. TNC-10 vychází z odhadu, který se po prvním DC zápisu uzamkne. Pro jeho změnu smaž DC odečty.</p>
@@ -489,8 +525,10 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 <p>Všechna měření používají společnou výukovou geometrii se dvanácti konci vinutí. Číslice 1 a 2 před písmenem rozlišují strany VN a NN, za písmenem začátek a konec vinutí. Mosazné propojky určují spojení podle štítku. Sleduj, jak propojení konců vytváří uzel hvězdy a propojení konce jedné fáze se začátkem další uzavírá trojúhelník. Tvar přístrojů a trasy kabelů jsou ilustrační. Skutečné čtyři stroje se rozměry liší.</p>
 <h3>Od přístrojů ke grafům</h3>
 <p>Tlačítkem <b>Prohlídka 3D</b> otevřeš samostatný model z každé karty. Tlačítkem <b>Svorky</b> si zobraz svorkovnici shora a porovnej mosazné propojení hvězdy a trojúhelníku. Tažením model otočíš. V nabídce <b>Části transformátoru</b> skryj svorkovnici, kostru a izolaci a prohlédni si, jak vinutí obepínají sloupky jádra.</p>
-<p>Ve volbě <b>Primár</b> ponech původní stranu podle protokolu, nebo při vypnutém zdroji vyber VN či NN pro všechny tři zkoušky. Každá strana má vlastní body. V horní liště přepínej mezi <b>Zapojením</b> a pohledem <b>Grafy a protokol</b>. V nabídce nad měřáky přepni schéma na průběh a postupně zapisuj body. Porovnej proud při stejném poměrném napětí. Na straně s vyšším napětím je při stejném zdánlivém výkonu proud menší. Opačný směr je modelový přepočet podle štítkového převodu. Naprázdno zachovává ztráty v železe a přepočítá ztráty napájeného vinutí. Nakrátko zachovává celkové ztráty.</p>
-<p>Zapoj přístroje jednotlivě nebo zvol <b>Zapojit</b>. Před přepojením vypni zdroj. Při zkoušce naprázdno a nakrátko zapoj ampérmetry A₁, A₂ a A₃ po řadě do fází L1, L2 a L3, které odpovídají svorkám U, V a W. Jejich odečty značíme I₁, I₂ a I₃. Proudové cívky wattmetrů zapoj do U a W, svorky označené šipkou směrem ke zdroji. Šipkou označené napěťové svorky připoj na odpovídající fázi u transformátoru, oba protější konce na fázi V. Voltmetr U₁ měří mezi L1 a L2, U₂ mezi L2 a L3, oba na napájené straně. Při zkoušce nakrátko spoj na sekundáru všechny tři svorky. Sdružené výstupní napětí U–V měř při samostatné zkoušce převodu. Index 1 značí napájenou stranu, index 2 protější stranu. Na kartě Převod napájej stranu NN. Měň napětí a sleduj číselné dosazení pod schématem. Při dvojnásobném vstupním napětí se výstupní napětí zdvojnásobí a jejich poměr zůstane stejný.</p>
+<p>Ve volbě <b>Primár</b> zvol při vypnutém zdroji NN nebo VN. Stejná strana zůstane napájená při měření převodu, naprázdno i nakrátko. Každá strana má vlastní body. U MF, ABB a KONČAR začínáš na NN, u TNC-10 na VN.</p>
+<p>V horní liště přepínej mezi <b>Zapojením</b> a pohledem <b>Grafy a protokol</b>. V nabídce nad měřáky přepni schéma na průběh a postupně zapisuj body. Porovnej proud při stejném poměrném napětí. Na straně s vyšším napětím je při stejném zdánlivém výkonu proud menší.</p>
+<p>Volba <b>Protokol</b> použije původní napájení každé zkoušky. Liší-li se strany obou zkoušek, přepočti fázovou impedanci nakrátko na stranu zkoušky naprázdno čtvercem poměru závitů. Při napájení z opačné strany proti protokolu používá simulace štítkový převod. Naprázdno zachovává ztráty v železe a přepočítá ztráty napájeného vinutí. Nakrátko zachovává celkové ztráty.</p>
+<p>Zapoj přístroje jednotlivě nebo zvol <b>Zapojit</b>. Před přepojením vypni zdroj. Při zkoušce naprázdno a nakrátko zapoj ampérmetry A₁, A₂ a A₃ po řadě do fází L1, L2 a L3, které odpovídají svorkám U, V a W. Jejich odečty značíme I₁, I₂ a I₃. Proudové cívky wattmetrů zapoj do U a W, svorky označené šipkou směrem ke zdroji. Šipkou označené napěťové svorky připoj na odpovídající fázi u transformátoru, oba protější konce na fázi V. Voltmetr U₁ měří mezi L1 a L2, U₂ mezi L2 a L3, oba na napájené straně. Při zkoušce nakrátko spoj na sekundáru všechny tři svorky. Sdružené výstupní napětí U–V měř při samostatné zkoušce převodu. Index 1 značí napájenou stranu, index 2 protější stranu. Na kartě Převod ponech zvolený primár. Měň napětí a sleduj číselné dosazení pod schématem. Při dvojnásobném vstupním napětí se výstupní napětí zdvojnásobí a jejich poměr zůstane stejný.</p>
 <p>Zapni zdroj a zvyšuj napětí. Sleduj, kdy jeden wattmetr ukáže zápornou hodnotu. Při malém účiníku překročí úhel mezi jeho napětím a proudem pravý úhel. V protokolu uvidíš obě sdružená napětí, všechny tři proudy a oba odečty wattmetrů. Pro výpočty a grafy použijeme průměr napětí U₁ a U₂. Pro grafy a náhradní schéma se proud počítá jako aritmetický průměr tří odečtů a příkon jako algebraický součet obou wattmetrů. Rozdělení příkonu mezi wattmetry je modelový odhad pro souměrnou sinusovou soustavu z průměrného proudu a celkového příkonu. Přístroje zobrazují přímo hodnoty na stroji. Body ukládej při pohledu na zapojení a potom otevři <b>Grafy a protokol</b>.</p>
 <p>Tlačítko <b>Doplnit ukázku</b> doplní chybějící body, abys mohl projít grafy a náhradní schéma. V krátkých řadách doplní další modelové body od nízkého buzení až nad jmenovité napětí. Označené ukázkové body můžeš stejným tlačítkem odebrat.</p>
 <p>Začni na MF. Táhlem nastavuj napětí. Prázdné kroužky sledují odečet, plné značky vzniknou až po stisknutí <b>Zapsat bod</b> nebo Enter na táhle. Zkus také táhnout přímo v grafu. Klepnutím na údaje v řádku otevřeš detail bodu. Číslo řádku nebo bod v grafu vrátí napětí na původní nastavení. V detailu je pro totéž tlačítko Nastavit tento bod. Spojnice vedou pouze mezi zapsanými body. Křížek maže řádek, Vymazat celou zobrazenou řadu a Vrátit obnoví předchozí stav. Každý stroj má během otevřeného měření vlastní záznamy. Před zavřením nebo obnovením stránky si stáhni odečty tlačítkem CSV. Výstup obsahuje hodnoty v základních jednotkách.</p>
@@ -552,7 +590,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 <script src="mereni-data.js"></script>
 <script src="../../fusion/particles/vendor/three.js"></script>
 <script src="mereni-cad.js"></script>
-<script src="mereni-3d.js"></script>
+<script src="mereni-rig.js"></script><script src="mereni-3d.js"></script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -560,7 +598,7 @@ const math=tex=>katex.renderToString(tex,{output:'html',throwOnError:true});
 const number=(x,digits=2)=>(Math.round((x+Math.abs(x)*Number.EPSILON)*10**digits)/10**digits).toFixed(digits).replace('.','{,}');
 const quantity=(x,unit,digits=2)=>number(x,digits)+(unit?'\\,\\mathrm{'+unit+'}':'');
 const raw=String.raw;
-const colors=['#174ec2','#c33719','#007658','#7525a9','#a65200','#106884','#b0125c','#4346a0'];
+const colors=measurementWireColors;
 const allTests=['open','ratio','short'];
 const voltageKeys=['uLine1','uLine2'],currentKeys=['a','b','c'],wattKeys=['w1','w2'];
 const measuredChannels=test=>test==='ratio'?['u1','u2']:[...voltageKeys,...currentKeys,...wattKeys];
@@ -587,8 +625,10 @@ function measure(test,u){
  r.origin='Model · přepočet';r.u1=u;
  r.volts=r.volts.map(v=>v*scale);
  if(test==='ratio'){r.u2=ref;r.high=Array(3).fill(ref);return r}
+ if(test==='short')r.i2=r.i1;
  r.i1/=scale;r.amps=r.amps.map(i=>i/scale);
  if(test==='open'){
+  r.u2=ref;
   r.joule=1.5*openR()*r.i1**2;r.p1=r.iron+r.joule;
   r.amps=transformerTests.modelOpenCurrents(machine,fedHigh(test),u,r.i1,r.p1);
   r.factor=r.i1?r.p1/(Math.sqrt(3)*u*r.i1):null;
@@ -618,6 +658,8 @@ function nice(max){
 }
 function configure(t){
  machine=t;
+ // Start on the no-load side. Only an explicit protocol selection follows each test's original supply.
+ if(!books.has(t.id))t.primary=!!t.openHV;
  t.reference??=[t.rHigh,t.rLow,t.r0];
  const nominal=fedHigh('open')?t.hv:t.lv,ratioV=fedHigh('ratio')?t.hv:t.lv;
  const openStep=t.openHV?.01:1;
@@ -1446,8 +1488,10 @@ for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>
 for(const el of document.querySelectorAll('[data-tex]'))el.innerHTML=math(el.dataset.tex);
 // Workbench. A wire joins two posts in an electrical net, independently of click order.
 const station=byId('station'),method=byId('method'),lab=byId('lab');
+const sound=measurementAudio(byId('measurementSound'),'transformer');
 const pairs=['UV','VW','WU'],sides=['VN','NN'],tags=sides.flatMap(s=>pairs.map(p=>s+' '+p));
 let work='',side=0,pair=0,wires=[],nets=[],posts={},selected='',powered=false,settleTimer,stable=false,sliderR=100;
+let auxiliaryVisible=true,electrical={edges:[],origin:new Map()};
 const completed=new Set(),circuitMemory=new Map();
 const dcBook=()=>books.get(machine.id).dc;
 const isAuto=()=>method.value==='auto';
@@ -1476,7 +1520,11 @@ modelPanel.innerHTML='<div class="srow"><h2>Výukový model · <span id="modelGr
  '<fieldset id="modelLayers"><legend>Části transformátoru</legend>'+
  [['core','Jádro'],['hv','Vinutí VN'],['lv','Vinutí NN'],['insulation','Izolace'],['leads','Vývody'],['terminals','Svorkovnice'],['frame','Stahovací konstrukce']].map(([key,title])=>
   '<label><input type="checkbox" value="'+key+'" checked> '+title+'</label>').join('')+'</fieldset>';
-let modelViewer=null,modelPending=false;
+let modelViewer=null,modelPending=false,rackReadings={},inlineModelVisible=true,inlineModelWide=false;
+function updateRack(values){
+ rackReadings=values;
+ modelViewer?.readings(values);
+}
 const modelButton=byId('modelToggle'),modelDialog=byId('modelPreview'),inlineToggle=byId('inlineModelToggle');
 let inlineBeforePreview=null;
 const modelControl=id=>modelPanel.querySelector('#'+id);
@@ -1495,13 +1543,16 @@ function syncModel(){
   const t=plugName(a)+' ↔ '+plugName(b);chooser.add(new Option(t,i,false,t===old));
  });
  if(!modelViewer)return;
- modelViewer.update({test:modelDialog.open?'preview':work,feedHigh:fedHigh(work),group:machine.group,delta:[delta(0),delta(1)],wires:visibleWires,colors});
+ modelViewer.update({test:modelDialog.open?'preview':work,feedHigh:fedHigh(work),group:machine.group,delta:[delta(0),delta(1)],wires:visibleWires,colors,auxiliary:auxiliaryVisible});
+ modelViewer.readings(rackReadings);
  modelViewer.select(+chooser.value);
  if(modelDialog.open)updateModelLayers();
 }
 function showModel(value){
  if(!modelPanel.isConnected||!byId('protocol'))return;
  modelPanel.hidden=!value;station.classList.toggle('withModel',value);
+ station.classList.toggle('wideModel',value&&inlineModelWide);
+ modelControl('modelExpand').textContent=value&&inlineModelWide?'Zmenšit':'Zvětšit';
  inlineToggle.hidden=value;
  if(!value){
   focusCord(-1);station.classList.remove('wideModel');byId('modelExpand').textContent='Zvětšit';requestAnimationFrame(fitDiagramLabels);return;
@@ -1533,11 +1584,13 @@ function loadModel(){
 function prepareModel(){
  station.append(modelPanel);
  modelControl('modelBack').textContent='Skrýt 3D';
- showModel(false);
 }
-modelControl('modelBack').onclick=()=>{if(modelDialog.open)modelDialog.close();else showModel(false)};
+modelControl('modelBack').onclick=()=>{
+ if(modelDialog.open){modelDialog.close();return;}
+ inlineModelVisible=false;inlineModelWide=false;showModel(false);
+};
 modelControl('modelExpand').onclick=e=>{
-  const wide=station.classList.toggle('wideModel');e.target.textContent=wide?'Zmenšit':'Zvětšit';
+ inlineModelWide=station.classList.toggle('wideModel');e.target.textContent=inlineModelWide?'Zmenšit':'Zvětšit';
  };
 modelControl('modelAll').onclick=()=>modelViewer?.reset('all');
 modelControl('modelTop').onclick=()=>modelViewer?.reset('terminals');
@@ -1553,7 +1606,7 @@ function releaseModelCanvas(){
  for(const key of Object.keys(fresh.dataset))delete fresh.dataset[key];
  old.replaceWith(fresh);
 }
-inlineToggle.onclick=()=>showModel(true);
+inlineToggle.onclick=()=>{inlineModelVisible=true;showModel(true)};
 modelButton.onclick=()=>{
  inlineBeforePreview=modelPanel.parentElement===station?{visible:!modelPanel.hidden,work}:null;
  // WebKit can lose the compositing layer when a live canvas is moved into a modal.
@@ -1582,6 +1635,7 @@ modelDialog.onclose=()=>{
 window.addEventListener('pagehide',e=>{if(!e.persisted)modelViewer?.dispose()});
 
 function leaveStation(){
+ sound.stop();rackReadings={};
  byId('liveCurve')?.remove();
  modelPanel.hidden=true;inlineToggle.hidden=true;
  station.classList.remove('wideModel','withModel');
@@ -1610,21 +1664,11 @@ function benchRanges(test){
 }
 function benchReadings(){
  const row=powered?current:measure(work,0),d=spec[work],ratio=work==='ratio';
- const gauges=[];
+ const gauges=[],readings={};
  function meter(name,val,range,unit,signed=false,origin='',key){
+  readings[key]={value:val,scale:range,signed};
   const readout=key?math(numeric(val,descriptor(key,work))+'\\,\\mathrm{'+descriptor(key,work).unit+'}'):null;
-  const kind=unit==='V'?'voltage':unit==='A'?'current':'power';
-  const c=unit==='V'?blue:unit==='A'?red:green;
-  const scale=range>=1e6?1e6:range>=1000?1000:range<1?.001:1;
-  val/=scale;range/=scale;
-  unit=(scale===1e6?'M':scale===1000?'k':scale===.001?'m':'')+unit;
-  const frac=signed?.5+.5*val/range:val/range;
-  const angle=(Math.max(0,Math.min(1,frac))-.5)*110;
-  const text=n=>Number(n.toPrecision(4)).toLocaleString('cs-CZ',{maximumSignificantDigits:4}).replace('-','−');
-  let ticks='';
-  for(let i=0;i<=20;i++)ticks+=trace('M77 18v'+(i%5?4:8),lead,1.3,'transform="rotate('+(i*5.5-55)+' 77 66)"');
-  const limits=caption(29,31,text(signed?-range:0),lead,10.5)+caption(77,13,text(signed?0:range/2),lead,10.5)+caption(125,31,text(range),lead,10.5);
-  gauges.push('<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="0 0 154 76">'+ticks+limits+trace('M77 66V18',c,2.4,'transform="rotate('+angle+' 77 66)"')+dot(77,66,4,lead)+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>');
+  gauges.push(measurementPanel.dial(name,{value:val,scale:range,unit,signed},readout,origin));
  }
  if(!ratio){
   const volts=instrumentReadings(work,row);
@@ -1636,8 +1680,15 @@ function benchReadings(){
    meter(i===0?'W₁':'W₂',value,range,'W',signed,'',wattKeys[i]);
   });
  }
- if(!ratio)gauges.push('<div class="acTotals shortTotals"><span>'+math('P=W_1+W_2')+'</span><b>'+math(valueTex('p1',row))+'</b><span>'+math(descriptor('i1',work).tex+'='+valueTex('i1',row))+'</span>'+(work==='open'&&row.phaseOrigin?'<span class="phase-origin">Proudy · '+row.phaseOrigin+'</span>':'')+'</div>');
- if(ratio)ratioBenchMeters(row,d);else byId('acFaces').innerHTML=gauges.join('');
+ if(!ratio)gauges.push(measurementPanel.totals(math('P=W_1+W_2'),math(valueTex('p1',row)),'<span>'+math(descriptor('i1',work).tex+'='+valueTex('i1',row))+'</span>'+(work==='open'&&row.phaseOrigin?'<span class="phase-origin">Proudy · '+row.phaseOrigin+'</span>':'')));
+ if(ratio){
+  ratioBenchMeters(row,d);
+  readings.u1={value:row.u1,scale:d.ranges[0]};
+  readings.u2={value:row.u2,scale:d.ranges[1]};
+ }else byId('acFaces').innerHTML=gauges.join('');
+ updateRack(readings);
+ const nominalVoltage=fedHigh(work)?machine.hv:machine.lv;
+ sound.set({powered,voltage:powered?row.u1/nominalVoltage:0,hz:machine.hz});
  byId('acNominal').disabled=!powered;
  byId('acValue').innerHTML=math(valueTex('u1',row));
  byId('acRange').disabled=!powered;
@@ -1650,7 +1701,7 @@ function benchReadings(){
 }
 function acPanel(){
  const d=spec[work];
- byId('protocol').innerHTML='<div class="srow"><select id="acWindow" aria-label="Okno nad měřáky"><option value="">Schéma zapojení</option><option value="curve">Průběh</option><option value="losses">Ztráty</option></select></div><svg data-plain-svg id="acMeters" aria-label="Zapojení přístrojů"></svg><div id="acFaces"></div><div class="srow"><label for="acRange">Napětí</label><input id="acRange" type="range" min="0" max="'+d.max+'" step="'+d.step+'" value="0"><output id="acValue"></output></div><div class="srow"><button id="acNominal">Jmenovitý bod</button><button id="acReview">Kontrola · <span id="acCount"></span></button><button class="strong" id="acSave">Zapsat bod</button></div>';
+ byId('protocol').innerHTML='<div class="srow"><select id="acWindow" aria-label="Okno nad měřáky"><option value="">Schéma zapojení</option><option value="curve">Průběh</option><option value="losses">Ztráty</option></select></div><div id="acWindowSpace"><svg data-plain-svg id="acMeters" aria-label="Zapojení přístrojů"></svg></div><div id="acFaces"></div><div class="srow"><label for="acRange">Napětí</label><input id="acRange" type="range" min="0" max="'+d.max+'" step="'+d.step+'" value="0"><output id="acValue"></output></div><div class="srow"><button id="acNominal">Jmenovitý bod</button><button id="acReview">Kontrola · <span id="acCount"></span></button><button class="strong" id="acSave">Zapsat bod</button></div>';
  if(work==='ratio'){
   byId('protocol').classList.add('ratioPanel');
   byId('acFaces').insertAdjacentHTML('beforebegin','<div id="ratioLive" aria-label="Převod sdružených napětí"></div>');
@@ -1690,11 +1741,22 @@ function openStation(which){
  const dc=which==='dc';
  station.innerHTML='<section class="card"><div><h2>'+(dc?'Ohmova metoda · DC':spec[which].label+' · AC')+'</h2><span>'+plateText(machine)+'</span></div>'+
  '<div class="srow" id="choices"></div><svg data-plain-svg id="board" class="surface" viewBox="0 0 620 480" aria-label="Svorkovnice s vinutím"></svg>'+
- '<div class="srow"><button id="wireAll" title="Sestavit celé zapojení">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button><button id="checkWire" class="strong">'+'Zapnout zdroj'+'</button></div>'+
+ '<div class="srow"><button id="wireAll" title="Sestavit celé zapojení">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button><button id="auxiliaryStrip" aria-pressed="false">Pomocná svorkovnice</button><button id="checkWire" class="strong">'+'Zapnout zdroj'+'</button></div>'+
  '<div id="helpStep" role="status" class="hint"></div></section><section class="card" id="protocol"></section>';
  byId('wireHelp').hidden=method.value==='manual';
- byId('wireUndo').onclick=()=>{selected='';if(wireHistory.length)wires=wireHistory.pop();paint()};
+ byId('wireUndo').onclick=()=>{
+  selected='';
+  const previous=wireHistory.pop();
+  if(previous){wires=previous.wires;auxiliaryVisible=previous.auxiliaryVisible;}
+  paint();
+ };
  byId('wireClear').onclick=()=>{selected='';rememberWires();wires=[];paint()};
+ byId('auxiliaryStrip').onclick=()=>{
+  rememberWires();
+  auxiliaryVisible=!auxiliaryVisible;selected='';
+  if(auxiliaryVisible)wires=transformerAuxiliaryWiring(wires,boardFeedsHigh());
+  paint();
+ };
  byId('wireHelp').onclick=()=>{
   const result=inspect();
   if(work==='dc'&&!result.bad&&!result.next&&dcPath.direction<0){
@@ -1702,6 +1764,7 @@ function openStation(which){
   }
   if(result.wrong){
    const [a,b]=result.wrong;
+   if(result.auxiliary){rememberWires();wires=wires.filter(e=>e!==result.wrong);selected='';return paint();}
    const dest=id=>nets.find(g=>g.includes(id))?.find(v=>v!==id&&!wires.some(e=>e.includes(v)&&e.includes(id)));
    const fixed=[a,b].find(id=>!id.startsWith('VN')&&!id.startsWith('NN')&&dest(id))||[a,b].find(dest);
    if(fixed){
@@ -1721,7 +1784,7 @@ function openStation(which){
   }
   const result=inspect();
   if(result.bad||result.next)return note(result.bad||'Obvod není uzavřený. '+hint(result.next),true);
-  if(dc){prepareSound();energize()}
+  if(dc)energize();
   else{completed.add(machine.id+which);powered=true;selected='';setValue(+byId('acRange').value);paint()}
  };
  if(dc)dcControls();
@@ -1734,8 +1797,9 @@ function openStation(which){
   byId('feed').onchange=e=>changePrimary(e.target.value==='auto'?undefined:e.target.value==='VN');
   acPanel();
  }
- prepareModel();setupBoard();showModel(true);requestAnimationFrame(fitDiagramLabels);
+ prepareModel();setupBoard();showModel(inlineModelVisible);requestAnimationFrame(fitDiagramLabels);
 }
+function boardFeedsHigh(){return work==='dc'?side===0:fedHigh(work)}
 function setupBoard(keep=false){
  const previous=keep?wires:circuitMemory.get(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'))??[];wireHistory=[];
  wires=[];selected='';posts={};nets=[];
@@ -1795,9 +1859,11 @@ function setupBoard(keep=false){
   if(/^H[12]$/.test(v)||!dc&&work!=='ratio'&&/^V[12]$/.test(v))return [g[1],v];
   return [i>1?g[i]:g[0],v];
  }));
- byId('wireAll').onclick=()=>{if(powered)return;rememberWires();selected='';wires=automatic.map(e=>e.slice());paint()};
+ const exampleWires=()=> (auxiliaryVisible?transformerAuxiliaryWiring(automatic,boardFeedsHigh()):automatic).map(e=>e.slice());
+ byId('wireAll').onclick=()=>{if(powered)return;rememberWires();selected='';wires=exampleWires();paint()};
  wires=previous.map(edge=>edge.slice());
- if(isAuto()&&(keep||!circuitMemory.has(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'))))wires=automatic.map(e=>e.slice());
+ if(auxiliaryVisible&&!wires.some(edge=>edge.some(auxiliaryTerminal)))wires=transformerAuxiliaryWiring(wires,boardFeedsHigh());
+ if(isAuto()&&(keep||!circuitMemory.has(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'))))wires=exampleWires();
  paint();
 }
 let dcPath;
@@ -1806,7 +1872,7 @@ function reversePost(id,meter){
 }
 // Enumerate series order, rheostat direction and measured terminal polarity.
 // Each node contains all posts at the same potential, regardless of lead order.
-function dcTopology(){
+function dcTopology(edges){
  const [first,second]=[...pairs[pair]].map(l=>sides[side]+l);
  let best;
  for(const order of ['RAT','ART','RTA','ATR','TAR','TRA']){
@@ -1821,9 +1887,9 @@ function dcTopology(){
     }
     groups.at(-1).push('B−');
     for(const g of groups)g.sort((a,b)=>Number(/^(VN|NN|V[12])/.test(a))-Number(/^(VN|NN|V[12])/.test(b)));
-    const score=edges=>edges.filter(([a,b])=>groups.some(g=>g.includes(a)&&g.includes(b))).length;
-    const matched=score(wires),candidate={order,left,right,ends,groups,matched,direction};
-    if(matched===wires.length)return candidate;
+    const matched=edges.filter(([a,b])=>groups.some(g=>g.includes(a)&&g.includes(b))).length;
+    const candidate={order,left,right,ends,groups,matched,direction};
+    if(matched===edges.length)return candidate;
     if(!best||matched>best.matched)best=candidate;
    }
   }
@@ -1832,14 +1898,32 @@ function dcTopology(){
 }
 function loose(id){return id.startsWith('~')}
 function plugName(id){return loose(id)?'volný konec':id}
+function guidedTransformerConnection(a,b){
+ const left=transformerTerminal(a),right=transformerTerminal(b);
+ if(!auxiliaryVisible||left===right)return {next:[a,b]};
+ const terminal=left?a:b,meter=left?b:a;
+ const existing=wires.find(edge=>edge.includes(terminal)&&edge.some(auxiliaryTerminal));
+ if(existing){
+  const rail=existing.find(auxiliaryTerminal).slice(0,-1);
+  return {next:[meter,rail+'b']};
+ }
+ const meterLead=wires.find(edge=>edge.includes(meter)&&edge.some(auxiliaryTerminal));
+ if(meterLead)return {next:[terminal,meterLead.find(auxiliaryTerminal).slice(0,-1)+transformerOutlet(terminal)]};
+ const used=new Set(wires.flat().filter(auxiliaryTerminal).map(id=>id.slice(0,-1)));
+ const preferred=transformerRail(terminal,boardFeedsHigh());
+ const rail=preferred&&!used.has(preferred)?preferred:auxiliaryRails.find(id=>!used.has(id));
+ return rail?{next:[terminal,rail+transformerOutlet(terminal)]}:{bad:'Uvolni uzel pomocné svorkovnice pro přívod '+terminal+'.'};
+}
 function inspect(){
+ electrical=projectAuxiliaryWiring(wires);
+ const edges=electrical.edges;
  if(work==='dc'){
-  dcPath=dcTopology();nets=dcPath.groups;
+  dcPath=dcTopology(edges);nets=dcPath.groups;
  }else{
   for(const [a,b] of [['H1','H2'],['V1','V2'],...['U','V','W'].map(l=>['A'+l+'1','A'+l+'2'])]){
    const x=nets.find(g=>g.includes(a)),y=nets.find(g=>g.includes(b));
    if(!x||!y)continue;
-   const score=(v,g)=>wires.filter(e=>e.includes(v)&&e.some(k=>k!==v&&g.includes(k))).length;
+   const score=(v,g)=>edges.filter(e=>e.includes(v)&&e.some(k=>k!==v&&g.includes(k))).length;
    if(score(a,y)+score(b,x)>score(a,x)+score(b,y)){
     x[x.indexOf(a)]=b;y[y.indexOf(b)]=a;
    }
@@ -1847,13 +1931,29 @@ function inspect(){
  }
 
  if(wires.some(e=>e.some(loose)))return {loose:true,bad:'Volný banánek. Zasuň ho do zdířky nebo kliknutím na vodič kabel odstraň.'};
+ if(auxiliaryVisible){
+  const feeds=new Set();
+  for(const edge of wires){
+   const [a,b]=edge,left=transformerTerminal(a),right=transformerTerminal(b);
+   if(left===right)continue;
+   const transformer=left?a:b,other=left?b:a;
+   if(!auxiliaryTerminal(other)||feeds.has(transformer)){
+    return {wrong:edge,auxiliary:true,bad:'Svorka '+transformer+' má jediný přívod z pomocné svorkovnice. Odbočky připoj na jejím uzlu.'};
+   }
+   feeds.add(transformer);
+  }
+ }
  const net=id=>nets.find(g=>g.includes(id));
  const link=Object.fromEntries(Object.keys(posts).map(k=>[k,k]));
- for(const [a,b] of wires){
-  if(!net(a)||net(a)!==net(b))return {wrong:[a,b],bad:'Chybné spojení '+a+' – '+b+'. Přesuň banánek nebo klikni na vodič.'};
+ for(const edge of edges){
+  const [a,b]=edge;
+  if(!net(a)||net(a)!==net(b)){
+   const original=electrical.origin.get(edge);
+   return {wrong:original??edge,auxiliary:!!original,bad:'Chybné spojení '+a+' – '+b+'. Přesuň banánek nebo klikni na vodič.'};
+  }
   const old=link[b];for(const k in link)if(link[k]===old)link[k]=link[a];
  }
- for(const g of nets)for(const b of g)if(link[b]!==link[g[0]])return {next:[g[0],b]};
+ for(const g of nets)for(const b of g)if(link[b]!==link[g[0]])return guidedTransformerConnection(g[0],b);
  return {};
 }
 const hint=next=>method.value==='manual'?'Zapoj měřicí obvod podle schématu.':'Propoj '+next.join(' a ')+'.';
@@ -1864,10 +1964,6 @@ function trace(d,c=lead,w=3,attr=''){
 }
 function caption(x,y,t,c=lead,size=18){
  return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+c+'" text-anchor="middle" font-family="Arial,sans-serif">'+t+'</text>';
-}
-function windingEdge(x,y,X,Y,color=copper,turns=5){
- const len=Math.hypot(X-x,Y-y),r=Math.min(9,(len-12)/(2*turns)),pad=len/2-turns*r;
- return '<g data-winding="" transform="translate('+x+' '+y+') rotate('+Math.atan2(Y-y,X-x)*180/Math.PI+')">'+trace('M0 0H'+pad+'M'+(len-pad)+' 0H'+len)+trace('M'+pad+' 0'+('a'+r+' '+r+' 0 0 1 '+(2*r)+' 0').repeat(turns),color,4)+'</g>';
 }
 function windingPanel(x,s,i){
  const U=x+50,V=x+146,W=x+242,top=267,bot=433;
@@ -1925,6 +2021,7 @@ function bridgedLead(points,underneath){
 // Schematic pins and the CAD cables share the very same wire list.
 // Route wires on an orthogonal grid, leaving component bodies and other contacts free.
 function liveLines(pins,blocks,width,height,taps=new Map(),railLeads=new Set()){
+ const wires=electrical.edges;
  const nx=width/10+1,ny=height/10+1,n=nx*ny;
  const at=([x,y])=>x/10+y/10*nx;
  const blocked=new Set(Object.values(pins).map(at)),used=new Set();
@@ -1979,8 +2076,9 @@ function liveLines(pins,blocks,width,height,taps=new Map(),railLeads=new Set()){
   const rail=railLeads.has(wires[i]);
   const {d,arc}=bridgedLead(points,rail?[]:underneath);
   underneath.push(points);
-  const stroke=rail?trace(d,lead,4.5):trace(d,'white',7)+trace(d,colors[i%colors.length],3.7);
-  return '<g data-lead="'+i+'" data-from="'+a+'" data-to="'+b+'"'+(rail?' data-short-rail=""':'')+(arc?' data-crossing-bridge=""':'')+'><title>'+a+' ↔ '+b+'</title>'+stroke+'</g>';
+  const index=boardCableIndex(wires[i]);
+  const stroke=rail?trace(d,lead,4.5):trace(d,'white',7)+trace(d,colors[index%colors.length],3.7);
+  return '<g data-lead="'+index+'" data-from="'+a+'" data-to="'+b+'"'+(rail?' data-short-rail=""':'')+(arc?' data-crossing-bridge=""':'')+'><title>'+a+' ↔ '+b+'</title>'+stroke+'</g>';
  }).join('');
  const nodes=Object.entries(pins).map(([id,[x,y]])=>{
   const voltage=/^W[12][UN]$/.test(id),current=/^W[12][IO]$/.test(id);
@@ -1992,6 +2090,7 @@ function liveLines(pins,blocks,width,height,taps=new Map(),railLeads=new Set()){
 // The ratio measurement has two independent line-voltage bridges. Keep the
 // three phases aligned and put the voltmeter leads on their actual nodes.
 function ratioCircuit(){
+ const wires=electrical.edges;
  const feed=(fedHigh(work)?0:1),svg=byId('acMeters'),pins={},blocks=[[90,150,430,260]];
  const xs=[120,300,480],paths=new Map(),junctions=[];
  const input=sides[feed],output=sides[1-feed];
@@ -2053,29 +2152,6 @@ function ratioCircuit(){
  svg.setAttribute('viewBox','0 0 600 550');
  svg.innerHTML=art+liveLines(pins,blocks,600,550,paths)+junctions.join('');
 }
-function benchScale(max,point,radius){
- const count=[5,4,6,3,7].find(n=>{
-  const step=max/n,mantissa=step/10**Math.floor(Math.log10(step));
-  return [1,1.5,2,2.5,3,5].some(value=>Math.abs(mantissa-value)<1e-8);
- });
- const guide=count?Array.from({length:count+1},(_,i)=>i*max/count):ticks(max,5);
- const major=guide.filter(v=>v<max-(guide[1]-guide[0])*.55);
- major.push(max);
- const angle=v=>116*v/max-58;
- let art=trace('M'+point(-58,radius)+' A'+radius+' '+radius+' 0 0 1 '+point(58,radius),'#52656b',1.25);
- for(const [i,v] of major.entries()){
-  const a=angle(v),[x,y]=point(a,radius+14);
-  art+=trace('M'+point(a,radius)+'L'+point(a,radius-11),'#52656b',1.8);
-  art+=caption(x,y+5,tickNumber(v).replace('{,}',','),'#345059',15);
-  if(i+1<major.length){
-   for(let j=1;j<5;j++){
-    const a=angle(v+(major[i+1]-v)*j/5);
-    art+=trace('M'+point(a,radius)+'L'+point(a,radius-5),'#768489',1);
-   }
-  }
- }
- return art;
-}
 function ratioBenchMeters(row,d){
  const text=x=>Number(x.toPrecision(5)).toLocaleString('cs-CZ',{maximumSignificantDigits:5});
  const sideLabels=fedHigh(work)?['VN','NN']:['NN','VN'];
@@ -2091,15 +2167,11 @@ function ratioBenchMeters(row,d){
  byId('acFaces').innerHTML=[row.u1,row.u2].map((val,i)=>{
   const display=descriptor(i?'u2':'u1',work);
   val/=display.scale;
-  const max=d.ranges[i]/display.scale,angle=116*val/max-58;
-  const point=(a,r)=>[140+r*Math.sin(a*Math.PI/180),122-r*Math.cos(a*Math.PI/180)];
-  let face=benchScale(max,point,97);
-  face+=caption(140,75,display.unit,blue,24)+caption(140,92,'~',lead,18)+
-   '<path transform="rotate('+angle+' 140 122)" d="M137 124L139 27H141L143 124Z" fill="'+blue+'"/>'+dot(140,122,6,lead);
-  return '<div data-meter-kind="voltage"><b>'+math(display.tex)+'</b><svg data-plain-svg viewBox="0 -3 280 137">'+face+'</svg><strong>'+text(val)+' '+display.unit+'</strong></div>';
+  return measurementPanel.large(math(display.tex),val,d.ranges[i]/display.scale,display.unit,text(val)+' '+display.unit);
  }).join('');
 }
 function diagramsForMeters(){
+ const wires=electrical.edges;
  if(work==='ratio')return ratioCircuit();
  const pins={},blocks=[];
  if(work==='dc'){
@@ -2172,6 +2244,8 @@ function diagramsForMeters(){
    for(const i of [feed,1-feed]){
     const y=i===feed?370:540,dir=i===feed?1:-1;
     pins[sides[i]+l]=[x,y];
+    // Reserve the phase labels in the routing grid, including the white cable border.
+    blocks.push([x+20,dir>0?y-20:y,10,20]);
     art+=caption(x+23,y-dir*12+5,l)+windingEdge(x,y,x,y+dir*66,copper,4);
     if(!j)art+=caption(32,y+dir*32,sides[i]+' '+(delta(i)?'Δ':'Y'),lead,17);
     if(delta(i)){
@@ -2222,77 +2296,8 @@ function diagramsForMeters(){
 }
 let wireHistory=[];
 function rememberWires(){
- wireHistory.push(wires.map(edge=>edge.slice()));
+ wireHistory.push({wires:wires.map(edge=>edge.slice()),auxiliaryVisible});
  if(wireHistory.length>100)wireHistory.shift();
-}
-function plugPos(index,end){
- const id=wires[index][end],p=posts[id],near=[];
- if(loose(id)){const [x,y]=id.slice(1).split(':').map(Number);return {x,y,loose:true}}
- wires.forEach((edge,i)=>{if(edge.includes(id))near.push(i)});
- const offset=(near.indexOf(index)-(near.length-1)/2)*(work!=='dc'&&p.y<267?21:27);
- return {x:p.x+offset,y:p.y+(p.y>=267?-34:34)};
-}
-function cable(p,q,c,i){
- if(work!=='dc'&&Math.min(p.y,q.y)<0&&Math.max(p.y,q.y)>0){
-  const [a,b]=p.y<0?[p,q]:[q,p];
-  const gap=[5,206,407,511,615].sort((x,y)=>Math.abs(x-b.x)-Math.abs(y-b.x))[0]+(i%3-1)*4;
-  const d='M'+a.x+' '+a.y+' C'+a.x+' 0 '+gap+' -51 '+gap+' 4 V106 Q'+gap+' 154 '+b.x+' '+b.y;
-  return trace(d,'white',10)+trace(d,c,6)+trace(d,'transparent',14);
- }
- const common=p.y===q.y,control=p.y<0&&q.y<0?-24:common&&p.y<140?163+Math.abs(q.x-p.x)*.22:common?p.y-48-Math.abs(q.x-p.x)*.15:(p.y+q.y)/2+(i%4-1.5)*16;
- const d='M'+p.x+' '+p.y+(Math.abs(p.y-q.y)===27?' L':' C'+p.x+' '+control+' '+q.x+' '+control+' ')+q.x+' '+q.y;
- return trace(d,'white',12)+trace(d,c,7.5)+trace(d,'transparent',16);
-}
-function attachDrag(svg){
- let drag=null;
- const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
- function nearest(p){
-  let r=30,id='';
-  for(const [key,q] of Object.entries(posts)){
-   const d=Math.hypot(p.x-q.x,p.y-q.y);
-   if(d<r){r=d;id=key}
-  }
-  return id;
- }
- svg.onpointerdown=e=>{
-  const jack=e.target.closest('[data-jack]'),plug=e.target.closest('[data-plug]');
-  if(powered||(!jack&&!plug)||!e.isPrimary||e.button!==0)return;
-  const i=plug?+plug.dataset.plug:-1,end=plug?+plug.dataset.end:0;
-  const from=plug?wires[i][1-end]:jack.dataset.jack;
-  drag={id:e.pointerId,i,end,from,origin:point(e),moving:false};
-  (jack||plug).setPointerCapture(e.pointerId);
- };
- svg.onpointermove=e=>{
-  if(!drag||e.pointerId!==drag.id)return;
-  const p=point(e),{origin,i,end,from}=drag;
-  if(!drag.moving&&Math.hypot(p.x-origin.x,p.y-origin.y)<5)return;
-  if(!drag.moving){
-   drag.moving=true;svg.classList.add('dragging');
-   if(i>=0)for(const el of svg.querySelectorAll('[data-wire="'+i+'"],[data-plug="'+i+'"][data-end="'+end+'"]'))el.style.visibility='hidden';
-  }
-  const id=nearest(p),c=colors[(i<0?wires.length:i)%colors.length];
-  svg.querySelectorAll('.jack').forEach(el=>el.classList.toggle('drop',id===el.dataset.jack));
-  svg.querySelector('.preview').innerHTML=cable(i<0?posts[from]:plugPos(i,1-end),id?posts[id]:p,c,i+1)+dot(p.x,p.y,10,c);
- };
- function stop(e){
-  if(!drag||e.pointerId!==drag.id)return;
-  const {moving,i,end,from}=drag;drag=null;
-  svg.classList.remove('dragging');
-  if(!moving)return;
-  let id=e.type==='pointerup'?nearest(point(e)):'';
-  if(e.type==='pointerup'&&i>=0&&!id){
-   const p=point(e),bounds=svg.viewBox.baseVal;
-   const clamp=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n)));
-   id='~'+clamp(p.x,17,603)+':'+clamp(p.y,bounds.y+28,462);
-  }
-  if(!powered&&id&&id!==from&&!wires.some(edge=>edge.includes(id)&&edge.includes(from))){
-   rememberWires();
-   if(i>=0)wires[i][end]=id;
-   else wires.push([from,id]);
-  }
-  selected='';paint();
- }
- svg.onpointerup=svg.onpointercancel=svg.onlostpointercapture=stop;
 }
 function focusCord(index){
  if(index>=wires.length)index=-1;
@@ -2319,30 +2324,30 @@ function wireFocus(){
  }
  if(!modelPanel.hidden&&+byId('cordChoice').value>=0)restore();
 }
+function boardCableIndex(edge){return wires.indexOf(electrical.origin.get(edge)??edge);}
+function auxiliaryBoardArt(){
+ const withLeads=wires.some(edge=>edge.some(auxiliaryTerminal)),button=byId('auxiliaryStrip');
+ if(withLeads)auxiliaryVisible=true;
+ button.disabled=powered||withLeads;
+ button.title=withLeads?'Před skrytím odpoj vodiče z pomocné svorkovnice.':'Zobrazit nebo skrýt pomocnou svorkovnici.';
+ button.setAttribute('aria-pressed',String(auxiliaryVisible));
+ for(const id of Object.keys(posts))if(auxiliaryTerminal(id))delete posts[id];
+ if(!auxiliaryVisible)return '';
+ return measurementAuxiliaryArt(posts,posts.VNU.y-111);
+}
 function paint(){
  circuitMemory.set(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'),wires.map(edge=>edge.slice()));
- const svg=byId('board'),result=inspect();
- let art=svg.dataset.base,handles='';
- wires.forEach(([a,b],i)=>{
-  const c=colors[i%colors.length],p=plugPos(i,0),q=plugPos(i,1);
-  const wrong=result.wrong?.includes(a)&&result.wrong.includes(b);
-  art+='<g data-wire="'+i+'" style="cursor:pointer">'+cable(p,q,c,i)+'</g>';
-  [a,b].forEach((id,end)=>{
-   const pos=end?q:p,post=posts[id],x=pos.x,y=pos.y;
-   if(post)art+=trace('M'+post.x+' '+post.y+'L'+x+' '+y,c,7);
-   handles+='<g '+(pos.loose?'data-loose="true" ':'')+'data-plug="'+i+'" data-end="'+end+'" transform="translate('+x+' '+y+')"><title>Přetáhnout banánek · '+plugName(id)+'</title>'+(pos.loose?trace('M0 -23V-11','#86632e',6)+trace('M0 -23V-11','#f9d991',3):'')+(wrong?'<circle r="16" stroke="#b12d1d" stroke-width="2.5" fill="#ffe1ce"/>':'')+'<rect x="-13" y="-13" width="26" height="26" fill="transparent"/><rect x="-9" y="-14" width="18" height="28" rx="5" stroke="white" stroke-width="1.5" fill="'+c+'"/>'+trace('M-5 -4h10M-5 1h10M-5 6h10','#ffffffaa',2)+'</g>';
-  });
- });
- for(const [id,p] of Object.entries(posts)){
-  const mark=selected===id,guide=method.value==='guided'&&result.next?.includes(id);
-  const voltage=/^W[12][UN]$/.test(id),current=/^W[12][IO]$/.test(id);
-  const c=voltage?blue:current?red:'#163e49',surface=voltage?'#deebf8':current?'#f5e2dc':'#dfebe8';
-  const label=p.y>=267?caption(30,6,p.label):caption(0,-24,p.label,c,p.label.startsWith('OUT')?12:16);
-  art+='<g class="jack" role="button" tabindex="0" aria-label="'+id+'" data-jack="'+id+'" transform="translate('+p.x+' '+p.y+')"><circle r="17" fill="transparent"/><circle r="'+(voltage?13:17)+'" stroke="'+(guide?'#ce8013':c)+'" stroke-width="'+(voltage?3:3.8)+'" fill="'+(mark?'#f4af39':guide?'#fff3cb':surface)+'"/><circle r="'+(voltage?7.4:10)+'" fill="#091e2b"/>'+label+'</g>';
- }
- svg.innerHTML=art+handles+'<g class="preview" pointer-events="none"></g>';
+ const svg=byId('board');
+ const art=svg.dataset.base+auxiliaryBoardArt();
+ const result=inspect();
+ const state=()=>({wires,posts,dc:work==='dc',terminals:transformerTerminals,colors,powered,selected,guide:method.value==='guided'?result.next:null,wrong:result.wrong,name:plugName});
+ svg.innerHTML=art+measurementBoardArt(state());
  diagramsForMeters();syncModel();wireFocus();if(work!=='dc'){if(result.bad||result.next)completed.delete(machine.id+work);benchReadings()}
- attachDrag(svg);
+ bindMeasurementDrag(svg,state,(i,end,from,id)=>{
+  rememberWires();
+  if(i>=0)wires[i][end]=id;else wires.push([from,id]);
+  selected='';paint();
+ },()=>{selected='';paint()});
  byId('wireAll').disabled=powered;byId('wireUndo').disabled=powered||!wireHistory.length;
  byId('wireHelp').disabled=powered||!!result.loose;byId('wireHelp').textContent=(work==='dc'&&!result.bad&&!result.next&&dcPath.direction<0)?'Prohodit banánky':result.wrong?'Opravit spoj':'Další vodič';
  function click(el){
@@ -2365,8 +2370,8 @@ function dcControls(){
  byId('choices').innerHTML='<label>Svorky <select aria-label="Měřená dvojice" id="dcPair">'+tags.map((s,k)=>'<option value="'+k+'">'+s+'</option>').join('')+'</select></label><span>'+math('I_\\mathrm{n}='+quantity(machine.s/(Math.sqrt(3)*(side?machine.lv:machine.hv)),'A',2))+'</span><span>'+(machine.short?'Model odporů':machine.temp+' °C')+'</span>';
  byId('dcPair').value=i;
  byId('dcPair').onchange=e=>pick(+e.target.value);
- byId('protocol').innerHTML='<div class="srow"><h2>Odpory vinutí</h2><button type="button" id="soundSwitch"></button><button id="dcReview">Kontrola · <span id="dcCount"></span></button><button id="dcCsv">CSV ↓</button></div>'+
- '<svg data-plain-svg id="meterDiagram" viewBox="0 0 560 205" aria-label="Zapojení ampérmetru a voltmetru"></svg>'+
+ byId('protocol').innerHTML='<div class="srow"><h2>Odpory vinutí</h2><button id="dcReview">Kontrola · <span id="dcCount"></span></button><button id="dcCsv">CSV ↓</button></div>'+
+ '<div id="acWindowSpace"><svg data-plain-svg id="meterDiagram" viewBox="0 0 560 205" aria-label="Zapojení ampérmetru a voltmetru"></svg></div>'+
  '<div class="meterBox"><div class="dcDigits" data-meter-kind="voltage"><svg data-plain-svg id="voltmeterFace" viewBox="0 0 270 120" aria-label="Ručkový voltmetr"></svg><output id="dcV" style="color:var(--volts)"></output></div><div class="dcDigits" data-meter-kind="current"><svg data-plain-svg id="ammeterFace" viewBox="0 0 270 120" aria-label="Ručkový ampérmetr"></svg><output id="dcI" style="color:var(--amps)"></output></div></div>'+
  '<label class="srow">Reostat<input type="range" min="0" max="900" step="0.1" id="dcSet" value="'+sliderR+'"><span id="rDisplay"></span><span id="dcPct"></span></label>'+
  '<form class="srow" id="dcForm"><label>U <input class="entry" inputmode="decimal" id="voltEntry" required> <span id="voltUnit"></span></label><label>I <input class="entry" id="ampEntry" inputmode="decimal" required> <span id="ampUnit"></span></label><button class="strong" id="dcSave">Zapsat bod</button></form>'+
@@ -2424,33 +2429,12 @@ function dcRows(){
  byId('dcCount').textContent=db.filter(Boolean).length+' / 6'+(db.some(row=>row?.demo)?' · Ukázka':'');
  byId('means').innerHTML='<b>Průměr</b>'+sides.map((s,i)=>math('R_{\\mathrm{f,'+s+'}}='+(meanR(i)?resistanceTex(meanR(i)*phaseCoef(i)):'\\text{—}'))).join('');
 }
-let needleFrame=0,audioCtx,soundEnabled=true,liveAmps=0;
+let needleFrame=0,liveAmps=0;
 const nominalDC=()=>machine.s/(Math.sqrt(3)*(side?machine.lv:machine.hv));
 function dcOperatingPoint(){
  const winding=machine.reference[side],r=winding*sliderR/300;
  const source=.2*nominalDC()*winding;
  return {source,r,target:source/(winding+r)};
-}
-function prepareSound(){
- if(!soundEnabled)return;
- try{
-  audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
- }catch{} // The visual stop still works without Web Audio.
-}
-function clack(strength){
- if(!audioCtx||!soundEnabled||audioCtx.state==='closed')return;
- const t=audioCtx.currentTime;
- // Brief resonances of the pointer and the case, with no external audio file.
- for(const [hz,level,decay] of [[810,.13,.043],[1850,.075,.026],[3260,.043,.017]]){
-  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
-  osc.frequency.value=hz;
-  gain.gain.setValueAtTime(.0001,t);
-  gain.gain.exponentialRampToValueAtTime(level*strength,t+.001);
-  gain.gain.exponentialRampToValueAtTime(.0001,t+decay);
-  osc.connect(gain);gain.connect(audioCtx.destination);
-  osc.start(t);osc.stop(t+decay+.005);
- }
 }
 function drawTap(){
  const tap=byId('rTap');if(!tap)return;
@@ -2469,13 +2453,6 @@ function setVoltageNeedle(amps){
  byId('voltageNeedle').setAttribute('transform','rotate('+(-58+116*Math.min(1,v/+face.dataset.range))+' 135 107)');
 }
 function makeAmmeter(){
- const button=byId('soundSwitch');
- function label(){
-  button.textContent=soundEnabled?'Zvuk zapnutý':'Zvuk vypnutý';
-  button.setAttribute('aria-pressed',String(soundEnabled));
- }
- button.onclick=()=>{soundEnabled=!soundEnabled;label();if(soundEnabled)prepareSound()};
- label();
  const scales=dcUnits(machine,side);
  for(const voltage of [true,false]){
  const face=byId(voltage?'voltmeterFace':'ammeterFace');
@@ -2484,7 +2461,7 @@ function makeAmmeter(){
  const range=nice(voltage?dcOperatingPoint().source:.2*nominalDC());
  face.dataset.range=range;
  const point=(angle,r)=>[135+r*Math.sin(angle*Math.PI/180),107-r*Math.cos(angle*Math.PI/180)];
- const art=benchScale(range*scale,point,88);
+ const art=measurementPanel.benchScale(range*scale,point,88);
  const [sx,sy]=point(-74,82);
  face.innerHTML=art+caption(135,59,voltage?'V · Voltmetr':'A · Ampérmetr','#345059',15)+caption(135,80,unit+' ⎓',lead,15)+
   (voltage?'':'<circle cx="'+sx+'" cy="'+sy+'" r="4" fill="#6f706d"/>')+
@@ -2504,7 +2481,7 @@ function pointerMotion(){
   {
    const impact=Math.min(2,Math.floor((elapsed-125)/132));
    if(impact>=0&&impact>last){
-    clack([1,.48,.21][impact]);last=impact;
+    sound.click([1,.48,.21][impact]);last=impact;
     byId('ammeterFace').dataset.impact=String(impact+1);
    }
    const rebound=impact<0?0:Math.min(1,(elapsed-125-impact*132)/132);
@@ -2520,6 +2497,10 @@ function dcDisplay(amps){
  liveAmps=amps;
  const backwards=powered&&dcPath.direction<0;
  const voltage=powered?Math.abs(source-r*amps):0;setVoltageNeedle(amps);
+ updateRack({
+  a:{value:backwards?0:amps,scale:+byId('ammeterFace').dataset.range},
+  v:{value:voltage,scale:+byId('voltmeterFace').dataset.range}
+ });
  const scale=dcUnits(machine,side);
  byId('rDisplay').innerHTML=math('R='+resistanceTex(r));
  byId('dcSet').setAttribute('aria-valuetext',fnum(r)+' Ω');
@@ -2542,6 +2523,7 @@ function powerUI(){
 function off(){
  cancelAnimationFrame(settleTimer);settleTimer=0;cancelAnimationFrame(needleFrame);powered=false;stable=false;
  drawTap();setNeedle(-58);byId('ammeterFace').dataset.impact='0';powerUI();dcDisplay(0);note('Zdroj vypnutý.');
+ sound.set({powered:false});
 }
 let dcLast=0,dcChanged=0,dcPainted=0;
 function advanceDC(now){
@@ -2578,6 +2560,7 @@ function moveRheostat(value){
 function energize(){
  cancelAnimationFrame(settleTimer);
  powered=true;stable=false;selected='';powerUI();dcDisplay(0);
+ sound.set({powered:true});
  dcPainted=dcLast=dcChanged=performance.now();
  const backwards=dcPath.direction<0;
  if(backwards)pointerMotion();

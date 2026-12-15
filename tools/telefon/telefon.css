@@ -71,11 +71,8 @@ html.telefon body #app .modulehead>.actions>[data-module-guide]{
  order:-1!important;flex:0 0 64px!important;width:64px!important;min-height:40px!important;
  margin:0!important;box-sizing:border-box!important;
 }
-html.telefon body #app .modulehead:has([data-child-action="exampleData"])>h1{
- flex:1 0 calc(100% - 55px)!important;
-}
-html.telefon body #app .modulehead>.actions>:is([data-child-action="modelToggle"],[data-child-action="exampleData"]){
- order:-1!important;min-height:40px!important;margin:0!important;
+html.telefon body #app .modulehead>.actions>:is([data-child-action="modelToggle"],[data-child-action="exampleData"],[data-child-action="measurementSound"]){
+ order:0!important;min-height:40px!important;margin:0!important;
 }
 html.telefon body #app .modulehead .hf-heading-modes{
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch!important;

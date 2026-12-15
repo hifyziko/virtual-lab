@@ -92,7 +92,7 @@ scene.add(rig,lines,marks);
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const contacts=Object.fromEntries(D.terminals.map(t=>[t.id,V(...t.xyz)]));
 const seats={},posts={},cords=[],jumpers=[],cadLayers=new Map();
-let previewLayers=null,showLabels=true;
+let previewLayers=null,showLabels=true,readMeters=()=>{};
 const standard=(color,metalness=.1)=>new T.MeshStandardMaterial({color,roughness:metalness>.5?.17:.31,metalness});
 function mesh(group,shape,finish,pos){
  const obj=new T.Mesh(shape,finish);
@@ -129,14 +129,14 @@ function cylinder(group,point,r,h,c,metal=0){
 function textTag(group,msg,point,w,h,color='#233f4b',bg='#ffffff'){
  const bitmap=document.createElement('canvas');
  bitmap.width=640;bitmap.height=Math.round(640*h/w);
- const ctx=bitmap.getContext('2d');ctx.fillStyle=bg;ctx.fillRect(0,0,640,bitmap.height);
- ctx.fillStyle=color;ctx.font='bold '+Math.min(bitmap.height*.77,1020/msg.length)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillText(msg,320,bitmap.height/2+4);
+ const ctx=bitmap.getContext('2d');
  const map=new T.CanvasTexture(bitmap);map.colorSpace=T.SRGBColorSpace;
+ const paint=reading=>{paintMeasurementFace(ctx,bitmap.width,bitmap.height,msg,color,bg,reading);map.needsUpdate=true;};
+ paint();
  map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  if(group===rig||bg==='#e1e6e2'){
   const plate=mesh(group,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false,side:T.FrontSide}),point);
-  plate.rotation.x=-Math.PI/2;return plate;
+  plate.rotation.x=-Math.PI/2;return paint;
  }
  const sprite=new T.Sprite(new T.SpriteMaterial({map,toneMapped:false,depthTest:true,depthWrite:false}));
  sprite.position.copy(point);sprite.scale.set(w,h,1);sprite.renderOrder=10;group.add(sprite);return sprite;
@@ -230,38 +230,15 @@ function configureBench(state){
   const front=id[0]==='1';
   textTag(marks,id,p.clone().add(V(0,.021,front?.064:-.052)),.039,.018,front?'#723512':'#184884','#fffffff0');
  }
+ readMeters=()=>{};
  if(test==='preview')return;
  const instruments=test==='dc'?
- [['Zdroj DC',['B+','B−']],['Reostat',['R1','R2']],['A',['A+','A−']],['V',['V1','V2']]]:
- test==='ratio'?[['Zdroj 3~',['L1','L2','L3']],['U  '+(state.feedHigh?'VN':'NN'),['H1','H2']],['U  '+(state.feedHigh?'NN':'VN'),['V1','V2']]]:
- [['Zdroj 3~',['L1','L2','L3']],...['U','V','W'].map((l,i)=>[['A₁','A₂','A₃'][i],['A'+l+'1','A'+l+'2']]),
- ['W₁',['W1I','W1O','W1U','W1N']],['W₂',['W2I','W2O','W2U','W2N']],['U₁',['H1','H2']],['U₂',['V1','V2']]];
- const width=.64/Math.min(4,instruments.length);
- // Four raised connection boxes, with a clear passage behind the terminal board.
- const z=-.428;
- box(rig,0,.371,z,.658,.014,.143,0x586771);if(instruments.length>4)box(rig,0,.371,-.288,.658,.014,.143,0x586771);
- for(const x of [-.298,.298]){
-  box(rig,x,.185,z,.018,.37,.025,0x65727a);
-  box(rig,x,.009,z,.04,.018,.15,0x39464d);
- }
- instruments.forEach(([title,ids],i)=>{
-  const x=-.32+width*(i%4+.5),z=i>=4?-.288:-.428;
-  box(rig,x,.401,z,width-.007,.046,.128,0x334856);
-  box(rig,x,.426,z,width-.008,.005,.126,0xe1e6e2);
-  const ink='#294650';
-  textTag(rig,title,V(x,.429,z-.041),width*.83,.036,ink,'#e1e6e2');
-  ids.forEach((id,j)=>{
-   const px=x+(j-(ids.length-1)/2)*(width-.009)/ids.length;
-   const p=V(px,.4285,z+.027);
-   const voltage=/^W[12][UN]$/.test(id),current=/^W[12][IO]$/.test(id);
-   const size=voltage?.78:1,color=voltage?0x265ab0:current?0xb54529:id.endsWith('+')?0xb04028:0x607382;
-   cylinder(rig,p,.014*size,.006,0x363f42);
-   cylinder(rig,p.clone().add(V(0,.006,0)),.011*size,.005,color);
-   cylinder(rig,p.clone().add(V(0,.011,0)),.006*size,.002,0x19262c);
-   posts[id]=p.clone().add(V(0,.013,0));
-   textTag(marks,id.startsWith('W')?({I:'I→',O:'I',U:'U→',N:'U'})[id.at(-1)]:id.startsWith('L')?id:id.at(-1),V(px,.429,z-.007),.033,.021,'#203743','#e1e6e2');
-  });
- });
+ [['Zdroj DC',['B+','B−']],['Reostat',['R1','R2']],['A',['A+','A−'],'a'],['V',['V1','V2'],'v']]:
+ test==='ratio'?[['Zdroj 3~',['L1','L2','L3']],['U  '+(state.feedHigh?'VN':'NN'),['H1','H2'],'u1'],['U  '+(state.feedHigh?'NN':'VN'),['V1','V2'],'u2']]:
+ [['Zdroj 3~',['L1','L2','L3']],...['U','V','W'].map((l,i)=>[['A₁','A₂','A₃'][i],['A'+l+'1','A'+l+'2'],['a','b','c'][i]]),
+ ['W₁',['W1I','W1O','W1U','W1N'],'w1'],['W₂',['W2I','W2O','W2U','W2N'],'w2'],['U₁',['H1','H2'],'uLine1'],['U₂',['V1','V2'],'uLine2']];
+ readMeters=drawMeasurementRig(instruments,{box,cylinder,textTag,V,rig,marks,posts});
+ if(state.auxiliary)drawMeasurementAuxiliary({box,cylinder,textTag,V,rig,posts});
 }
 // All dimensions in metres. Each insulated lead is a sequence of capsules.
 // Solve contacts in world coordinates before making the render mesh.
@@ -450,10 +427,11 @@ canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-.001*e.deltaY))};
 const observer=new ResizeObserver(queue);observer.observe(canvas);
 return {
  update(state){
-  const k=state.test+state.group+(state.test==='ratio'?state.feedHigh:'');
+  const k=state.test+state.group+(state.test==='ratio'?state.feedHigh:'')+String(!!state.auxiliary);
   if(k!==key){configureBench(state);key=k;applyVisibility()}
   connect(state);queue();
  },
+ readings(values){readMeters(values);queue()},
  select(i){
   cords.forEach((parts,n)=>parts.forEach(p=>{
    p.material.transparent=i>=0&&i!==n;p.material.opacity=p.material.transparent?.13:1;
