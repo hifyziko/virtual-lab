@@ -20,7 +20,7 @@ const root=path.resolve(__dirname,'../../versions/telefon'),base=pathToFileURL(p
    if(JSON.stringify(areas)!==JSON.stringify(await areaLinks()))log.errors.push('Odlišné oblasti hlavního rozcestníku');
    await page.screenshot({path:path.join(dir,'rozcestnik.jpg'),quality:92,fullPage:true});
    for(const {href,title} of areas){
-    const name=href.startsWith('#group-area-')?href.slice('#group-area-'.length):href.replace(/\.html$/,'');
+    const name=href.startsWith('#group-area-')?href.slice('#group-area-'.length):href.replace(/\/index\.html$/,'').replace(/\.html$/,'').replaceAll('/','-');
     const card=page.locator(`.physics-area-link[href="${href}"]`);
     await page.goto(original);await card.click();await page.waitForTimeout(360);
     const source=await links();

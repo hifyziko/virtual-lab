@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konstrukce elektrických strojů | Hi! Fyziko</title>
+<link rel="stylesheet" href="viewer.css">
+<script defer src="../../fusion/particles/vendor/three.js"></script>
+<script defer src="machine-data.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body class="machine-studio">
+<main id="viewer" class="machine-workspace">
+  <header class="machine-header">
+    <a id="mc-back" href="../../index.html" data-text="back">← Elektrické stroje</a>
+    <h1 id="mc-title">Konstrukce elektrických strojů</h1>
+    <button id="mc-language" type="button" lang="en" aria-label="English">EN</button>
+    <button id="mc-reset" type="button" data-text="reset">Výchozí pohled</button>
+  </header>
+  <div class="machine-controls" aria-label="Ovládání modelu">
+    <label class="mc-explode"><span data-text="explode">Rozebrání</span><input id="mc-explode" type="range" min="0" max="100" value="0" step="1"><output id="mc-amount" for="mc-explode">0 %</output></label>
+    <label class="mc-explode mc-fan" hidden><span id="mc-fan-label">Rozevřít čelo</span><input id="mc-fan" type="range" min="0" max="100" value="0" step="1"><output id="mc-fan-amount" for="mc-fan">0 %</output></label>
+    <label class="mc-view"><span data-text="view">Pohled</span><select id="mc-view"></select></label>
+    <label class="mc-view"><span data-text="assembly">Zobrazit</span><select id="mc-mode"></select></label>
+    <button id="mc-trace" hidden type="button" aria-pressed="true">Sledovat vodič</button>
+    <button id="mc-rotor" type="button" aria-pressed="false" data-text="play">Otočit rotor</button>
+  </div>
+  <div class="machine-content">
+    <section class="machine-stage" aria-label="Model elektrického stroje">
+      <canvas id="mc-scene" tabindex="0" aria-describedby="mc-guide" aria-label="Interaktivní 3D model"></canvas>
+      <button id="mc-roebel-shortcut" class="mc-roebel-shortcut" hidden type="button"><svg aria-hidden="true" focusable="false" width="22" height="16" viewBox="0 0 22 16" fill="none"><path d="M1 4h3c3 0 4 8 7 8h3c3 0 4-8 7-8M1 12h3c3 0 4-8 7-8h3c3 0 4 8 7 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span id="mc-roebel-shortcut-text">Roebelova tyč</span></button>
+      <div class="mc-zoom"><button type="button" id="mc-zoom-out" aria-label="Oddálit">−</button><button type="button" id="mc-zoom-in" aria-label="Přiblížit">+</button></div>
+      <span id="mc-mark" class="machine-mark" aria-hidden="true" hidden></span>
+      <p class="machine-error" id="mc-error" role="status" hidden></p>
+      <p class="machine-guide" id="mc-guide" data-text="guide">Tažením otáčej · Shift + tažení posouvá · kolečkem přibližuj</p>
+    </section>
+    <aside class="machine-panel" aria-label="Součásti stroje">
+      <h2 data-text="parts">Součásti stroje</h2>
+      <p id="mc-intro"></p>
+      <div id="mc-detail" class="mc-detail" aria-live="polite">
+        <h3 data-text="detail">Detail součásti</h3>
+        <p data-text="pick">Vyber součást v seznamu nebo v modelu.</p>
+      </div>
+      <div id="mc-section-ui" class="mc-section-ui" hidden><svg id="mc-section-svg" role="img" aria-label="Příčný řez" viewBox="0 0 80 78"></svg><label><span data-text="section">Poloha řezu</span> <output id="mc-section-amount" for="mc-section-pos">34 %</output><input id="mc-section-pos" type="range" min="0" max="100" step="1" value="34"></label></div>
+      <ul id="mc-parts" class="mc-parts"></ul>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
+

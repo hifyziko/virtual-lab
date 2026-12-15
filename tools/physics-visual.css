@@ -120,7 +120,22 @@ html[data-tone] body{background:var(--tone-paper)}
   .discovery-home.wow-home{zoom:min(1.65,calc(100vw / 1600px),calc(100vh / 900px))}
 }
 .wow-home .physics-area-link.area-theory{background:#edf5f5;border-color:#cddfe1}
-.wow-home .physics-area-link.area-measurements{background:#edf6f6;border-color:#c9dee0}
+.wow-home .physics-area-link:is(.area-measurements,.area-cviceni){
+  --practice-accent:#11535b;
+  background:#d9eae9;
+  border-color:#478087;
+}
+.wow-home .practice-divider{
+  grid-column:1/-1;
+  width:100%;
+  margin:0;
+  border:0;
+  border-top:2px solid #478087;
+}
+.wow-home .physics-area-link:is(.area-measurements,.area-cviceni) h2,
+.wow-home .physics-area-link:is(.area-measurements,.area-cviceni) strong{
+  color:var(--practice-accent);
+}
 .measurement-needle {
   transform-origin: 180px 110px;
   transform: rotate(27deg);
@@ -135,22 +150,15 @@ html[data-tone] body{background:var(--tone-paper)}
   76% { transform: rotate(-34deg) }
   87% { transform: rotate(-27deg) }
 }
-.wow-home .physics-area-link.area-cviceni{
-  background:linear-gradient(125deg,#11535b,#103746 87%);
-  border-color:#0f4550;color:#fff;
-}
 .wow-home .area-cviceni .wow-card-art{
   position:relative;isolation:isolate;
 }
 .wow-home .area-cviceni .wow-card-art::before{
   content:"";position:absolute;inset:0;z-index:-1;
-  background:radial-gradient(circle,#afe9de35 1px,transparent 1.4px) center/16px 16px;
+  background:radial-gradient(circle,#11535b24 1px,transparent 1.4px) center/16px 16px;
   mask-image:linear-gradient(#000 60%,transparent);
 }
-.wow-home .physics-area-link.area-cviceni>.eyebrow{color:#ffda8c}
-.wow-home .physics-area-link.area-cviceni h2{color:#fff}
-.wow-home .physics-area-link.area-cviceni p{color:#d8edee}
-.wow-home .physics-area-link.area-cviceni strong{color:#8bf1dc;border-color:#94d4ca55}
+.wow-home .physics-area-link.area-cviceni>.eyebrow{color:#784718}
 .lab-tree-dialog a.lab-tree-exercises{margin:16px 0 0;padding:12px;background:#103e4b;color:#fff;font-weight:650}
 .lab-tree-dialog a.lab-tree-exercises:hover{color:#fff;background:#11535b}
 .card-with-exercise{position:relative;display:grid;min-width:0}
@@ -295,3 +303,7 @@ html[data-tone] body{background:var(--tone-paper)}
 .discovery-home.wow-home .topic-group .card p {
   margin-bottom: 12px;
 }
+
+.wow-home .physics-area-link.area-machine-gallery{background:#edf5f5;border-color:#cddfe3}
+.area-machine-gallery .wow-card-art{background:radial-gradient(ellipse at 50% 34%,#466475,#243a49 58%,#152632)}
+.area-machine-gallery .wow-card-art img{width:93%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 10px 12px #0005)}

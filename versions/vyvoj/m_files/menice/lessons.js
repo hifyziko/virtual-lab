@@ -1,17 +1,19 @@
 const ConverterLessons = (() => {
-  const modes = (...items) => ({key:'mode',label:'Zapojení a řízení',items});
+  const modes = (...items) => ({key:'mode',label:'Zapojení',items});
   const slider = (key,label,min,max,value,unit,step=1) => ({key,label,min,max,value,unit,step});
   const load = {key:'load',label:'Zátěž',items:[['r','R'],['rl','RL'],['motor','RLu_i']],value:'rl'};
   const carrier = slider('carrier','Spínací frekvence',200,2000,500,'\\mathrm{Hz}');
   const duty = slider('duty','Poměrné sepnutí',10,90,50,'\\%');
   const depth = slider('depth','Hloubka modulace',10,100,80,'\\%');
+  const bridgeDepth = {...depth,min:0};
+  const bridgeFrequency = slider('refHz','Výstupní frekvence',0,100,50,'\\mathrm{Hz}');
   const angle = slider('angle','Řídicí úhel',0,150,45,'{}^\\circ');
   const voltage = '\\mathrm V', current = '\\mathrm A';
   const rectSignals = [['u_a',voltage,0],['u_b',voltage,0],['u_c',voltage,0],['u_d',voltage,1],['i_d',current,2]];
   const pwmSignals = [['u_r^*','1',0],['u_{\\text{nos}}^*','1',0],['g','1',0],['u',voltage,1],['i',current,2]];
   const lessons = {
     diody:{
-      title:'Schéma neřízeného usměrňovače',controls:[{...modes(['star','Trojfázové uzlové spojení'],['three','Trojfázové můstkové spojení'],['single','Jednofázové můstkové spojení']),label:'Zapojení'},slider('inputVoltage','Vstupní napětí',.5,230,230,voltage,.5)],signals:rectSignals,
+      title:'Schéma neřízeného usměrňovače',controls:[modes(['star','Trojfázové uzlové spojení'],['three','Trojfázové můstkové spojení'],['single','Jednofázové můstkové spojení']),slider('inputVoltage','Vstupní napětí',.5,230,230,voltage,.5)],signals:rectSignals,
       // Include maximum phase voltage, diode reverse voltage and motor-mode current.
       axisLimits:[[-350,350],[-750,750],[0,1000]],
       theory:'Usměrňovač napájí stejnosměrnou zátěž ze střídavého zdroje. Proud zátěží teče jedním směrem nebo je nulový. Ideální dioda se otevírá při přechodu do propustného směru. Při vedení má nulové napětí a zavírá se při zániku proudu. Převzetí proudu další diodou se nazývá komutace.',
@@ -56,7 +58,7 @@ const ConverterLessons = (() => {
       assumptions:'Step-down reguluje proud zátěže. U samotného odporu se proud mění skokem. Regulátor proto vyhodnocuje odchylku každých 50 µs a proud může překračovat obě meze. Step-up reguluje proud vstupní tlumivky. Při sepnutí se vstupní tlumivka nabíjí ze zdroje U₁. Po vypnutí předává proud přes D₁ do zdroje U₂.',
       interpretation:'U Step-up je zpětnovazební veličinou proud vstupní tlumivky. Při U₁ = 220 V nastavte U₂ na 400 V. Po vypnutí proud klesá. Snižte U₂ pod U₁ a sledujte, proč už regulátor nedokáže proud snížit. Proud zátěže sledujte v posledním časovém grafu. Šířka pásma určuje rozdíl obou spínacích mezí. Spínací frekvence v tomto režimu vychází z průběhu proudu. Princip dvouhodnotového řízení odpovídá obr. 5.13 v kapitole Stejnosměrné spínače a pulsní měniče.',source:'5.1–5.2, obr. 5-2 a 5-3'},
     jednofazovy:{
-      title:'Jednofázový H-můstek',controls:[modes(['six','Obdélníkové'],['pwm','Bipolární PWM'],['pwmStep','Bipolární PWM · skok zadání'],['unipolar','Unipolární PWM'],['unipolarStep','Unipolární PWM · skok zadání']),depth,carrier,load],signals:[...pwmSignals],reading:['U_{\\text{stř}}',voltage],
+      title:'Jednofázový H-můstek',controls:[{key:'mode',label:'Způsob řízení',items:[['six','Obdélníkové'],['pwm','Bipolární PWM'],['pwmStep','Bipolární PWM · skok zadání'],['unipolar','Unipolární PWM'],['unipolarStep','Unipolární PWM · skok zadání']]},bridgeDepth,carrier,load],signals:[...pwmSignals],reading:['U_{\\text{stř}}',voltage],
       theory:'Napětí na zátěži je rozdíl pólových napětí obou větví můstku. Při bipolární PWM se střídají obě polarity napětí meziobvodu. Při unipolární PWM přibývá nulová úroveň, když jsou oba konce zátěže připojené ke stejné sběrnici. Průběh proudu závisí na zátěži. Při zatížení do odporu a indukčnosti převezmou po vypnutí spínačů vedení proudu nulové diody.',
       meaning:'Dvojice spínačů na úhlopříčkách můstku připojují napětí stejnosměrného zdroje k zátěži s opačnou polaritou. Při zatížení do odporu a indukčnosti může mít proud po přepnutí ještě původní směr. Po dobu vedení nulových diod se část energie z indukčnosti vrací do zdroje.',
       task:'Výstupní frekvence určuje periodu základní harmonické výstupního napětí. Při PWM ponechte výstupní frekvenci stejnou a zvyšte spínací frekvenci nosné. V jedné výstupní periodě pak uvidíte více pulzů. Při změně výstupní frekvence porovnejte periodu napětí a průběh proudu. Sledujte nárůst proudu z nuly v první výstupní periodě. Změňte indukčnost a porovnejte, jak rychle proud narůstá. Při obdélníkovém řízení vyhledejte změnu polarity napětí. Porovnejte průchod proudu nulou při ohmické zátěži a při zatížení do odporu a indukčnosti. Při bipolární PWM sledujte výstup komparátoru. Dosáhne-li reference nosné nebo ji překročí, dostanou povel tranzistory V₁ a V₂. Při nižší referenci dostanou opačný povel V₃ a V₄. Na zátěži se tak střídají obě polarity napětí zdroje. Zvolte skok zadání. Změňte výstupní frekvenci a hloubku modulace po skoku. Uchopte svislou čárkovanou čáru a posuňte kurzor na okamžik, který chcete odečíst. Tažením pozadí grafu doprava se vraťte ke změně zadání a potom k rozběhu. Fáze řídicí sinusovky při skoku navazuje a proud indukčností je spojitý. Vyzkoušejte také unipolární PWM. Když obě větve připojí oba konce zátěže ke stejné sběrnici, výstupní napětí je nulové. Proud indukčností přitom může dál protékat. V režimu bipolární PWM zapněte v nabídce Kanály proud zdroje a porovnejte ho s proudem zátěže. Záporný proud zdroje při kladném napětí meziobvodu znamená návrat energie. V témže okamžiku sledujte ve schématu vedení diod.',
@@ -89,8 +91,10 @@ const ConverterLessons = (() => {
       slider('inductance','Indukčnost',2,id==='pwm'?160:100,id==='pwm'?120:80,'\\mathrm{mH}'));
     if(hasInducedLoad)lesson.controls.push(slider('emf','Indukované napětí',-400,400,id==='pulzni'?80:160,'\\mathrm V',id==='pulzni'?1:.1));
   }
-  for(const id of ['pwm','jednofazovy'])lessons[id].controls.push(slider('refHz','Výstupní frekvence',1,100,50,'\\mathrm{Hz}'));
-  lessons.jednofazovy.controls.push(slider('afterHz','Výstupní frekvence (po)',0,100,25,'\\mathrm{Hz}'),slider('afterDepth','Hloubka modulace (po)',0,100,60,'\\%'));
+  lessons.pwm.controls.push({...bridgeFrequency,min:1});
+  lessons.jednofazovy.controls.push(bridgeFrequency,
+    {...bridgeFrequency,key:'afterHz',label:bridgeFrequency.label+' (po)',value:25},
+    {...bridgeDepth,key:'afterDepth',label:bridgeDepth.label+' (po)',value:60});
   lessons.pulzni.controls.push(slider('outputVoltage','Výstupní napětí',1,800,400,'\\mathrm V'));
   for(const [id,after,initial,max] of [
     ['pwm','levelAfter',20,40],['pulzni','dutyAfter',10,40],

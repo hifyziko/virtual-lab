@@ -1,5 +1,15 @@
 # Měření transformátoru a FFT průběhů
 
+## Stabilita pracoviště při přepnutí karet
+
+Zapojení používá stejnou výšku výřezu svorkovnice pro DC a AC a při změně uspořádání přístrojů ukotvuje výřez vůči vývodům vinutí. Název zkoušky a štítek mají každý vlastní řádek. V místním sestavení ověřeno opakované přepnutí Odpory a Naprázdno v Edge od 1024 × 640 do 1920 × 1080. Poloha svorek se měnila nejvýše o půl pixelu v souřadnicích vložené stránky. Kontrola případu 1200 × 850 je součástí testu měření transformátoru.
+
+## Úprava grafů a prohlídky 15. 12. 2026
+
+Přepínač rámu v Prohlídce 3D má název Stahovací konstrukce. Grafy berou rozsah os ze zapsaných bodů, aktuálního odečtu a referenčního měření. Při překročení hranice se měřítko rozšíří i při pohybu jezdce, po zapsání nebo vymazání bodů se přepočte. Osy vycházejí z nuly a používají dosavadní zaokrouhlené kroky.
+
+V místním sestavení v bezokenním Chromu zabírá devět ukázkových bodů MF osu do 4 A. Při zvýšení napětí na 480 V se osa rozšíří na 7 A. Ověřen vstup z Elektrických měření a skrytí stahovací konstrukce. Prošel úplný test měření ze zdrojové stránky pro čtyři transformátory. Samostatný starší test kabelů vyhledává v rendereru již odstraněnou funkci `tube` a končí při inicializaci.
+
 ## Aktuální zadání a provedení 13. 12. 2026
 
 Autor požaduje měření posuvem napětí a ruční ukládání bodů na více transformátorech. Grafy ve stejném uspořádání jako Bartoš a Skala, Měření na elektrických strojích, s. 32–38, obr. 3.2 a 3.6. Pokyn se týká jen transformátorů. Školní soubor TES1 bez štítku autor nahradil požadavkem na jiné podklady, jeho čísla nepoužívat. Samostatná dřívější úloha FFT se při úpravě měření nemění.

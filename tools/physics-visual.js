@@ -144,7 +144,15 @@
       exercises.className = 'physics-area-link area-cviceni';
       exercises.href = 'cviceni.html';
       exercises.innerHTML = "__EXERCISE_CARD__";
-      root.querySelector('.physics-areas').append(exercises);
+      const grid = root.querySelector('.physics-areas');
+      const measurements = grid.querySelector('.area-measurements');
+      const divider = document.createElement('hr');
+      divider.className = 'practice-divider';
+      const gallery = document.createElement('a');
+      gallery.className = 'physics-area-link area-machine-gallery';
+      gallery.href = 'konstrukce/index.html';
+      gallery.innerHTML = '<div class="wow-card-art"><img src="konstrukce/obrazy/hero.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">KONSTRUKCE STROJŮ</span><h2>3D prohlídky</h2><p>Rozložte motor nebo generátor a prohlédněte si jednotlivé součásti.</p><strong>Otevřít galerii <span aria-hidden="true">↗</span></strong>';
+      grid.append(divider, measurements, exercises, gallery);
     }
     const comparison = document.createElement('p');
     comparison.className = 'wow-comparison';

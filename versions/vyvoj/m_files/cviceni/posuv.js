@@ -10,16 +10,16 @@ lesson({
 <details><summary>Postup řešení</summary>
 <p><b>Rezistor.</b> Platí $i=u/R$. Oba průběhy musí růst z nuly společně. Fázory mají shodný směr, $\overline I=\overline U/R$.</p>
 <p><b>Induktor.</b> Z $u=L\,\mathrm di/\mathrm dt$ plyne, že při nulovém napětí má proud vodorovnou tečnu. Napětí se mění ze záporného na kladné, takže proud přestává klesat a začíná růst. Minimum odpovídá $\varphi_i=-90^\circ$ a $\overline I=-\mathrm j\overline U/(\omega L)$.</p>
-<p><b>Kondenzátor.</b> Z $i=C\,\mathrm du/\mathrm dt$ plyne, že při nejrychlejším růstu napětí má proud kladné maximum. Odpovídá tomu $\varphi_i=+90^\circ$ a $\overline I=\mathrm j\omega C\overline U$.</p></details>
+<p><b>Kapacitor.</b> Z $i=C\,\mathrm du/\mathrm dt$ plyne, že při nejrychlejším růstu napětí má proud kladné maximum. Odpovídá tomu $\varphi_i=+90^\circ$ a $\overline I=\mathrm j\omega C\overline U$.</p></details>
 <h3>Pokus pro společnou výuku</h3>
-<p>U induktoru nejprve umísti na svislou čáru kladný vrchol proudu. Nech spolužáky předpovědět, zda při následujícím kladném napětí proud poroste. Otoč fázor o půl otáčky a zkus totéž. Pak přepni na kondenzátor a vysvětli, proč právě tam patří na značku kladný vrchol.</p>
+<p>U induktoru nejprve umísti na svislou čáru kladný vrchol proudu. Nech spolužáky předpovědět, zda při následujícím kladném napětí proud poroste. Otoč fázor o půl otáčky a zkus totéž. Pak přepni na kapacitor a vysvětli, proč právě tam patří na značku kladný vrchol.</p>
 <p>Pracujeme s ustáleným sinusovým průběhem bez stejnosměrné složky. Velikost proudu je vypočtená pro každý prvek. Během řešení zkoušíš i průběhy, které by v daném zapojení vzniknout nemohly.</p>`,
  mount({root:host,step,feedback}){
  host.innerHTML=String.raw`<div id="vl-rlc-fazory" lang="cs" data-plain-text>
  <div class="rlc-select" role="group" aria-label="Zapojení se zdrojem sinusového napětí">
   <button type="button" aria-pressed="true"><span>Rezistor</span><svg aria-hidden="true"></svg><span data-formula="R=8\,\Omega"></span></button>
   <button type="button" aria-pressed="false"><span>Induktor</span><svg aria-hidden="true"></svg><span data-formula="L=20\,\mathrm{mH}"></span></button>
-  <button type="button" aria-pressed="false"><span>Kondenzátor</span><svg aria-hidden="true"></svg><span data-formula="C=680\,\mathrm{\mu F}"></span></button>
+  <button type="button" aria-pressed="false"><span>Kapacitor</span><svg aria-hidden="true"></svg><span data-formula="C=680\,\mathrm{\mu F}"></span></button>
  </div>
  <div class="rlc-legend">
   <span class="ru"><i></i>Napětí &nbsp;<span data-formula="\hat U=12\,\mathrm V"></span></span>
@@ -75,7 +75,7 @@ lesson({
  const parts=[
   {name:'Rezistor',param:'8 Ω',peak:U/8,phase:0,correct:'Proud i napětí procházejí nulou společně a rostou.'},
   {name:'Induktor',param:'20 mH',peak:U/(omega*.02),phase:-90,correct:'Napětí roste z nuly, proud má minimum.'},
-  {name:'Kondenzátor',param:'680 μF',peak:U*omega*.00068,phase:90,correct:'Napětí roste z nuly, proud má maximum.'}
+  {name:'Kapacitor',param:'680 μF',peak:U*omega*.00068,phase:90,correct:'Napětí roste z nuly, proud má maximum.'}
  ];
  const initial=[45,35,-40],wrap=p=>((p+180)%360+360)%360-180;
  const fmt=n=>n.toLocaleString('cs-CZ',{maximumFractionDigits:2}),pretty=p=>(p<0?'−':p>0?'+':'')+Math.abs(p)+'°';

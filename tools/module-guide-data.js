@@ -82,7 +82,7 @@
   ['Začni na kartě Odpory. Táhni vodiče mezi zdířkami. Barevné banánky přesuň na další dvojici. Po ustálení stačí jeden odečet na dvojici. Automatický režim připraví vodiče i odečty.',
    'Převod změř při třech snížených napětích. Naprázdno zjemni krok v oblasti nasycení. Nakrátko postupuj od jmenovitého proudu k menším. Ulož oba jmenovité body.'],
   ['Na kartě Schéma po změření odporů, převodu a jmenovitých bodů změň podíl rozptylu VN. Proč zůstane součet obou reaktancí stejný?',
-   'Porovnej stejné přírůstky napětí na začátku a na konci magnetizační charakteristiky. Jak se mění proud a účiník?',
+   'Naprázdno otevři Grafy a protokol a ukládej body při stejných přírůstcích napětí. Rozsah os se přizpůsobí odečtům. Porovnej proud a účiník na začátku a u nasycení. Můžeš také použít tlačítko Doplnit ukázku.',
    'Nakrátko porovnej ztráty při plném a polovičním proudu. Jakou část příkonu nevysvětlují odpory vinutí?'],null,
   ['tr02-magnetizacni','tr03-schema','tr04-pricna-vetev','tr05-rozptylova-reaktance','tr08-zkratovy-proud']);
  add('tr04-pricna-vetev','transformer',

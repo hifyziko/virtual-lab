@@ -157,6 +157,13 @@
     '<p class="module-guide-footnote">Zavření výkladu vrací stejný pokus bez změny nastavení. Provozní hodnoty v tomto výkladu jsou snímkem okamžiku otevření.</p>';
    dialog.querySelector('#module-guide-content').append(references);
   }
+  const construct=window.MachineConstructionLinks?.forModule(module.id);
+  if(construct){
+   const section=document.createElement('section'),title=document.createElement('h3'),link=document.createElement('a');
+   title.textContent='Konstrukce ve 3D';link.textContent=construct[0];link.href=new URL(construct[1],document.baseURI).href;
+   link.target='_blank';link.rel='noopener';section.append(title,link);
+   dialog.querySelector('#module-guide-content').append(section);
+  }
   const videos=window.Lab.lessonVideos?.(module.id)||[];
   if(videos.length){
    const section=document.createElement('section');

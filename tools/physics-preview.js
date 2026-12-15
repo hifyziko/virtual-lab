@@ -14,13 +14,14 @@
   groupTitles['measurement-machines']='Elektrické stroje';
   const aronArt = `<svg class="topic-heading-art" data-plain-svg viewBox="0 0 112 80" aria-hidden="true" focusable="false">
     <rect x="3" y="4" width="106" height="72" rx="13" fill="#eff8f8" stroke="#b6d2d4"/>
-    <g fill="none" stroke="#264c57" stroke-width="2.5" stroke-linecap="round">
-      <path d="M13 21h88M13 40h88M13 59h88"/>
-      <path d="M36 21v19h40v19" stroke="#168477"/>
-      <circle cx="36" cy="21" r="11" fill="#fff"/><circle cx="76" cy="59" r="11" fill="#fff"/>
-      <path d="m30 18 2 6 4-5 4 5 2-6m28 38 2 6 4-5 4 5 2-6" stroke="#168477" stroke-width="2" stroke-linejoin="round"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 18H39 M63 18H99 M13 40H99 M13 62H39 M63 62H99" stroke="#264c57" stroke-width="2.5"/>
+      <path d="M27 18V28H45 M27 62V52H45 M51 30V50" stroke="#168477" stroke-width="2"/>
+      <circle cx="51" cy="18" r="12" fill="#fff" stroke="#264c57" stroke-width="2"/>
+      <circle cx="51" cy="62" r="12" fill="#fff" stroke="#264c57" stroke-width="2"/>
     </g>
-    <circle cx="36" cy="40" r="2.5" fill="#168477"/><circle cx="76" cy="40" r="2.5" fill="#168477"/>
+    <g fill="#168477"><circle cx="27" cy="18" r="2.7"/><circle cx="51" cy="40" r="2.7"/><circle cx="27" cy="62" r="2.7"/></g>
+    <g fill="#264c57" font-family="system-ui,sans-serif" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central"><text x="51" y="18">W</text><text x="51" y="62">W</text></g>
   </svg>`;
   Lab.groupArt['measurement-machines'] = aronArt;
   const converterAuthors = 'Jiří Fořt a Martin Pittermann';
@@ -106,7 +107,7 @@
         section.querySelector('#group-measurement-machines')?.remove();
         section.append(pending);
       }
-      if (area.id === 'machines') section.insertAdjacentHTML('beforeend', '<p class="physics-connection">Potřebujete si připomenout principy? <a href="#group-electromagnetism">Přejít k základům elektromagnetismu →</a></p>');
+       if (area.id === 'machines') section.insertAdjacentHTML('beforeend', '<p class="physics-connection">Potřebujete si připomenout principy? <a href="#group-electromagnetism">Přejít k základům elektromagnetismu →</a></p>');
       if (area.id === 'plasma') section.insertAdjacentHTML('beforeend', '<div class="physics-proposals"><article class="physics-proposal"><h3>Tepelný oběh fúzní elektrárny</h3><p>Přenos tepla z blanketu chladivem do parního oběhu a pohon turbíny.</p></article></div>');
       footer.before(section);
     }

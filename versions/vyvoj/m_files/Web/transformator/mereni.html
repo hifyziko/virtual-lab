@@ -199,7 +199,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #station .jack,#board [data-plug]{cursor:grab;outline:none;touch-action:none}
 #board [data-plug]:hover rect,#station .jack.drop circle:first-child{stroke:#f3a528;stroke-width:4}
 #board.dragging,#board.dragging *{cursor:grabbing}
-#lab #station #board{aspect-ratio:620/480}
+#lab #station #board{aspect-ratio:620/728}
 #meterDiagram{touch-action:none;user-select:none;display:block;width:100%;flex:1.15;min-height:145px;background:#f6faf9;border-radius:8px}
 #lab #station #acMeters{width:100%;flex:1;min-height:210px}
 #lab #station #acPicture{flex:.65!important;min-height:125px!important}
@@ -1215,7 +1215,10 @@ function chartSetup(){
 function drawCharts(){
  plots.clear();
  const open=mode==='open',ratio=mode==='ratio';
- const points=ordered(),last=spec[mode].last;
+ const points=ordered();
+ // Fit the plotted readings and the reference point, rather than the end of the supply range.
+ const reference=measure(mode,spec[mode].rated??Math.round(spec[mode].max/3));
+ const maximum=key=>Math.max(0,reference[key]??0,current[key]??0,...points.map(point=>point[key]??0));
  for(const chart of document.querySelectorAll('#charts .chart,#liveCurve')){
   const primary=chart.dataset.y,plot=chart.querySelector('.plot');
   if(!plot.clientWidth||!plot.clientHeight)continue;
@@ -1225,14 +1228,16 @@ function drawCharts(){
   const em=parseFloat(getComputedStyle(plot).fontSize);
   const columns=Math.max(3,Math.min(8,Math.floor((plot.clientWidth-7.2*em)/(3.25*em))));
   const rows=Math.max(3,Math.min(5,Math.round((plot.clientHeight-4.75*em)/(2.55*em))));
-  const maximum=key=>Math.max(last[key],...points.map(point=>point[key]??0));
-  const alt=right?{title:axisTitle(right),ticks:ticks(right==='factor'?Math.max(1,...points.map(point=>point.factor??0)):maximum(right),rows),...descriptor(right)}:null;
+  const alt=right?{title:axisTitle(right),ticks:ticks(right==='factor'?Math.max(1,maximum(right)):maximum(right),rows),...descriptor(right)}:null;
   const yDesc=descriptor(primary);
   const nominal={value:ratio?null:open?spec.open.rated:ratedI(),
    tex:open?'U_\\mathrm n':'I_\\mathrm n',horizontal:open&&primary==='u1',
    xScale:descriptor(xKey).scale,yScale:yDesc.scale,yColor:yDesc.color};
   const yTitle=primary==='p1'?'\\Delta P\\;[\\mathrm{'+yDesc.unit+'}]':axisTitle(primary);
-  const ax=axes(plot,ticks(maximum(xKey),columns),ticks(maximum(primary),rows),axisTitle(xKey),yTitle,nominal,alt);
+  const xTicks=ticks(Math.max(maximum(xKey),nominal.horizontal?0:nominal.value??0),columns);
+  const maxY=Math.max(...keys.filter(key=>key!==right).map(maximum),nominal.horizontal?nominal.value:0);
+  const yTicks=ticks(maxY,rows);
+  const ax=axes(plot,xTicks,yTicks,axisTitle(xKey),yTitle,nominal,alt);
   let art='';
   const layers=[];
   for(const key of keys){
@@ -1244,7 +1249,7 @@ function drawCharts(){
    art+=`<g data-key="${key}">${overlap?path.replace('<path','<path stroke-dasharray="8 6"'):path}`+
     coords.map(([x,y],k)=>marker(x,y,color,valid[k].setpoint??valid[k].u1,overlap?3.5:key==='p1'?6:5)).join('')+
     `<g class="locator" fill="none" stroke="${color}"><path stroke-width="1.3" stroke-dasharray="3 4" opacity=".8"/><circle r="${key==='p1'?10:7.5}" stroke-width="2.6"/></g></g>`;
-   layers.push({key,y,color,overlap});
+   layers.push({key,y,color,overlap,limit:(key===right?alt.ticks:yTicks).at(-1)});
   }
   ax.install(art);
   const output=chart.querySelector('output');
@@ -1361,7 +1366,9 @@ function setValue(input){
  current=measure(mode,v);
  showMeters();
  reveal();
- cursors();
+ if([...plots.values()].some(axis=>current[axis.xKey]>axis.maxX||
+   axis.layers.some(({key,limit})=>current[key]>limit)))drawCharts();
+ else cursors();
 }
 function showView(which,connected){
  byId('viewSwitch').hidden=!allTests.includes(which);
@@ -1467,7 +1474,7 @@ modelPanel.innerHTML='<div class="srow"><h2>Výukový model · <span id="modelGr
  '<div class="modelStage"><canvas id="modelCanvas" aria-label="Zapojení přístrojů a svorek transformátoru ve 3D"></canvas><div id="cadLoad"><progress aria-label="Příprava modelu"></progress></div></div>'+
  '<div class="srow"><button id="modelAll">Celek</button><button id="modelTop">Svorky</button><button id="modelIn" aria-label="Přiblížit">+</button><button id="modelOut" aria-label="Oddálit">−</button><label><input id="tagTerminals" type="checkbox" checked> Popisky</label><select id="cordChoice" aria-label="Zvýraznit vodič"></select></div>'+
  '<fieldset id="modelLayers"><legend>Části transformátoru</legend>'+
- [['core','Jádro'],['hv','Vinutí VN'],['lv','Vinutí NN'],['insulation','Izolace'],['leads','Vývody'],['terminals','Svorkovnice'],['frame','Kostra']].map(([key,title])=>
+ [['core','Jádro'],['hv','Vinutí VN'],['lv','Vinutí NN'],['insulation','Izolace'],['leads','Vývody'],['terminals','Svorkovnice'],['frame','Stahovací konstrukce']].map(([key,title])=>
   '<label><input type="checkbox" value="'+key+'" checked> '+title+'</label>').join('')+'</fieldset>';
 let modelViewer=null,modelPending=false;
 const modelButton=byId('modelToggle'),modelDialog=byId('modelPreview'),inlineToggle=byId('inlineModelToggle');
@@ -1681,7 +1688,7 @@ function openStation(which){
  byId('dcTab').setAttribute('aria-pressed',which==='dc');byId('endTab').setAttribute('aria-pressed',which==='end');
  if(which==='end')return equivalent();
  const dc=which==='dc';
- station.innerHTML='<section class="card"><div class="srow"><h2>'+(dc?'Ohmova metoda · DC':spec[which].label+' · AC')+'</h2><span>'+plateText(machine)+'</span></div>'+
+ station.innerHTML='<section class="card"><div><h2>'+(dc?'Ohmova metoda · DC':spec[which].label+' · AC')+'</h2><span>'+plateText(machine)+'</span></div>'+
  '<div class="srow" id="choices"></div><svg data-plain-svg id="board" class="surface" viewBox="0 0 620 480" aria-label="Svorkovnice s vinutím"></svg>'+
  '<div class="srow"><button id="wireAll" title="Sestavit celé zapojení">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button><button id="checkWire" class="strong">'+'Zapnout zdroj'+'</button></div>'+
  '<div id="helpStep" role="status" class="hint"></div></section><section class="card" id="protocol"></section>';
@@ -1733,12 +1740,13 @@ function setupBoard(keep=false){
  const previous=keep?wires:circuitMemory.get(machine.id+work+method.value+(work==='dc'?'':fedHigh(work)?'H':'L'))??[];wireHistory=[];
  wires=[];selected='';posts={};nets=[];
  const dc=work==='dc',p=pairs[pair],short=work==='short';
+ const oneRow=dc||work==='ratio',windingY=oneRow?146:58;
  const add=(id,x,y,label=id)=>posts[id]={x,y,label};
  const box=(x,y,w,h,title)=>{
   const tag=title==='Ampérmetr'?'A':title==='Voltmetr'?'V':title;
-  const wide=work==='dc'||work==='ratio',top=y-(wide?23:5),cx=x+w/2;
+  const top=y-(oneRow?23:5),cx=x+w/2;
   const plate='<rect x="'+x+'" y="'+top+'" width="'+w+'" height="'+(y+h-top)+'" rx="12" fill="white" stroke="#90aaa7" stroke-width="2"/>';
-  return plate+caption(cx,top+(wide?43:30),tag,lead,wide?21:20);
+  return plate+caption(cx,top+(oneRow?43:30),tag,lead,oneRow?21:20);
  };
  let base='';
  if(dc){
@@ -1776,12 +1784,11 @@ function setupBoard(keep=false){
  }
  sides.forEach((s,i)=>{
   const x=10+308*i;
-  const offset=dc||work==='ratio'?146:58;
-  base+='<g transform="translate(0 '+offset+')">'+windingPanel(x,s,i)+'</g>';
-  [...'UVW'].forEach((l,j)=>add(s+l,x+50+j*96,267+offset,l));
+  base+='<g transform="translate(0 '+windingY+')">'+windingPanel(x,s,i)+'</g>';
+  [...'UVW'].forEach((l,j)=>add(s+l,x+50+j*96,267+windingY,l));
  });
- byId('board').setAttribute('viewBox',dc||work==='ratio'?'0 -16 620 642':'0 -190 620 728');
- byId('board').style.aspectRatio=dc||work==='ratio'?'620/642':'620/728';
+ // Keep the winding terminals at the same position in both board views.
+ byId('board').setAttribute('viewBox',`0 ${windingY-248} 620 728`);
  byId('board').dataset.base=base;
  const automatic=nets.flatMap(g=>g.slice(1).map((v,i)=>{
   // Voltage leads land on the two transformer posts, independently of wattmeter wiring.

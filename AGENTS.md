@@ -66,6 +66,9 @@
 
 - Upřesnění 20. 11. 2026: ve všech modulech odstranit neúčelné prázdné okraje a rezervované řádky po skrytém či přesunutém obsahu. Uvolněnou šířku a výšku přidělit scéně a grafům, nikoli prázdné výplni panelů. Ponechat pouze malé funkční odstupy pro čitelnost a zabránění překryvům; neodstraňovat je plošným nulováním všech mezer.
 
+- 3D ovládání musí působit jako uchopení modelu: tažení myší nebo jedním prstem doprava či doleva posune přivrácenou část modelu stejným směrem; totéž platí nahoru a dolů. Posun kamery se Shift a dotykový posun dvěma prsty sledují gesto. Směr před předáním ověřit ve vykresleném pokusu v obou osách, ne jen v kódu.
+- U výukových 3D strojů oddělit kontrolní Blender/GLB a původní CAD od lehké webové geometrie. Upřednostnit 2D profily, kóty, opakování a analytické dráhy; jejich 3D tělesa sestavit až ve stávajícím Three.js. U nedostupného parametrického podkladu použít jen potřebné, kvantované a odlehčené povrchy. Nezaměňovat aproximaci za výrobní CAD.
+
 - Ve všech modulech používat malé funkční mezery mezi panely. Grafy a scény mají růst podle dostupné plochy panelu. U grafů přepočítat kreslicí oblast podle rozměrů, u technických řezů zachovat poměr stran. Pevný rozměr ponechat jen tam, kde jej vyžaduje čitelnost nebo funkce ovladače.
 
 - Pro závazné rozestupy hlaviček, panelů a ovládání ve všech modulech platí část 2 v [Pravidlech ladění modulů](versions/PRAVIDLA_LADENI_MODULU.md). Používat společné styly a při úpravách ověřit odstup hlavičky i čitelné oddělení ovládacího panelu.

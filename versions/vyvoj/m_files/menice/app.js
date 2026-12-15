@@ -191,7 +191,6 @@
     if(['mode','wave'].includes(c.key)){
       group.dataset.headerControl='';
       $('guide').before(group);
-      if(c.key==='mode')group.firstElementChild.textContent='Zapojení';
     }
     else (isLoad?$('loadSetup'):$('settings')).append(group);
   }
@@ -309,6 +308,8 @@
     };
     $('story').insertAdjacentHTML('beforeend','<p>Prodlužte délku záznamu a sledujte, kdy se obálka proudu nebo napětí přestane měnit. U spínaného měniče zůstává i po ustálení periodické zvlnění. Časovým kurzorem porovnejte stejnou část dvou pozdějších period.</p>');
   }
+  // A stationary reference has no period; use a finite viewing window.
+  const referenceWindow = hz => 1/(hz||50);
   function initializeStepTime(initialMs){
     const input=$('stepMs');
     p.stepMs=Math.ceil(initialMs);
@@ -320,7 +321,7 @@
     if(id==='jednofazovy'){
       if(p.frequencyStep&&!stepTimeInitialized){
         const settleMs=p.load==='r'?0:5*p.inductance/p.resistance;
-        initializeStepTime(Math.max(settleMs,1000/p.refHz));
+        initializeStepTime(Math.max(settleMs,1000*referenceWindow(p.refHz)));
       }
       for(const key of ['stepMs','afterHz','afterDepth'])$(key).parentElement.hidden=!p.frequencyStep;
       const depthLabel='Hloubka modulace'+(p.frequencyStep?' (před)':'');
@@ -450,7 +451,7 @@
     }else if(id==='jednofazovy'){
       const tauMs=p.load==='r'?0:p.inductance/p.resistance;
       const settledMs=5*tauMs;
-      const windowMs=1000/((p.frequencyStep?p.afterHz:p.refHz)||50);
+      const windowMs=1000*referenceWindow(p.frequencyStep?p.afterHz:p.refHz);
       const firstSteady=(p.frequencyStep?p.stepMs:0)+settledMs;
       const factor=Math.max(visibleFactor,p.recordFactor,Math.ceil((firstSteady+windowMs)/40));
       model=ConverterModel.simulate(id,{...p,recordFactor:factor,startup:true});
@@ -478,10 +479,10 @@
     }else if(showStep){
       const event=Math.min(model.period,p.stepMs/1000);
       if(timebase){
-        const cycle=id==='jednofazovy'?1/(p.afterHz||p.refHz):1/p.carrier;
+        const cycle=id==='jednofazovy'?referenceWindow(p.afterHz||p.refHz):1/p.carrier;
         const tau=p.load==='r'||(pulse&&p.mode==='boost')?0:p.inductance/(1000*p.resistance);
         const after=Math.max((id==='jednofazovy'?1:4)*cycle,3*tau);
-        const before=Math.min(event,id==='jednofazovy'?1/p.refHz:after/2);
+        const before=Math.min(event,id==='jednofazovy'?referenceWindow(p.refHz):after/2);
         const width=Math.min(model.period,before+after);
         const minimum=Math.min(model.period,Math.max(model.period*16/count,.25/(p.carrier||500)));
         timebase.value=1000*Math.log(Math.max(minimum,width)/model.period)/Math.log(minimum/model.period);

@@ -757,6 +757,34 @@ async function exercise(page, url) {
   }
 }
 
+async function checkStationSwitch(page) {
+  const viewport = page.viewportSize();
+  await page.setViewportSize({width: 1200, height: 850});
+  const station = lessonFor(page);
+  const board = station.locator('#board');
+  const bounds = () => board.evaluate(async element => {
+    const doc = element.ownerDocument;
+    await doc.fonts.ready;
+    await new Promise(resolve => doc.defaultView.requestAnimationFrame(resolve));
+    return ['#board', '#modelCanvas', '#board [data-jack="VNU"] circle'].map(selector => {
+      const {x,y,width,height} = doc.querySelector(selector).getBoundingClientRect();
+      return [x,y,width,height];
+    });
+  });
+  try {
+    await station.locator('#dcPair').waitFor();
+    const before = await bounds();
+    for (const selector of ['[data-mode="open"]','#dcTab']) {
+      await station.locator(selector).click();
+      const after = await bounds();
+      assert(after.every((rect,i) => rect.every((value,j) => Math.abs(value-before[i][j]) < 1)),
+        'Switching resistance and no-load must keep the board, model and winding terminals aligned');
+    }
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({channel: process.env.LAB_BROWSER || 'chrome', headless: true});
   try {
@@ -769,6 +797,7 @@ async function main() {
       '../versions/vyvoj/m_files/Web/transformator/mereni.html' : '../versions/aktualni/web/index.html'));
     if (!direct) url.hash = 'tr09-mereni';
     await page.goto(url.href);
+    if (!direct) await checkStationSwitch(page);
     await exercise(page, url.href);
     assert.deepEqual(errors, []);
     console.log('PASS tr09-mereni: MF, ABB, TNC-10, Končar, převod, rozdělení ztrát, grafy, protokoly, CSV, čistý start a geometrie.');

@@ -1,5 +1,9 @@
 # Cvičení v hlavním rozcestníku
 
+## Vzhled karty 15. prosince 2026
+
+Cvičení a Elektrická měření jsou v jedné mřížce za společnou petrolejovou linkou. Mají sytější výplň, stejnou šířku a stejnou typografii jako karty výukových oblastí. Cvičení mají samostatný textový štítek „Rozpracováno“. V bezokenním Chromu při 1366 × 768 a 1920 × 1080 ověřena šířka linky, sousedství obou karet a navigace přes nový piktogram Aronova zapojení k měření transformátoru.
+
 ## Přifázuj generátor, 13. prosince 2026
 
 Dolní graf ve `versions/vyvoj/m_files/cviceni/sit.js` po sepnutí zobrazuje spojitý elektrický úhel rotoru vůči síti ze vzorků `Synchronizing.simulate`. Odečet polohy pod strojem používá úhel v hlavním intervalu. Svislá stupnice grafu zahrnuje nulu a krajní hodnoty právě viditelných záznamů v daném časovém okně. Během přehrávání je pevná a při porovnání klecí je společná. Oba grafy mají společnou časovou osu od sepnutí, v přehledu do konce záznamu a v detailu do konce zvětšeného okna. První prokluz značí čárkovaná svislice. Fyzikální model a dvousekundové trvání záznamu se nemění.
@@ -16,7 +20,7 @@ Při publikaci chyběl v seznamu veřejných zdrojů výpočet force-core/core.j
 
 ### Fázový posuv proudu
 
-V posuv.js se přepíná mezi třemi samostatnými obvody s ideálním prvkem a sinusovým zdrojem o amplitudě 12 V a frekvenci 50 Hz. Pro tuto úlohu autor výslovně zvolil Re doprava a Im nahoru. Napětí je referenční, fáze proudu je kladná proti směru hodinových ručiček. Hodnoty 0°, −90°, +90° pro R, L, C jsou řešením při sinusové konvenci. Reaktance určuje velikost proudu, student mění jen jeho fázi. V čase 20 ms má napětí největší kladnou derivaci. Porovnejte svislý průmět hrotu s proudem na časové značce. U induktoru se mění znaménko derivace proudu ze záporného na kladné. U kondenzátoru je proud úměrný derivaci napětí. Každý prvek drží vlastní úhel, dokončení vyžaduje všechna tři správná nastavení najednou.
+V posuv.js se přepíná mezi třemi samostatnými obvody s ideálním prvkem a sinusovým zdrojem o amplitudě 12 V a frekvenci 50 Hz. Pro tuto úlohu autor výslovně zvolil Re doprava a Im nahoru. Napětí je referenční, fáze proudu je kladná proti směru hodinových ručiček. Hodnoty 0°, −90°, +90° pro R, L, C jsou řešením při sinusové konvenci. Reaktance určuje velikost proudu, student mění jen jeho fázi. V čase 20 ms má napětí největší kladnou derivaci. Porovnejte svislý průmět hrotu s proudem na časové značce. U induktoru se mění znaménko derivace proudu ze záporného na kladné. U kapacitoru je proud úměrný derivaci napětí. Každý prvek drží vlastní úhel, dokončení vyžaduje všechna tři správná nastavení najednou.
 
 ### Moment motoru
 

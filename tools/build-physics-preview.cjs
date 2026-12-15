@@ -55,6 +55,30 @@ if(visual){
 fs.mkdirSync(dest,{recursive:true});
 if(!activate)fs.cpSync(path.join(source,'web'),path.join(dest,'web'),{recursive:true});
 if(visual)fs.writeFileSync(path.join(dest,'web/cviceni.html'),require('./build-exercises.cjs').page());
+if(visual){
+ const dir=path.join(root,'versions/vyvoj/m_files/Web/machine-construction');
+ fs.mkdirSync(path.join(dest,'web/konstrukce'),{recursive:true});
+ const catalog=path.join(dest,'web/konstrukce');
+ fs.copyFileSync(path.join(dir,'catalog.html'),path.join(catalog,'index.html'));
+ fs.copyFileSync(path.join(dir,'galerie.css'),path.join(catalog,'galerie.css'));
+ fs.mkdirSync(path.join(catalog,'obrazy'),{recursive:true});
+ for(const image of ["asynchronni.webp","bldc-1404.webp","hero.webp","hladky-rotor.webp","ipmsm-prius.webp","spmsm.webp","vinuty-rotor.webp","vynikle-poly.webp"])fs.copyFileSync(path.join(dir,'obrazy',image),path.join(catalog,'obrazy',image));
+ const links=fs.readFileSync(path.join(__dirname,'machine-construction-links.js'),'utf8');
+ new vm.Script(links);
+ html=html.replace('</body>',()=>'<script id="machine-construction-links">'+links+'</script></body>');
+ for(const {slug,folder,group,license} of [{"slug":"hluboka-tyc","folder":"hluboka-tyc/","group":"induction"},{"slug":"asynchronni","folder":"","group":"induction"},{"slug":"vinuty-rotor","folder":"vinuty-rotor/","group":"induction"},{"slug":"vynikle-poly","folder":"vynikle-poly/","group":"sync"},{"slug":"hladky-rotor","folder":"hladky-rotor/","group":"sync"},{"slug":"ipmsm-prius","folder":"ipmsm-prius/","group":"sync","license":"Apache-2.0.txt"},{"slug":"spmsm","folder":"spmsm/","group":"sync","license":"LICENSE"},{"slug":"bldc-1404","folder":"bldc-1404/","group":"dc"}]){
+  const place=path.join(dest,'web/konstrukce',slug);
+  fs.mkdirSync(place,{recursive:true});
+  for(const name of ['index.html','viewer.css','viewer.js','machine-data.js','ZDROJE.html',...(license?[license]:[])]){
+   let data=fs.readFileSync(path.join(dir,['index.html','viewer.css','viewer.js'].includes(name)?'':folder,name));
+   if(name==='index.html')data=Buffer.from(data.toString('utf8')
+    .replace('../../fusion/particles/vendor/three.js','../../shared/particles/vendor/three.js')
+    .replace('href="../../index.html"','href="../../index.html#group-'+group+'"')
+    .replace('</aside>','<p class="mc-source"><a href="ZDROJE.html">Zdroje a licence / Sources and license</a></p></aside>'));
+   fs.writeFileSync(path.join(place,name),data);
+  }
+ }
+}
 fs.writeFileSync(path.join(dest,'web/index.html'),html);
 fs.mkdirSync(path.join(dest,'preview-source'),{recursive:true});
 for(const name of ['physics-preview.js','physics-preview.css','build-physics-preview.cjs',...(visual?['physics-visual.js','physics-visual.css','iter-card.js']:[])])fs.copyFileSync(path.join(__dirname,name),path.join(dest,'preview-source',name));

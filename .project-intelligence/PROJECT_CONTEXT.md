@@ -20,8 +20,12 @@ Karty jsou generované. Trvalý odborný doplněk ukládejte do samostatné pozn
 
 Šablona `versions/vyvoj/m_files/Web/lab-shell.html` obsahuje společný rozcestník a nativní části pokusů. `integrate-transformers.cjs` z ní založí pracovní HTML a doplní samostatné lekce a data. Výsledek `Web/interaktivni-elektricke-stroje.html` je odvozený soubor pro integrační nástroje a testy. Do Gitu a soukromého balíčku patří šablona, skripty a samostatné zdroje potřebné pro sestavení. Závěrečný krok připraví rozcestník a odložené soubory v `versions/aktualni/web`.
 
+Odkazy na pole a konstrukci strojů sdílejí řádek `.topic-tools` v `versions/vyvoj/m_files/Web/home-discovery.css`. Řádek má mezery 6 px a při nedostatku šířky se zalamuje. V Chromu ověřeny dvojice pro asynchronní, synchronní a stejnosměrné stroje při šířkách 1024, 1366 a 1920 px a rozestupy odkazů na konstrukci v pěti hlavičkách pokusů.
+
 ## Elektrická měření
 
-Měření transformátoru `tr09-mereni` patří do oblasti Elektrická měření `#group-area-measurements`, podsekce Elektrické stroje `#group-measurement-machines`. Strom a piktogram Aronova zapojení jsou v `tools/physics-preview.js`. Analogový měřák je v `tools/physics-visual.js`, pohybuje se pouze jeho ručka a při nastaveném omezení pohybu stojí.
+Elektrická měření a Cvičení jsou ve stejné mřížce jako výukové oblasti. `tools/physics-visual.js` je řadí vedle sebe za společnou petrolejovou linku. V `tools/physics-visual.css` mají sytější výplň. Stav Cvičení sděluje text „Rozpracováno“.
+
+Měření transformátoru `tr09-mereni` patří do oblasti Elektrická měření `#group-area-measurements`, podsekce Elektrické stroje `#group-measurement-machines`. Strom a piktogram Aronova zapojení jsou v `tools/physics-preview.js`. V piktogramu jsou wattmetry v krajních fázích a napěťové větve mají společný uzel na prostřední fázi. Analogový měřák je v `tools/physics-visual.js`, pohybuje se pouze jeho ručka a při nastaveném omezení pohybu stojí.
 
 Ověřeno 14. 12. 2026. Sestavení a kontrola postupného načítání prošly. Telefonní kopie souhlasila ve všech 467 souborech a v odkazech všech oblastí. V Chromu na PC a v Chromu a WebKitu při 360, 390 a 844 px prošlo ověření navigace, pohybu ručky i jeho vypnutí. Telefonní snímky byly vizuálně zkontrolovány.

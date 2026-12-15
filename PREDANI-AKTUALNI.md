@@ -1,5 +1,11 @@
 # Aktuální stav předání
 
+## Rozcestník, 3D prohlídky a měření – 15. prosince 2026
+
+Hlavní rozcestník odděluje Elektrická měření a Cvičení linkou ve společné mřížce. Elektrická měření mají upravený piktogram Aronova zapojení. Galerie 3D prohlídek a odkazy z pokusů používají samostatné webové soubory včetně zdrojových a licenčních údajů. U tlačítek Pole a Konstrukce ve 3D je společný odstup. Podrobnosti jsou v [.project-intelligence/tasks/konstrukce-3d.md](.project-intelligence/tasks/konstrukce-3d.md).
+
+Měření transformátoru má přepínač Stahovací konstrukce, rozsahy grafů podle odečtů a společné usazení svorkovnice mezi Odpory a Naprázdno. Prošel úplný test měření všech čtyř modelů. V jednofázovém střídači mají ovladače před skokem a po něm stejné rozsahy a nabídka se jmenuje Způsob řízení. Ve Fázovém posuvu proudu se používá název Kapacitor. Prošly kontroly režimů PWM a Cvičení.
+
 ## Sestavení rozcestníku z oddělených zdrojů – 15. prosince 2026
 
 Šablona `versions/vyvoj/m_files/Web/lab-shell.html` má 1,34 MB. Pracovní soubor `interaktivni-elektricke-stroje.html` vzniká při sestavení z této šablony a stávajících zdrojů lekcí a animací. Původní stav `73e19fa` je v místní záložní větvi `codex/zaloha-pred-rozdelenim-html-20261215`. Kontrolní součty všech 470 souborů místní dodávky a seznam jejích odložených dat se shodují s původním sestavením. Prošly kontroly navigace, postupného načítání a znalostní mapy.
