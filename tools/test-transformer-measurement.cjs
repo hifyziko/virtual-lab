@@ -43,11 +43,19 @@ const chartKeys = {
   open: {u1: ['u1','factor'], p1: ['p1','joule','iron']},
   short: {u1: ['u1','factor'], p1: ['p1','joule','extra']}
 };
-function jouleLoss(machine, iLow, iHigh = 0) {
-  // Pro odpory měřené mezi svorkami a proudy v přívodech platí součinitel 3/2.
-  if (!iHigh) return 1.5 * (machine.r0 ?? machine.rLow) * iLow ** 2;
-  const resistanceLoss = 1.5 * (machine.rLow * iLow ** 2 + machine.rHigh * iHigh ** 2);
-  return resistanceLoss * machine.correction;
+function jouleLoss(machine, iPrimary, pU = null) {
+  // Independent check in line quantities for a high-voltage short-circuit test.
+  if (pU===null) return 1.5 * (machine.r0 ?? machine.rLow) * iPrimary ** 2;
+  const referred = machine.rHigh + pU**2 * machine.rLow;
+  return 1.5 * referred * iPrimary**2 * machine.correction;
+}
+const tests = new Function(require('fs').readFileSync(path.resolve(__dirname,'../versions/vyvoj/m_files/Web/transformator/mereni-data.js'),'utf8')+';return transformerTests')();
+for (const t of tests.cases) {
+  const high = tests.primaryCopper(t,true,t.current);
+  const low = tests.primaryCopper(t,false,t.current*t.k);
+  assert(Math.abs(high.p*low.p-1)<1e-10);
+  assert(Math.abs(high.joule-low.joule)<1e-7);
+  assert(Math.abs(high.joule-1.5*(t.rHigh+t.k**2*t.rLow)*t.current**2)<1e-7);
 }
 function near(value, expected, label, tolerance = 0.0005) {
   assert.ok(value != null && String(value).trim() && Math.abs(Number(value) - expected) <= tolerance,
@@ -118,7 +126,7 @@ async function checkCsv(page, button, series, id) {
   const [header, ...rows] = csv.trimEnd().split(/\r?\n/).map(line =>
     line.split(';').map(cell => cell.trim().replace(/^"(.*)"$/, '$1')));
   assert.deepEqual(header, [
-    'Zkouška','U [V]','I [A]','ΔP [W]','U VN [V]','I NN [A]','Účiník','k',
+    'Zkouška','U [V]','I [A]','ΔP [W]','U VN [V]','I NN [A]','λ [–]','p_U',
     'ΔPj [W]','ΔPFe [W]','ΔPd [W]','Transformátor','Původ U I P','Napájení','I VN [A]',
     'I1 [A]','I2 [A]','I3 [A]','U I [V]','U II [V]','U III [V]',
     'U VN I [V]','U VN II [V]','U VN III [V]','R NN [Ω]','R VN [Ω]',
@@ -338,7 +346,7 @@ async function exercise(page, url) {
       const current = fraction * plate.power / (Math.sqrt(3) * plate.high);
       row.i1 = await reading('i1', current);
       row.p1 = await reading('p1', plate.shortW * fraction ** 2);
-      row.joule = jouleLoss(plate, k * row.i1, row.i1);
+      row.joule = jouleLoss(plate, row.i1, k);
       row.extra = row.p1 - row.joule;
       assert.ok(row.extra >= 0);
     }
@@ -554,6 +562,11 @@ async function exercise(page, url) {
 
   // Výběr staršího bodu obnoví hodnoty přístrojů, vymazání je vratné.
   await rows.nth(1).locator('[data-pick]').click();
+  const detail=lesson.locator('#pointDetail[open]');
+  await detail.waitFor();
+  assert.equal(await detail.locator('[data-calculation=iron] .katex').count(),3);
+  assert.equal(await detail.locator('[data-calculation=joule] .katex').count(),4);
+  await field('pointSet').click();
   await readings(200);
   assert.ok(await record.isDisabled());
   await rows.nth(1).locator('[data-delete]').click();
@@ -567,6 +580,9 @@ async function exercise(page, url) {
   await checkPages();
   const dot = await charts.nth(1).locator('g[data-key=p1] circle[data-u="400"]').boundingBox();
   await page.mouse.click(dot.x + dot.width / 2, dot.y + dot.height / 2);
+  await detail.waitFor();
+  assert.match(await detail.locator('#pointCalculations').innerText(),/železe/);
+  await field('pointSet').click();
   await readings(400);
 
   await turnsRatio();
@@ -575,6 +591,10 @@ async function exercise(page, url) {
   for (const voltage of [428,0,214,321]) await measure(voltage);
   await mode('short');
   await measure(642);
+  await rows.first().locator('td').nth(1).click();
+  await detail.waitFor();
+  for(const id of ['referred','joule','extra'])assert.equal(await detail.locator('[data-calculation='+id+'] .katex').count(),3);
+  await detail.locator('[autofocus]').click();
   await checkLayout();
   await checkTableViews();
   await checkCsv(page, field('csv'), series, machineId);
@@ -687,11 +707,21 @@ async function exercise(page, url) {
             assert.equal(links.length,2);
             assert.deepEqual([...new Set(links.flat())].sort(),['U','V','W'].map(phase=>secondary+phase));
           }
+          // Auxiliary rails project a shared node as a tree rooted at the first connected
+          // socket. Check all winding terminals reachable from the voltmeter on that node.
+          const windingContacts=start=>{
+            const seen=new Set([start]);
+            for(const socket of seen)for(const [a,b] of leads){
+              if(a===socket)seen.add(b);
+              if(b===socket)seen.add(a);
+            }
+            return [...seen].filter(id=>/^(VN|NN)[UVW]$/.test(id));
+          };
           for(const [meter,side] of [['H',primary],...(test==='ratio'?[['V',secondary]]:[])]){
             for(const [pin,phase] of [['1','U'],['2','V']]){
               const ends=leads.filter(pair=>pair.includes(meter+pin));
               assert.equal(ends.length,1);
-              assert.ok(ends[0].includes(side+phase),test+' '+meter+pin+' → '+side+phase);
+              assert.deepEqual(windingContacts(meter+pin),[side+phase],test+' '+meter+pin+' → '+side+phase);
             }
           }
         }

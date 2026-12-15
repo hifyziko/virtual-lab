@@ -75,14 +75,18 @@ function mountMotor(canvas){
  }
  for(let j=0;j<36;j++){const t=j*Math.PI/18;if(t>.32&&t<2.36)continue;const seg=box(inside,iron,1.52,.173,.077,0,y+.485*Math.cos(t),.485*Math.sin(t));seg.rotation.x=t;const v=box(inside,copper,1.42,.054,.039,0,y+.434*Math.cos(t+.055),.434*Math.sin(t+.055));v.rotation.x=t; }
  for(let i=0;i<9;i++){const t=i*Math.PI*2/9;const o=box(axle,dark,.055,.22,.07,1.51,.21*Math.cos(t),.21*Math.sin(t));o.rotation.x=t}
- // Víko svorkovnice je v měřicí scéně odklopeno; modrá = stator, měděná = rotor.
+ // Svorkovnice bez vík. Modrá patří statoru, měděná rotoru.
  const ports=[];
- function terminals(p,x,y,z,body,n){
+ function terminals(p,x,y,z,body){
   rounded(p,body,.57,.17,.42,x,y-.08,z,.024);rounded(p,dark,.46,.034,.31,x,y+.012,z,.012);
-  for(let i=0;i<3;i++){const q=[x-.14+i*.14,y+.073,z];const b=add(p,new T.CylinderGeometry(.038,.046,.078,16),bronze,q[0],q[1]-.02,q[2]);bolt(p,q[0],q[1]+.028,q[2]);ports.push(q)}
-  const lid=rounded(p,body,.55,.051,.405,x,y+.196,z-.20,.014);lid.rotation.x=-1.05;
+  for(let i=0;i<3;i++){
+   const q=[x-.14+i*.14,y+.073,z];
+   add(p,new T.CylinderGeometry(.038,.046,.078,16),bronze,q[0],q[1]-.02,q[2]);
+   bolt(p,q[0],q[1]+.028,q[2]);
+   ports.push([q[0],q[1]+.043,q[2]]);
+  }
  }
- terminals(scene,-.22,1.65,.18,paint,1);terminals(scene,1.34,1.17,.49,orange,2);
+ terminals(scene,-.22,1.65,.18,paint);terminals(scene,1.34,1.17,.49,orange);
  const glands=[V3(-.535,1.58,.22),V3(1.655,1.10,.51)];
  function V3(x,y,z){return new T.Vector3(x,y,z)}
  for(const p of glands){
@@ -100,8 +104,9 @@ function mountMotor(canvas){
  const paintByColor=new Map(),connectionKeys=['U','V','W','K','L','M'];
  const get=c=>{if(!paintByColor.has(c))paintByColor.set(c,mat(c,.24,.46));return paintByColor.get(c)};
  // All posts, plugs and cable origins move with the rack. The front edge of
- // the auxiliary strip stays behind the motor base and both open lids.
+ // the auxiliary strip stays behind the motor base.
  const V=(x,y,z)=>new T.Vector3(x,y,z),scale=6.1,rackV=(x,y,z)=>V(x*scale-.06,y*4.85,z*scale);
+ power.scale.setScalar(scale);
  const rackBoxes=(p,x,y,z,w,h,d,c)=>rounded(p,get(c),w*scale,h*4.85,d*scale,...rackV(x,y,z).toArray(),.015);
  const jack=(p,v,r,h,c)=>{const a=rackV(...v.toArray());return add(p,new T.CylinderGeometry(r*scale,r*scale,h*4.85,36),get(c),a.x,a.y+h*4.85/2,a.z)};
  function textTag(p,text,v,w,h,ink,bg){
@@ -117,26 +122,14 @@ function mountMotor(canvas){
  const readMeters=drawMeasurementRig([['Zdroj 3~',['L1','L2','L3']],['A₁',['A11','A12'],'A₁'],['A₂',['A21','A22'],'A₂'],['A₃',['A31','A32'],'A₃'],
  ['W₁',['W1I','W1O','W1+','W1−'],'W₁'],['W₂',['W2I','W2O','W2+','W2−'],'W₂'],['U₁',['V11','V12'],'U₁'],['U₂',['V21','V22'],'U₂']],
  {box:rackBoxes,cylinder:jack,textTag,V,rig:bench,marks,posts});
- for(const k of Object.keys(posts))posts[k]=rackV(...posts[k].toArray());
- for(const [i,p] of ports.entries())posts[connectionKeys[i]]=V(...p);
+ for(const [id,p] of Object.entries(posts))posts[id]=rackV(...p.toArray()).divideScalar(scale);
+ for(const [i,p] of ports.entries())posts[connectionKeys[i]]=V(...p).divideScalar(scale);
  let wireKey='';
- const wires=measurementWireColors.map(c=>mat(c,.05,.43));
- function motorCable(branches,side){
-  if(!branches.length)return;
-  const gland=glands[side],direction=side?1:-1;
-  const centroid=branches.reduce((sum,b)=>sum.add(b.p),V(0,0,0)).divideScalar(branches.length);
-  const entry=centroid.add(V(0,-.055,.23));
-  const approach=gland.clone().add(V(direction*.27,.045,.11));
-  const face=gland.clone().add(V(direction*.045,0,0));
-  tube(power,rubber,[entry,entry.clone().lerp(approach,.44).add(V(0,-.12,.06)),approach,face].map(p=>p.toArray()),branches.length===2?.045:.054);
-  for(const {p,q,i,phase} of branches){
-   const color=wires[i%wires.length],offset=(phase-1)*.025;
-   tube(power,color,[p,p.clone().add(V(0,.069,0)),entry.clone().add(V(offset,.018,0)),entry.clone().add(V(offset,0,.026))].map(r=>r.toArray()),.014);
-   const inner=gland.clone().add(V(-direction*.051,offset*.4,offset));
-   const bend=inner.clone().add(V(-direction*.08,.14,0));
-   tube(power,color,[inner,bend,q.clone().add(V(direction*.024,.074,.025)),q].map(r=>r.toArray()),.012);
-   for(const e of [p,q])add(power,new T.CylinderGeometry(.025,.025,.073,20),color,e.x,e.y+.032,e.z);
-  }
+ function cableMesh(geometry,material,x=0,y=0,z=0){
+  const mesh=new T.Mesh(geometry,material);
+  mesh.position.set(x,y,z);
+  power.add(mesh);
+  return mesh;
  }
  function route(edges,auxiliary){
   const sig=JSON.stringify([edges,auxiliary]);if(sig===wireKey)return;wireKey=sig;
@@ -145,48 +138,23 @@ function mountMotor(canvas){
    tableRail.remove(o);o.geometry.dispose();
    if(o.material.map){o.material.map.dispose();o.material.dispose();}
   }
-  const tablePosts={},parts={box:rackBoxes,cylinder:jack,textTag,V,rig:tableRail,marks:tableRail,posts:tablePosts};
-  let leads;
+  const tablePosts={};
   if(auxiliary){
    rackBoxes(tableRail,0,.331,-.172,.62,.008,.072,0x586771);
    for(const x of [-.29,.29])rackBoxes(tableRail,x,.331,-.246,.017,.008,.09,0x586771);
-   drawMeasurementAuxiliary(parts);
-   leads=edges.map(([a,b],i)=>({ends:connectionKeys.includes(a)&&auxiliaryTerminal(b)?[b,a]:[a,b],sources:[i],
-    internal:![a,b].some(id=>connectionKeys.includes(id)||freeMeasurementPlug(id))}));
-  }else{
-   const direct=measurementTableWiring(edges,connectionKeys);leads=direct.leads;
-   drawMeasurementJunctions(direct.junctions,parts);
+   drawMeasurementAuxiliary({box:rackBoxes,cylinder:jack,textTag,V,rig:tableRail,posts:tablePosts});
   }
-  const routedPosts={...posts,...Object.fromEntries(Object.entries(tablePosts).map(([id,p])=>[id,rackV(...p.toArray())]))};
-  const bundles=[[],[]];
-  const locate=id=>{
-   if(!freeMeasurementPlug(id))return routedPosts[id];
-   const [x,y]=id.slice(1).split(':').map(Number);
-   return rackV((x/620-.5)*.64,.35,-.40+.25*(y+190)/728);
-  };
-  leads.forEach(({ends:[a,b],sources:[i],internal})=>{
-   const p=locate(a),q=locate(b);if(!p||!q)return;
-   if((a.startsWith('table:')||auxiliaryTerminal(a))&&connectionKeys.includes(b)){
-    const slot=connectionKeys.indexOf(b);
-    bundles[Math.floor(slot/3)].push({p,q,i,phase:slot%3});return;
-   }
-   const color=wires[i%wires.length];
-   const start=p.clone().add(V(0,.068,0)),end=q.clone().add(V(0,.068,0));
-   if(internal){
-    const depth=4.85*(.336-.005*(i%6));
-    const head=start.clone().add(V(0,.025,.17)),tail=end.clone().add(V(0,.025,.17));
-    const bend=r=>r.clone().setY(depth);
-    tube(power,color,[p,start,head,bend(head),bend(tail),tail,end,q].map(r=>r.toArray()),.011);
-   }else{
-   const d=p.distanceTo(q),h=Math.max(p.y,q.y)+.16+Math.min(.48,d*.11)+(i%5)*.045;
-   const offset=((i%7)-3)*.033;
-   const P=p.clone().lerp(q,.22),Q=p.clone().lerp(q,.78);
-   P.y=h;Q.y=h+.04;P.x+=offset;Q.x+=offset;
-   tube(power,color,[p,start,P,Q,end,q].map(x=>x.toArray()),.014);
-   }
-   for(const e of [p,q])add(power,new T.CylinderGeometry(.025,.025,.073,20),color,e.x,e.y+.032,e.z);
+  const routedPosts={...posts,...Object.fromEntries(Object.entries(tablePosts).map(([id,p])=>[id,rackV(...p.toArray()).divideScalar(scale)]))};
+  const {cords}=drawMeasurementLeads(T,{
+   wires:edges,colors:measurementWireColors,posts:routedPosts,
+   frontTerminals:connectionKeys,
+   localBridge:(a,b)=>connectionKeys.includes(a)&&connectionKeys.includes(b)&&
+    Math.floor(connectionKeys.indexOf(a)/3)===Math.floor(connectionKeys.indexOf(b)/3),
+   freePoint:(x,y,i)=>rackV((x/620-.5)*.64,.372,-.40+.25*(y+190)/728).divideScalar(scale).add(V(0,.008*(i%4),0)),
+   plug:(p,r,h,color,metal)=>cableMesh(new T.CylinderGeometry(r,r,h,48),metal?bronze:get(color),p.x,p.y+h/2,p.z),
+   tube:(geometry,color)=>cableMesh(geometry,get(color))
   });
-  for(const [side,branches] of bundles.entries())motorCable(branches,side);
+  canvas.dataset.cables=String(cords.length);
  }
  const homeCenter=V(-.06,.96,-1.06),homeAngle=.77,homeDistance=9.45;
  const center=homeCenter.clone(),pointers=new Map();

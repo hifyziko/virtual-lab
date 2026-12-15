@@ -26,7 +26,7 @@ const transformerTests=(()=>{
    uk:14234.8,pk:167711},
   // Všetula, VŠB-TUO, tables 1 and 2. Published line voltage, mean current
   // and total active power, plus the three individual phase currents.
-  {id:'tnc',label:'TNC-10',source:'VŠB 2016',group:'Yy0',s:10000,hv:380,lv:380/2.58,hz:50,
+  {id:'tnc',label:'TNC-10',source:'TNC-10 · 2016',group:'Yy0',s:10000,hv:380,lv:380/2.58,hz:50,
    openHV:true,share:90,
    open:[
     [94.10,.06,7.25,.08,.07,.04],[117.86,.07,10.85,.09,.08,.05],
@@ -132,6 +132,16 @@ const transformerTests=(()=>{
   const mean=avg(groups);
   return groups.map(v=>v*i/mean);
  }
+ // Phase quantities referred to the supplied winding. t.k is the line-voltage ratio VN/NN.
+ function primaryCopper(t,high,lineCurrent,pU=t.k){
+  const cH=t.group.startsWith('D')?3:1,cL=t.group.includes('d')?3:1;
+  const c=high?cH:cL,c2=high?cL:cH;
+  const p=(high?pU:1/pU)*Math.sqrt(c/c2);
+  const i=lineCurrent/Math.sqrt(c);
+  const r1=(high?t.rHigh:t.rLow)*c/2,r2=(high?t.rLow:t.rHigh)*c2/2;
+  const referred=p*p*r2;
+  return {c,c2,p,i,r1,r2,referred,joule:3*i*i*(r1+referred)};
+ }
  function measure(t,test,u){
   const rawPoint=t[test]?.find(a=>a.u===u);
   const origin=rawPoint?'Protokol':test==='short'&&u===t.uk?'Přepočet':'Model';
@@ -151,9 +161,8 @@ const transformerTests=(()=>{
    const phaseCurrents=modelOpenCurrents(t,!!t.openHV,u,i1,p1);
    return {...base,i1,p1,u2:t.openHV?u/t.k:u*t.k,factor,ratio:u?t.k:null,joule,iron:p1-joule,amps:phaseCurrents,phaseOrigin:'Model jádra',volts};
   }
-  const i2=i1*t.k;
-  const joule=1.5*(t.rHigh*i1**2+t.rLow*i2**2);
-  return {...base,i1,p1,i2,factor,ratio:i1?t.k:null,joule,extra:Math.max(0,p1-joule),amps,volts};
+  const {joule}=primaryCopper(t,true,i1);
+  return {...base,i1,p1,factor,ratio:i1?t.k:null,joule,extra:Math.max(0,p1-joule),amps,volts};
  }
- return {cases,measure,setShare,modelOpenCurrents};
+ return {cases,measure,primaryCopper,setShare,modelOpenCurrents};
 })();

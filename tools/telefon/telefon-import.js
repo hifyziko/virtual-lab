@@ -203,7 +203,7 @@ main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-m
 @media (min-width:620px){
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
-html[data-telefon] #lab #copyForm[open]{
+html[data-telefon] #lab #copyForm[open],html[data-telefon] #lab:is([data-transformer-lesson=am06-mereni],[data-transformer-lesson=tr09-mereni]) #pointDetail[open]{
   position:fixed!important;inset:var(--reading-dialog-top,8px) auto auto 50%!important;
   transform:translateX(-50%)!important;margin:0!important;
   max-height:var(--reading-dialog-height,310px)!important;max-width:calc(100% - 14px)!important;
@@ -416,8 +416,8 @@ main[data-foundation-module="mag02-hystereze"] #sample{max-height:400px!importan
     new doc.defaultView.MutationObserver(()=>select(active)).observe(settings,{childList:true});
     liveReading(doc,update);
   }
-  function pinReadingDialog(doc,frame){
-    const dialog=doc.getElementById('copyForm'),win=doc.defaultView;
+  function pinReadingDialog(doc,frame,id='copyForm'){
+    const dialog=doc.getElementById(id),win=doc.defaultView;
     if(!dialog||!frame||!win)return;
     const viewport=window.visualViewport,header=frame.closest('.workspace')?.querySelector('.modulehead');
     let live=false,tick=0;
@@ -453,6 +453,7 @@ main[data-foundation-module="mag02-hystereze"] #sample{max-height:400px!importan
     style.textContent=base.replace(/(^|\n)(main[^{]+)\{/g,'$1:is(html[data-telefon],#tel#tel#tel) body :where($2){');
     doc.head.append(style);
     if(id==='tr09-mereni'||id==='am06-mereni')pinReadingDialog(doc,frame);
+    if(id==='tr09-mereni'||id==='am06-mereni')pinReadingDialog(doc,frame,'pointDetail');
     if(['mag02-hystereze','mag03-hysterezni-ztraty','mag04-virive-proudy','em01-indukovane-napeti','sm09-pmsm-phasor'].includes(id)){
       for(const svg of doc.querySelectorAll('main svg:has(foreignObject)')){
         window.phoneSvgLabels?.(svg,id==='mag04-virive-proudy'&&svg.id==='section'?10:0);

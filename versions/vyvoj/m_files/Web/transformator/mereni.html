@@ -230,7 +230,17 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 .readingValue .katex{font-size:1em}
 #copyForm .entryWithUnit{display:flex;align-items:center;gap:3px;margin-top:3px;font-size:.83em}
 #copyForm .entry{width:100%;min-width:0;padding-inline:3px;text-align:right;font-size:1.1em}
-#pointDetail .srow{margin-top:8px}
+#lab #pointDetail{width:min(95vw,42em);font-size:clamp(15px,var(--lesson-text),26px);max-height:92dvh;overflow:auto}
+#lab #pointDetail .srow{position:sticky;top:0;background:white;z-index:2;padding:4px 0;gap:6px}
+#lab #pointTitle{margin-right:auto;font-size:1em!important}
+#lab #pointCalculations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:7px;margin:6px 0}
+#lab #pointCalculations section{min-width:0;container-type:inline-size;background:#f1f7f6;padding:8px;border-radius:7px;line-height:1.55}
+#lab #pointCalculations h3{margin:0 0 3px;color:#175550;font-size:.95em!important}
+#lab #pointCalculations .katex{font-size:min(1em,5.1cqi)!important}
+#lab #pointDetail summary{cursor:pointer;font-weight:600;color:#175550}
+#lab #results tr[data-u],#lab #charts circle[data-u]{cursor:pointer}
+#lab #charts .plot svg :is(.locator,.locator *,line,path,polyline,circle:not([data-u])){pointer-events:none}
+#lab #ledger tr[data-u]:hover td{background:#e5f4f0}
 #copyTotals{display:flex;flex-wrap:wrap;gap:4px 16px;margin-block-start:8px;color:#007658}
 #copyTotals[hidden]{display:none}
 #copyError{margin:4px 0;min-height:1.2em}
@@ -470,7 +480,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
   <button id="record" class="strong">+ Zapsat bod</button>
  </div>
 </div>
-<div id="station" hidden></div><dialog id="modelPreview" aria-label="Prohlídka transformátoru ve 3D"></dialog><dialog id="reviewDialog"><form id="reviewForm"><h2>Kontrola odečtů</h2><p>Tolerance je 2 % nebo polovina posledního dílku, podle toho, co je větší. Odchylku můžeš ponechat.</p><div class="reviewHead"><b>Veličina</b><b>Zápis</b><b>Přístroj</b><b>Shoda</b></div><div id="reviewBody"></div><div class="srow"><button type="button" id="reviewClose">Zpět</button> <button class="strong">Uložit opravy</button></div></form></dialog><dialog id="copyForm"><form id="copyInputs"><h2>Odečty přístrojů</h2><div id="copyFields" class="readingGroups"></div><div id="copyTotals" aria-live="polite"></div><p id="copyError" role="status"></p><div class="srow"><button id="cancelCopy" type="button">Zpět</button><button class="strong">Potvrdit odečty</button></div></form></dialog><dialog id="pointDetail" aria-labelledby="pointTitle"><h2 id="pointTitle"></h2><div id="pointFields" class="readingGroups"></div><form method="dialog" class="srow"><button>Zavřít</button><button type="button" class="strong" id="pointSet">Nastavit tento bod</button></form></dialog><div id="bench">
+<div id="station" hidden></div><dialog id="modelPreview" aria-label="Prohlídka transformátoru ve 3D"></dialog><dialog id="reviewDialog"><form id="reviewForm"><h2>Kontrola odečtů</h2><p>Tolerance je 2 % nebo polovina posledního dílku, podle toho, co je větší. Odchylku můžeš ponechat.</p><div class="reviewHead"><b>Veličina</b><b>Zápis</b><b>Přístroj</b><b>Shoda</b></div><div id="reviewBody"></div><div class="srow"><button type="button" id="reviewClose">Zpět</button> <button class="strong">Uložit opravy</button></div></form></dialog><dialog id="copyForm"><form id="copyInputs"><h2>Odečty přístrojů</h2><div id="copyFields" class="readingGroups"></div><div id="copyTotals" aria-live="polite"></div><p id="copyError" role="status"></p><div class="srow"><button id="cancelCopy" type="button">Zpět</button><button class="strong">Potvrdit odečty</button></div></form></dialog><dialog id="pointDetail" aria-labelledby="pointTitle"><form method="dialog" class="srow"><h2 id="pointTitle"></h2><button type="button" class="strong" id="pointSet">Nastavit tento bod</button><button autofocus>Zavřít</button></form><div id="pointCalculations"></div><details open><summary>Odečty a výsledky</summary><div id="pointFields" class="readingGroups"></div></details></dialog><div id="bench">
  <section id="rig" class="card">
   <div class="panel-head">
    <select id="machine" aria-label="Měřený transformátor"></select>
@@ -510,82 +520,68 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 </div>
 <details class="learning-explanation" hidden>
 <summary>Měření a vyhodnocení</summary>
+<h3>Úkol měření</h3>
+<p>Změř odpory vinutí a převod třífázového transformátoru. Ze zkoušek naprázdno a nakrátko urči ztráty a parametry náhradního schématu jedné fáze.</p>
 <h3>Odpory vinutí · Ohmova metoda</h3>
-<p>Začni na MF a zvol <b>S vedením</b>. Táhni ze zdířky na druhou nebo je postupně označ. Za barevnou rukojeť přesuň banánek do jiné zdířky. Po změně měřené dvojice zůstávají vodiče na místě. Pustíš-li banánek mimo zdířku, zůstane volný. Uchop ho znovu a zasuň do zdířky. Kliknutím na vodič odstraníš celý kabel. Červeně orámované konce označují chybný spoj. V režimu S vedením ho můžeš opravit tlačítkem Opravit spoj. Tlačítko Zpět obnoví i odstraněný vodič. Zapoj zdroj, reostat a ampérmetr do série s vybranou dvojicí svorek. Schéma vpravo kreslí pouze tvoje skutečné vodiče. Barvy odpovídají svorkovnici. Prázdné kroužky označují volné zdířky. Křížení vodičů bez vyznačeného uzlu je nespojuje. Voltmetr připoj paralelně ke svorkám vinutí. Ampérmetr může být i ve zpětném vodiči. Vývody reostatu R1 a R2 jsou zaměnitelné. Posuň zelený jezdec přímo ve schématu nebo použij táhlo Reostat. Zvětši odpor a sleduj pokles proudu. Simulace používá pro každou stranu pevné napětí zdroje, posuvný reostat a ideální měřicí přístroje. Připoj voltmetr na přístrojích ke stejným dvěma uzlům jako vinutí. Prohoď V1 a V2. Odečet zůstane stejný, protože zobrazujeme velikost napětí.</p>
-<p>Prohoď v simulaci banánky ampérmetru a zapni zdroj. Proud stále teče, jeho směr vůči svorkám přístroje se však obrátil. Moment na pohyblivé cívce má opačný směr a ručka narazí na levý doraz. Cvaknutí lze vypnout. Na jednostranné stupnici nelze v této poloze odečíst proud. Vypni zdroj, prohoď A+ a A− a zopakuj měření. Údaj podílu jmenovitého proudu u reostatu je cílová hodnota po ustálení.</p>
-<p>Zapni virtuální zdroj. Nastav například <span data-tex="15\,\%"></span>, nejvýše <span data-tex="20\,\%"></span> jmenovitého proudu příslušné strany. Při posunu reostatu sleduj obě ručky. Po každé změně počkej na ustálení. Zapiš hodnoty s jedním desetinným místem v jednotkách přístroje. Ve zlomku sleduj jednotky odečtů. Podíl milivoltů a ampérů vyjde v miliohmech. Při výpočtu se používají základní jednotky. Zaokrouhlení odečtů může způsobit malé rozdíly vypočtených odporů. Zdroj má stálé napětí. Při zapnutí se proud vlivem indukčnosti zvětšuje postupně a na reostatu roste úbytek napětí. U indukčnosti by proto předčasný podíl napětí a proudu při zapnutí vyšel příliš velký. Časová konstanta animace je ilustrační, vypnutí včetně vybití simuluje pracoviště automaticky.</p>
+<p>Na vinutí vyššího napětí (VN) i nižšího napětí (NN) změř stejnosměrným proudem odpory mezi svorkami UV, VW a WU. Voltmetr připoj přímo na měřené svorky. Odbočky přístrojů připoj na odpovídající uzly pomocné svorkovnice.</p>
+<p>Reostatem nastav asi <span data-tex="15\,\%"></span> jmenovitého proudu měřeného vinutí, nejvýše <span data-tex="20\,\%"></span>. Počkej na ustálení proudu. Při jeho růstu se na napětí vinutí podílí i indukované napětí, takže by z podílu napětí a proudu vyšel příliš velký odpor.</p>
 <p data-tex="I_{\infty}=\frac{U_\mathrm{zdroj}}{R+R_\mathrm{sv}},\qquad U=U_\mathrm{zdroj}-RI"></p>
-<p>V režimu <b>Poloautomaticky</b> zapojuj bez zvýraznění. V obou ručních režimech opiš zobrazené hodnoty v uvedených jednotkách. Po zápisu můžeš otevřít tlačítkem Kontrola porovnání s přístroji. Tolerance je větší ze dvou hodnot, 2 % odečtu a polovina posledního zobrazeného dílku. Odchylka nebrání zápisu. Oprava hodnoty se promítne do výsledků. Režim <b>Automaticky</b> připraví vodiče a přenese odečty. Nastavení i zápis bodu zůstávají na tobě. Dodrž sled U, V, W. Ve schématu naprázdno a nakrátko vidíš ampérmetry v jednotlivých fázích, voltmetr mezi fázemi a dva wattmetry v Aronově zapojení. Jejich proudovými cívkami prochází proudy L1 a L3, napěťové cívky mají společný vývod L2. Součet obou výkonů odpovídá celkovému příkonu třívodičové soustavy. Zapojení vinutí je dané štítkem.</p>
-<p>Pomocná svorkovnice má pět oddělených bloků X1 až X5. Tři zdířky každého bloku jsou navzájem spojené. Ke každé použité svorce transformátoru veď jeden přívod. Odbočky k měřicím přístrojům připoj na stejný blok. Při měření převodu použij tři bloky pro napájení a dva pro voltmetr na otevřeném vinutí. Při vypnutém zdroji a odpojených vodičích můžeš svorkovnici skrýt.</p>
-<p>Změř UV, VW a WU na obou stranách vždy jednou. Kliknutím na řádek vybereš dvojici. V každém řádku vyděl napětí proudem. Svorkový odpor u hvězdy vyděl dvěma, u trojúhelníku jej vynásob třemi a vyděl dvěma. Po třetím odečtu porovnej průměrné odpory fází na obou stranách. Porovnej zapojení Y, kde měříš dvě fáze v sérii, a Δ, kde je jedna fáze paralelně ke dvěma zbývajícím.</p>
+<p><span data-tex="R"></span> je odpor reostatu. Z trojice odečtů urči střední svorkový odpor <span data-tex="R_{\mathrm{sv}}"></span>. Ve hvězdě měříš dvě fáze v sérii. V trojúhelníku je s jednou fází paralelně spojena dvojice zbývajících fází v sérii.</p>
 <p data-tex="R_\mathrm{sv}=\frac13\sum_{j=1}^3\frac{U_j}{I_j},\qquad R_\mathrm{f,Y}=\frac{R_\mathrm{sv}}{2},\qquad R_{\mathrm{f},\Delta}=\frac32 R_\mathrm{sv}"></p>
-<p>DC odečty jsou simulované pro souměrné vinutí při teplotě zkoušky nakrátko. Po dokončení strany se její výsledek použije při rozdělení ztrát. Do té doby se uplatní referenční odpor. Naprázdno se zachovává poměr odporů pro teploty obou zkoušek. TNC-10 vychází z odhadu, který se po prvním DC zápisu uzamkne. Pro jeho změnu smaž DC odečty.</p>
-<h3>Kabely na modelu</h3>
-<p>Model se otevře se svorkovnicí. Po skrytí ho vrať tlačítkem <b>Transformátor 3D</b>. Stejná barva označuje tentýž vodič v obou pohledech. Odpoj jediný banánek, znovu jej připoj a sleduj jeho druhý konec. Najeď na kabel nebo na jeho čáru ve schématu. Zvýrazní se i obě zdířky. V seznamu vyber jeden vodič, aby ostatní zeslábly. Tažením model otáčej, kolečkem nebo tlačítky měň přiblížení. Volba <b>Svorky</b> ukáže zapojení shora.</p>
-<p>Všechna měření používají společnou výukovou geometrii se dvanácti konci vinutí. Číslice 1 a 2 před písmenem rozlišují strany VN a NN, za písmenem začátek a konec vinutí. Mosazné propojky určují spojení podle štítku. Sleduj, jak propojení konců vytváří uzel hvězdy a propojení konce jedné fáze se začátkem další uzavírá trojúhelník. Tvar přístrojů a trasy kabelů jsou ilustrační. Skutečné čtyři stroje se rozměry liší.</p>
-<h3>Od přístrojů ke grafům</h3>
-<p>Tlačítkem <b>Prohlídka 3D</b> otevřeš samostatný model z každé karty. Tlačítkem <b>Svorky</b> si zobraz svorkovnici shora a porovnej mosazné propojení hvězdy a trojúhelníku. Tažením model otočíš. V nabídce <b>Části transformátoru</b> skryj svorkovnici, kostru a izolaci a prohlédni si, jak vinutí obepínají sloupky jádra.</p>
-<p>Ve volbě <b>Primár</b> zvol při vypnutém zdroji NN nebo VN. Stejná strana zůstane napájená při měření převodu, naprázdno i nakrátko. Každá strana má vlastní body. U MF, ABB a KONČAR začínáš na NN, u TNC-10 na VN.</p>
-<p>V horní liště přepínej mezi <b>Zapojením</b> a pohledem <b>Grafy a protokol</b>. V nabídce nad měřáky přepni schéma na průběh a postupně zapisuj body. Porovnej proud při stejném poměrném napětí. Na straně s vyšším napětím je při stejném zdánlivém výkonu proud menší.</p>
-<p>Volba <b>Protokol</b> použije původní napájení každé zkoušky. Liší-li se strany obou zkoušek, přepočti fázovou impedanci nakrátko na stranu zkoušky naprázdno čtvercem poměru závitů. Při napájení z opačné strany proti protokolu používá simulace štítkový převod. Naprázdno zachovává ztráty v železe a přepočítá ztráty napájeného vinutí. Nakrátko zachovává celkové ztráty.</p>
-<p>Zapoj přístroje jednotlivě nebo zvol <b>Zapojit</b>. Před přepojením vypni zdroj. Při zkoušce naprázdno a nakrátko zapoj ampérmetry A₁, A₂ a A₃ po řadě do fází L1, L2 a L3, které odpovídají svorkám U, V a W. Jejich odečty značíme I₁, I₂ a I₃. Proudové cívky wattmetrů zapoj do U a W, svorky označené šipkou směrem ke zdroji. Šipkou označené napěťové svorky připoj na odpovídající fázi u transformátoru, oba protější konce na fázi V. Voltmetr U₁ měří mezi L1 a L2, U₂ mezi L2 a L3, oba na napájené straně. Při zkoušce nakrátko spoj na sekundáru všechny tři svorky. Sdružené výstupní napětí U–V měř při samostatné zkoušce převodu. Index 1 značí napájenou stranu, index 2 protější stranu. Na kartě Převod ponech zvolený primár. Měň napětí a sleduj číselné dosazení pod schématem. Při dvojnásobném vstupním napětí se výstupní napětí zdvojnásobí a jejich poměr zůstane stejný.</p>
-<p>Zapni zdroj a zvyšuj napětí. Sleduj, kdy jeden wattmetr ukáže zápornou hodnotu. Při malém účiníku překročí úhel mezi jeho napětím a proudem pravý úhel. V protokolu uvidíš obě sdružená napětí, všechny tři proudy a oba odečty wattmetrů. Pro výpočty a grafy použijeme průměr napětí U₁ a U₂. Pro grafy a náhradní schéma se proud počítá jako aritmetický průměr tří odečtů a příkon jako algebraický součet obou wattmetrů. Rozdělení příkonu mezi wattmetry je modelový odhad pro souměrnou sinusovou soustavu z průměrného proudu a celkového příkonu. Přístroje zobrazují přímo hodnoty na stroji. Body ukládej při pohledu na zapojení a potom otevři <b>Grafy a protokol</b>.</p>
-<p>Tlačítko <b>Doplnit ukázku</b> doplní chybějící body, abys mohl projít grafy a náhradní schéma. V krátkých řadách doplní další modelové body od nízkého buzení až nad jmenovité napětí. Označené ukázkové body můžeš stejným tlačítkem odebrat.</p>
-<p>Začni na MF. Táhlem nastavuj napětí. Prázdné kroužky sledují odečet, plné značky vzniknou až po stisknutí <b>Zapsat bod</b> nebo Enter na táhle. Zkus také táhnout přímo v grafu. Klepnutím na údaje v řádku otevřeš detail bodu. Číslo řádku nebo bod v grafu vrátí napětí na původní nastavení. V detailu je pro totéž tlačítko Nastavit tento bod. Spojnice vedou pouze mezi zapsanými body. Křížek maže řádek, Vymazat celou zobrazenou řadu a Vrátit obnoví předchozí stav. Každý stroj má během otevřeného měření vlastní záznamy. Před zavřením nebo obnovením stránky si stáhni odečty tlačítkem CSV. Výstup obsahuje hodnoty v základních jednotkách.</p>
-<p><b>Bod z protokolu</b> nastaví další původní napětí naprázdno. <b>Jmenovitý bod</b> nastaví jmenovité napětí naprázdno nebo napětí potřebné ke jmenovitému proudu nakrátko. Obě tlačítka ponechávají zápis na tobě. Čárkovaná čára ukazuje jmenovitou hodnotu.</p>
-<h3>Naprázdno a rozdělení ztrát</h3>
-<p>Sekundární svorky nech rozpojené. Napětí, proud a příkon odečti na primáru. Při napájení ze strany zapojené do hvězdy sleduj zejména A₂. Ve výukovém modelu má prostřední sloupek menší magnetický odpor, takže jeho vinutí potřebuje menší magnetizační proud. Při napájení trojúhelníku protéká každým ampérmetrem rozdíl proudů dvou větví a pořadí velikostí se může změnit. Charakteristika poskytuje střední velikost proudu a celkový příkon. Rozdělení proudů mezi virtuální svorky počítáme podle jádra a zapojení, protože označení měřicích kanálů ve zdrojových protokolech nemáme ověřené vůči sloupkům jádra.</p>
-<p>U MF, ABB a KONČAR napájej stranu nižšího napětí (NN), stranu vyššího napětí (VN) nech rozpojenou. Na MF zapiš body po <span data-tex="80\,\mathrm V"></span> až do <span data-tex="400\,\mathrm V"></span>. Potom postupuj po <span data-tex="20\,\mathrm V"></span> až do <span data-tex="480\,\mathrm V"></span>. Porovnej proud potřebný ke stejnému přírůstku napětí před nasycením a v něm.</p>
-<p>Vlevo na vodorovné ose odečti proud naprázdno <span data-tex="I_0"></span>. Napětí <span data-tex="U_0"></span> čti na levé stupnici a účiník <span data-tex="\lambda"></span> na pravé. Při nasycení roste proud mnohem rychleji než napětí. Zdánlivý příkon roste rychleji než činný, proto účiník klesá.</p>
-<p data-tex="S_\mathrm n=\sqrt3\,U_\mathrm n I_\mathrm n,\qquad \lambda=\frac{\Delta P_0}{\sqrt3\,U_0 I_0}"></p>
-<p>Napětí jsou sdružená, proudy síťové a příkon je součet za všechny tři fáze. U nesouměrných odečtů používáme jako ve skriptech aritmetické průměry, takže účiník je přibližný. Při nulovém zdánlivém příkonu není definován. Při zkreslení proudu se může lišit od kosinu fázového posunu základních harmonických.</p>
-<p>Vpravo je vodorovnou osou napětí. Wattmetr ukazuje celkové ztráty <span data-tex="\Delta P_0"></span>. Z odporu mezi dvěma svorkami napájeného vinutí urči Jouleovy ztráty. Zbytek připadá na ztráty v železe. Pro obě zapojení platí při shodných odporech fází stejný součinitel.</p>
-<p data-tex="\Delta P_{j0}=\tfrac32 R_\mathrm{NN}I_0^2,\qquad \Delta P_\mathrm{Fe}=\Delta P_0-\Delta P_{j0}"></p>
-<p>Pro <span data-tex="\Delta P_{j0}"></span> použij pravou stupnici. Podívej se na její jednotku. Při malém proudu jsou tyto ztráty tak malé, že křivky celkových ztrát a ztrát v železe prakticky splývají. Přepni protokol na Ztráty a porovnej čísla. Při jediném kmitočtu z měření neoddělíš hysterezní ztráty od ztrát vířivými proudy.</p>
+<h3>Zapojení měřicích přístrojů</h3>
+<p>Podle štítku urči spojení obou vinutí. Číslice před písmenem svorky označuje stranu transformátoru, číslice za písmenem začátek nebo konec vinutí. Porovnej propojky pro hvězdu a trojúhelník.</p>
+<p>Při měření naprázdno a nakrátko zapoj ampérmetry postupně do fází L1, L2 a L3. Voltmetry měří sdružená napětí mezi L1 a L2 a mezi L2 a L3. Proudové cívky wattmetrů zapoj do L1 a L3, označenými svorkami ke zdroji. Napěťové cívky připoj mezi příslušnou fázi a společnou fázi L2.</p>
+<p>V Aronově zapojení je příkon <span data-tex="P=W_1+W_2"></span>. Při malém účiníku může úhel mezi napětím a proudem jednoho wattmetru překročit <span data-tex="90^\circ"></span>. Jeho údaj pak započti se záporným znaménkem.</p>
 <h3>Převod transformátoru</h3>
-<p>Napájej zvolenou stranu třemi různými sníženými napětími. Tlačítko Další napětí nabídne postupně <span data-tex="10\,\%,\,20\,\%,\,30\,\%"></span> jmenovitého napětí. Při každém nastavení odečti všechna tři sdružená napětí na obou stranách. Z jejich průměrů urči svorkový převod. Po třetím zápisu porovnej průměr převodů se směrnicí grafu. V počátku nelze poměr určit.</p>
-<p data-tex="k=\frac{U_\mathrm{VN}}{U_\mathrm{NN}}"></p>
+<p>Sekundár nech rozpojený. Na primáru nastav postupně <span data-tex="10\,\%,\ 20\,\%"></span> a <span data-tex="30\,\%"></span> jmenovitého napětí. Na obou stranách vždy odečti tři sdružená napětí. Z jejich průměrů urči svorkový převod a porovnej ho se směrnicí závislosti <span data-tex="U_{\mathrm{VN}}"></span> na <span data-tex="U_{\mathrm{NN}}"></span>.</p>
+<p data-tex="p_U=\frac{U_\mathrm{VN}}{U_\mathrm{NN}}"></p>
 <p>Poměr počtů závitů jedné fáze vyplývá z fázových napětí. U hvězdy je napětí fáze menší než sdružené, u trojúhelníku jsou stejná. Změň MF na ABB a všimni si, na které straně je hvězda.</p>
-<p data-tex="\frac{N_\mathrm{VN}}{N_\mathrm{NN}}\simeq \begin{cases}\sqrt3\,k&amp;\mathrm{Dy}\\ k/\sqrt3&amp;\mathrm{Yd}\end{cases}"></p>
+<p data-tex="\frac{N_\mathrm{VN}}{N_\mathrm{NN}}\simeq \begin{cases}\sqrt3\,p_U&amp;\mathrm{Dy}\\ p_U/\sqrt3&amp;\mathrm{Yd}\\ p_U&amp;\mathrm{Yy}\end{cases}"></p>
+<h3>Naprázdno a rozdělení ztrát</h3>
+<p>Sekundár nech rozpojený. U transformátorů MF, ABB a KONČAR napájej stranu NN. Při každém nastavení zapiš sdružená napětí, proudy všech tří fází a údaje obou wattmetrů.</p>
+<p>U transformátoru MF zvyšuj napětí po <span data-tex="80\,\mathrm V"></span> do <span data-tex="400\,\mathrm V"></span>, potom po <span data-tex="20\,\mathrm V"></span> do <span data-tex="480\,\mathrm V"></span>. Porovnej přírůstky proudu před nasycením a při něm. V nasyceném jádře vyžaduje i malé zvýšení magnetického toku značný nárůst magnetizačního proudu.</p>
+<p>U třísloupkového jádra porovnej proud prostřední fáze s krajními. Prostřední sloupek má kratší magnetickou dráhu. Ve hvězdě se rozdíl projeví přímo ve fázových proudech, v trojúhelníku měříš rozdíl proudů dvou větví.</p>
+<p>Z průměrů sdružených napětí <span data-tex="U_0"></span> a síťových proudů <span data-tex="I_0"></span> a z příkonu <span data-tex="\Delta P_0"></span> urči účiník. Při nesouměrnosti jde o přibližnou hodnotu.</p>
+<p data-tex="S_\mathrm n=\sqrt3\,U_\mathrm n I_\mathrm n,\qquad \lambda=\frac{\Delta P_0}{\sqrt3\,U_0 I_0}"></p>
+<p>Od příkonu odečti Jouleovy ztráty primáru. Použij svorkový odpor napájeného vinutí a síťový proud. Stejný výsledek dostaneš z odporu a proudu jedné fáze.</p>
+<p data-tex="\Delta P_{j0}=\tfrac32 R_{\mathrm{sv},1}I_0^2=3R_1 I_{0,\mathrm f}^2,\qquad \Delta P_\mathrm{Fe}=\Delta P_0-\Delta P_{j0}"></p>
+<p>Porovnej velikost obou složek. Proč při malém proudu křivka příkonu téměř splývá s křivkou ztrát v železe?</p>
 <h3>Nakrátko a rozdělení ztrát</h3>
 <p><span data-tex="U_{k,\mathrm f}"></span> je fázové napětí nakrátko na napájeném vinutí. V zapojení do hvězdy je rovno <span data-tex="U_k/\sqrt3"></span>, v trojúhelníku platí <span data-tex="U_{k,\mathrm f}=U_k"></span>.</p>
 <p>Propoj všechny tři svorky sekundáru. Primár napájej sníženým napětím a odečítej na něm napětí, proud a příkon. Začni jmenovitým proudem a rychle změř asi čtyři body směrem k menším proudům. V laboratoři tak omezíš vliv ohřevu na odpor. V obou grafech je na vodorovné ose proud <span data-tex="I_k"></span>. Z levého grafu odečti napětí a účiník. Když proud klesne na polovinu, napětí na téměř stálé impedanci klesne také na polovinu. Jak se změní příkon?</p>
 <p data-tex="\lambda=\frac{\Delta P_k}{\sqrt3\,U_k I_k},\qquad u_k=\frac{U_k(I_\mathrm n)}{U_{1,\mathrm n}}"></p>
-<p>V pravém grafu mají všechny křivky stejnou stupnici. Při malém napětí zanedbáme ztráty v železe. Proud sekundáru pro výpočet Jouleových ztrát odhadni z proudu primáru a napěťového převodu. Součet Jouleových ztrát v obou vinutích odečti od příkonu. Rozdíl jsou přídavné ztráty. Patří sem například ztráty vyvolané rozptylovým polem.</p>
-<p data-tex="\Delta P_{jk}=\tfrac32\left(R_\mathrm{VN}I_\mathrm{VN}^2+R_\mathrm{NN}I_\mathrm{NN}^2\right)"></p>
+<p>Napětí, proud a příkon měř pouze na primáru. Index 1 značí napájené vinutí, index 2 zkratované vinutí. Ze svorkových odporů urči fázové odpory obou vinutí. Odpor sekundáru přepočti na primár čtvercem závitového převodu.</p>
+<p data-tex="p=N_1/N_2,\qquad R_{2,\mathrm{DC}}^\prime=p^2R_{2,\mathrm{DC}}"></p>
+<p>Ve hvězdě platí <span data-tex="I_{k,\mathrm f}=I_k"></span>, v trojúhelníku <span data-tex="I_{k,\mathrm f}=I_k/\sqrt3"></span>. Při malém napětí nakrátko zanedbej ztráty v železe. Po odečtení Jouleových ztrát obou vinutí od příkonu zbývají přídavné ztráty.</p>
+<p data-tex="\Delta P_{jk}=3I_{k,\mathrm f}^2(R_{1,\mathrm{DC}}+R_{2,\mathrm{DC}}^\prime)"></p>
 <p data-tex="\Delta P_d=\Delta P_k-\Delta P_{jk}"></p>
 <h3>Výpočet parametrů náhradního schématu</h3>
 <p>Zapiš oba jmenovité body. Při výpočtu příčné větve zohledni úbytek naprázdno na odporu a rozptylové reaktanci vstupního vinutí.</p>
 <p>Podélné parametry jedné fáze se vztahují ke spojení strany, na níž měříš. Pro hvězdu zvol <span data-tex="c=1"></span>, pro trojúhelník <span data-tex="c=3"></span>. Odpor <span data-tex="R_k"></span> zahrnuje i vliv přídavných ztrát.</p>
 <p data-tex="Z_k=\frac{c\,U_k}{\sqrt3\, I_k},\quad R_k=\frac{c\,\Delta P_k}{3I_k^2},\quad X_k=\sqrt{Z_k^2-R_k^2}"></p>
-<h3>Náhradní schéma jedné fáze vstupního vinutí</h3>
-<p>Dokonči obě řady odporů, zapiš tři body převodu a jmenovité body naprázdno i nakrátko. Karta <b>Náhradní schéma</b> tě vrátí ke každému chybějícímu měření. V náhradním schématu odpovídá strana 1 napájenému vinutí a strana 2 výstupnímu. Čárkou se značí veličiny přepočtené ze strany 2 na stranu 1. Přepočítej sekundární odpor čtvercem závitového převodu <span data-tex="p"></span>. Ze zkoušky nakrátko urči celkový odpor <span data-tex="R_k"></span>. Rozdíl mezi ním a <span data-tex="R_1"></span> v náhradním schématu zastupuje <span data-tex="R_2^{\prime}"></span>, který zahrnuje i přídavné ztráty. Najeď na součástku ve schématu a sleduj její rovnici v odvození. Kliknutí nebo klepnutí zvýraznění ponechá. Klikni na <b>Ověřit v obvodu</b>. Z vypočtené hodnoty zátěže a jmenovitého napájení urči napětí a proud na výstupu. Porovnej výsledky se štítkem a sleduj jejich odchylku. Přepni naprázdno a porovnej proud a příkon modelu se zapsaným bodem. Úbytky v sériové větvi sníží svorkové napětí.</p>
-<p data-tex="R_k=\frac{\Delta P_k}{3I_{1\mathrm f}^2},\quad Z_k=\frac{U_{k\mathrm f}}{I_{1\mathrm f}},\quad X_k=\sqrt{Z_k^2-R_k^2},\quad X_{1\sigma}+X'_{2\sigma}=X_k"></p>
+<p>Při napájení z VN je převod <span data-tex="p=N_{\mathrm{VN}}/N_{\mathrm{NN}}"></span>, při napájení z NN použij převrácenou hodnotu. Odpor a reaktanci sekundáru přepočti na primár čtvercem poměru počtů závitů. Čárka označuje přepočtenou veličinu. Rozdíl <span data-tex="R_k-R_1"></span> zastupuje v náhradním schématu <span data-tex="R_2^\prime"></span> včetně vlivu přídavných ztrát.</p>
+<p data-tex="R_k=\frac{\Delta P_k}{3I_{k,\mathrm f}^2},\quad Z_k=\frac{U_{k,\mathrm f}}{I_{k,\mathrm f}},\quad X_k=\sqrt{Z_k^2-R_k^2},\quad X_{1\sigma}+X'_{2\sigma}=X_k"></p>
 <p>Index f označuje fázi skutečného vinutí. Zkouška nakrátko určuje celkový rozptyl. V T schématu předpokládáme, že stejná polovina připadá na každé vinutí.</p>
 <p><span data-tex="\overline{U}_{\mathrm{i}}"></span> je vnitřní indukované fázové napětí vztažené k napájenému vinutí.</p>
 <p data-tex="\overline{U}_{\mathrm{i}}=U_{0\mathrm f}-\overline{I}_{0\mathrm f}\left(R_1+\mathrm j X_{1\sigma}\right)"></p>
 <p>Od ztrát naprázdno odečti ztráty ve vstupním vinutí a od jalového příkonu odečti jalový výkon v jeho rozptylové reaktanci. Výpočet používá ekvivalentní sinusový proud. Odhad jalového příkonu z efektivních hodnot zahrnuje také vliv zkreslení.</p>
 <p data-tex="Q_0\simeq\sqrt{3U_0^2 I_0^2-\Delta P_0^2},\qquad Q_\mu=Q_0-3I_{0\mathrm f}^2 X_{1\sigma}"></p>
 <p data-tex="R_{\mathrm{Fe}}=\frac{3|\overline{U}_{\mathrm{i}}|^2}{\Delta P_0-3I_{0\mathrm f}^2R_1},\qquad X_\mu=\frac{3|\overline{U}_{\mathrm{i}}|^2}{Q_\mu}"></p>
+<p>Při jmenovitém napájení urči napětí a proud na zátěži. Potom zátěž odpoj a porovnej proud a příkon náhradního schématu s hodnotami naměřenými naprázdno.</p>
 <h3>Školní transformátor TNC-10</h3>
-<p>Vyber TNC-10 a tlačítkem Bod z protokolu projdi původní řadu. Každý bod ulož. V této úloze jsou obě zkoušky napájeny ze strany <span data-tex="380\,\mathrm V"></span> podle skutečného zapojení na VŠB. Pro ztráty naprázdno proto dosaď do vztahu pro <span data-tex="\Delta P_{j0}"></span> odpor <span data-tex="R_\mathrm{VN}"></span>. Rozsah zahrnuje i původní odečty nad <span data-tex="1{,}2\,U_\mathrm n"></span> a nad jmenovitým proudem.</p>
-<p>Nakrátko porovnej účiník při malém a jmenovitém proudu. Před zápisem DC odečtů zkus se stejnými uloženými body posunout <b>Odhad odporů</b>. Co se změní v grafu ztrát? Celkový příkon zůstává stejný. Bez nezávislého změření odporů nelze určit, kolik připadá na každou složku.</p>
-<p>Pro model volíme stejné Jouleovy ztráty obou vinutí. Aby ve všech původních bodech vyšly nezáporné přídavné ztráty, musí součet odporů přepočtených na VN splnit</p>
-<p data-tex="R_\mathrm{VN}+k^2R_\mathrm{NN}\leq\frac{2}{3}\min_{I_k&gt;0}\frac{\Delta P_k}{I_k^2}."></p>
-<p>Táhlo udává podíl této horní meze. Výchozích <span data-tex="90\,\%"></span> je výuková volba. Přepočítají se i dříve zapsané složky ztrát. V zapojení Yy odpovídá poměr závitů svorkovému převodu. Hodnota <span data-tex="k\simeq2{,}58"></span> vychází z měření. Napětí NN bylo z převodu odvozeno, na štítku uvedeno není.</p>
-<h3>Odkud pocházejí body</h3>
-<p>Označení <b>Protokol</b> platí pro napájecí napětí, vstupní proud a příkon v doložených bodech. U ABB a KONČAR jde o efektivní napětí a příkon před korekcí na sinusový průběh. <b>Přepočet</b> označuje výsledek zkoušky nakrátko přepočtený na jmenovitý proud při uvedené teplotě. Ostatní polohy jsou označeny <b>Model</b>.</p>
-<p>Mezi body naprázdno používáme monotónní kubickou interpolaci. Pod prvním bodem předpokládáme kvadratický průběh příkonu a nelineární magnetizační proud. Nad posledním bodem prodlužujeme mocninný průběh podle posledních dvou odečtů, nejvýše do <span data-tex="1{,}2\,U_\mathrm n"></span>. Tvar mimo měřený rozsah je odhad. Napětí druhé strany a její proud dopočítáváme z převodu bez úbytků. Naprázdno zobrazujeme u ABB, KONČAR a TNC-10 doložené síťové proudy. Mezi odečty interpolujeme jejich rozložení a mimo měřený rozsah použijeme poměry nejbližšího bodu. U MF a při napájení z druhé strany s odlišným spojením počítáme rozložení proudů z modelu třísloupkového jádra. Předpokládaná větší reluktance krajních sloupků ovlivní nečinnou složku a spojení vinutí určí síťové proudy. Jednofázové náhradní schéma dál používá průměrný síťový proud.</p>
-<p>U výrobních protokolů máme pro zvolenou odbočku jediný jmenovitý bod nakrátko. Při stálé impedanci a teplotě model dává přímku napětí, stálý účiník a kvadratické ztráty.</p>
+<p>U TNC-10 napájej při obou zkouškách stranu <span data-tex="380\,\mathrm V"></span>. Do výpočtu Jouleových ztrát naprázdno proto dosaď odpor <span data-tex="R_{\mathrm{VN}}"></span>. Při zapojení Yy je závitový převod shodný se svorkovým převodem <span data-tex="p_U\simeq2{,}58"></span>.</p>
+<p>Při stejném příkonu nakrátko porovnej rozdělení ztrát pro různé odhady odporů vinutí. Čím větší odpor předpokládáš, tím méně zbývá na přídavné ztráty. Z požadavku jejich nezáporné hodnoty plyne horní mez</p>
+<p data-tex="R_\mathrm{VN}+p_U^2R_\mathrm{NN}\leq\frac{2}{3}\min_{I_k&gt;0}\frac{\Delta P_k}{I_k^2}."></p>
+<h3>Podklady k měření</h3>
+<p>V protokolech jsou měřené body. Pro výpočet mezi nimi se používá interpolace. Při přepočtu zkoušky nakrátko na jiný proud předpokládej stálou impedanci a teplotu vinutí.</p>
 <ul>
-<li><a href="https://fileserver-az.core.ac.uk/download/84396176.pdf#page=29" target="_blank" rel="noopener">M. Všetula, Paralelní chod transformátorů</a>, VŠB–TU Ostrava, 2016, s. 20–27, tab. 1 a 2. Čtrnáct bodů naprázdno a jedenáct nakrátko na TNC-10. Používáme tabulkové průměry, účiník přepočítáváme z napětí, proudu a výkonu. Jmenovitému proudu odpovídá v přesnosti tabulky bod <span data-tex="15{,}19\,\mathrm A"></span>. Nakrátko interpolujeme proud a podíl <span data-tex="\Delta P_k/I_k^2"></span>, pod prvním bodem zachováváme jeho impedanci. Rozdělení ztrát je modelové.</li>
-<li><a href="https://www.mftrasformatori.it/word/wp-content/uploads/2015/11/tenuta-al-corto-250-o-290932_1-ita.pdf#page=9" target="_blank" rel="noopener">MF 290932/1, CESI MP-93/020879</a>, s. 3 a 9, odbočka 3. Dva body naprázdno při <span data-tex="400\,\mathrm V"></span> a <span data-tex="440\,\mathrm V"></span>. Odpory při <span data-tex="24{,}4\,^\circ\mathrm C"></span> bereme jako sdružené. Pro zkoušku nakrátko při <span data-tex="75\,^\circ\mathrm C"></span> je násobíme <span data-tex="310/259{,}4"></span>. Měď je předpoklad, rozdělení ztrát je proto odhad.</li>
-<li><a href="https://cdn.www.gob.pe/uploads/document/file/5581617/4959274-pgapcb.pdf#page=122" target="_blank" rel="noopener">ABB 201554, protokol 2017-046</a>, s. 1 a 4–7, odbočka 3. Pět bodů naprázdno, výkon <span data-tex="20\,\mathrm{MVA}"></span>, kmitočet <span data-tex="60\,\mathrm{Hz}"></span>. Fázové odpory při <span data-tex="75\,^\circ\mathrm C"></span> převádíme na sdružené podle spojení.</li>
-<li><a href="https://epubl.ktu.edu/object/elaba%3A168762682/168762682.pdf#page=63" target="_blank" rel="noopener">KONČAR TRP 55000-123/B, ET1412, č. 464908</a>, odd. 2.1, 2.3 a 3.1, odbočka 10. Tři body naprázdno s průměry zaokrouhlenými v protokolu. Nakrátko používáme výsledky při <span data-tex="24\,^\circ\mathrm C"></span>. Výpočet ze zaokrouhlených odporů se mírně liší od rozdělení ztrát v protokolu.</li>
-</ul>
-<p>Asymetrii proudu naprázdno u třísloupkového jádra popisují I. Boldea a S. A. Nasar, <i>Electric Machines</i>, kap. 2.12.1. <a href="https://studylib.net/doc/27632739/electric-machines-steady-state--transients-and-design-wit..." target="_blank" rel="noopener">Výklad magnetického obvodu</a></p>
-<p>Postup a dvojice grafů podle V. Bartoše a B. Skaly, <i>Měření na elektrických strojích</i>, ZČU v Plzni, 2002, s. 32–38, obr. 3.1, 3.2, 3.5 a 3.6, vztahy (3.1)–(3.25). V obr. 3.6 se popisky napětí a proudu rozcházejí s textem. Zde je na vodorovné ose <span data-tex="I_k"></span> a na svislé <span data-tex="U_k"></span> podle vztahu (3.17).</p>
-</details>
+<li>M. Všetula, <i>Paralelní chod transformátorů</i>, 2016, s. 20–27, tab. 1 a 2.</li>
+<li>MF 290932/1, CESI MP-93/020879, s. 3 a 9, odbočka 3.</li>
+<li>ABB 201554, protokol 2017-046, s. 1 a 4–7, odbočka 3.</li>
+<li>KONČAR TRP 55000-123/B, ET1412, č. 464908, odd. 2.1, 2.3 a 3.1, odbočka 10.</li>
+<li>I. Boldea, S. A. Nasar, <i>Electric Machines</i>, kap. 2.12.1.</li>
+<li>V. Bartoš, B. Skala, <i>Měření na elektrických strojích</i>, 2002, s. 32–38, vztahy (3.1)–(3.25).</li>
+</ul></details>
 </main>
 <script src="mereni-data.js"></script>
 <script src="../../fusion/particles/vendor/three.js"></script>
@@ -594,8 +590,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
-const math=tex=>katex.renderToString(tex,{output:'html',throwOnError:true});
-const number=(x,digits=2)=>(Math.round((x+Math.abs(x)*Number.EPSILON)*10**digits)/10**digits).toFixed(digits).replace('.','{,}');
+const {math,number,line,ticks,tickNumber,axes,polyline,marker,divisions}=measurementPlotStyle;
 const quantity=(x,unit,digits=2)=>number(x,digits)+(unit?'\\,\\mathrm{'+unit+'}':'');
 const raw=String.raw;
 const colors=measurementWireColors;
@@ -625,8 +620,11 @@ function measure(test,u){
  r.origin='Model · přepočet';r.u1=u;
  r.volts=r.volts.map(v=>v*scale);
  if(test==='ratio'){r.u2=ref;r.high=Array(3).fill(ref);return r}
- if(test==='short')r.i2=r.i1;
  r.i1/=scale;r.amps=r.amps.map(i=>i/scale);
+ if(test==='short'){
+  r.joule=transformerTests.primaryCopper(machine,fedHigh(test),r.i1).joule;
+  r.extra=Math.max(0,r.p1-r.joule);
+ }
  if(test==='open'){
   r.u2=ref;
   r.joule=1.5*openR()*r.i1**2;r.p1=r.iron+r.joule;
@@ -685,7 +683,22 @@ function configure(t){
  byId('machine').value=t.id;
  refreshExampleButton();
 }
-function ordered(test=mode){return Array.from(series[test].values()).sort((a,b)=>a.u1-b.u1)}
+function primaryRatio(){
+ const pu=Array.from(series.ratio.values(),r=>r.ratio).filter(x=>Number.isFinite(x)&&x>0);
+ if(pu.length<3)return machine.k;
+ return pu.reduce((a,b)=>a+b,0)/pu.length;
+}
+function shortLoss(row){
+ const high=fedHigh('short'),pU=primaryRatio();
+ const loss=transformerTests.primaryCopper(machine,high,row.i1,pU);
+ row.joule=loss.joule;row.extra=row.p1-row.joule;
+ return {...loss,pU};
+}
+function ordered(test=mode){
+ const rows=Array.from(series[test].values()).sort((a,b)=>a.u1-b.u1);
+ if(test==='short')rows.forEach(shortLoss);
+ return rows;
+}
 function recordedPoint(test,u,entry,demo=false){
  const r=measure(test,u);
  if(demo)return {...recordedPoint(test,u,instrumentReadings(test,r)),demo:true,origin:'Ukázka · '+r.origin};
@@ -716,9 +729,7 @@ function recordedPoint(test,u,entry,demo=false){
  if(test==='open'){
   r.joule=1.5*openR()*i1**2;r.iron=p1-r.joule;
  }else{
-  const i2=fedHigh(test)?i1*machine.k:i1/machine.k;
-  const [ih,il]=fedHigh(test)?[i1,i2]:[i2,i1];
-  r.joule=1.5*(machine.rHigh*ih**2+machine.rLow*il**2);r.extra=p1-r.joule;
+  shortLoss(r);
  }
  return r;
 }
@@ -788,7 +799,7 @@ function descriptor(key,test=mode){
   p1:[short?'\\Delta P_k':'\\Delta P_0','W',colors[2]],
   u2:['U_\\mathrm{'+outputSide+'}','V',colors[3]],
 
-  factor:['\\lambda','',colors[4]],ratio:['k','',colors[3]],
+  factor:['\\lambda','',colors[4]],ratio:['p_U','',colors[3]],
   joule:[short?'\\Delta P_{jk}':'\\Delta P_{j0}','W',colors[1]],
   iron:['\\Delta P_\\mathrm{Fe}','W',colors[0]],
   extra:['\\Delta P_d','W',colors[3]]
@@ -825,7 +836,7 @@ function valueTex(key,row,test=mode){
 }
 function axisTitle(key){
  const {tex,unit}=descriptor(key);
- return tex+'\\;[\\mathrm{'+(unit||'-')+'}]';
+ return measurementPlotStyle.title(tex,unit);
 }
 function plateText(t){
  if(t.openHV)return math(raw`10\,\mathrm{kVA}\quad 380\,\mathrm V\quad \mathrm{Yy0}\quad 50\,\mathrm{Hz}`);
@@ -882,9 +893,6 @@ function fitDiagramLabels(){
   layer.firstChild.style.transform=`matrix(${a},${b},${c},${d},${e-origin.left},${f-origin.top})`;
  }
 }
-function line(d,color='#253943',thickness=2.4){
- return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${thickness}" stroke-linejoin="round"/>`;
-}
 function dot(x,y,r=4,fill='#253943'){
  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 }
@@ -910,8 +918,11 @@ function displayCircuit(){
   const reflected=t.group==='YNd11';
   const yAt=y=>delta&&reflected?270-y:y;
   for(const row of [62,135,208]){
+   if(!delta&&row===208)continue;
    const y=yAt(row);
    let path='M343 '+y+'h15'+'a12 12 0 0 1 24 0'.repeat(4)+'h20';
+   // Keep the outside star windings and common conductor in one continuous stroke.
+   if(!delta&&row===62)path+='V208H454'+'a12 12 0 0 0 -24 0'.repeat(4)+'h-15';
    if(delta){
     if(row===208){
      path+='V'+yAt(238)+'H325V'+yAt(215)+
@@ -924,7 +935,7 @@ function displayCircuit(){
    s+=line(path,wire,phaseWidth);
   }
   if(delta)for(const y of [62,135,208])s+=dot(343,y,4.2);
-  else s+=line('M474 62V208',wire,phaseWidth)+dot(474,135);
+  else s+=dot(474,135);
   return flip?`<g transform="translate(978 0) scale(-1 1)">${s}</g>`:s;
  }
  const highD=t.group.startsWith('D'),lowD=t.group.includes('d');
@@ -1001,14 +1012,14 @@ function showMeters(){
  });
  const ratio=mode==='ratio';
  byId('ratio').hidden=!ratio;
- displayValue('ratio','k=U_\\mathrm{VN}/U_\\mathrm{NN}='+valueTex('ratio',current),current.ratio);
+ displayValue('ratio','p_U=U_\\mathrm{VN}/U_\\mathrm{NN}='+valueTex('ratio',current),current.ratio);
  if(ratio){byId('factor').textContent='';delete byId('factor').dataset.value}
  else displayValue('factor','\\lambda='+valueTex('factor',current),current.factor);
  byId('origin').textContent=current.origin;
  byId('origin').title=machine.source+' · '+current.origin;
- const r=mode==='short'?machine.rHigh:openR();
+ const r=mode==='short'?shortLoss(current):openR();
  const ohm=resistanceTex;
- byId('resistance').innerHTML=ratio?'':math(mode==='short'?raw`R_\mathrm{VN}=${ohm(r)}\quad R_\mathrm{NN}=${ohm(machine.rLow)}`:raw`R_\mathrm{${fedHigh('open')?'VN':'NN'}}=${ohm(r)}`);
+ byId('resistance').innerHTML=ratio?'':math(mode==='short'?raw`R_1=${ohm(r.r1)}\quad R_{2,\mathrm{DC}}^\prime=${ohm(r.referred)}`:raw`R_\mathrm{${fedHigh('open')?'VN':'NN'}}=${ohm(r)}`);
 }
 function ledgerKeys(){
  if(mode==='ratio')return ['u1','u2','ratio'];
@@ -1026,7 +1037,7 @@ function updateColumns(){
  byId('columns').innerHTML='<tr><th>Č.</th>'+ledgerKeys().map(key=>{
   const {color,tex,unit}=descriptor(key);
   const title=key==='u1'&&mode!=='ratio'?' title="Průměr napětí U₁ a U₂"':key==='i1'?' title="Průměr tří proudů"':key==='p1'?' title="Součet wattmetrů"':'';
-  return `<th${title} class="${title?'reading-total':''}" style="color:${color}">${math(unit?axisTitle(key):tex)}</th>`;
+  return `<th${title} class="${title?'reading-total':''}" style="color:${color}">${math(unit||key==='factor'?axisTitle(key):tex)}</th>`;
  }).join('')+'<th></th></tr>';
 }
 function formatCell(key,row){
@@ -1065,7 +1076,7 @@ function table(){
  let markup=rows.length?'':'<tr><td class="empty-ledger" colspan="'+(ledgerKeys().length+2)+'">Zatím bez zapsaných bodů</td></tr>';
  for(let k=page*rowCount;k<Math.min(rows.length,(page+1)*rowCount);k++){
   const row=rows[k];
-  markup+=`<tr data-u="${row.setpoint??row.u1}" tabindex="0" title="${row.origin}${view==='phases'&&row.phaseOrigin?' · proudy: '+row.phaseOrigin:''}" class="${row.demo?'demoRow':''}"><td><button data-pick="${row.setpoint??row.u1}" aria-label="Nastavit bod ${k+1}">${k+1}</button></td>`;
+  markup+=`<tr data-u="${row.setpoint??row.u1}" tabindex="0" title="${row.origin}${view==='phases'&&row.phaseOrigin?' · proudy: '+row.phaseOrigin:''}" class="${row.demo?'demoRow':''}"><td><button data-pick="${row.setpoint??row.u1}" title="Zobrazit výpočet" aria-label="Výpočet bodu ${k+1}">${k+1}</button></td>`;
   for(const key of ledgerKeys())markup+='<td'+(key==='u1'&&mode!=='ratio'||key==='i1'||key==='p1'?' class="reading-total"':'')+'>'+formatCell(key,row)+'</td>';
   markup+=`<td><button data-delete="${row.setpoint??row.u1}" title="Smazat bod" aria-label="Smazat bod ${k+1}">×</button></td></tr>`;
  }
@@ -1112,22 +1123,15 @@ function save(confirmed=false,entry){
  changed();
 }
 byId('record').onclick=save;
-byId('results').onclick=event=>{
- const row=event.target.closest('tr[data-u]');
- if(!row)return;
+bindMeasurementRows(byId('results'),row=>{
  const u=Number(row.dataset.u);
- if(event.target.closest('[data-delete]')){
-  historyByTest[mode].push({restore:[series[mode].get(u)]});
-  series[mode].delete(u);
-  changed();
- }else if(event.target.closest('[data-pick]'))setValue(u);
- else showPointDetail(series[mode].get(u),u);
-};
-byId('results').onkeydown=event=>{
- if(event.key!=='Enter'||!event.target.matches('tr[data-u]'))return;
- const u=Number(event.target.dataset.u);
  showPointDetail(series[mode].get(u),u);
-};
+},row=>{
+ const u=Number(row.dataset.u);
+ historyByTest[mode].push({restore:[series[mode].get(u)]});
+ series[mode].delete(u);
+ changed();
+});
 byId('clear').onclick=()=>{
  historyByTest[mode].push({restore:ordered()});
  series[mode].clear();
@@ -1143,7 +1147,7 @@ byId('undo').onclick=()=>{
 byId('prev').onclick=()=>{pages[mode]--;table()};
 byId('next').onclick=()=>{pages[mode]++;table()};
 byId('csv').onclick=()=>{
- const lines=['Zkouška;U [V];I [A];ΔP [W];U VN [V];I NN [A];Účiník;k;ΔPj [W];ΔPFe [W];ΔPd [W];Transformátor;Původ U I P;Napájení;I VN [A];I1 [A];I2 [A];I3 [A];U I [V];U II [V];U III [V];U VN I [V];U VN II [V];U VN III [V];R NN [Ω];R VN [Ω];S n [VA];U NN n [V];U VN n [V];f [Hz];Spojení'];
+ const lines=['Zkouška;U [V];I [A];ΔP [W];U VN [V];I NN [A];λ [–];p_U;ΔPj [W];ΔPFe [W];ΔPd [W];Transformátor;Původ U I P;Napájení;I VN [A];I1 [A];I2 [A];I3 [A];U I [V];U II [V];U III [V];U VN I [V];U VN II [V];U VN III [V];R NN [Ω];R VN [Ω];S n [VA];U NN n [V];U VN n [V];f [Hz];Spojení'];
  const t=machine;
  if(t.openHV)lines[0]+=';U NN [V];Odhad odporů [% meze]';
  lines[0]+=';W1 [W];W2 [W];U1 [V];U2 [V]';
@@ -1170,72 +1174,6 @@ function downloadCsv(lines,prefix){
  setTimeout(()=>URL.revokeObjectURL(anchor.href),5000);
 };
 
-// Tick labels stay in the document coordinate system, independent of SVG zoom.
-function ticks(max,divisions=5){
- const requested=(max>0?max:1)/divisions;
- const unit=10**Math.floor(Math.log10(requested));
- const step=[1,2,2.5,5,10].find(n=>n*unit>=requested*(1-1e-10))*unit;
- const count=Math.ceil((max>0?max:1)/step-1e-10);
- return Array.from({length:count+1},(_,i)=>i*step);
-}
-function tickNumber(value){
- const digits=Array.from({length:8},(_,n)=>n).find(n=>Math.abs(value*10**n-Math.round(value*10**n))<1e-7)??7;
- return number(value,digits);
-}
-function axes(plot,xTicks,yTicks,xTitle,yTitle,nominal,second){
- const w=plot.clientWidth,h=plot.clientHeight;
- const em=parseFloat(getComputedStyle(plot).fontSize);
- const left=em*3.6,right=w-em*(second?3.6:1.65),top=em*2.1,bottom=h-em*2.65;
- const maxX=xTicks.at(-1),x=value=>left+value/maxX*(right-left);
- const y=value=>bottom-value/yTicks.at(-1)*(bottom-top);
- const y2=value=>bottom-value/second.ticks.at(-1)*(bottom-top);
- let labels='',grid='';
- function label(px,py,tex,color='#405b67',anchor=''){
-  labels+=`<span class="plot-label ${anchor}" style="left:${px}px;top:${py}px;color:${color}">${math(tex)}</span>`;
- }
- const axisColor='#45646c';
- grid+=`<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="#f7faf9" rx="4"/>`;
- for(const t of xTicks){
-  if(t)grid+=line(`M${x(t)} ${top}V${bottom}`,'#dce7e5',1);
-  grid+=line(`M${x(t)} ${bottom}v4`,axisColor,1.3);
-  label(x(t),bottom+em*.98,tickNumber(t/nominal.xScale),axisColor);
- }
- for(const v of yTicks){
-  if(v)grid+=line(`M${left} ${y(v)}H${right}`,'#dce7e5',1);
-  grid+=line(`M${left-4} ${y(v)}h4`,nominal.yColor,1.3);
-  label(left-em*.55,y(v),tickNumber(v/nominal.yScale),nominal.yColor,'tick-end');
- }
- grid+=line(`M${left} ${top}V${bottom}`,nominal.yColor,1.4);
- grid+=line(`M${left} ${bottom}H${right}`,axisColor,1.4);
- label(left,em*.79,yTitle,nominal.yColor,'tick-start');
- label((left+right)/2,h-em*.55,xTitle,axisColor);
- if(second){
-  grid+=line(`M${right} ${top}V${bottom}`,second.color,1.4);
-  label(right,em*.79,second.title,second.color,'tick-end');
-  for(const t of second.ticks){
-   grid+=line(`M${right} ${y2(t)}h5`,second.color,1.5);
-   label(right+em*.58,y2(t),tickNumber(t/second.scale),second.color,'tick-start');
-  }
- }
- if(nominal.value!=null){
-  const n=nominal.horizontal?y(nominal.value):x(nominal.value);
-  const path=nominal.horizontal?`M${left} ${n}H${right}`:`M${n} ${top}V${bottom}`;
-  grid+=`<path d="${path}" stroke="#7e8993" stroke-width="1.55" stroke-dasharray="6 5" fill="none"/>`;
-  if(nominal.horizontal)label(right-em*.95,n-em*.7,nominal.tex);
-  else label(n+(n>right-2*em?-em*.55:em*.55),top+em*.86,nominal.tex,axisColor,n>right-2*em?'tick-end':'tick-start');
- }
- function install(content){
-  plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${grid}${content}</svg>${labels}`;
- }
- return {x,y,y2,left,right,top,bottom,w,maxX,install};
-}
-function polyline(points,color,width=2.6){
- if(points.length<2)return '';
- return line(points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(''),color,width);
-}
-function marker(x,y,color,voltage,r=5.3){
- return `<circle data-u="${voltage}" cx="${x}" cy="${y}" r="${r}" stroke="white" stroke-width="1.6" fill="${color}"/>`;
-}
 const plots=new Map();
 // The header can wrap after the values change without resizing the chart card.
 const plotSizes=new ResizeObserver(drawCharts);
@@ -1267,9 +1205,7 @@ function drawCharts(){
   const xKey=ratio||open&&primary==='p1'?'u1':'i1';
   const keys=ratio?['u2']:primary==='u1'?['u1','factor']:open?['p1','iron','joule']:['p1','joule','extra'];
   const right=ratio?null:primary==='u1'?'factor':open?'joule':null;
-  const em=parseFloat(getComputedStyle(plot).fontSize);
-  const columns=Math.max(3,Math.min(8,Math.floor((plot.clientWidth-7.2*em)/(3.25*em))));
-  const rows=Math.max(3,Math.min(5,Math.round((plot.clientHeight-4.75*em)/(2.55*em))));
+  const {columns,rows}=divisions(plot);
   const alt=right?{title:axisTitle(right),ticks:ticks(right==='factor'?Math.max(1,maximum(right)):maximum(right),rows),...descriptor(right)}:null;
   const yDesc=descriptor(primary);
   const nominal={value:ratio?null:open?spec.open.rated:ratedI(),
@@ -1314,11 +1250,11 @@ function ratioReadings(){
  }).join('');
  const need=3;
  byId('ratioCount').textContent=n>=3?'Počet měření '+n:n+' ze 3 požadovaných bodů';
- byId('kLine').innerHTML=math(raw`\displaystyle k=\frac{U_\mathrm{VN}}{U_\mathrm{NN}}=${valueTex('ratio',current)}`);
- const k=n<need?null:rows.reduce((sum,r)=>sum+r.ratio,0)/n;
- displayValue('meanRatio',k==null?'k_\\text{prům}=\\text{—}':'k_\\text{prům}='+number(k,4),k);
+ byId('kLine').innerHTML=math(raw`\displaystyle p_U=\frac{U_\mathrm{VN}}{U_\mathrm{NN}}=${valueTex('ratio',current)}`);
+ const k=n<need?null:primaryRatio();
+ displayValue('meanRatio',k==null?'p_{U,\\text{prům}}=\\text{—}':'p_{U,\\text{prům}}='+number(k,4),k);
  const d=machine.group.startsWith('D'),yy=machine.group.startsWith('Yy');
- const expression=yy?'k_\\text{prům}':d?'\\sqrt{3}\\,k_\\text{prům}':'\\frac{k_\\text{prům}}{\\sqrt{3}}';
+ const expression=yy?'p_{U,\\text{prům}}':d?'\\sqrt{3}\\,p_{U,\\text{prům}}':'\\frac{p_{U,\\text{prům}}}{\\sqrt{3}}';
  byId('turns').innerHTML=math(raw`\displaystyle\frac{N_\mathrm{VN}}{N_\mathrm{NN}}\simeq ${expression}=${k==null?'\\text{—}':number(k*(yy?1:d?Math.sqrt(3):1/Math.sqrt(3)),4)}`);
 }
 function cursors(){
@@ -1352,7 +1288,6 @@ function voltageForCurrent(target){
  return (lo+hi)/2;
 }
 function enablePlot(plot){
- let drag=null;
  function point(event){
   const ax=plots.get(plot);
   if(!ax)return;
@@ -1368,29 +1303,15 @@ function enablePlot(plot){
   }
   setValue(value);
  }
- plot.onpointerdown=e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,active:e.pointerType!=='touch'};
-  plot.setPointerCapture(e.pointerId);
-  if(drag.active)point(e);
- };
- plot.onpointermove=e=>{
-  if(drag?.id!==e.pointerId)return;
-  if(!drag.active){
-   const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
-   if(Math.max(dx,dy)<8)return;
-   if(dy>=dx){drag=null;return}
-   if(dx<dy*1.35)return;
-   drag.active=true;
+ bindMeasurementPlot(plot,e=>{
+  let hit=null,best=e.pointerType==='touch'?13:8;
+  for(const marker of plot.querySelectorAll('circle[data-u]')){
+   const b=marker.getBoundingClientRect();
+   const d=Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2);
+   if(d<best){best=d;hit=Number(marker.dataset.u)}
   }
-  point(e);
- };
- plot.onpointerup=e=>{
-  if(drag?.id!==e.pointerId)return;
-  if(drag.active||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)point(e);
-  drag=null;
- };
- plot.onpointercancel=plot.onlostpointercapture=()=>{drag=null};
+  return hit;
+ },point,u=>showPointDetail(series[mode].get(u),u));
 }
 
 function ratedPoint(test){return series[test].get(spec[test].rated)}
@@ -2163,7 +2084,7 @@ function ratioBenchMeters(row,d){
  }
  const n=x=>String(Number(x.toPrecision(6))).replace('.','{,}');
  const [vn,nn]=fedHigh(work)?[row.u1,row.u2]:[row.u2,row.u1];
- byId('ratioLive').innerHTML=math('k=\\dfrac{U_\\mathrm{VN}}{U_\\mathrm{NN}}'+(nn?'=\\dfrac{'+n(vn)+'}{'+n(nn)+'}='+n(vn/nn):'=\\text{—}'));
+ byId('ratioLive').innerHTML=math('p_U=\\dfrac{U_\\mathrm{VN}}{U_\\mathrm{NN}}'+(nn?'=\\dfrac{'+n(vn)+'}{'+n(nn)+'}='+n(vn/nn):'=\\text{—}'));
  byId('acFaces').innerHTML=[row.u1,row.u2].map((val,i)=>{
   const display=descriptor(i?'u2':'u1',work);
   val/=display.scale;
@@ -2575,6 +2496,55 @@ function readingGroups(test){
 function renderReadingGroups(groups,render){
  return groups.map(([title,keys])=>'<section class="readingGroup" aria-label="'+title+'"><h3>'+title+'</h3>'+keys.map(render).join('')+'</section>').join('');
 }
+function pointCalculations(test,row,values){
+ const high=fedHigh(test),short=test==='short';
+ const n=x=>number(x,x===0?0:Math.min(9,Math.max(1,5-Math.floor(Math.log10(Math.abs(x)))))).replace(/(\{,\}\d*?)0+$/,'$1').replace(/\{,\}$/,'');
+ const w=x=>n(x)+'\\,\\mathrm W';
+ const group=(id,title,...lines)=>'<section data-calculation="'+id+'"><h3>'+title+'</h3>'+lines.map(t=>'<div>'+math(t)+'</div>').join('')+'</section>';
+ if(test==='ratio'){
+  const [vn,nn]=high?[row.u1,row.u2]:[row.u2,row.u1];
+  return group('ratio','Převod transformátoru','p_U=U_{\\mathrm{VN}}/U_{\\mathrm{NN}}',
+   nn?n(vn)+'/'+n(nn)+'\\approx '+n(vn/nn):'k\\ \\text{nelze určit při nulovém napětí}');
+ }
+ const I=short?'I_k':'I_0',P=short?'\\Delta P_k':'\\Delta P_0',J=short?'\\Delta P_{jk}':'\\Delta P_{j0}';
+ const {a,b,c,w1,w2}=values;
+ let html=group('mean','Střední proud',...([a,b,c].every(Number.isFinite)?
+  [I+'=(I_1+I_2+I_3)/3','('+[a,b,c].map(n).join('+')+')/3']:[]),
+  I+'\\approx '+n(row.i1)+'\\,\\mathrm A');
+ html+=group('power','Příkon',...([w1,w2].every(Number.isFinite)?
+  [P+'=W_1+W_2',n(w1)+(w2<0?'':'+')+n(w2)+'\\approx '+w(row.p1)]:[P+'='+w(row.p1)]));
+ if(!short){
+  html+=group('joule','Jouleovy ztráty vinutí '+(high?'VN':'NN'),
+   J+'=\\tfrac32 R_{\\mathrm{sv}} I_0^2',
+   'R_{\\mathrm{sv}}='+n(openR())+'\\,\\Omega',
+   '1{,}5\\cdot '+n(openR())+'\\cdot '+n(row.i1)+'^2','\\approx '+w(row.joule));
+  html+=group('iron','Ztráty v železe','\\Delta P_{\\mathrm{Fe}}='+P+'-'+J,
+   n(row.p1)+'-'+n(row.joule),'\\approx '+w(row.iron));
+ }else{
+  const {c,c2,p,pU,i,r1,r2,referred}=shortLoss(row);
+  const first=high?'VN':'NN',second=high?'NN':'VN';
+  const ohm=x=>n(x)+'\\,\\Omega';
+  html+=group('primary','Primár '+first+' · proud fáze',
+   'I_{k,\\mathrm f}=I_k'+(c===3?'/\\sqrt3':''),
+   n(row.i1)+(c===3?'/\\sqrt3':'')+'\\approx '+n(i)+'\\,\\mathrm A');
+  html+=group('turns','Závitový převod na '+first,
+   'p=N_1/N_2='+ (high?'p_U':'(1/p_U)')+'\\sqrt{'+c+'/'+c2+'}',
+   'p_U='+n(pU),'p\\approx '+n(p));
+  const winding=(j,name,sv,coef,res)=>group('resistance-'+j,'Fázový odpor '+name,
+   'R_{'+j+',\\mathrm{DC}}=\\tfrac{'+coef+'}{2}R_{\\mathrm{sv,'+name+'}}',
+   n(coef/2)+'\\cdot '+n(sv)+'\\approx '+ohm(res));
+  html+=winding(1,first,high?machine.rHigh:machine.rLow,c,r1)+winding(2,second,high?machine.rLow:machine.rHigh,c2,r2);
+  html+=group('referred','Odpor '+second+' přepočtený na '+first,
+   'R_{2,\\mathrm{DC}}^\\prime=p^2R_{2,\\mathrm{DC}}',
+   n(p)+'^2\\cdot '+n(r2),'\\approx '+ohm(referred));
+  html+=group('joule','Jouleovy ztráty obou vinutí',
+   J+'=3I_{k,\\mathrm f}^2(R_{1,\\mathrm{DC}}+R_{2,\\mathrm{DC}}^\\prime)',
+   '3\\cdot '+n(i)+'^2('+n(r1)+'+'+n(referred)+')','\\approx '+w(row.joule));
+  html+=group('extra','Přídavné ztráty','\\Delta P_d='+P+'-'+J,
+   n(row.p1)+'-'+n(row.joule),'\\approx '+w(row.extra));
+ }
+ return html;
+}
 function showPointDetail(row,u){
  if(!row)return;
  const dialog=byId('pointDetail'),test=mode;
@@ -2584,12 +2554,12 @@ function showPointDetail(row,u){
  }else groups.push(['Převod',['ratio']]);
  const values={...row,...instrumentReadings(test,row)};
  byId('pointTitle').textContent=spec[test].label+' · Bod '+(ordered(test).indexOf(row)+1);
+ byId('pointCalculations').innerHTML=pointCalculations(test,row,values);
  byId('pointFields').innerHTML=renderReadingGroups(groups,key=>{
   const d=descriptor(key,test);
   return '<p class="readingValue" style="color:'+d.color+'">'+math(d.tex+'='+valueTex(key,values,test))+'</p>';
  });
- byId('pointSet').onclick=()=>{dialog.close();setValue(u)};
- dialog.showModal();
+ presentMeasurementPoint(dialog,()=>setValue(u));
 }
 function copyReadings(){
  const form=byId('copyForm'),test=mode,reading=instrumentReadings(test,current);
@@ -2734,8 +2704,7 @@ function equivalent(){
   panel.innerHTML='<div class="wide">Z odečtů nelze určit náhradní schéma. Zkontroluj jmenovité body a převod.</div>';return;
  }
  const phaseRatio=Math.sqrt(phaseCoef(0)/phaseCoef(1));
- const pointRatios=rs.map(row=>high?row.ratio*phaseRatio:1/(row.ratio*phaseRatio));
- const p=pointRatios.reduce((sum,value)=>sum+value,0)/pointRatios.length;
+ const ratioVN=primaryRatio()*phaseRatio,p=high?ratioVN:1/ratioVN;
  const shortSide=fedHigh('short')?0:1;
  const sc=(delta(shortSide)?3:1)*(shortSide===from?1:p**2);
  const r1=meanR(from)*phaseCoef(from);

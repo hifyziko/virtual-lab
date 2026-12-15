@@ -84,9 +84,7 @@ function cleanLegacyBanner(source){
  if(match){const tokens=/<\/?div\b[^>]*>/gi;tokens.lastIndex=match.index;let depth=0,m;while((m=tokens.exec(source))){depth+=m[0].startsWith('</')?-1:1;if(depth===0){const block=source.slice(match.index,tokens.lastIndex);if(/Hi!|Fyziko/i.test(block))source=source.slice(0,match.index)+source.slice(tokens.lastIndex);break;}}}
  return source;
 }
-// AM06 travels with the editable sources. Omit both its route and its offline
-// lesson from normal releases until the measurement station is approved.
-const payload=modules.filter(m=>m.id!=='am06-mereni'||process.env.HIFYZIKO_AM06==='1').map(m=>{
+const payload=modules.map(m=>{
  let source=cleanLegacyBanner(fs.readFileSync(path.join(dir,m.file),'utf8'));
  if(['tr09-mereni','am06-mereni'].includes(m.id)){
   // The lazy iframe has no standalone file base. Keep shared.css before the

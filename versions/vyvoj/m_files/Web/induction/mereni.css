@@ -11,7 +11,11 @@
 #lab #station #diagram{flex:1;min-height:110px}
 #lab #station #protocol>.srow:first-child{flex:none;min-block-size:calc(1.5em + 10px)}
 #lab #station #acFaces{flex:none}
-#lab #station #feed{min-width:9em}
+#lab .feed-switch:not([hidden]){display:inline-flex;align-items:stretch;padding:2px;background:#e3eeec;border:1px solid #a8c6c1;border-radius:8px;gap:2px}
+#lab .feed-switch button[data-feed]{flex:1;border:0;border-radius:5px;background:transparent;color:#254d50;min-width:5.2em;padding:3px 7px;font:inherit;font-weight:600;opacity:1}
+#lab .feed-switch button[data-feed][aria-pressed=true]{background:#006b5b;color:white;box-shadow:0 1px 3px #153c4433}
+#lab .feed-switch button[data-feed][aria-pressed=true]::before{content:"✓ ";font-weight:bold}
+#lab .feed-switch button[data-feed]:disabled{cursor:default}
 #lab #station .machine-plate{justify-content:space-between}
 #lab #station .wire-toolbar{justify-content:space-between}
 #lab #station .srow:has(#auxiliaryStrip){container-type:inline-size;flex-wrap:nowrap}
@@ -42,14 +46,37 @@
 #lab #modelPreview h2{font-size:var(--lesson-heading,16px);line-height:1.2}
 #lab #mechanical{margin-left:auto}
 .motor-scene-key{position:absolute;left:8px;bottom:6px;background:#f9fcfde8;border:1px solid #d3e1e4;padding:2px 6px;border-radius:4px;pointer-events:none}
-#shaftSpeed{left:auto;right:8px;top:6px;bottom:auto}
+#shaftSpeed{left:auto;right:8px;top:6px;bottom:auto;max-width:calc(100% - 16px);text-align:right}
+#shaftSpeed>span{display:inline-block;white-space:nowrap;margin-inline:2px}
+#lowVoltageRange[hidden]{display:none}
+#lowVoltageRange[aria-pressed=true]{background:#087868;color:white}
 #lab .motor-plot svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+#lab #charts .panel-head{flex-wrap:wrap;row-gap:2px}
+#lab #charts #curveDetail{font:inherit;padding:2px 6px;white-space:nowrap}
 #lab .motor-plot-legend{display:flex;justify-content:flex-end;gap:4px 8px;flex-wrap:wrap;font-size:.88em}
 #lab .motor-plot-legend span{white-space:nowrap}
 #lab .motor-plot-legend b{margin-right:3px}
+#lab #pointDetail form{margin:0}
+#lab #station #protocol.ratioPanel{gap:5px}
+#lab #station #boardTitle~.measurement-feed,#lab #rig>.panel-head{min-block-size:max(36px,calc(1.5em + 14px))}
+#lab #station #protocol>.srow:last-child{container-type:inline-size;flex-wrap:nowrap}
+#lab #station #protocol>.srow:last-child :is(button,span){font-size:min(var(--lesson-text),4.35cqi)!important;white-space:nowrap;padding-inline:1cqi}
+#lab #station #protocol>.srow:first-child{min-height:calc(1.5em + 12px)}
+#lab #station #meterBlock{display:flex;flex-direction:column;gap:4px;justify-content:center}
+#lab #station #meterBlock #acFaces{flex:1;align-items:stretch}
+#lab #station #meterBlock #acFaces>[data-meter-kind]{display:flex;flex-direction:column;justify-content:space-evenly}
+#lab #charts .panel-head{min-height:calc(1.5em + 9px)}
+#lab #ledger .panel-head h2,#lab #ledger .panel-head button{font-size:min(var(--lesson-text),2.65cqi)!important}
+#lab #ledger .panel-head button{padding-inline:.65cqi}
+#lab #ledger .panel-head .action-set{gap:.5cqi}
+@media(min-width:851px){
+ #lab #station #meterBlock{flex:0 0 30%;min-height:0}
+ #lab #station #meterBlock #acFaces svg{flex:1;min-height:0}
+ #lab #station #board{flex:1;width:100%;height:0;min-height:0}
+ #lab #rig .panel-head>span{font-size:.88em}
+}
 #lab .motor-caption{font-size:.92em;color:#395963;line-height:1.2}
 #lab #empty{padding:3px;color:#496568}
-#lab #bench #graphFeed{font:inherit;border:1px solid #aac5bf;color:#134940;border-radius:6px}
 #lab #bench #graphDiagram{overflow:hidden}
 #lab #ledger #ledgerFooter{min-height:1.5em}
 #lab .meter-subtitle{font-size:.88em;color:#45616a}
@@ -63,6 +90,12 @@
  #lab #station #modelCanvas{touch-action:pan-y}
  #lab #station #protocol{overflow:visible}
  #lab #bench .motor-plot{height:215px}
+ #lab #bench #graphDiagram{flex:none;aspect-ratio:450/168;width:100%}
+ #lab #rig .panel-head{flex-wrap:wrap}
+ #lab #ledger .panel-head h2,#lab #ledger .panel-head button{font-size:var(--lesson-text)!important}
+ #lab #ledger .panel-head{flex-direction:column;align-items:flex-start}
+ #lab #station #meterBlock{min-height:200px}
+ #lab #pointDetail{max-height:min(90dvh,560px)}
  #lab #station #acFaces{grid-template-columns:repeat(4,minmax(0,1fr))}
  #lab #station .wire-toolbar{row-gap:5px}
 }

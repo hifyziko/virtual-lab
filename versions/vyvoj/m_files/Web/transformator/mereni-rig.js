@@ -162,6 +162,136 @@ function measurementBoardArt(state){
  }
  return art+handles+'<g class="preview" pointer-events="none"></g>';
 }
+// Shared drawing style. Each experiment supplies its own quantities and series.
+const measurementPlotStyle=(()=>{
+const math=tex=>katex.renderToString(tex,{output:'html',throwOnError:true});
+const number=(x,digits=2)=>(Math.round((x+Math.abs(x)*Number.EPSILON)*10**digits)/10**digits).toFixed(digits).replace('.','{,}');
+function line(d,color='#253943',thickness=2.4){
+ return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${thickness}" stroke-linejoin="round"/>`;
+}
+function divisions(plot){
+  const em=parseFloat(getComputedStyle(plot).fontSize);
+  const columns=Math.max(3,Math.min(8,Math.floor((plot.clientWidth-7.2*em)/(3.25*em))));
+  const rows=Math.max(3,Math.min(5,Math.round((plot.clientHeight-4.75*em)/(2.55*em))));
+  return {columns,rows};
+}
+function title(tex,unit){return tex+'\\;[\\mathrm{'+(unit||'-')+'}]'}
+// Tick labels stay in the document coordinate system, independent of SVG zoom.
+function ticks(max,divisions=5){
+ const requested=(max>0?max:1)/divisions;
+ const unit=10**Math.floor(Math.log10(requested));
+ const step=[1,2,2.5,5,10].find(n=>n*unit>=requested*(1-1e-10))*unit;
+ const count=Math.ceil((max>0?max:1)/step-1e-10);
+ return Array.from({length:count+1},(_,i)=>i*step);
+}
+function tickNumber(value){
+ const digits=Array.from({length:8},(_,n)=>n).find(n=>Math.abs(value*10**n-Math.round(value*10**n))<1e-7)??7;
+ return number(value,digits);
+}
+function axes(plot,xTicks,yTicks,xTitle,yTitle,nominal,second){
+ const w=plot.clientWidth,h=plot.clientHeight;
+ const em=parseFloat(getComputedStyle(plot).fontSize);
+ const left=em*3.6,right=w-em*(second?3.6:1.65),top=em*2.1,bottom=h-em*2.65;
+ const maxX=xTicks.at(-1),x=value=>left+value/maxX*(right-left);
+ const y=value=>bottom-value/yTicks.at(-1)*(bottom-top);
+ const y2=value=>bottom-value/second.ticks.at(-1)*(bottom-top);
+ let labels='',grid='';
+ function label(px,py,tex,color='#405b67',anchor=''){
+  labels+=`<span class="plot-label ${anchor}" style="left:${px}px;top:${py}px;color:${color}">${math(tex)}</span>`;
+ }
+ const axisColor='#45646c';
+ grid+=`<rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="#f7faf9" rx="4"/>`;
+ for(const t of xTicks){
+  if(t)grid+=line(`M${x(t)} ${top}V${bottom}`,'#dce7e5',1);
+  grid+=line(`M${x(t)} ${bottom}v4`,axisColor,1.3);
+  label(x(t),bottom+em*.98,tickNumber(t/nominal.xScale),axisColor);
+ }
+ for(const v of yTicks){
+  if(v)grid+=line(`M${left} ${y(v)}H${right}`,'#dce7e5',1);
+  grid+=line(`M${left-4} ${y(v)}h4`,nominal.yColor,1.3);
+  label(left-em*.55,y(v),tickNumber(v/nominal.yScale),nominal.yColor,'tick-end');
+ }
+ grid+=line(`M${left} ${top}V${bottom}`,nominal.yColor,1.4);
+ grid+=line(`M${left} ${bottom}H${right}`,axisColor,1.4);
+ label(left,em*.79,yTitle,nominal.yColor,'tick-start');
+ label((left+right)/2,h-em*.55,xTitle,axisColor);
+ if(second){
+  grid+=line(`M${right} ${top}V${bottom}`,second.color,1.4);
+  label(right,em*.79,second.title,second.color,'tick-end');
+  for(const t of second.ticks){
+   grid+=line(`M${right} ${y2(t)}h5`,second.color,1.5);
+   label(right+em*.58,y2(t),tickNumber(t/second.scale),second.color,'tick-start');
+  }
+ }
+ if(nominal.value!=null){
+  const n=nominal.horizontal?y(nominal.value):x(nominal.value);
+  const path=nominal.horizontal?`M${left} ${n}H${right}`:`M${n} ${top}V${bottom}`;
+  grid+=`<path d="${path}" stroke="#7e8993" stroke-width="1.55" stroke-dasharray="6 5" fill="none"/>`;
+  if(nominal.horizontal)label(right-em*.95,n-em*.7,nominal.tex);
+  else label(n+(n>right-2*em?-em*.55:em*.55),top+em*.86,nominal.tex,axisColor,n>right-2*em?'tick-end':'tick-start');
+ }
+ function install(content){
+  plot.innerHTML=`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${grid}${content}</svg>${labels}`;
+ }
+ return {x,y,y2,left,right,top,bottom,w,maxX,install};
+}
+function polyline(points,color,width=2.6){
+ if(points.length<2)return '';
+ return line(points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)).join(''),color,width);
+}
+function marker(x,y,color,voltage,r=5.3){
+ return `<circle data-u="${voltage}" cx="${x}" cy="${y}" r="${r}" stroke="white" stroke-width="1.6" fill="${color}"/>`;
+}
+return {math,number,line,ticks,tickNumber,axes,polyline,marker,divisions,title};
+})();
+
+function bindMeasurementPlot(plot,hitTest,point,open){
+ let drag=null;
+ plot.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  const hit=hitTest(e);
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,hit,active:hit===null&&e.pointerType!=='touch'};
+  plot.setPointerCapture(e.pointerId);
+  if(drag.active)point(e);
+ };
+ plot.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  if(!drag.active){
+   const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+   if(Math.max(dx,dy)<8)return;
+   if(e.pointerType==='touch'&&dy>=dx){drag=null;return}
+   if(e.pointerType==='touch'&&dx<dy*1.35)return;
+   drag.active=true;
+  }
+  point(e);
+ };
+ plot.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const tap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8;
+  if(!drag.active&&tap&&drag.hit!==null)open(drag.hit);
+  else if(drag.active||tap)point(e);
+  drag=null;
+ };
+ plot.onpointercancel=plot.onlostpointercapture=()=>{drag=null};
+}
+function bindMeasurementRows(body,open,remove){
+ body.onclick=event=>{
+  const row=event.target.closest('tr[data-u]');
+  if(!row)return;
+  if(event.target.closest('[data-delete]'))remove(row);
+  else open(row);
+ };
+ body.onkeydown=event=>{
+  if(event.key==='Enter'&&event.target.matches('tr[data-u]'))open(event.target);
+ };
+}
+function presentMeasurementPoint(dialog,set){
+ const button=dialog.querySelector('#pointSet');
+ button.hidden=!set;
+ button.onclick=()=>{dialog.close();set?.()};
+ dialog.showModal();
+ dialog.scrollTop=0;
+}
 function bindMeasurementDrag(svg,state,connect,redraw){
  let drag=null;
  const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
@@ -312,7 +442,7 @@ function benchScale(max,point,radius){
  return art;
 }
 
- function dial(name,{value:val,scale:range,unit,signed=false},readout,origin=''){
+ function dial(name,{value:val,scale:range,unit,signed=false,showScaleUnit=false},readout,origin=''){
   const kind=unit==='V'?'voltage':unit==='A'?'current':'power';
   const c=unit==='V'?blue:unit==='A'?red:green;
   const scale=range>=1e6?1e6:range>=1000?1000:range<1?.001:1;
@@ -324,7 +454,11 @@ function benchScale(max,point,radius){
   let ticks='';
   for(let i=0;i<=20;i++)ticks+=trace('M77 18v'+(i%5?4:8),lead,1.3,'transform="rotate('+(i*5.5-55)+' 77 66)"');
   const limits=caption(29,31,text(signed?-range:0),lead,10.5)+caption(77,13,text(signed?0:range/2),lead,10.5)+caption(125,31,text(range),lead,10.5);
-  return '<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="0 0 154 76">'+ticks+limits+trace('M77 66V18',c,2.4,'transform="rotate('+angle+' 77 66)"')+dot(77,66,4,lead)+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>';
+  const scaleUnit=showScaleUnit
+   ? '<foreignObject data-scale-unit="'+unit+'" x="108" y="46" width="38" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="color:'+c+';font-size:14px;text-align:center">'+
+    (window.katex?katex.renderToString('\\mathrm{'+unit+'}',{output:'html'}):unit)+'</div></foreignObject>'
+   : '';
+  return '<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="0 0 154 76">'+ticks+limits+scaleUnit+trace('M77 66V18',c,2.4,'transform="rotate('+angle+' 77 66)"')+dot(77,66,4,lead)+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>';
 
  }
  function large(label,val,max,unit,readout){
@@ -359,20 +493,140 @@ function measurementTotals(power,secondary,origin=''){
   '<span>'+secondary+'</span>'+(origin?'<span class="phase-origin" title="Původ proudů">'+origin+'</span>':'')+'</div>';
 }
 
-// Break out only cables that actually share a machine binding post. This replaces each
-// such edge with a table-side edge plus one lead to that very same post.
-function measurementTableWiring(edges,terminals){
- const junctions=new Map();
- const leads=edges.map(([a,b],index)=>{
-  const left=terminals.includes(a),right=terminals.includes(b);
-  if(left===right||a.startsWith('~')||b.startsWith('~'))return {ends:[a,b],sources:[index],internal:!left&&!a.startsWith('~')&&!b.startsWith('~')};
-  const terminal=left?a:b,junction='table:'+terminal;
-  if(!junctions.has(terminal))junctions.set(terminal,{id:junction,slot:terminals.indexOf(terminal),sources:[]});
-  junctions.get(terminal).sources.push(index);
-  return {ends:left?[junction,b]:[a,junction],sources:[index],internal:true};
+// The rack dimensions are in metres. Each insulated lead is a sequence of capsules.
+// Solve contacts in world coordinates before making the render mesh.
+const measurementLeadRadius=.0048;
+function measurementLeadDistance(a,b,c,d,delta,u,v,w){
+ u.subVectors(b,a);v.subVectors(d,c);w.subVectors(a,c);
+ const A=u.dot(u),B=u.dot(v),C=v.dot(v),D=u.dot(w),E=v.dot(w),den=A*C-B*B;
+ const clip=t=>Math.max(0,Math.min(1,t));
+ let s=den>1e-18?clip((B*E-C*D)/den):0;
+ let t=C?(B*s+E)/C:0;
+ if(t<0||t>1||!C){t=clip(t);s=A?clip((B*t-D)/A):0}
+ return delta.copy(w).addScaledVector(u,s).addScaledVector(v,-t).length();
+}
+function measurementLeadShape(T,a,b,from,to,i,extra,outward){
+ const V=(x,y,z)=>new T.Vector3(x,y,z);
+ const span=a.distanceTo(b),ext=Math.abs(a.z-b.z)>.108;
+ const high=Math.max(a.y,b.y)+(ext?.081:.046)+.011*(i%4)+extra;
+ const off=(i%2?1:-1)*Math.min(span*.12,.036);
+ const arch=(t,h)=>a.clone().lerp(b,t).setY(h).add(V(0,0,outward));
+ const path=[a,...from,arch(.21,high),arch(.5,high-(ext?.022:.006)).add(V(ext?off:0,0,ext||outward?0:off)),arch(.79,high),...to.slice().reverse(),b];
+ const curve=new T.CatmullRomCurve3(path);
+ return curve.getSpacedPoints(Math.max(22,Math.ceil(curve.getLength()/.009)));
+}
+function separateMeasurementLeads(T,leads,fixed,passes){
+ const delta=new T.Vector3(),u=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3(),segments=[];
+ function add(path,radius,locked){
+  for(let i=1;i<path.length;i++)segments.push({path,i,a:path[i-1],b:path[i],radius,locked});
+ }
+ for(const lead of leads)add(lead.points,measurementLeadRadius,false);
+ for(const obstacle of fixed)add(obstacle.points,obstacle.radius,true);
+ function nudge(edge,amount){
+  if(edge.locked)return;
+  const {path,i}=edge;
+  for(let j=Math.max(1,i-4);j<=Math.min(path.length-2,i+3);j++){
+   const k=Math.abs(j-i+.5);
+   path[j].addScaledVector(delta,amount*(k===.5?1:k===1.5?.71:k===2.5?.35:.1));
+  }
+ }
+ function pass(move){
+  let minimum=Infinity;
+  for(const s of segments){
+   const {a,b}=s,r=s.radius+.002;
+   s.x=Math.min(a.x,b.x)-r;s.X=Math.max(a.x,b.x)+r;
+   s.y=Math.min(a.y,b.y)-r;s.Y=Math.max(a.y,b.y)+r;
+   s.z=Math.min(a.z,b.z)-r;s.Z=Math.max(a.z,b.z)+r;
+  }
+  segments.sort((a,b)=>a.x-b.x);
+  for(let j=0;j<segments.length;j++){
+   const s=segments[j];
+   for(let k=j+1;k<segments.length&&segments[k].x<=s.X;k++){
+    const t=segments[k];
+    if(s.path===t.path||s.locked&&t.locked||t.y>s.Y||t.Y<s.y||t.z>s.Z||t.Z<s.z)continue;
+    const dist=measurementLeadDistance(s.a,s.b,t.a,t.b,delta,u,v,w);
+    const gap=dist-s.radius-t.radius;
+    minimum=Math.min(minimum,gap);
+    if(!move||gap>=.0024)continue;
+    if(dist<1e-8)delta.set(0,1,0);else delta.multiplyScalar(1/dist);
+    const push=Math.min(.005,.00255-gap)*(s.locked||t.locked?1:.53);
+    nudge(s,push);nudge(t,-push);
+   }
+  }
+  return minimum;
+ }
+ for(let step=0;step<passes;step++){
+  if(step<26){
+   for(const {points:p} of leads)for(let i=1;i<p.length-1;i++){
+    delta.copy(p[i-1]).add(p[i+1]).multiplyScalar(.5);
+    p[i].lerp(delta,.3);
+   }
+  }
+  const gap=pass(true);
+  if(step>=5&&gap>.0016)break;
+ }
+ return pass(false);
+}
+function drawMeasurementLeads(T,{wires,colors,posts,bridges=[],freePoint,plug,tube,frontTerminals=[],localBridge}){
+ const V=(x,y,z)=>new T.Vector3(x,y,z);
+ const counts={},totals={},fixed=[],leads=[];
+ for(const id of wires.flat())totals[id]=(totals[id]||0)+1;
+ for(const [id,p] of Object.entries(posts))if(totals[id]){
+  fixed.push({points:[p,p.clone().add(V(0,.025*totals[id],0))],radius:.008});
+ }
+ const links=bridges.map(points=>({points,radius:.0036}));
+ fixed.push(...links);
+ for(const [i,edge] of wires.entries()){
+  const color=colors[i%colors.length];
+  const ends=edge.map(id=>{
+   if(freeMeasurementPlug(id)){
+    const [x,y]=id.slice(1).split(':').map(Number);
+    const point=freePoint(x,y,i);
+    while(fixed.some(f=>f.points.some(p=>point.distanceTo(p)<.026)))point.y+=.028;
+    const base=point.clone().add(V(0,-.021,0));
+    fixed.push({points:[base,point],radius:.009});
+    return {start:point,point:point.clone().add(V(0,.017,0)),parts:[plug(point.clone().add(V(0,-.012,0)),.009,.025,color),plug(base,.004,.018,0xc3a157,.7)]};
+   }
+   const base=posts[id];
+   if(!base)throw Error('Chybí souřadnice '+id);
+   const count=counts[id]||0;counts[id]=count+1;
+   const joint=base.clone().add(V(0,count*.025,0));
+   const parts=[plug(joint,.008,.006,0xb99854,.64),plug(joint.clone().add(V(0,.006,0)),.008,.019,color)];
+   const start=joint.clone().add(V(0,.016,0)),stacked=count+1<totals[id];
+   // Lower stackable plugs have radial outlets. A lead never rises through
+   // another plug seated above it.
+   const dir=stacked?V(0,0,frontTerminals.includes(id)?1:(count%2?-1:1)*(base.z>0?-1:1)):V(0,1,0);
+   const point=start.clone().addScaledVector(dir,stacked?.017:.026);
+   return {point,start,parts};
+  });
+  leads.push({edge,color,ends});
+ }
+ // Verify the actual tube stations after smoothing, including both plug exits.
+ let gap=Infinity;
+ for(let attempt=0;attempt<8;attempt++){
+  for(const [i,l] of leads.entries()){
+   const [a,b]=l.ends;
+   const out=e=>[e.point.clone().lerp(e.start,-.5).add(V(0,.009,0))];
+   const outward=localBridge?.(...l.edge) ? .031 : 0;
+   l.points=measurementLeadShape(T,a.point,b.point,out(a),out(b),i,attempt*.006*((i*7+attempt)%4),outward);
+  }
+  separateMeasurementLeads(T,leads,fixed,40);
+  for(const l of leads){
+   const curve=new T.CatmullRomCurve3([l.ends[0].start,...l.points,l.ends[1].start]);
+   curve.getPointAt=(t,target)=>curve.getPoint(t,target);
+   curve.getTangentAt=(t,target)=>curve.getTangent(t,target);
+   l.curve=curve;l.rings=2*(l.points.length+1);
+   l.points=curve.getPoints(l.rings);
+  }
+  gap=separateMeasurementLeads(T,leads,links,0);
+  if(gap>.0003)break;
+ }
+ const cords=leads.map(({edge,color,curve,rings,ends})=>{
+  const cord=tube(new T.TubeGeometry(curve,rings,measurementLeadRadius,16,false),color);
+  cord.name=edge.join(' ↔ ');
+  return [cord,...ends.flatMap(e=>e.parts)];
  });
- for(const [terminal,{id,sources}] of junctions)leads.push({ends:[id,terminal],sources,internal:false});
- return {leads,junctions};
+ return {cords,gap};
 }
 
 function drawMeasurementAuxiliary({box,cylinder,textTag,V,rig,posts}){
@@ -389,25 +643,6 @@ function drawMeasurementAuxiliary({box,cylinder,textTag,V,rig,posts}){
    }
   });
 }
-function drawMeasurementJunctions(junctions,{box,cylinder,textTag,V,rig,marks,posts}){
- if(!junctions.size)return;
- const z=-.18,y=.362;
- for(const side of [0,1]){
-  const row=[...junctions].filter(([,j])=>Math.floor(j.slot/3)===side);
-  if(!row.length)continue;
-  const center=side?.175:-.175;
-  box(rig,center,y-.034,z,.279,.017,.106,0x39464d);
-  box(rig,center,y-.012,z,.279,.027,.072,0x324d59);
-  for(const [terminal,{id,slot}] of row){
-   const phase=slot%3,x=center+(phase-1)*.086,p=V(x,y+.002,z+.013),color=parseInt(measurementPhaseColors[phase].slice(1),16);
-   cylinder(rig,p,.019,.01,color);
-   cylinder(rig,p.clone().add(V(0,.01,0)),.011,.005,0x1e2d31);
-   posts[id]=p.clone().add(V(0,.015,0));
-   textTag(marks,terminal,V(x,y+.002,z-.016),.058,.026,'#153f4d','#f1f3eb');
-  }
- }
-}
-
 // The instruments share a mute preference. Only energizing a circuit starts audio.
 function measurementAudio(button,kind){
  const preference='hifyziko.measurementSound';

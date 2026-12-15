@@ -240,145 +240,21 @@ function configureBench(state){
  readMeters=drawMeasurementRig(instruments,{box,cylinder,textTag,V,rig,marks,posts});
  if(state.auxiliary)drawMeasurementAuxiliary({box,cylinder,textTag,V,rig,posts});
 }
-// All dimensions in metres. Each insulated lead is a sequence of capsules.
-// Solve contacts in world coordinates before making the render mesh.
-const wireRadius=.0048;
-function cableDistance(a,b,c,d,delta){
- const u=b.clone().sub(a),v=d.clone().sub(c),w=a.clone().sub(c);
- const A=u.dot(u),B=u.dot(v),C=v.dot(v),D=u.dot(w),E=v.dot(w),den=A*C-B*B;
- const clip=t=>Math.max(0,Math.min(1,t));
- let s=den>1e-18?clip((B*E-C*D)/den):0;
- let t=C?(B*s+E)/C:0;
- if(t<0||t>1||!C){t=clip(t);s=A?clip((B*t-D)/A):0}
- return delta.copy(w).addScaledVector(u,s).addScaledVector(v,-t).length();
-}
-function leadShape(a,b,from,to,i,extra){
- const span=a.distanceTo(b),ext=Math.abs(a.z-b.z)>.108;
- const high=Math.max(a.y,b.y)+(ext?.081:.046)+.011*(i%4)+extra;
- const off=(i%2?1:-1)*Math.min(span*.12,.036);
- const arch=(t,h)=>a.clone().lerp(b,t).setY(h);
- const path=[a,...from,arch(.21,high),arch(.5,high-(ext?.022:.006)).add(V(ext?off:0,0,ext?0:off)),arch(.79,high),...to.slice().reverse(),b];
- const curve=new T.CatmullRomCurve3(path);
- return curve.getSpacedPoints(Math.max(22,Math.ceil(curve.getLength()/.009)));
-}
-function separateLeads(leads,fixed,verify=false){
- const delta=V(0,0,0),segments=[];
- function add(path,radius,locked){
-  for(let i=1;i<path.length;i++)segments.push({path,i,a:path[i-1],b:path[i],radius,locked});
- }
- for(const lead of leads)add(lead.points,wireRadius,false);
- for(const obstacle of fixed)add(obstacle.points,obstacle.radius,true);
- function nudge(edge,amount){
-  if(edge.locked)return;
-  const {path,i}=edge;
-  for(let j=Math.max(1,i-4);j<=Math.min(path.length-2,i+3);j++){
-   const k=Math.abs(j-i+.5);
-   path[j].addScaledVector(delta,amount*(k===.5?1:k===1.5?.71:k===2.5?.35:.1));
-  }
- }
- function pass(move){
-  let minimum=Infinity;
-  for(const s of segments){
-   const {a,b}=s,r=s.radius+.002;
-   s.x=Math.min(a.x,b.x)-r;s.X=Math.max(a.x,b.x)+r;
-   s.y=Math.min(a.y,b.y)-r;s.Y=Math.max(a.y,b.y)+r;
-   s.z=Math.min(a.z,b.z)-r;s.Z=Math.max(a.z,b.z)+r;
-  }
-  segments.sort((a,b)=>a.x-b.x);
-  for(let j=0;j<segments.length;j++){
-   const s=segments[j];
-   for(let k=j+1;k<segments.length&&segments[k].x<=s.X;k++){
-    const t=segments[k];
-    if(s.path===t.path||s.locked&&t.locked||t.y>s.Y||t.Y<s.y||t.z>s.Z||t.Z<s.z)continue;
-    const dist=cableDistance(s.a,s.b,t.a,t.b,delta);
-    const gap=dist-s.radius-t.radius;
-    minimum=Math.min(minimum,gap);
-    if(!move||gap>=.0024)continue;
-    if(dist<1e-8)delta.set(0,1,0);else delta.multiplyScalar(1/dist);
-    const push=Math.min(.005,.00255-gap)*(s.locked||t.locked?1:.53);
-    nudge(s,push);nudge(t,-push);
-   }
-  }
-  return minimum;
- }
- if(verify)return pass(false);
- for(let step=0;step<40;step++){
-  if(step<26){
-   for(const {points:p} of leads)for(let i=1;i<p.length-1;i++){
-    delta.copy(p[i-1]).add(p[i+1]).multiplyScalar(.5);
-    p[i].lerp(delta,.3);
-   }
-  }
-  const gap=pass(true);
-  if(step>=5&&gap>.0016)break;
- }
- return pass(false);
-}
 let previousConnections='';
 function connect(state){
  const signature=JSON.stringify([state.test,state.group,state.wires]);
  if(previousConnections===signature)return;
- clear(lines);cords.length=0;
- const counts={},totals={},fixed=[],leads=[];
- for(const id of state.wires.flat())totals[id]=(totals[id]||0)+1;
- for(const [id,p] of Object.entries(posts))if(totals[id]){
-  fixed.push({points:[p,p.clone().add(V(0,.025*totals[id],0))],radius:.008});
- }
- for(const bridge of rig.children)if(bridge.userData.route){
-  fixed.push({points:bridge.userData.route,radius:.0036});
- }
- for(const [i,edge] of state.wires.entries()){
-  const color=state.colors[i%state.colors.length];
-  const ends=edge.map((id,j)=>{
-   if(id.startsWith('~')){
-    const [x,y]=id.slice(1).split(':').map(Number);
-    const point=V((x-310)*.001,.493+.008*(i%4),-.32+(y+190)*.00072);
-    while(fixed.some(f=>f.points.some(p=>point.distanceTo(p)<.026)))point.y+=.028;
-    const base=point.clone().add(V(0,-.021,0));
-    fixed.push({points:[base,point],radius:.009});
-    return {start:point,point:point.clone().add(V(0,.017,0)),parts:[cylinder(lines,point.clone().add(V(0,-.012,0)),.009,.025,color),cylinder(lines,base,.004,.018,0xc3a157,.7)]};
-   }
-   const base=posts[id];
-   if(!base)throw Error('Chybí souřadnice '+id);
-   const count=counts[id]||0;counts[id]=count+1;
-   const joint=base.clone().add(V(0,count*.025,0));
-   const parts=[cylinder(lines,joint,.008,.006,0xb99854,.64),cylinder(lines,joint.clone().add(V(0,.006,0)),.008,.019,color)];
-   const start=joint.clone().add(V(0,.016,0)),stacked=count+1<totals[id];
-   // Lower stackable plugs have radial outlets. A lead never rises through
-   // another plug seated above it.
-   const dir=stacked?V(0,0,(count%2?-1:1)*(base.z>0?-1:1)):V(0,1,0);
-   const point=start.clone().addScaledVector(dir,stacked?.017:.026);
-   return {point,start,parts};
-  });
-  leads.push({edge,color,ends});
- }
- // Verify the actual tube stations after smoothing, including both plug exits.
- let gap=Infinity;
- const links=fixed.filter(o=>o.radius===.0036);
- for(let attempt=0;attempt<8;attempt++){
-  for(const [i,l] of leads.entries()){
-   const [a,b]=l.ends;
-   const out=e=>[e.point.clone().lerp(e.start,-.5).add(V(0,.009,0))];
-   l.points=leadShape(a.point,b.point,out(a),out(b),i,attempt*.006*((i*7+attempt)%4));
-  }
-  separateLeads(leads,fixed);
-  for(const l of leads){
-   const curve=new T.CatmullRomCurve3([l.ends[0].start,...l.points,l.ends[1].start]);
-   curve.getPointAt=(t,target)=>curve.getPoint(t,target);
-   curve.getTangentAt=(t,target)=>curve.getTangent(t,target);
-   l.curve=curve;l.rings=2*(l.points.length+1);
-   l.points=curve.getPoints(l.rings);
-  }
-  gap=separateLeads(leads,links,true);
-  if(gap>.0003)break;
- }
- canvas.dataset.clearanceMm=String(Math.min(.004,gap)*1000);
- for(const {edge,color,curve,rings,ends} of leads){
-  const cord=mesh(lines,new T.TubeGeometry(curve,rings,wireRadius,16,false),standard(color));
-  cord.name=edge.join(' ↔ ');
-  cords.push([cord,...ends.flatMap(e=>e.parts)]);
- }
+ clear(lines);
+ const {cords:drawn,gap}=drawMeasurementLeads(T,{
+  wires:state.wires,colors:state.colors,posts,
+  bridges:rig.children.flatMap(bridge=>bridge.userData.route?[bridge.userData.route]:[]),
+  freePoint:(x,y,i)=>V((x-310)*.001,.493+.008*(i%4),-.32+(y+190)*.00072),
+  plug:(point,r,h,color,metal)=>cylinder(lines,point,r,h,color,metal),
+  tube:(geometry,color)=>mesh(lines,geometry,standard(color))
+ });
+ cords.length=0;cords.push(...drawn);
  previousConnections=signature;
+ canvas.dataset.clearanceMm=String(Math.min(.004,gap)*1000);
  canvas.dataset.cables=String(cords.length);
  canvas.dataset.bridges=jumpers.join(',');
 }

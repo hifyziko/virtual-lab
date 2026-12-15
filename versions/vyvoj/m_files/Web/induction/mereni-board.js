@@ -21,6 +21,19 @@ function mountMotorBoard(svg,notify){
   for(const [a,b] of edges){const x=find(a),y=find(b);if(x!==y)roots.set(x,y);}
   return (a,b)=>a!==b&&find(a)===find(b);
  }
+ function schematicLinks(){
+  const {edges}=projectAuxiliaryWiring(wires),same=connectivity(edges),links=[],branches=new Set();
+  for(const [a,b] of edges){
+   const anchors=terminals.filter(id=>id===a||same(a,id));
+   if(anchors.length!==1){links.push([a,b]);continue}
+   // A phase is drawn as a common junction for every socket on the same electrical node.
+   const [phase]=anchors;
+   for(const socket of [a,b])if(socket!==phase&&!branches.has(socket)){
+    branches.add(socket);links.push([socket,phase]);
+   }
+  }
+  return links;
+ }
  function invalid(){
   const valid=connectivity(wiring()),feeds=new Set();
   for(const edge of wires){
@@ -123,7 +136,7 @@ function mountMotorBoard(svg,notify){
   const jack=e.target.closest('[data-jack]');
   if(jack&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate(jack)}
  };
- return {set,fill,undo,clear,next,hasLoose,links:()=>projectAuxiliaryWiring(wires).edges,physical:()=>({links:wires,auxiliary}),ready:()=>!missing()&&!invalid(),status:()=>{
+ return {set,fill,undo,clear,next,hasLoose,schematicLinks,physical:()=>({links:wires,auxiliary}),ready:()=>!missing()&&!invalid(),status:()=>{
   if(hasLoose())return 'Zasuň volný banánek.';
   const w=invalid();if(w&&auxiliary&&w.some(id=>terminals.includes(id))&&!w.some(auxiliaryTerminal)&&w.filter(id=>terminals.includes(id)).length===1)return 'Použij pomocnou svorkovnici.';
   if(w)return 'Zkontroluj vodič '+w.map(name).join(' → ')+'.';

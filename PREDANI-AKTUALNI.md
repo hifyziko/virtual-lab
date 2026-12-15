@@ -1,21 +1,8 @@
 # Aktuální stav předání
 
-## Pokračování doma 15. 12. 2026 – měření asynchronního motoru
+## Měření asynchronního motoru a transformátoru – 15. 12. 2026
 
-**AM06 je záměrně odpojené.** Zdroje, zvuk s uvedenou licencí a testy jsou v Gitu. Běžné sestavení nemá kartu ani trasu AM06. TR09 a ostatní dnešní úpravy zůstávají přístupné. Pro pokračování otevři [.project-intelligence/tasks/mereni-asynchronni.md](.project-intelligence/tasks/mereni-asynchronni.md).
-
-V PowerShellu v kořeni projektu vytvoř pouze místní vývojový náhled.
-
-```powershell
-$env:HIFYZIKO_AM06 = '1'
-try { node tools/build-release.cjs } finally { Remove-Item Env:HIFYZIKO_AM06 }
-node tools/test-induction-measurement.cjs release
-node tools/telefon/pripravit.cjs obnovit
-node tools/telefon/pripravit.cjs shoda
-node tools/test-induction-measurement.cjs phone
-```
-
-Otevři `versions/aktualni/web/index.html#am06-mereni`. Zkontroluj odstup obou otevřených vík od X1–X5 shora a z boku, průchodky a svazky v obou směrech převodu, kresbu vinutí vlevo i vpravo, čitelnost stupnic a rozběh po sepnutí z klidu na 400 a 520 V. Vyzkoušej také opětovné sepnutí za doběhu. Zbývá poslech a kontrola na fyzickém telefonu. Před publikací vyžádej Vladimírův souhlas. Po schválení odstraň filtr HIFYZIKO_AM06 v `versions/vyvoj/m_files/Web/integrate-transformers.cjs`, zachovej pořadí TR09 a AM06, sestav bez proměnné a znovu ověř PC i telefon. Bez schválení obnov běžné sestavení bez proměnné a odpovídající telefonní kopii. Vývojový náhled se nesmí publikovat.
+Vladimír schválil AM06 pro běžné vydání. V Elektrických měřeních je po TR09 dostupný [motor AM06](versions/aktualni/web/index.html#am06-mereni). Oba pokusy sdílejí vykreslování os a značek. Pro sestavení stačí `node tools/build-release.cjs`. Podrobnosti jsou v [kartě úkolu](.project-intelligence/tasks/mereni-asynchronni.md). Zbývá poslech na reproduktoru a zkouška na fyzickém telefonu.
 
 ## Rozcestník, 3D prohlídky a měření – 15. prosince 2026
 

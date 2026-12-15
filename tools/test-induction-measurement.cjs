@@ -2,16 +2,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const M=require('../versions/vyvoj/m_files/Web/induction/mereni-model');
 const shared=fs.readFileSync('versions/vyvoj/m_files/Web/transformator/mereni-rig.js','utf8');
-const {measurementTableWiring:tableWiring,projectAuxiliaryWiring:auxiliaryWiring,transformerAuxiliaryWiring}=
- new Function('window',shared+';return {measurementTableWiring,projectAuxiliaryWiring,transformerAuxiliaryWiring}')({});
-const slots=['U','V','W','K','L','M'];
-const connected=tableWiring([['A12','U'],['V11','U'],['K','L'],['V12','V'],['L2','V'],['V21','K']],slots);
-assert.deepEqual(connected.leads.filter(l=>!l.internal).map(l=>l.ends),[
- ['K','L'],['table:U','U'],['table:V','V'],['table:K','K']
-]);
-assert.deepEqual(connected.junctions.get('U').sources,[0,1]);
-assert.deepEqual(connected.junctions.get('K').sources,[5]);
-assert.equal(tableWiring([['~15:120','W']],slots).junctions.size,0);
+const {projectAuxiliaryWiring:auxiliaryWiring,transformerAuxiliaryWiring}=
+ new Function('window',shared+';return {projectAuxiliaryWiring,transformerAuxiliaryWiring}')({});
 const directWires=[['L1','AU1'],['L2','AV1']];
 assert.equal(auxiliaryWiring(directWires).edges,directWires);
 const viaRails=[['L1','X1a'],['X1b','AU1'],['L2','X2a'],['X2b','AV1']];
@@ -38,6 +30,24 @@ for(let u=120;u<=520;u++){
 }
 assert.equal(M.noLoad(120).allowed,false);assert.equal(M.noLoad(400).allowed,true);
 assert.equal(M.noLoad(0).n,0);
+for(const u of [400,520]){
+ const start=M.rotorMotion();
+ start.setSupply(u,true);
+ start.step(0);
+ let state;
+ for(let t=10;t<=10000;t+=10){
+  const previous=state||{rpm:0,turn:0};
+  state=start.step(t,M.startingTimeScale);
+  const angle=(previous.turn+2*Math.PI*.16*(previous.rpm+state.rpm)/2/60*.01)%(2*Math.PI);
+  assert(Math.abs(angle-state.turn)<1e-10);
+  if(t===500)assert(state.rpm>100&&state.rpm<.6*M.ns);
+ }
+ assert(Math.abs(state.rpm-M.noLoad(u).n)<.1);
+}
+const copper=M.shortCopper(10,1.8);
+assert(Math.abs(copper.referred-1.2636)<1e-10);
+assert(Math.abs(copper.cu-625.08)<1e-9);
+assert(Math.abs(M.locked(102.4).cu-M.shortCopper(M.locked(102.4).i).cu)<1e-9);
 const motion=M.rotorMotion();let motionTime=0;
 const advance=(u,seconds,free=true)=>{
  motion.setSupply(u,free);
@@ -48,20 +58,57 @@ const advance=(u,seconds,free=true)=>{
 const running=advance(400,10),lower=advance(220,10);
 assert(Math.abs(running.rpm-M.noLoad(400).n)<.1);
 assert(Math.abs(lower.rpm-M.noLoad(220).n)<.1&&lower.rpm<running.rpm);
-const low=advance(85,10),rebound=advance(65,10);
+const low=advance(74,40),rebound=advance(40,100);
 assert(rebound.rpm<low.rpm&&rebound.live.i>low.live.i+.1);
-const stalled=advance(58,65);
+assert(rebound.live.inducedRotor>low.live.inducedRotor);
+assert.equal(rebound.live.inducedRotor,40*(1-rebound.rpm/M.ns)/Math.sqrt(3));
+const stalled=advance(28,220);
 assert(stalled.rpm===0&&stalled.live.i>rebound.live.i);
 advance(400,10);
 const coast=advance(0,.15);
 assert(coast.rpm>0&&coast.rpm<running.rpm&&coast.live.i===0);
 assert.equal(advance(0,0,false).rpm,0);
-assert.equal(advance(65,8).rpm,0);
-assert.equal(advance(58,15).rpm,0);
+assert.equal(advance(32,8).rpm,0);
+assert.equal(advance(28,15).rpm,0);
+const branch=M.descendingBranch();
+assert(branch[74].i<branch[50].i&&branch[50].i<branch[40].i&&branch[32].n>0);
+assert(branch[31].n===0&&branch[31].i>branch[32].i&&branch[28].i<branch[31].i);
+for(const v of branch){
+ assert(v.allowed&&v.cu>=0&&v.mech===null&&v.iron===null);
+}
+const descent=[...branch,M.noLoad(300),M.noLoad(400)];
+const cut=M.intercept(descent);
+assert(cut.minU>=65&&cut.minU<=85&&cut.b>80&&cut.b<90);
+assert.deepEqual(M.fitRows([{u:30,i:1,p:10},{u:100,i:2,p:120},{u:80,i:2,p:100},{u:60,i:3,p:80},{u:400,i:5,p:200}]).map(v=>v.u),[80,100,400]);
+assert.equal(M.intercept([{u:80,i:2,p:100},{u:60,i:3,p:80}]),null);
+assert(M.noLoad(520).i-M.noLoad(460).i>M.noLoad(460).i-M.noLoad(400).i);
+// An electrical protocol must work even when no speed or slip is available.
+const fitted=[300,400].map(u=>{const {i,p}=M.noLoad(u);return {u,i,p:p+2}});
+fitted.push({u:45,i:4,p:120});
+M.evaluateLosses(fitted);
+assert(Math.abs(fitted[0].mech-90)<1e-8&&fitted[0].extrapolated);
+assert(Math.abs(fitted[1].iron-142)<1e-8);
+assert.equal(fitted[2].mech,null);
+assert.equal(fitted[2].iron,null);
+assert.equal(fitted[2].cu,3*M.r1*16);
+const noisy=fitted.map(v=>({...v,n:0,slip:1,extended:true,allowed:false,cu:999}));
+M.evaluateLosses(noisy);
+assert.deepEqual(noisy.map(v=>[v.cu,v.mech,v.iron]),fitted.map(v=>[v.cu,v.mech,v.iron]));
+fitted.splice(1,1);
+M.evaluateLosses(fitted);
+assert.equal(fitted[0].mech,null);
+assert.equal(fitted[0].iron,null);
 const sweep=M.lowVoltageSweep(),minimum=sweep.findIndex(([i])=>i===Math.min(...sweep.map(([a])=>a)));
 assert(minimum>0&&minimum<sweep.length-1);
+// Relative shape only, different motor and voltage reference. Approximate
+// readings from M. Skalka, VUT Brno 2010, Fig. 4.6, normalized to the minimum.
+const [imin,umin]=sweep[minimum];
+for(const [u,i] of [[40,.89],[52,.64],[63,.51],[82,.49],[115,.51]]){
+ const point=branch[Math.round(umin*u/93)];
+ assert(point.n>0&&Math.abs(point.i/imin-i/.48)<.11);
+}
 assert(sweep.slice(minimum).some(([i])=>i>sweep[minimum][0]+.2));
-assert(sweep.every(([i,u],j)=>i>0&&u>=50&&(!j||u<sweep[j-1][1])));
+assert(sweep.every(([i,u],j)=>i>0&&branch[u].n>0&&(!j||u<sweep[j-1][1])));
 for(let u=0;u<=M.lockMax;u++){
  const v=M.locked(u);assert(v.allowed&&v.slip===1&&v.n===0);
  assert(Math.abs(v.p-v.cu-v.add)<1e-8);
@@ -77,6 +124,9 @@ assert(Math.abs(base.u/base.ind-ratio.k)>.05);
 assert.equal(M.evaluate([base],[M.ratio('rotor',35),M.ratio('rotor',70)]),null);
 console.log('PASS numerika: výkonová bilance, skluz, omezení proudu, mechanické ztráty, oboustranný převod.');
 const lab=fs.readFileSync('versions/vyvoj/m_files/Web/induction/mereni.html','utf8');
+const guideText=lab.split('<template id="lesson-guide-content">')[1].split('</template>')[0];
+assert.doesNotMatch(guideText,/data-lab-series|<table|MEZ Brumov|ZČU|\.xlsx/);
+assert.match(guideText,/Literatura[\s\S]*Zvuk ventilátoru – Alexander[\s\S]*CC BY 4\.0/);
 const runs=[...lab.matchAll(/data-lab-series="(\w+)"[^]*?<tbody>([^]*?)<\/tbody>/g)].map(([,key,body])=>[key,[...body.matchAll(/<tr>([^]*?)<\/tr>/g)].map(([,row])=>[...row.matchAll(/<td>([^<]+)<\/td>/g)].map(([,v])=>+v.replace(',','.')))]);
 assert.deepEqual(runs.map(([k,a])=>[k,a.length]),[['no',19],['short',7],['stator',7],['rotor',9]]);
 for(const [k,a] of runs){
@@ -93,6 +143,14 @@ for(const [k,a] of runs){
  if(k==='no'||k==='short'){
   const i=M.labFit(a.map(row=>[row[0],row[1]]),k==='no'?6:2);
   const p=M.labFit(a.map(row=>[row[0],row[2]]),k==='no'?5:2);
+  if(k==='no'){
+   for(const [fit,curvature] of [[i,.00045],[p,.045]]){
+    const tail=M.saturationTail(fit,curvature);
+    assert.deepEqual(tail[0],fit.at(-1));
+    assert.equal(tail.at(-1)[0],480);
+    assert(tail[40][1]-tail[20][1]>tail[20][1]-tail[0][1]);
+   }
+  }
   const factors=i.map(([u,amps],j)=>p[j][1]/(Math.sqrt(3)*u*amps));
   assert(factors.every(factor=>factor>0&&factor<1));
   console.log('LAB '+k+' P/(√3UI): '+Math.min(...factors).toFixed(3)+'–'+Math.max(...factors).toFixed(3));
@@ -102,7 +160,7 @@ if(process.argv.includes('--numeric'))process.exit(0);
 const {pathToFileURL}=require('node:url');
 const {chromium,webkit}=require(require.resolve('playwright',{paths:[require('node:os').homedir()+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules']}));
 const mode=process.argv[2]||'release',out=path.resolve('tmp/mereni-asynchronni');fs.mkdirSync(out,{recursive:true});
-const baseURL=pathToFileURL(path.resolve(mode==='phone'?'versions/telefon/web/index.html':'versions/aktualni/web/index.html')).href;
+const baseURL=pathToFileURL(path.resolve(mode==='phone'?'versions/telefon/web/index.html':mode==='preview'?'tmp/mereni-asynchronni/nahled/web/index.html':'versions/aktualni/web/index.html')).href;
 const watch=process.env.QA_WEBKIT==='1';
 (async()=>{
 const sizes=mode==='phone'?[[390,844],[844,390]]:[[1366,620],[1280,600],[1920,1080]];
@@ -112,6 +170,12 @@ for(const [w,h] of sizes.filter(([width])=>!process.env.QA_WIDTH||width===+proce
  const p=await b.newPage({viewport:{width:w,height:h},isMobile:w<900,hasTouch:w<900,deviceScaleFactor:1,acceptDownloads:true});const errors=[];
  p.on('pageerror',e=>errors.push(e.message));await p.route(/^https?:/,r=>r.abort());
  const f=p.frameLocator('#transformer-frame'),sel=s=>f.locator(s);
+ const assertRenderedLeads=async()=>{
+  if(!(await sel('#motorFallback').isHidden()))return;
+  const count=await sel('#board [data-wire]').count();
+  assert(count>0);
+  assert.equal(await sel('#modelCanvas').getAttribute('data-cables'),String(count));
+ };
  await p.goto(baseURL+'#group-measurement-machines');
  const ordered=await p.locator('#group-measurement-machines a[href="#tr09-mereni"],#group-measurement-machines a[href="#am06-mereni"]').evaluateAll(els=>els.map(e=>e.hash));
  assert.deepEqual(ordered,['#tr09-mereni','#am06-mereni']);
@@ -164,14 +228,24 @@ for(const [w,h] of sizes.filter(([width])=>!process.env.QA_WIDTH||width===+proce
  assert.match(await sel('#wireHint').innerText(),/Zkontroluj vodič/);
  await sel('#wireUndo').click();
  await sel('#wireAll').click();assert.match(await sel('#wireHint').innerText(),/připravené/);
+ await assertRenderedLeads();
+ assert.equal(await sel('#diagram [data-schematic-link]').count(),18);
+ for(const [a,b] of [['U','W1+'],['V','W1−'],['W','W2+'],['V','W2−'],['K','L'],['L','M']]){
+  assert.equal(await sel('#diagram [data-schematic-link="'+[a,b].sort().join(' ')+'"]').count(),1);
+ }
+ assert.equal(await sel('#acFaces [data-scale-unit=kW] .katex').count(),2);
+ for(const watt of await sel('#acFaces [data-meter-kind=power] strong').all()){
+  assert.match(await watt.innerText(),/W/);
+  assert.doesNotMatch(await watt.innerText(),/kW/);
+ }
  await sel('#voltage').fill('400');await sel('#power').click();assert.match(await sel('#mechanical').innerText(),/Volný chod/);
  if(w===1366){
   await sel('#shaftSpeed .katex').waitFor();
-  assert.match(await sel('#wireHint').innerText(),/13,63 A/);
+  assert.match(await sel('#wireHint').innerText(),/29,32 A/);
   assert(await sel('#save').isDisabled());
   await snap('motor-rozbeh');
   await sel('#save:enabled').waitFor();
-  assert.match(await sel('#wireHint').innerText(),/13,63 A.*5,22 A/);
+  assert.match(await sel('#wireHint').innerText(),/29,32 A.*5,22 A/);
   await snap('motor-ustaleno');
   await sel('#schemaMode').selectOption('aron');
   assert.equal(await sel('#diagram [data-watt-current]').count(),2);
@@ -184,33 +258,55 @@ for(const [w,h] of sizes.filter(([width])=>!process.env.QA_WIDTH||width===+proce
   await sel('#cut').click();await sel('#modelPreview form button').click();
  }
  await sel('#save').click();await sel('#copyForm[open]').waitFor();const r0=M.noLoad(400),w0=M.aron(r0.u,r0.i,r0.cos);
- for(const [k,v] of Object.entries({u1:r0.u,u2:r0.u,n:Math.round(r0.n),i1:r0.i,i2:r0.i,i3:r0.i,w1:w0[0],w2:w0[1]}))await sel('#copyFields input[data-key='+k+']').fill(String(v));
+ assert.equal(await sel("#copyFields input[data-key=n]").count(),0);
+ for(const [k,v] of Object.entries({u1:r0.u,u2:r0.u,i1:r0.i,i2:r0.i,i3:r0.i,w1:w0[0],w2:w0[1]}))await sel('#copyFields input[data-key='+k+']').fill(String(v));
  await sel('#copyInputs button.strong').click();await sel('#voltage').fill('120');assert(await sel('#save').isDisabled());
- await sel('#power').click();await sel('#method').selectOption('auto');await sel('#voltage').fill('520');await sel('#power').click();await sel('#save').click();
+ await sel('#power').click();await sel('#method').selectOption('auto');await sel('#voltage').fill('320');await sel('#power').click();await sel('#save').click();
  await sel('#acGraphs').click();assert(await sel('#station').isHidden());assert.equal(await sel('#tbody tr').count(),2);assert.match(await sel('#result').innerText(),/88,0 W/);
  if(w===1366)await snap('motor-grafy');
+ for(const name of ['Jouleovy','Mechanické','V železe'])assert((await sel('#charts').innerText()).includes(name));
+ await sel('#curveDetail').click();assert.match(await sel('#chartA').textContent(),/120/);await sel('#curveDetail').click();
+ assert.equal(await sel('#chartA circle[data-factor=true]').count(),2);
+ assert.equal(await sel('#chartB [data-factor=true]').count(),0);
+ const setpoint=await sel('#graphVoltage').inputValue();
+ await sel('#tbody tr:first-child td:nth-child(3)').click();
+ await sel('#pointDetail[open]').waitFor();
+ assert.match(await sel('#pointCalculations').innerText(),/Účiník/);
+ assert.match(await sel('#pointCalculations').innerText(),/Jouleovy ztráty statoru/);
+ assert.match(await sel('#pointCalculations').innerText(),/Ztráty v železe/);
+ assert.equal(await sel('#pointCalculations .katex-error').count(),0);
+ await sel('#pointDetail [autofocus]').click();
+ assert.equal(await sel('#graphVoltage').inputValue(),setpoint);
+ await sel('#chartA svg circle').nth(1).click({force:true});
+ await sel('#pointDetail[open]').waitFor();
+ assert.match(await sel('#pointTitle').innerText(),/bod 2/);
+ await sel('#pointDetail [autofocus]').click();
  const nm=await sel('#tbody tr').count();
- await sel('#labCurves').click();assert.match(await sel('#result').innerText(),/měřeném rozsahu/);
- assert.match(await sel('#chartTitle').innerText(),/^ZČU/);
- assert.match(await sel('#chartSecond').innerText(),/^ZČU/);
+ await sel('#labCurves').click();assert.match(await sel('#result').innerText(),/Čárkovaně odhad/);
+ assert.match(await sel('#chartTitle').innerText(),/^Měření/);
+ assert.match(await sel('#chartSecond').innerText(),/^Měření/);
  assert.match(await sel('#ledger h2').innerText(),/Protokol simulace/);
- assert.equal(await sel('#chartA [data-low-voltage=true][stroke-dasharray]').count(),1);
- assert.equal(await sel('#charts polyline[data-lab-fit=true]').count(),2);assert.equal(await sel('#charts svg circle').count(),0);
+ assert.equal(await sel('#chartA [data-low-voltage=true]').count(),0);
+ assert.equal(await sel('#chartA path[stroke-dasharray="5 3"]').count(),1);
+ assert.equal(await sel('#charts path[data-lab-fit=true]').count(),3);assert.equal(await sel('#chartA path[data-factor=true][data-lab-fit=true]').count(),1);assert.equal(await sel('#charts svg circle').count(),0);
  if(w===1366||w===390)await snap('motor-lab-naprazdno');
  if(w===390)await sel('#charts').screenshot({path:path.join(out,'phone-390-motor-lab-naprazdno-grafy.png')});
- await sel('[data-mode=short]').click();assert.equal(await sel('#charts polyline[data-lab-fit=true]').count(),2);assert.equal(await sel('#charts svg circle').count(),0);
+ await sel('[data-mode=short]').click();assert.equal(await sel('#charts path[data-lab-fit=true]').count(),3);assert.equal(await sel('#chartA path[data-factor=true][data-lab-fit=true]').count(),1);assert.equal(await sel('#charts svg circle').count(),0);
  assert.equal(await sel('#charts [data-low-voltage=true]').count(),0);
  if(w===1366)await snap('motor-lab-nakratko');
- await sel('[data-mode=ratio]').click();assert.equal(await sel('#charts polyline[data-lab-fit=true]').count(),4);assert.match(await sel('#result').innerText(),/převod neurčen/);assert.equal(await sel('#charts svg circle').count(),0);
+ await sel('[data-mode=ratio]').click();assert.equal(await sel('#charts path[data-lab-fit=true]').count(),4);assert.equal(await sel('#result').innerText(),'');assert.equal(await sel('#charts svg circle').count(),0);
  if(w===1366||w===390)await snap('motor-lab-prevod');
  await sel('[data-mode=no]').click();await sel('#labCurves').click();assert.equal(await sel('#tbody tr').count(),nm);
  assert(await sel('#charts svg circle').count()>0);
  await sel('#ledgerView [data-view=phases]').click();assert.match(await sel('#thead').innerText(),/W₁/);
- await sel('#ledgerView [data-view=parts]').click();assert.match(await sel('#chartB svg').textContent(),/U₁²/);
+ await sel('#ledgerView [data-view=parts]').click();assert.match(await sel('#chartB .plot-label').allTextContents().then(labels=>labels.join('')),/U12/);
+ for(const loss of ['mechanical','iron'])assert.equal(await sel('#chartB polygon[data-loss='+loss+']').count(),1);
+ assert.match(await sel('#result').innerText(),/88,0 W/);
+ assert.equal(await sel('#chartB circle[data-u]').count(),2);
  const [download]=await Promise.all([p.waitForEvent('download'),sel('#export').click()]);assert.equal(download.suggestedFilename(),'asynchronni-motor-no.csv');
  await sel('#connectTab').click();await sel('[data-mode=short]').click();await sel('#wireAll').click();assert(await sel('#power').isDisabled());
  await sel('#lock').click();assert.match(await sel('#mechanical').innerText(),/zajištěna/);
- await sel('#voltage').fill(String(M.lockMax));
+ await sel('#voltage').fill('0');
  const power=sel('#power');
  try{if(w<900)await power.tap();else await power.click()}
  catch(error){
@@ -220,8 +316,18 @@ for(const [w,h] of sizes.filter(([width])=>!process.env.QA_WIDTH||width===+proce
   }));
   throw error;
  }
- assert(await sel('#lock').isDisabled());assert(await sel('#voltage').isDisabled());
- const span=await sel('#status').elementHandle();await span.ownerFrame().then(a=>a.waitForFunction(e=>e.textContent.includes('HOLD'),span,{timeout:5500}));
+ assert(await sel('#lock').isDisabled());assert(await sel('#voltage').isEnabled());
+ await sel('#voltage').fill(String(M.lockMax));
+ await p.waitForTimeout(2600);
+ assert.match(await power.innerText(),/Vypnout zdroj/);
+ await sel('#voltage').fill('102.3');await sel('#voltage').press('ArrowRight');
+ assert.equal(+(await sel('#voltage').inputValue()),M.lockRated);
+ assert.equal(M.locked(M.lockRated).i.toFixed(2),'10.00');
+ await sel('#acGraphs').click();await sel('#graphVoltage').fill('90');
+ await sel('#rated').click();assert.match(await sel('#result').innerText(),/10,00 A/);
+ await sel('#record').click();assert.match(await sel('#tbody').innerText(),/102,4/);
+ await sel('#connectTab').click();await power.click();
+ assert.match(await sel('#status').innerText(),/HOLD/);
  await sel('#save').click();await sel('#cut').click();assert.match(await sel('#caseLabel').innerText(),/sběrací kroužky/);
  if(w===1366){
   await snap('motor-nakratko-odkryto');
@@ -235,17 +341,22 @@ for(const [w,h] of sizes.filter(([width])=>!process.env.QA_WIDTH||width===+proce
   await sel('#modelPreview form button').click();
  }
  await sel('#cut').click();
- await sel('[data-mode=ratio]').click();await sel('#wireAll').click();await sel('#voltage').fill('400');await sel('#power').click();assert(await sel('#feed').isDisabled());await sel('#save').click();await sel('#power').click();
- await sel('#feed').selectOption('rotor');await sel('#wireAll').click();assert.match(await sel('#diagram').innerText(),/Stator otevřený/);
+ await sel('[data-mode=ratio]').click();await sel('#wireAll').click();await sel('#voltage').fill('400');await sel('#power').click();assert(await sel('#feed [data-feed=rotor]').isDisabled());await sel('#save').click();await sel('#power').click();
+ await assertRenderedLeads();
+ assert.equal(await sel('#feed [aria-pressed=true]').getAttribute('data-feed'),'stator');
+ await sel('#feed [data-feed=rotor]').click();
+ for(const id of ['feed','graphFeed'])assert.equal(await sel('#'+id+' [aria-pressed=true]').getAttribute('data-feed'),'rotor');
+ await sel('#wireAll').click();assert.match(await sel('#diagram').innerText(),/Stator rozpojený/);
+ await assertRenderedLeads();
  for(const u of [160,200,225,250,280]){await sel('#voltage').fill(String(u));if(u===160)await sel('#power').click();await sel('#save').click();}
  if(w===1366||w===390)await snap('motor-prevod-rotor-zapojeni');
- await sel('#acGraphs').click();assert.match(await sel('#result').innerText(),/Převod k = 1,79/);
+ await sel('#acGraphs').click();assert.match(await sel('#result').innerText(),/Převod p = 1,79/);
  for(const id of ['#chartA svg','#chartB svg'])assert(await sel(id).evaluate(x=>x.getBoundingClientRect().height>70));
  if(w===1366||w===390)await snap('motor-prevod');
  assert(await sel('#lab').evaluate(x=>x.scrollWidth<=x.clientWidth+2));assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  if(mode!=='phone'&&w===1366){
   await p.getByRole('button',{name:'Ovládání a výklad'}).click();await p.locator('#module-guide-dialog').waitFor();assert.match(await p.locator('#module-guide-content').innerText(),/vzájemnou reaktancí/);await p.locator('[data-guide-close]').click();
-  await p.locator('#import-fullscreen').click();assert(await p.locator('body').evaluate(e=>e.classList.contains('fullscreen')));await p.locator('#import-fullscreen').click();assert.match(await sel('#result').innerText(),/Převod k/);
+  await p.locator('#import-fullscreen').click();assert(await p.locator('body').evaluate(e=>e.classList.contains('fullscreen')));await p.locator('#import-fullscreen').click();assert.match(await sel('#result').innerText(),/Převod p/);
   await p.locator('[data-child-action=modelToggle]').click();await sel('#modelPreview[open]').waitFor();await sel('#modelPreview form button').click();
  }
  assert.deepEqual(errors,[]);
