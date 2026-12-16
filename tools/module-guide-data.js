@@ -10,6 +10,7 @@
   magnetic:'Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové vazby); Fitzgerald: Electric Machinery, kap. 1.2–1.4 (materiály a střídavé buzení).',
   energy:'Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovnice); Fitzgerald: Electric Machinery, kap. 3 (síla, moment a energetická bilance).',
   transformer:'Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradní schéma).',
+  generatorTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 5.2–5.4.3 a 5.5–5.6, s. 65–73 a 75–79.',
   inductionTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 4.1, 4.3 a 4.4, s. 47–53.',
   transformerTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, 2002, kap. 3.1–3.4, s. 32–38, obr. 3.2 a 3.6. A. E. Fitzgerald, C. Kingsley Jr., S. D. Umans, Electric Machinery, 6. vyd., 2003, kap. 2.5, s. 77–80.',
   winding:'Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé pole a napětí).',
@@ -82,6 +83,9 @@
  if(window.Lab?.catalog?.some(m=>m.id==='am06-mereni'))add('am06-mereni','inductionTests',
   ['Změř převod motoru při napájení statoru a rotoru.','Naprázdno snižuj napětí a sleduj otáčky a proud. Nakrátko zajisti hřídel a zvyšuj napětí až do jmenovitého proudu statoru.'],
   ['Při poklesu otáček roste skluz. Najdi minimum proudu naprázdno.','Pro rozdělení ztrát použij jen body s téměř stálými otáčkami.'],null,['tr09-mereni','am01-princip']);
+ add('sm13-mereni','generatorTests',
+  ['Změř charakteristiky naprázdno a nakrátko a urči reaktance.','Porovnej sled fází, frekvenci, napětí a fázový rozdíl. Po připojení udržuj výkon měničem.'],
+  ['Při změně buzení porovnej statorový proud a jalový výkon.','Najdi minimum každé V-křivky.'],null,['sm12-synchronizing','sm11-v-curves']);
  add('tr09-mereni','transformerTests',
   ['Změř odpory obou vinutí a převod transformátoru.','Při zkoušce naprázdno nech sekundární vinutí rozpojené. Nakrátko spoj jeho tři svorky a při sníženém napětí nastav jmenovitý proud primáru.'],
   ['Při nasycení porovnej přírůstky napětí a proudu.','Nakrátko přepočti odpor sekundáru na primár a porovnej ztráty při plném a polovičním proudu.'],null,

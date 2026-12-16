@@ -12,6 +12,7 @@ const commands=[
  ['tools/test-pmsm-parameter-scope.cjs'],
  ['versions/vyvoj/tools/test-navigation.cjs','versions/aktualni/web/index.html'],
  ['tools/test-progressive.cjs'],
+ ['tools/test-generator-measurement.cjs'],
  ['tools/test-exercises.cjs'],
  ['tools/project_intelligence/test.cjs'],
  ['tools/project/test-search-pages.cjs'],

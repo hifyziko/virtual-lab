@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Měření na synchronním stroji</title>
+<link rel="stylesheet" href="../../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="../transformator/shared.css">
+<link rel="stylesheet" href="../module-ui.css">
+<!-- shared-measurement-styles -->
+<link rel="stylesheet" href="mereni.css">
+<script src="../../fusion/particles/vendor/katex.js"></script>
+</head>
+<body>
+<main id="lab" data-plain-text class="uniform-module-layout" data-transformer-lesson="sm13-mereni">
+ <div class="setting-bar">
+  <div class="pair" id="chooseMode" role="group" aria-label="Zkouška"></div>
+  <div class="pair" id="viewSwitch"><button id="connectTab">Zapojení</button><button id="acGraphs">Grafy a protokol</button></div>
+  <button id="modelToggle">Prohlídka 3D</button><button id="exampleData">Doplnit ukázku</button><button id="measurementSound" aria-pressed="true">Zvuk zapnutý</button><button id="restart">Nová úloha</button>
+  <select id="practiceMachine" aria-label="Postup"><option>Laboratorní úloha</option><option>Volné měření</option></select>
+  <select id="method" aria-label="Režim zapojení"><option value="auto">Automaticky</option><option value="guided" selected>S vedením</option><option value="manual">Poloautomaticky</option></select>
+ </div>
+ <div id="station" class="withModel">
+  <section class="card">
+   <h2 id="heading"></h2>
+   <div class="srow machine-plate">MEZ A8B6 003 · Y · 400 V · 14,5 A · 50 Hz</div>
+   <svg id="board" class="surface" viewBox="0 -190 620 728" aria-label="Měřicí deska se zdířkami"></svg>
+   <div class="srow wire-toolbar"><button id="wireAll">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button></div>
+   <div class="srow"><button id="auxiliaryStrip" aria-pressed="true">Pomocná svorkovnice</button><span id="supply"></span></div>
+   <p class="hint" id="wireHint" role="status"></p>
+  </section>
+  <section class="card" id="modelPanel">
+   <div class="srow"><h2 id="modelTitle">Soustrojí</h2><button id="modelExpand">Zvětšit 3D</button><button id="inlineModelToggle">Skrýt 3D</button></div>
+   <div id="machineViews" role="group" aria-label="Pohled na soustrojí">
+    <button id="home3" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H19M2 6H7V14H2ZM10 4H15V16H10ZM18 7V13"/></svg>Celek</button>
+    <button id="focus3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18M3 6L17 14M3 14L17 6M8 2H12M8 18H12M2 8L4 4M16 16L18 12M2 12L4 16M16 4L18 8"/></svg>Rotor</button>
+    <button id="front3" title="Čelní pohled na generátor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10ZM14 10A4 4 0 1 1 6 10A4 4 0 1 1 14 10ZM10 9V11"/></svg>Čelně</button>
+    <button id="showField" title="Magnetické pole v řezu generátorem" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10C2 1 18 1 18 10S2 19 2 10ZM5 10C5 5 15 5 15 10S5 15 5 10ZM8 1L11 3L8 5"/></svg>Pole</button>
+   </div>
+   <div class="modelStage"><canvas id="machine" aria-label="Soustrojí AM, alternátor a budič"></canvas>
+    <svg id="rotorSection" viewBox="-248 -248 496 496" role="img" aria-label="Šestipólový rotor, magnetické pole a směr momentu" hidden></svg>
+   </div>
+   <div class="srow" id="rotorTools">
+    <button id="pulseField" hidden aria-pressed="false" title="Spustit zpomalenou pulzaci pole"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10C5 0 7 0 10 10S15 20 18 10"/></svg>Pulzace</button>
+    <div id="view3"><button id="closer">+</button><button id="farther">−</button>
+     <label title="Průhlednost štítu a pláště generátoru">Průhlednost<input type="range" min="0" max="100" step="1" value="0" id="shield" aria-label="Průhlednost štítu generátoru"></label>
+    </div>
+    <div id="fieldKey" hidden><span>Pole</span><span>Moment</span><button id="gripSection">Přidržet</button></div>
+   </div>
+   <div id="benchDials" aria-label="Ručičkové přístroje"></div>
+  </section>
+  <section id="syncPanel" class="card" hidden></section>
+  <section class="card" id="protocol">
+   <div class="srow"><h2 id="circuitTitle"></h2><button id="whole">Zvětšit</button></div>
+   <button id="stationOverview" aria-label="Zvětšit schéma stanoviště"></button>
+   <div id="instruments"></div><div id="controls"></div>
+   <div id="notice" role="status"></div><div class="row" id="actions"></div>
+  </section>
+ </div>
+ <div id="bench" class="singleChart" hidden>
+  <section id="rig" class="card"><div id="rigMain"><div id="meters"></div><div id="settings"></div></div></section>
+  <section id="ledger" class="card">
+   <div class="panel-head"><h2>Protokol měření</h2><div class="action-set"><div class="pair"><button id="readings">Odečty</button><button id="phases">Fáze</button></div><button id="undo">Vrátit</button><button id="clear">Vymazat</button><button id="export">CSV ↓</button></div></div>
+   <div class="srow" id="runBar" hidden><select id="runPick" aria-label="Pokus"></select><button id="finishRun">Ukončit měření</button><button id="newRun">Začít znovu</button></div>
+  <div class="protocol-table" id="records"></div>
+  </section>
+  <div id="charts"><section class="card" id="panel"></section></div>
+ </div>
+ <dialog id="pointDetail" aria-labelledby="pointTitle"><form method="dialog" class="srow"><h2 id="pointTitle"></h2><button type="button" class="strong" id="pointSet">Nastavit tento bod</button><button autofocus>Zavřít</button></form><div id="pointCalculations"></div></dialog>
+<dialog id="schemeDialog" aria-labelledby="circuitDetailTitle"><div class="row"><h2 id="circuitDetailTitle"></h2><button id="endCircuit">Zavřít</button></div>
+ <div id="stationDiagram"></div></dialog>
+<template id="lesson-guide-content">
+<section><h3>Ovládání stanoviště</h3>
+<p>V kartě <b>Zapojení</b> propoj zdířky podle schématu kliknutím nebo tažením. Klepnutím na vodič ho odebereš. V režimu <b>S vedením</b> sleduj zvýrazněné zdířky. Trojice zdířek v každém poli pomocné svorkovnice je propojena. Při změně zapojení vypni zdroj. Červený trojúhelník označuje chybně připojený vodič. Přesuň jeho konec na správnou zdířku nebo ho kliknutím odeber. Šedě jsou vyznačeny nepoužité části stanoviště.</p>
+<p>Naprázdno, nakrátko a při připojování na síť zapoj oba obvody buzení. Dole na desce připoj oba vývody autotrafa ke vstupům usměrňovače označeným ∼. Jeho výstup propoj s budicím vinutím budiče podle polarity. Nahoře veď vodič z B+ na kladnou zdířku ampérmetru, ze záporné na F1 a z F2 zpět na B−. Sleduj každý spoj na soustrojí. Ampérmetr měří proud ve vinutí generátoru, zatímco usměrňovač napájí vinutí budiče.</p>
+<p>Měničem nastav otáčky hnacího asynchronního motoru. Posuvník <b>Buzení</b> nastavuje polohu odbočky autotransformátoru v procentech. Odbočku můžeš posouvat i přímo ve schématu nebo kolečkem myši. Přes usměrňovač se napájí budicí vinutí rotačního budiče. Ampérmetr mezi výstupem budiče a svorkou F1 měří budicí proud alternátoru <span data-tex="I_b"></span>. Při nulové poloze odbočky může vlivem remanence budiče stále protékat budicí proud.</p>
+<p>Ve <b>Volném měření</b> můžeš začít kteroukoli zkouškou. U V-křivek použij <b>Spustit přifázované</b>, pokud chceš začít přímo zatěžováním. Otevření výsledků samotné zdroj nezapne.</p>
+<p>V režimu <b>Automaticky</b> se vodiče zapojí samy. Zapni zdroj, nastav měnič a buzení a stiskni <b>Uložit</b>. Naprázdno a nakrátko se uloží okamžitý odečet. Oranžově označené otáčky se liší od jmenovitých <span data-tex="1\,000\,\mathrm{min}^{-1}"></span>. Porovnej napětí naprázdno při stejném budicím proudu a různých otáčkách. Pro porovnání obou větví charakteristiky udržuj otáčky stálé. Ve <b>Vyhodnocení</b> se obě reaktance dopočítají z naměřených bodů. Změň sklon přímky a sleduj, která z nich se změní. Při skluzové metodě automat vybere oba extrémy z celého průběhu. Při zatěžování před zápisem vyčkej na ustálení výkonu.</p>
+<p>Při měření naprázdno, nakrátko a u V-křivek můžeš zvolit <b>Ukončit měření</b>. Tím uzavřeš zápis, soustrojí zůstane v chodu. Tlačítkem <b>Obnovit zápis</b> pokračuj ve stejné řadě nebo zvol <b>Začít znovu</b>. Předchozí pokus najdeš v nabídce u protokolu a v CSV. U V-křivek patří do jednoho pokusu všechny výkonové hladiny. K vyhodnocení se použije poslední pokus každé zkoušky.</p>
+<p>Tlačítko <b>Uložit</b> v obou pohledech zapíše každý odečet do protokolu, i když se opakuje. Číslo na tlačítku ukazuje počet odečtů pro danou zkoušku a hladinu. Řádky s vykřičníkem zůstávají v protokolu a CSV. V detailu je uvedeno, proč se nezapočítaly do vyhodnocení. V kartě <b>Grafy a protokol</b> lze přepnout mezi odečty a hodnotami jednotlivých fází a uložit CSV. Při měření naprázdno a nakrátko můžeš nad grafem přepnout hlavní charakteristiku na <b>Budicí napětí</b>. Při dvojfázovém napájení přepínej mezi proudem statoru a proudem rotoru. Táhni průsečík vodorovné a svislé pomocné osy po naměřených bodech nebo jej posouvej šipkami. Vlevo sleduj uložené hodnoty na přístrojích. Při běžícím měření se po uvolnění obnoví živé údaje. Klikni na řádek protokolu nebo na značku v grafu. V detailu bodu najdeš odečet i postup výpočtu. V tabulce vyhodnocení vyber dvojici hodnot příslušné charakteristiky. <b>Doplnit ukázku</b> otevře všechny části úlohy. <b>Vlastní měření</b> obnoví tvá data.</p></section>
+<section><h3>5.2 Měření naprázdno</h3>
+<p>Zkouška naprázdno se provádí v motorickém nebo generátorickém stavu. Při měření v generátorickém stavu je synchronní stroj poháněn pomocným motorem, jehož výkon postačí na krytí ztrát naprázdno.</p>
+<p>Charakteristika naprázdno je závislost indukovaného napětí, většinou jeho sdružené hodnoty, na budicím proudu při konstantní jmenovité rychlosti stroje.</p>
+<p><span data-tex="U_i=f(I_b),\quad n=n_n\qquad (5.1)"></span></p>
+<p>Indukované napětí závisí na frekvenci podle vztahu <span data-tex="U_i=4{,}44\,fNk_v\Phi\qquad (5.2)"></span>, kde <span data-tex="N"></span> je počet závitů jedné fáze v sérii, <span data-tex="\Phi"></span> magnetický tok jednoho pólu a <span data-tex="k_v"></span> činitel vinutí.</p>
+<p>Charakteristika naprázdno vykazuje remanenci a má vzestupnou a sestupnou větev. Při měření každé větve měň budicí proud vždy v jednom směru, aby napětí sledovalo stále tutéž větev hysterezní smyčky. Při obrácení směru změny proudu by se pracovní bod pohyboval po parciální hysterezní smyčce. Měří-li se pouze jedna větev, určuje se vzestupná větev.</p>
+<p><b>Na stanovišti</b> připoj U, V, W na napěťové vstupy analyzátoru. Při <span data-tex="1\,000\,\mathrm{min}^{-1}"></span> plynule zvyšuj buzení a zapisuj odečty. V místě obratu můžeš přejít na sestupnou větev při libovolném napětí. Pro výpočet nasycené reaktance musí být možné na vzestupné větvi odečíst <span data-tex="400\,\mathrm V"></span>. Kurzor v grafu udává rozdíl napětí sestupné a vzestupné větve při témže <span data-tex="I_b"></span>. Značky v ukázce představují původní odečty, čáry vyhlazené větve. Kurzor i odečet jmenovitého napětí používají stejnou křivku jako graf.</p>
+<p><b>Zkus změnit směr buzení.</b> Při sestupu zapiš bod, pak buzení na chvíli zvyš a znovu je sniž. Sleduj oranžovou stopu dílčí hysterezní smyčky. Při stejném budicím proudu teď můžeš odečíst jiné napětí. Body na dílčí smyčce zůstanou v protokolu s vykřičníkem a v grafu jako oranžové kroužky. Pro vyhodnocení hlavní větve pokračuj v sestupu od proudu, při němž ses od ní odchýlil.</p></section>
+<section><h3>5.3 Měření nakrátko</h3>
+<p>Charakteristika nakrátko je závislost proudu statoru nakrátko na budicím proudu <span data-tex="I_k=f(I_b)\qquad (5.3)"></span>. U trojfázových strojů se obvykle měří trojpólový chod nakrátko.</p>
+<p>Při souměrném chodu nakrátko a zanedbání odporu statorového vinutí je proud omezen podélnou synchronní reaktancí <span data-tex="X_d=X_{ad}+X_\sigma\qquad (5.4)"></span>. Magnetický tok rotoru a tok statoru, tj. reakce kotvy, působí proti sobě. Výsledný tok ve vzduchové mezeře je malý a magnetický obvod není nasycen. Charakteristika nakrátko má proto přímkový tvar.</p>
+<p><b>Na stanovišti</b> propoj každou fázi přes proudový vstup analyzátoru se společnou spojkou K1–K3. Zvyšuj buzení a zapisuj proudy až ke jmenovitému proudu statoru. Pro vyhodnocení musí být v proměřeném rozsahu oba hledané budicí proudy.</p></section>
+<section><h3>5.4 Reaktance synchronního stroje</h3>
+<p>Reaktance určují chování stroje v ustáleném i přechodovém stavu. Uvádějí se jejich fázové hodnoty. Index <span data-tex="d"></span> označuje podélnou osu, index <span data-tex="q"></span> příčnou osu.</p>
+<table class="module-guide-sm13" aria-label="Základní reaktance a jejich názvosloví podle obr. 5.5"><thead><tr><th scope="col">Reaktance</th><th scope="col">Podélná</th><th scope="col">Příčná</th></tr></thead>
+<tbody><tr><th scope="row">Synchronní</th><td><span data-tex="X_d"></span></td><td><span data-tex="X_q"></span></td></tr>
+<tr><th scope="row">Přechodná</th><td><span data-tex="X_d'"></span></td><td><span data-tex="X_q'"></span></td></tr>
+<tr><th scope="row">Rázová</th><td><span data-tex="X_d''"></span></td><td><span data-tex="X_q''"></span></td></tr></tbody></table>
+<p class="module-guide-footnote">Podle obr. 5.5, s. 68.</p>
+<h4>Synchronní reaktance</h4>
+<p>Trojfázové vinutí statoru nahradíme jediným závitem. Jeho osa má směr výsledného magnetického napětí všech tří fází. Porovnej dráhu magnetického toku v podélné a příčné poloze. Stejná barva v řezu a v náhradním schématu označuje příslušný tok a jemu odpovídající reaktanci.</p>
+<!-- sm13-obr-5.6 -->
+<p data-tex="X_d=X_{ad}+X_\sigma\qquad (5.7)"></p>
+<!-- sm13-obr-5.7 -->
+<p data-tex="X_q=X_{aq}+X_\sigma\qquad (5.8)"></p>
+<p>Reaktance reakce kotvy v podélné poloze je <span data-tex="X_{ad}"></span>, v příčné poloze <span data-tex="X_{aq}"></span>. V podélné poloze prochází hlavní tok póly rotoru, v příčné poloze prochází mezi póly. Rozdílná magnetická vodivost obou drah způsobuje rozdíl mezi <span data-tex="X_d"></span> a <span data-tex="X_q"></span>. V obou schématech je v sérii tatáž rozptylová reaktance statorového vinutí <span data-tex="X_\sigma"></span> pro nenasycený stav.</p>
+<h4>Přechodná reaktance</h4>
+<p>Při náhlé změně proudu statoru se v budicím vinutí indukuje napětí. U stroje bez tlumiče je budicí vinutí přes malý odpor kotvy budiče spojeno téměř nakrátko. Indukovaný proud působí podle Lenzova zákona proti změně, která jej vyvolala. Tok statoru se vytlačuje do rozptylových cest. Magnetická vodivost tím klesne a s ní i reaktance.</p>
+<!-- sm13-obr-5.8 -->
+<p>K reaktanci <span data-tex="X_{ad}"></span> je paralelně připojena rozptylová reaktance budicího vinutí <span data-tex="X_{f\sigma}"></span>. Pro podélnou osu platí</p>
+<p data-tex="\displaystyle X_d'=X_\sigma+\frac{1}{\frac{1}{X_{ad}}+\frac{1}{X_{f\sigma}}}\qquad (5.9)"></p>
+<p>V příčné poloze jsou osy vinutí navzájem kolmé. Budicí vinutí se proto neuplatní a platí</p>
+<p data-tex="X_q'=X_q\qquad (5.10)"></p>
+<h4>Rázová reaktance</h4>
+<p>Má-li stroj tlumič, působí při náhlé změně proudu vedle budicího vinutí také tlumič. Tok je vytlačován do rozptylových cest i v pólovém nástavci. Magnetická vodivost se dále zmenší. V náhradním schématu přibývá třetí paralelní větev s reaktancí tlumiče <span data-tex="X_{td}"></span>.</p>
+<!-- sm13-obr-5.9 -->
+<p data-tex="\displaystyle X_d''=X_\sigma+\frac{1}{\frac{1}{X_{ad}}+\frac{1}{X_{f\sigma}}+\frac{1}{X_{td}}}\qquad (5.11)"></p>
+<p><b>Měřený stroj nemá tlumič.</b> Porovnej obr. 5.8 a 5.9. Větev <span data-tex="X_{td}"></span> u našeho stroje chybí. Při dvojfázovém napájení proto porovnej naměřenou příčnou rázovou reaktanci s příčnou synchronní reaktancí ze skluzové metody podle vztahu (5.24).</p>
+<p class="module-guide-footnote">V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 5.4, s. 68–70, obr. 5.5–5.9. Vztah (5.24) na s. 73.</p></section>
+<section><h3>5.4.1 Vyhodnocení reaktance z měření naprázdno a nakrátko</h3>
+<p>Pro chod nakrátko platí při označení budicího napětí <span data-tex="\overline{U}_{ib}"></span>, proudu nakrátko <span data-tex="\overline{I}_k"></span> a činného odporu statorového vinutí <span data-tex="R"></span></p>
+<p data-tex="\overline{U}=0=\overline{U}_{ib}+(R+\mathrm{j}X_d)\overline{I}_k\qquad (5.12)"></p>
+<p>Po zanedbání činného odporu dostaneme</p>
+<p data-tex="X_d=-\frac{\overline{U}_{ib}}{\mathrm{j}\overline{I}_k}=\mathrm{j}\frac{\overline{U}_{ib}}{\overline{I}_k}\qquad (5.13)"></p>
+<p>Při stálých otáčkách závisí velikost fiktivního fázového napětí <span data-tex="U_{ib}"></span> jen na budicím proudu. Ze sdruženého napětí naprázdno ji určíme jako <span data-tex="U_{ib}=U_0/\sqrt{3}"></span>.</p>
+<p>Z obou charakteristik lze určit nasycenou a nenasycenou hodnotu synchronní podélné reaktance. Napětí naprázdno a proud nakrátko odečítej pro stejný budicí proud. Pro nasycenou hodnotu použij charakteristiku naprázdno, pro nenasycenou hodnotu charakteristiku vzduchové mezery podle obr. 5.10.</p>
+<p>Při jmenovitém sdruženém napětí <span data-tex="U_n"></span> odečti z charakteristiky nakrátko proud <span data-tex="I_{k0}"></span>. Při témže buzení přísluší charakteristice vzduchové mezery napětí <span data-tex="U_\delta"></span>.</p>
+<p><span data-tex="X_{d\text{nas}}=\frac{U_n}{\sqrt3\,I_{k0}}\qquad (5.14)"></span></p>
+<p><span data-tex="X_d=\frac{U_\delta}{\sqrt3\,I_{k0}}=\frac{U_n}{\sqrt3\,I_\delta}\qquad (5.15)"></span></p>
+<p>Jmenovitá reaktance je při zanedbání činného odporu dána poměrem jmenovitého fázového napětí a jmenovitého proudu.</p>
+<p data-tex="X_n=\frac{U_n}{\sqrt3\,I_n}\qquad (5.16)"></p>
+<p>Poměrné hodnoty obou reaktancí získáme dělením jmenovitou reaktancí. Z charakteristik lze určit také poměrný magnetizační proud <span data-tex="\upsilon_k"></span> a činitel magnetického využití obvodu <span data-tex="k"></span>.</p>
+<p data-tex="\upsilon_k=\frac{I_{k0}}{I_n}=\frac{X_n}{X_{d\text{nas}}}\qquad (5.17)"></p>
+<p data-tex="k=\frac{U_\delta}{U_n}=\frac{X_d}{X_{d\text{nas}}}\qquad (5.18)"></p>
+<p><b>V grafu</b> nastav sklon přímky podle počáteční části charakteristiky naprázdno. Proud <span data-tex="I_\delta"></span> odečti pro buzení, při němž přímka protíná hladinu <span data-tex="U_n"></span>.</p></section>
+<section><h3>5.4.2 Určení <span data-tex="X_d,\,X_q"></span> skluzovou metodou</h3>
+<p>Zkoušený synchronní stroj je poháněn rychlostí poněkud nižší nebo vyšší než synchronní. Vliv vířivých proudů má být zanedbatelný. Odchylka od jmenovité rychlosti má být menší než <span data-tex="1\,\%"></span>. Statorové vinutí je napájeno z měkkého zdroje napětím <span data-tex="U=(10\div25)\,\%\,U_n\qquad (5.19)"></span>. Při vyšším napětí by i nenabuzený rotor s vyniklými póly mohl být vtažen do synchronismu. Rotor musí být rozpojen a otáčí se ve smyslu sledu fází napájecího napětí.</p>
+<p>Při malém skluzu se magnetická osa točivého pole statoru pomalu posouvá vzhledem k rotoru. Mění se magnetická vodivost pro statorový tok, a tím reaktance a proud statoru. Ručičky přístrojů kývají v rytmu skluzové frekvence. Napětí se mění vlivem úbytku napětí na napájecím transformátoru.</p>
+<p>V podélné poloze je proud minimální a napětí maximální, v příčné poloze je tomu naopak. Při zanedbání činného odporu vinutí vycházejí nenasycené hodnoty</p>
+<p><span data-tex="X_d=\frac{U_{\max}}{\sqrt3\,I_{\min}},\quad X_q=\frac{U_{\min}}{\sqrt3\,I_{\max}}\qquad (5.20)"></span>.</p>
+<p><b>V grafu</b> zastav záznam a klepnutím označ minimum a maximum proudu. Dalším klepnutím posuneš bližší kurzor.</p></section>
+<section><h3>5.4.3 Určení <span data-tex="X_d'',\,X_q''"></span> metodou dvojfázového napájení</h3>
+<p>Při dvojfázovém napájení vzniká pulzační pole. Dvě fáze statoru jsou napájeny sníženým napětím tak, aby maximální proud vinutím byl <span data-tex="I_{\max}=25\,\%\,I_n\qquad (5.21)"></span>. Rotor je spojen nakrátko přes ampérmetr a během měření se ručně natáčí do podélné a příčné polohy.</p>
+<p>V podélné poloze ukazují oba ampérmetry maximální výchylku. Pro rázovou reaktanci v podélné ose platí</p>
+<p><span data-tex="X_d''=\frac{U_d}{2I_d}\sin\varphi_d,\quad \cos\varphi_d=\frac{P_d}{U_d I_d}\qquad (5.22)"></span>.</p>
+<p>V příčné poloze mají oba ampérmetry minimální výchylku. Obdobně platí</p>
+<p><span data-tex="X_q''=\frac{U_q}{2I_q}\sin\varphi_q,\quad \cos\varphi_q=\frac{P_q}{U_q I_q}\qquad (5.23)"></span>.</p>
+<p>Rázové reaktance jsou relativně malé. Vzhledem ke ztrátám v masivním železe rotoru nelze zanedbat činnou složku a je třeba vzít v úvahu účiník. Měřený stroj nemá tlumič. Platí proto přibližně</p>
+<p><span data-tex="X_q''\simeq X_q'\simeq X_q,\qquad X_d''\simeq X_d'\qquad (5.24)"></span>.</p>
+<p><b>Na stanovišti</b> napájej U a V, vývod W zůstane volný. Posuvníkem <b>Průhlednost</b> odkryj šest vyniklých pólů. Tlačítko <b>Rotor</b> přiblíží budicí cívky. Zvol <b>Čelně</b> pro pohled na rotor a stator nebo <b>Celek</b> pro návrat k soustrojí.</p>
+<p>V pohledu <b>Pole</b> je zobrazeno pole při kladném maximu proudu. Natoč rotor přímo v řezu a porovnej průběh siločar v podélné a příčné poloze. Přidrž rotor a sniž napětí autotransformátoru. Sleduj pokles proudu a zeslábnutí pole podle kontrastu siločar. Vrať napětí na původní hodnotu a zapni <b>Pulzaci</b>. Sleduj, jak pole slábne a sílí a každou půlperiodu se obrátí směr šipek. Pro názornost je pulzace při <span data-tex="50\,\mathrm{Hz}"></span> zpomalena <span data-tex="150\times"></span>. Dalším stisknutím se vrátíš k maximu. Pro zobrazení slabého pole uvnitř rotoru jsou použity i jemnější rozestupy hladin. Z hustoty čar proto nelze odečítat velikost indukce. Červená šipka ukazuje směr středního momentu. Přidrž rotor v podélné poloze, zapiš maximum a při stejném napětí vyhledej minimum. Porovnej příčnou reaktanci s výsledkem skluzové metody.</p></section>
+<section><h3>5.5 Připojení synchronního stroje na síť</h3>
+<p>Pro připojení k síti bez momentového a proudového rázu musí být splněny tyto podmínky.</p>
+<ol><li>Stejný sled fází.</li><li>Přibližně stejná frekvence sítě a generátoru.</li><li>Rovnost efektivních hodnot napětí sítě a generátoru.</li><li>Rovnost okamžitých hodnot obou napětí, tedy fázová shoda <span data-tex="\overline{U}_s=\overline{U}_g"></span>.</li></ol>
+<p>Při přesně stejné frekvenci by fázory vzájemně neměnily svoji polohu a vhodný okamžik pro nafázování by nemusel nastat. Nejprve nastav přibližně shodné frekvence a potom budicím proudem shodné efektivní hodnoty napětí. Sleduj oba měřiče frekvence a voltmetry.</p>
+<p><b>Ve schématu stanoviště</b> je vlevo od žárovek generátor, vpravo síť. Levá dvojice přístrojů ukazuje napětí a frekvenci generátoru, pravá dvojice napětí a frekvenci sítě. Tři kontakty se společným označením K13 patří k přívodu sítě. Analyzátor měří na straně generátoru.</p>
+<p>Při <b>zapojení žárovek na tmu</b> je okamžik správného fázování dán zhasnutím všech žárovek. Rozdílová rychlost fázorů musí být velmi malá. Při <b>smíšeném zapojení</b> jsou dvě žárovky zapojeny na tmu a čtyři na světlo. V okamžiku správného fázování jsou příslušné dvě žárovky zhasnuté a ostatní čtyři svítí stejným jasem.</p>
+<p>Místo žárovek lze použít voltmetry. Voltmetry s roztaženou stupnicí v okolí nuly se nazývají nulové voltmetry. Ručka synchronoskopu se točí rozdílovou rychlostí sítě a generátoru. Ze smyslu otáčení lze poznat, zda je třeba generátor urychlit nebo zpomalit.</p>
+<p><b>Na stanovišti</b> při nesouhlasném sledu fází stiskni <b>Směr AM</b>. Měnič soustrojí zabrzdí, v klidu obrátí směr a vrátí se na původní frekvenci. Stejně můžeš změnit směr při skluzové metodě. Frekvenci uprav měničem, napětí buzením. Sleduj rozdílová napětí a průchod ručky nulou. Po dokončení změny směru je podmínkou sepnutí souhlasný sled fází. Při rozdílu frekvencí nad <span data-tex="0{,}10\,\mathrm{Hz}"></span>, napětí nad <span data-tex="5\,\mathrm V"></span> nebo fáze nad <span data-tex="5^\circ"></span> se zobrazí varování. Vyzkoušej, jak se liší zvuk a zhoupnutí hřídele při hladkém připojení a při připojení s rázem. Sleduj činný a jalový výkon. Zvukovou odezvu lze vypnout.</p></section>
+<section><h3>5.6 Zatěžování synchronního stroje na síti</h3>
+<p>Tvrdou sítí rozumíme síť, kde <span data-tex="\overline U_s=\mathrm{konst.},\quad f_s=\mathrm{konst.}\qquad (5.29)"></span>. Cílem měření je určit zatěžovací charakteristiky, tzv. V-křivky, a z nich regulační charakteristiky.</p>
+<p><span data-tex="I_s=f(I_b)\quad\text{pro } P=\mathrm{konst.}\qquad (5.30)"></span></p>
+<p><span data-tex="I_s=f(I_b)\quad\text{pro } \lambda=\mathrm{konst.}\qquad (5.31)"></span></p>
+<p>Po nafázování stroje nastav pomocí pohonu určitý činný výkon a udržuj jej konstantní. Měň velikost budicího proudu a měř proud stroje dodávaný do sítě. Tím se mění jalový výkon. Obvykle se měří pro velikosti činného výkonu</p>
+<p><span data-tex="|P|=\left(0,\frac14,\frac12,\frac34,1\right)P_n\qquad (5.32)"></span>.</p>
+<p>V podbuzeném stavu se stroj chová vzhledem k síti jako induktivní zátěž. V přebuzeném stavu se chová jako kapacitní zátěž. Odbuzujeme-li stroj při určitém činném výkonu, při malém budicím proudu vypadne ze synchronismu. Křivka spojující body vypadnutí tvoří mez statické stability.</p>
+<p>Pro zvolený činný výkon a účiník určíme proud ze vztahu</p>
+<p data-tex="I=\frac{|P|}{\sqrt3\,U\cos\varphi}\qquad (5.33)"></p>
+<p>Na V-křivce pro daný výkon vyhledej při této hodnotě proudu bod v podbuzeném a bod v přebuzeném stavu. Spojením bodů pro stejný účiník na jednotlivých V-křivkách získáš regulační charakteristiky. Šedá čárkovaná čára stálého účiníku se objeví, až lze ze zapsaných bodů určit její průsečíky alespoň se dvěma V-křivkami. Mezi sousedními odečty se interpoluje. Graf zobrazuje charakteristiky pro <span data-tex="\lambda=0{,}6;\ 0{,}8;\ 0{,}9"></span> a <span data-tex="\lambda=1"></span> podle obr. 5.20a. Označení <b>ind.</b> a <b>kap.</b> vyjadřují induktivní a kapacitní charakter vůči síti. Rovnost <span data-tex="\cos\varphi=\lambda\qquad (5.34)"></span> platí jen při harmonických průbězích.</p>
+<p><b>Na stanovišti</b> po připojení otevři <b>Grafy a protokol</b>. Tlačítkem <b>Odpojit síť</b> přejdeš zpět k fázování za chodu. Analyzátor používá spotřebičovou konvenci. Při dodávce do sítě je <span data-tex="P&lt;0"></span>, při odběru ze sítě <span data-tex="P&gt;0"></span>. Podbuzený stroj odebírá jalový výkon (<span data-tex="Q&gt;0"></span>), přebuzený jej dodává (<span data-tex="Q&lt;0"></span>).</p>
+<p>Zvol například <span data-tex="P=-2\,\mathrm{kW}"></span>. Zvyšuj frekvenci měniče a sleduj, jak roste dodávaný výkon a údaj analyzátoru klesá k záporné cílové hodnotě. Po každé změně buzení dorovnej výkon měničem. Při tažení se posuvník měniče poblíž cíle přichytí k frekvenci pro aktuální buzení. Šipkami nebo číselným polem můžeš nastavení jemně doladit. Po první křivce lze použít <b>Držet výkon</b>, při volném měření ihned. Pro každou hladinu proměř okolí minima proudu i obě strany V-křivky. Plná čára spojuje všechny zapsané body včetně těch, u nichž se výkon odchýlil od cíle. Od druhého různého nastavení buzení se v proměřeném rozsahu kreslí stejnou barvou čárkovaná V-křivka vypočtená pro přesně stálý cílový výkon. V nabídce nad grafem přepni z <b>V-křivek</b> na <b>Činný výkon</b> a porovnej odečty s čárkovanou cílovou hladinou. Zkus totéž se zapnutým držením výkonu a sleduj, jak se obě křivky přiblíží.</p>
+<p><b>Změna směru výkonu.</b> Po připojení snižuj frekvenci měniče. Sleduj otáčky a ručku výkonu. Při <span data-tex="P&gt;0"></span> stroj dodává výkon do sítě, při <span data-tex="P&lt;0"></span> jej odebírá. Směr otáčení zůstává stejný. Značka na stupnici ukazuje zvolený výkon. K dokončení stačí nulová hladina a čtyři hladiny v jednom režimu.</p>
+<p>Porovnej dva body na téže V-křivce po obou stranách minima. Sleduj znaménko jalového výkonu a celkový účiník <span data-tex="\lambda"></span>. Poblíž minima proudu je při nenulovém činném výkonu účiník největší. Po odpojení sítě otevři <b>V-křivky</b> a zvol hladinu a bod. Prohlížení uložených odečtů nemění stav zdroje.</p></section>
+<section><h3>Zvuk a chvění soustrojí</h3>
+<p>Naprázdno nastav jmenovité otáčky a postupně zvyšuj buzení. Sleduj napětí a poslouchej, jak se po překročení <span data-tex="400\,\mathrm V"></span> mění brum. V pohledu <b>Celek</b> se soustrojí více chvěje. Stejná výstraha upozorňuje i na překročení jmenovitého proudu, velikosti činného výkonu nebo otáček. Sílu zvuku a chvění používej jako upozornění. Velikost překročení odečti na přístrojích.</p>
+<p>Zvuk ventilátoru – Alexander, <a href="https://orangefreesounds.com/large-industrial-fan-running-industrial-noise-sound-effect-loop-free-wav/" target="_blank" rel="noopener">Large Industrial Fan Running – Industrial Noise Sound Effect Loop</a>, Orange Free Sounds, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Záznam je zkrácený, filtrovaný a převedený do monofonní smyčky.</p></section>
+</template>
+</main>
+<script src="../../fusion/particles/vendor/three.js"></script>
+<script src="../transformator/mereni-rig.js"></script>
+<script type="application/octet-stream" id="motorFanRecording"></script>
+<script src="mereni-model.js"></script>
+<script src="machine-art.js"></script>
+<script src="../magnetic-field/contours.js"></script>
+<script src="mereni-field-basis.js"></script>
+<script src="mereni-field.js"></script>
+<script src="mereni-3d.js"></script>
+<script src="mereni-board.js"></script>
+<script src="mereni-ui.js"></script>
+</body></html>

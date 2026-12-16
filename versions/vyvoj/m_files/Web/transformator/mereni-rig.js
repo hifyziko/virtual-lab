@@ -67,17 +67,21 @@ function projectAuxiliaryWiring(wires){
 }
 const measurementTrace=(d,c='#274e56',w=3)=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"/>';
 const freeMeasurementPlug=id=>id.startsWith('~');
-function measurementPlugPosition({wires,posts,dc=false,terminals},index,end){
+function measurementPlugPosition({wires,posts,dc=false,terminals,plugSlots},index,end){
  const id=wires[index][end],p=posts[id],near=[];
  if(freeMeasurementPlug(id)){const [x,y]=id.slice(1).split(':').map(Number);return {x,y,loose:true}}
  wires.forEach((edge,i)=>{if(edge.includes(id))near.push(i)});
- const offset=(near.indexOf(index)-(near.length-1)/2)*(!dc&&p.y<267?21:27);
+ const slot=plugSlots?.get(id)?.get(wires[index][1-end]);
+ const offset=(slot??(near.indexOf(index)-(near.length-1)/2))*(!dc&&p.y<267?21:27);
+ if(p.plugSide)return {x:p.x+p.plugSide*34,y:p.y+offset};
  const outgoing=p.auxiliary&&terminals.includes(wires[index][1-end]);
- return {x:p.x+offset,y:p.y+(outgoing?44:p.auxiliary?-30:p.y>=267?-34:34)};
+ return {x:p.x+offset,y:p.y+(outgoing?44:p.auxiliary?-30:p.up||p.y>=267?-34:34)};
 }
 const auxiliaryBoardPitch=620/auxiliaryRails.length,auxiliaryBoardLeft=auxiliaryBoardPitch/2,auxiliaryBoardHalfWidth=43;
-function measurementCable({posts,dc=false},p,q,c,i){
+function measurementCable({posts,dc=false,routeCable},p,q,c,i){
  const trace=measurementTrace;
+ const route=routeCable?.(p,q,i);
+ if(route)return trace(route,'white',10)+trace(route,c,6)+trace(route,'transparent',14);
  const rail=posts.X1b?.y;
  const above=rail-28,below=rail+44;
  if(Number.isFinite(rail)&&Math.min(p.y,q.y)<=above&&Math.max(p.y,q.y)>=below){
@@ -110,9 +114,9 @@ function measurementCable({posts,dc=false},p,q,c,i){
  const d='M'+p.x+' '+p.y+(Math.abs(p.y-q.y)===27?' L':' C'+p.x+' '+control+' '+q.x+' '+control+' ')+q.x+' '+q.y;
  return trace(d,'white',12)+trace(d,c,7.5)+trace(d,'transparent',16);
 }
-function measurementAuxiliaryArt(posts,y){
+function measurementAuxiliaryArt(posts,y,rails=auxiliaryRails){
  const trace=measurementTrace,lead="#274e56";
- return auxiliaryRails.map((rail,i)=>{
+ return rails.map((rail,i)=>{
   const x=auxiliaryBoardLeft+i*auxiliaryBoardPitch;
   for(const [j,end] of auxiliaryContacts.entries())posts[rail+end]={x:x+(j-1)*25,y,label:end,auxiliary:true};
   return '<rect x="'+(x-auxiliaryBoardHalfWidth)+'" y="'+(y-21)+'" width="'+(2*auxiliaryBoardHalfWidth)+'" height="58" rx="8" fill="#ecf1ee" stroke="#688492" stroke-width="2"/>'+
@@ -141,7 +145,7 @@ function measurementBoardArt(state){
  wires.forEach(([a,b],i)=>{
   const c=colors[i%colors.length],p=measurementPlugPosition(state,i,0),q=measurementPlugPosition(state,i,1);
   const wrong=bad?.includes(a)&&bad.includes(b);
-  art+='<g data-wire="'+i+'" style="cursor:pointer">'+measurementCable(state,p,q,c,i)+'</g>';
+  art+='<g data-wire="'+i+'" style="cursor:pointer">'+measurementCable(state,p,q,c,state.cableLane?.(a,b)??i)+'</g>';
   [a,b].forEach((id,end)=>{
    const pos=end?q:p,post=posts[id],x=pos.x,y=pos.y;
    if(post)art+=trace('M'+post.x+' '+post.y+'L'+x+' '+y,c,7);
@@ -154,8 +158,8 @@ function measurementBoardArt(state){
   const voltage=/^W[12][UN]$/.test(id),current=/^W[12][IO]$/.test(id);
   const c=voltage?blue:current?red:'#163e49',surface=voltage?'#deebf8':current?'#f5e2dc':'#dfebe8';
   const label=p.auxiliary?'':p.y>=267?measurementCaption(30,6,p.label):measurementCaption(0,-24,p.label,c,p.label.startsWith('OUT')?12:16);
-  if(p.auxiliary){
-   art+='<g class="jack" role="button" tabindex="0" aria-label="'+id+'" data-jack="'+id+'" transform="translate('+p.x+' '+p.y+')"><circle r="13" fill="transparent"/><circle r="11" stroke="'+(guide?'#ce8013':'#45636f')+'" stroke-width="3" fill="'+(mark?'#f4af39':guide?'#fff3cb':surface)+'"/><circle r="6" fill="#091e2b"/></g>';
+  if(p.auxiliary||state.compactJacks){
+   art+='<g class="jack" role="button" tabindex="0" aria-label="'+id+'" data-jack="'+id+'" transform="translate('+p.x+' '+p.y+')"><circle r="'+(p.auxiliary?13:17)+'" fill="transparent"/><circle r="11" stroke="'+(guide?'#ce8013':'#45636f')+'" stroke-width="3" fill="'+(mark?'#f4af39':guide?'#fff3cb':surface)+'"/><circle r="6" fill="#091e2b"/>'+label+'</g>';
    continue;
   }
   art+='<g class="jack" role="button" tabindex="0" aria-label="'+id+'" data-jack="'+id+'" transform="translate('+p.x+' '+p.y+')"><circle r="17" fill="transparent"/><circle r="'+(voltage?13:17)+'" stroke="'+(guide?'#ce8013':c)+'" stroke-width="'+(voltage?3:3.8)+'" fill="'+(mark?'#f4af39':guide?'#fff3cb':surface)+'"/><circle r="'+(voltage?7.4:10)+'" fill="#091e2b"/>'+label+'</g>';
@@ -191,7 +195,7 @@ function tickNumber(value){
 function axes(plot,xTicks,yTicks,xTitle,yTitle,nominal,second){
  const w=plot.clientWidth,h=plot.clientHeight;
  const em=parseFloat(getComputedStyle(plot).fontSize);
- const left=em*3.6,right=w-em*(second?3.6:1.65),top=em*2.1,bottom=h-em*2.65;
+ const left=em*3.6,right=w-em*(second?3.6:1.65),top=em*2.1,bottom=h-em*(2.1+(nominal.titleInset??.55));
  const maxX=xTicks.at(-1),x=value=>left+value/maxX*(right-left);
  const y=value=>bottom-value/yTicks.at(-1)*(bottom-top);
  const y2=value=>bottom-value/second.ticks.at(-1)*(bottom-top);
@@ -214,7 +218,7 @@ function axes(plot,xTicks,yTicks,xTitle,yTitle,nominal,second){
  grid+=line(`M${left} ${top}V${bottom}`,nominal.yColor,1.4);
  grid+=line(`M${left} ${bottom}H${right}`,axisColor,1.4);
  label(left,em*.79,yTitle,nominal.yColor,'tick-start');
- label((left+right)/2,h-em*.55,xTitle,axisColor);
+ label((left+right)/2,h-em*(nominal.titleInset??.55),xTitle,axisColor);
  if(second){
   grid+=line(`M${right} ${top}V${bottom}`,second.color,1.4);
   label(right,em*.79,second.title,second.color,'tick-end');
@@ -318,10 +322,10 @@ function bindMeasurementDrag(svg,state,connect,redraw){
    drag.moving=true;svg.classList.add('dragging');
    if(i>=0)for(const el of svg.querySelectorAll('[data-wire="'+i+'"],[data-plug="'+i+'"][data-end="'+end+'"]'))el.style.visibility='hidden';
   }
-  const id=nearest(p),c=colors[(i<0?wires.length:i)%colors.length];
+  const id=nearest(p),c=s.previewColor?.([from,id],i<0?wires.length:i)??colors[(i<0?wires.length:i)%colors.length];
   svg.querySelectorAll('.jack').forEach(el=>el.classList.toggle('drop',id===el.dataset.jack));
   const target=id?posts[id]:p,start=i>=0?measurementPlugPosition(s,i,1-end):posts[from];
-  svg.querySelector('.preview').innerHTML=measurementCable(s,start,target,c,i+1)+measurementPlugArt({x:p.x,y:p.y,loose:!id},c);
+  svg.querySelector('.preview').innerHTML=measurementCable(s,start,target,c,s.cableLane?.(from,id)??i+1)+measurementPlugArt({x:p.x,y:p.y,loose:!id},c);
  };
  function stop(e){
   if(!drag||e.pointerId!==drag.id)return;
@@ -442,14 +446,16 @@ function benchScale(max,point,radius){
  return art;
 }
 
- function dial(name,{value:val,scale:range,unit,signed=false,showScaleUnit=false},readout,origin=''){
+ function needleTransform(value,range,signed=false){
+  const fraction=signed?.5+.5*value/range:value/range;
+  return 'rotate('+((Math.max(0,Math.min(1,fraction))-.5)*110)+' 77 66)';
+ }
+ function dial(name,{value:val,scale:range,unit,signed=false,showScaleUnit=false,faceOnly=false},readout,origin=''){
   const kind=unit==='V'?'voltage':unit==='A'?'current':'power';
   const c=unit==='V'?blue:unit==='A'?red:green;
   const scale=range>=1e6?1e6:range>=1000?1000:range<1?.001:1;
   val/=scale;range/=scale;
   unit=(scale===1e6?'M':scale===1000?'k':scale===.001?'m':'')+unit;
-  const frac=signed?.5+.5*val/range:val/range;
-  const angle=(Math.max(0,Math.min(1,frac))-.5)*110;
   const text=n=>Number(n.toPrecision(4)).toLocaleString('cs-CZ',{maximumSignificantDigits:4}).replace('-','−');
   let ticks='';
   for(let i=0;i<=20;i++)ticks+=trace('M77 18v'+(i%5?4:8),lead,1.3,'transform="rotate('+(i*5.5-55)+' 77 66)"');
@@ -458,7 +464,9 @@ function benchScale(max,point,radius){
    ? '<foreignObject data-scale-unit="'+unit+'" x="108" y="46" width="38" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="color:'+c+';font-size:14px;text-align:center">'+
     (window.katex?katex.renderToString('\\mathrm{'+unit+'}',{output:'html'}):unit)+'</div></foreignObject>'
    : '';
-  return '<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="0 0 154 76">'+ticks+limits+scaleUnit+trace('M77 66V18',c,2.4,'transform="rotate('+angle+' 77 66)"')+dot(77,66,4,lead)+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>';
+  const face=ticks+limits+scaleUnit+trace('M77 66V18',c,2.4,'data-needle="" transform="'+needleTransform(val,range,signed)+'"')+dot(77,66,4,lead);
+  if(faceOnly)return face;
+  return '<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="0 0 154 76">'+face+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>';
 
  }
  function large(label,val,max,unit,readout){
@@ -474,7 +482,7 @@ function benchScale(max,point,radius){
  function totals(power,secondary,origin=''){
   return '<div class="acTotals shortTotals"><span>'+power+'</span><b>'+secondary+'</b>'+origin+'</div>';
  }
- return {dial,large,benchScale,totals};
+ return {dial,large,benchScale,totals,needleTransform};
 })();
 function measurementDial(name,{value,scale,unit,signed=false},{compact=false,origin='',readout,scaleFactor=1,digits=unit==='A'?2:1,rangeLabel}={}){
  const kind=unit==='V'?'voltage':unit==='A'?'current':'power';
@@ -645,6 +653,7 @@ function drawMeasurementAuxiliary({box,cylinder,textTag,V,rig,posts}){
 }
 // The instruments share a mute preference. Only energizing a circuit starts audio.
 function measurementAudio(button,kind){
+ const generator=kind==='generator',rotating=kind==='motor'||generator;
  const preference='hifyziko.measurementSound';
  let context,output,voices=[],enabled=true,powered=false,last={},signature='',fanVoice;
  try{enabled=sessionStorage.getItem(preference)!=='off'}catch{}
@@ -681,12 +690,12 @@ function measurementAudio(button,kind){
    if(!context){
     context=new Audio();
     output=context.createGain();output.connect(context.destination);
-    voices=Array.from({length:2},()=>{
+    voices=Array.from({length:generator?5:2},()=>{
      const osc=context.createOscillator(),gain=context.createGain();
      gain.gain.value=0;osc.connect(gain);gain.connect(output);osc.start();
      return {osc,gain};
     });
-    if(kind==='motor')void startFan().catch(()=>{});
+    if(rotating)void startFan().catch(()=>{});
    }
    context.resume().catch(()=>{});
    return true;
@@ -705,18 +714,45 @@ function measurementAudio(button,kind){
    osc.onended=()=>{osc.disconnect();gain.disconnect()};
   }
  }
- function apply({voltage=0,hz=50,rpm=0}={}){
+ // Přifázování SG. Doznívající složka brumu a při větší odchylce i vyšší tóny.
+ function synchronize(severity){
+  if(!enabled||!context||document.hidden)return;
+  const now=context.currentTime;
+  click(1.15+.4*severity);
+  const tones=[[103,.046,.53,10]];
+  if(severity>0)tones.push([465,.032*severity,.57+.48*severity,320*severity],[928,.009*severity,.42+.36*severity,590*severity]);
+  for(const [hz,level,duration,bend] of tones){
+   const osc=context.createOscillator(),gain=context.createGain();
+   const high=hz>200;
+   for(let j=0;j<=54;j++){
+    const t=j/54,at=now+t*duration;
+    const swing=high?Math.sin(5.5*t)*Math.exp(-2*t):Math.sin(12*t)*Math.exp(-3*t);
+    osc.frequency.linearRampToValueAtTime(hz+bend*swing,at);
+    const envelope=Math.min(1,30*t)*(1-t)**2*(high?1:1+.45*Math.sin(12*t));
+    gain.gain.linearRampToValueAtTime(level*envelope,at);
+   }
+   osc.connect(gain);gain.connect(output);osc.start(now);osc.stop(now+duration+.01);
+   osc.onended=()=>{osc.disconnect();gain.disconnect()};
+  }
+ }
+ function apply({voltage=0,hz=50,rpm=0,stress=0}={}){
   if(!context||!enabled||document.hidden)return;
   const now=context.currentTime,flux=Math.max(0,Math.min(1.2,voltage));
   const shaft=Math.round(Math.max(0,rpm)/5)*5/60,fan=Math.min(1,shaft/25);
-  const key=[flux,hz,shaft].join('/');
+  const strain=generator?Math.round(stress*100)/100:0;
+  const key=[flux,hz,shaft,strain].join('/');
   if(key===signature)return;
   signature=key;
   const layers=[[2*hz,.021*flux**2],[4*hz,.004*flux**2]];
+  if(generator){
+   // Dvě blízké složky brumu vytvářejí rázy. S přetížením se přidá vyšší tón.
+   layers[0][1]+=.011*strain;
+   layers.push([6*hz,.026*strain],[6*hz+3+5*strain,.015*strain],[12*hz+20*strain,.011*strain*strain]);
+  }
   voices.forEach(({osc,gain},i)=>{
    const [freq,level]=layers[i];
    osc.frequency.setTargetAtTime(freq,now,.04);
-   gain.gain.setTargetAtTime(level,now,.04);
+   gain.gain.setTargetAtTime(level,now,i<2 ? .04 : .12);
   });
   if(fanVoice){
    const {source,filter,gain,recorded}=fanVoice;
@@ -735,7 +771,7 @@ function measurementAudio(button,kind){
   if(audible!==powered){
    powered=audible;click(audible?1:.75);
    // The brief magnetization sound is separate from the speed-driven fan.
-   if(audible&&kind==='motor'&&enabled&&context&&!document.hidden){
+   if(audible&&rotating&&enabled&&context&&!document.hidden){
     const now=context.currentTime,osc=context.createOscillator(),gain=context.createGain();
     osc.frequency.value=2*(next.hz??50);
     gain.gain.setValueAtTime(0,now);
@@ -771,5 +807,5 @@ function measurementAudio(button,kind){
   stop();
   if(!e.persisted&&context)context.close().catch(()=>{});
  });
- return {set,click,stop,resume};
+ return {set,click,synchronize,stop,resume};
 }

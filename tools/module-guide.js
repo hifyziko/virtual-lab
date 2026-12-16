@@ -196,7 +196,19 @@
    const list=document.createElement('ol');
    chapters.forEach(({section,title},index)=>{
     section.id='module-guide-chapter-'+index;title.classList.add('module-guide-chapter');
-    const item=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=title.textContent;button.setAttribute('data-guide-target',section.id);item.append(button);list.append(item);
+    const item=document.createElement('li'),button=document.createElement('button');
+    button.type='button';
+    // KaTeX textContent includes the MathML, TeX annotation and visible formula.
+    // Copy the typeset expression once and flatten other heading markup to text.
+    if(title.querySelector?.('.katex')){
+     const copy=node=>{
+      if(node.classList?.contains('katex'))button.append(node.cloneNode(true));
+      else if(node.nodeType===3)button.append(node.nodeValue);
+      else node.childNodes.forEach(copy);
+     };
+     copy(title);
+    }else button.textContent=title.textContent;
+    button.setAttribute('data-guide-target',section.id);item.append(button);list.append(item);
    });
    contents.append(list);reading.prepend(contents);
   }

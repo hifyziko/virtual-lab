@@ -45,7 +45,7 @@ async function run(){
  const raw=[{id:'home',title:'Laboratoř',group:'index'},{id:'group-converters',title:'Výkonové měniče',group:'index'},...catalog,{id:'cviceni',title:'Cvičení',group:'index'},...ex];
  const nav=require(path.join(root,'snimky','navigace-'+(width===360?360:390)+'.json'));
  const offered=new Set(nav.areas.flatMap(a=>a.source.map(h=>(a.name==='cviceni'?'cv-':'')+h.split('#').at(-1))));
- if(nav.errors.length||nav.areas.length!==6||!nav.returned)throw Error('Zkontroluj navigaci');
+ if(nav.errors.length||!nav.areas.length||nav.areas.some(a=>JSON.stringify(a.source)!==JSON.stringify(a.copy))||!nav.returned)throw Error('Zkontroluj navigaci');
  const all=raw.filter(m=>m.group==='index'||offered.has(m.id));
  if(all.length!==offered.size+3)throw Error('Neshoda katalogu');
  save('katalog',all);await hub.close();

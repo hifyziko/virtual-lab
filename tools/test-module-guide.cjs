@@ -215,6 +215,19 @@ assert.equal(chapterButton.textContent,'Podrobný model');
 let scrolled=false;dialog.nodes['#module-guide-chapter-1']={scrollIntoView(){scrolled=true;}};
 dialog.events.click({target:{closest:selector=>selector==='[data-guide-target]'?{getAttribute:()=>chapterButton.attributes['data-guide-target']}:null}});
 assert(scrolled&&dialog.open);assert.equal(c.location.hash,'#tr01-matematicky','contents must not navigate away from the running lesson');
+// A typeset heading exposes MathML, a TeX annotation and display HTML as text.
+// The contents must retain the single typeset formula, never concatenate them.
+const mathNode={classList:{contains:k=>k==='katex'},cloneNode:deep=>{
+ assert.equal(deep,true);
+ const n=new Element('span');n.textContent='X';return n;
+}};
+const mathTitle={textContent:'XXX',classList:{add(){},contains(){return false}},querySelector:()=>mathNode,childNodes:[{childNodes:[mathNode]}]};
+chapters.push({querySelector:()=>mathTitle});
+c.ModuleGuide.open('<p>Study template</p>');
+const mathButton=contents.children[1].children[2].children[0];
+assert.equal(mathButton.children.length,1);
+assert.equal(mathButton.children[0].textContent,'X');
+assert.notEqual(mathButton.textContent,mathTitle.textContent);
 guideContent.querySelectorAll=oldQuery;
 console.log('PASS: study contents lists chapters and scrolls within the dialog without routing or closing the lesson.');
 

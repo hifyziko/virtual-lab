@@ -12,7 +12,7 @@ const doc={querySelector:()=>main,querySelectorAll:()=>[],documentElement:{style
 const ctx={console,innerWidth:1920,innerHeight:1800,document:{addEventListener(){},body:{},getElementById:id=>id==='app'?{}:{getBoundingClientRect:()=>({top:height})}},matchMedia:()=>({matches:true}),getComputedStyle:()=>({paddingLeft:'22',paddingRight:'22',marginTop:'0',marginBottom:'12'}),ResizeObserver:class{observe(){}disconnect(){}},MutationObserver:class{observe(){}},requestAnimationFrame(){},addEventListener(){}};
 ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(__dirname+'/module-window-fit.js','utf8'),ctx);
 let count=0,enlarged=false;
-for(const id of ['am01-princip','sm01-princip','sm02-schema','sm03-torque','sm04-transients','sm05-isolated','sm06-torque-origin','sm07-dq','sm08-rotor-dq','sm09-pmsm-phasor','sm10-pmsm-drive','sm11-v-curves','sm12-synchronizing']){
+for(const id of ['am01-princip','sm01-princip','sm02-schema','sm03-torque','sm04-transients','sm05-isolated','sm06-torque-origin','sm07-dq','sm08-rotor-dq','sm09-pmsm-phasor','sm10-pmsm-drive','sm11-v-curves','sm12-synchronizing','sm13-mereni']){
  main.dataset.machineViewport=id;
  for(const [w,h]of [[900,650],[1366,768],[1920,1080],[2560,1800],[768,1024]])for(const extent of [1600,1624,1760]){
   width=w;height=h;main.scrollWidth=extent;let prior;
@@ -36,7 +36,7 @@ for(const id of ['am01-princip','sm01-princip','sm02-schema','sm03-torque','sm04
   }
  }
 }
-assert(enlarged,'automatic enlargement preserved');console.log('PASS synchronous window contract:',count,'fits across 13 lessons, 5 viewport sizes, 3 content widths; header alignment, no clipping, stable scale, enlargement preserved');
+assert(enlarged,'automatic enlargement preserved');console.log('PASS synchronous window contract:',count,'fits across 14 lessons, 5 viewport sizes, 3 content widths; header alignment, no clipping, stable scale, enlargement preserved');
 
 const computedStyle=ctx.getComputedStyle;
 ctx.getComputedStyle=element=>({...computedStyle(element),getPropertyValue:name=>name==='--module-flexible-height'&&element===main?'1':''});
@@ -81,7 +81,7 @@ for(const [marker,id] of [['sync-dq','sm07-dq'],['sync-rotor-dq','sm08-rotor-dq'
  lessons.push({id,source:JSON.parse(block.match(/const source=("(?:\\.|[^"\\])*");/)[1])});
  assert(!block.includes("head?.style.removeProperty('width')"),id+' keeps the fitted header on narrow screens');
 }
-assert.equal(lessons.length,12,'all synchronous iframe lessons, including drafts');
+assert.equal(lessons.length,13,'all synchronous iframe lessons, including drafts');
 for(const {id,source} of lessons){
  assert(source.includes('data-machine-viewport="'+id+'"'),id+' logical viewport');
  assert(source.includes('<style id="machine-window-layout">'),id+' shared machine layout');
@@ -90,7 +90,7 @@ for(const {id,source} of lessons){
  assert(source.includes('katex'),id+' math renderer retained');
 }
 assert(page.includes('data-module="09-synchronni"')||page.includes('id:"09-synchronni"'),'native synchronous module retained');
-console.log('PASS: all 12 real synchronous lesson payloads share the viewport and initial styles; d–q headers and KaTeX retained.');
+console.log('PASS: all 13 real synchronous lesson payloads share the viewport and initial styles; d–q headers and KaTeX retained.');
 
 
 const am=entries.find(e=>e.id==='am01-princip');assert(am.source.includes('data-machine-viewport="am01-princip"'));assert(am.source.includes('.machine-view{flex:1 1 0;min-height:0}'),'Released height belongs to the machine drawings');

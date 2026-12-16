@@ -89,3 +89,19 @@ html:has(#import-guide) #module-guide-launch{display:none}
 #module-guide-dialog #module-guide-content [data-guide-equation][data-guide-prose],
 #module-guide-dialog #module-guide-content div[data-guide-prose]:has(>.katex){font-size:1.05em;overflow-x:auto}
 #module-guide-dialog .module-guide-contents button,#module-guide-dialog .module-guide-related a{font-size:1em}
+#module-guide-dialog[data-lesson="sm13-mereni"] .module-guide-contents button{vertical-align:top;text-decoration:none}
+#module-guide-dialog[data-lesson="sm13-mereni"] .module-guide-contents button:hover{text-decoration:underline;text-underline-offset:.32em}
+#module-guide-dialog #module-guide-content figure.module-guide-sm13[data-guide-prose]{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;
+ margin:1em auto;padding:.45em;border:1px solid #c9dcd8;border-radius:8px;background:#fcfefd
+}
+#module-guide-dialog #module-guide-content figure.module-guide-sm13 svg{display:block;width:100%;height:auto;max-width:22em;margin:auto}
+#module-guide-dialog #module-guide-content figure.module-guide-sm13 figcaption{grid-column:1/-1;text-align:center;color:#294c55;font-size:.92em;font-weight:600}
+#module-guide-dialog #module-guide-content table.module-guide-sm13[data-guide-prose]{width:100%;margin:.6em 0}
+#module-guide-dialog #module-guide-content table.module-guide-sm13 :is(th,td)[data-guide-prose]{padding:.35em .45em}
+#module-guide-dialog #module-guide-content table.module-guide-sm13 :is(th,td):not(:first-child){text-align:center}
+#module-guide-dialog #module-guide-content table.module-guide-sm13 thead{background:#edf5f2}
+@media(max-width:680px){
+ #module-guide-dialog #module-guide-content figure.module-guide-sm13[data-guide-prose]{grid-template-columns:1fr}
+ #module-guide-dialog #module-guide-content table.module-guide-sm13[data-guide-prose]{font-size:.84em}
+}

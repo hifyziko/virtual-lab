@@ -1,0 +1,389 @@
+#lab .row,#lab .train,#lab .readouts,#series,#difference,#checks,#syncRead{
+ display:flex;align-items:center;gap:6px;flex-wrap:wrap
+}
+#lab select,#lab input[type=number]{border:1px solid #afc8c3;padding:3px 6px;border-radius:6px;background:white;color:#174e4c;font:inherit;min-height:28px}
+#lab #controls{display:grid;gap:5px;padding:7px;background:#f1f7f6;border:1px solid #c9ded8;border-radius:8px}
+#lab input[type=number]{width:6em;text-align:right}
+#lab .adjust{display:grid;grid-template-columns:10em minmax(40px,1fr) auto 2em;align-items:center;gap:5px}
+#lab .adjust input[type=range]{width:100%;min-width:0;accent-color:#007e6c}
+#lab .adjust input[type=range].snapped+input{background:#d6f6e8;border-color:#228060}
+#lab #instruments,#lab #panel{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0}
+#lab .display{background:#edf6f5;border:5px solid #38575f;border-radius:12px;padding:7px 10px;display:flex;flex-direction:column;flex:1;gap:4px;color:#153f48}
+#lab .display>strong{text-align:center;letter-spacing:.025em}
+#lab .display table{flex:1;table-layout:fixed;font-size:1.04em}
+#lab table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#lab :is(td,th){padding:3px;text-align:center;border-bottom:1px solid #c2d6d3;white-space:nowrap}
+#lab th{font-weight:600;background:#deeeeb;color:#254d53}
+#lab .display tr>:first-child{width:36%!important}
+#lab .display tr>:not(:first-child){width:21.333%!important}
+#lab #records table,#lab #construction table{table-layout:auto}
+#lab :is(#records,#construction) tr>:is(th,td){width:auto!important;padding-inline:5px}
+#lab #records tr>:is(th,td){border-inline-end:1px solid #e3ebe8}
+#lab .display tr:nth-child(-n+2) td{color:#174ec2}
+#lab .display tr:nth-child(3) td{color:#b43e21}
+#lab .katex{font-size:1.04em}
+#lab .totals{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;text-align:center}
+#lab .totals strong,#syncRead strong{display:block;color:#076959;white-space:nowrap}
+#lab .readouts,#difference,#checks,#syncRead,.train{justify-content:space-evenly;border:1px solid #cddedb;border-radius:8px;background:#f3f8f7;text-align:center;padding:8px}
+#lab #notice{color:#165853;line-height:1.35;min-height:1.35em}
+#actions{justify-content:flex-end}
+#lab #machine,#lab [data-jack]{touch-action:none;cursor:grab}
+#lab #panel>.row{justify-content:center}
+#lab #plot{flex:1;min-height:0}
+#lab #plot svg{width:100%;height:100%}
+#lab #records{height:31%;overflow:auto;border-top:1px solid #bdd4d2}
+#lab #records thead{position:sticky;top:0;z-index:1}
+#lab #records button{min-height:23px;padding:1px 5px}
+#series{justify-content:center;gap:14px}
+#lab .plot :is(.data,.live) circle[data-u]{stroke-width:.8}
+#lab .plot .pf-guide{font-size:.86em;color:#45616f;background:#f7faf9e6;border-radius:3px;padding:0 2px;pointer-events:none}
+#dial{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);align-items:center;flex:1;min-height:0;container-type:size}
+#scope{display:block;width:100%;height:100%;min-width:0;min-height:0;contain:size}
+#lampRing{position:relative;width:min(45cqw,82cqh);aspect-ratio:1;border:8px solid #c4d2d3;border-radius:50%;margin:auto;background:#25414d;display:grid;place-items:center;color:white}
+#lampRing i{position:absolute;width:18%;aspect-ratio:1;border:3px solid #aeb8ac;border-radius:50%;transform:rotate(calc(var(--j)*60deg - 30deg)) translateY(-198%)}
+#checks .ok{color:#007361}
+#checks .bad{color:#ac431b}
+#construction{padding:10px;text-align:center}
+#construction p{font-size:1.28em}
+#lab .answers input[readonly]{width:5.2em;text-align:center;background:#e7f6f1;color:#075b50;font-weight:600;border:1px solid #9dbbb5;border-radius:5px;font-variant-numeric:tabular-nums}
+.answers{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:8px}
+#lab .answers label{display:flex;align-items:center;gap:4px}
+#lab #station[hidden],#lab #bench[hidden],#lab #station [hidden],#lab #bench [hidden],#lab #method[hidden]{display:none!important}
+#lab #machine{width:100%;height:100%;display:block}
+#lab #machine{position:absolute;inset:0;touch-action:none;cursor:grab}
+#lab #station #syncPanel{order:1}
+#lab #station #auxiliaryStrip[aria-pressed=true]{background:#087868;color:white}
+#lab #protocol,#lab #settings,#lab #meters,#lab #syncPanel{display:flex;flex-direction:column;gap:4px;min-width:0}
+#lab #rigMain{display:grid;grid-template-columns:55fr 45fr;gap:6px;flex:1;min-height:0;overflow:auto}
+#lab #rigMain #meters{display:flex;container-type:normal}
+#lab #settings{justify-content:center}
+#lab #panel{grid-column:1/2}
+#lab #records{flex:1;height:auto}
+#lab #runBar{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+#lab #runBar :is(button,select){font-size:.9em!important;padding:2px 6px;min-height:26px}
+#lab #runBar select{margin-right:auto}
+#lab #station #runBar{flex-wrap:nowrap}
+#lab #station :is(.wire-toolbar,#runBar){flex:none;height:max(30px,2rem);align-items:stretch}
+#lab #station :is(.wire-toolbar,#runBar) :is(button,select){height:100%;box-sizing:border-box}
+#lab #station #supply #power{min-width:8.6em}
+#lab #station #supply #power:not([data-grid]){width:9em}
+#lab #station .srow:has(#supply){flex-wrap:nowrap}
+#lab #station .srow:has(#supply) button{padding-inline:4px}
+#lab #station #runBar :is(button,select){font-size:.83em!important;min-width:0;padding-inline:3px}
+#lab #records table{min-width:100%}
+#lab #records .wideReadings .columnUnit{display:block;font-size:.88em}
+#lab #controls{padding:3px;gap:2px}
+#lab .adjust{grid-template-columns:auto minmax(38px,1fr) 5em 1.6em;font-size:.92em}
+#lab #controls input[type=number]{width:100%;padding:1px}
+#lab #instruments{flex:none;gap:3px;container-type:inline-size}
+#lab #meters #instruments{flex:1}
+#lab #instruments .display{padding:2px 4px;border-width:3px;font-size:min(14px,3.55cqi);gap:1px}
+#lab #instruments .display table{font-size:inherit;table-layout:fixed}
+#lab #instruments .display :is(td,th){padding:1px}
+#lab #instruments .readouts{padding:3px;font-size:min(14px,3.7cqi)}
+#lab #notice:empty{display:none}
+#lab #actions{justify-content:space-between}
+#lab #actions button{flex:1}
+#lab #station .wire-toolbar{flex-wrap:nowrap}
+#lab #station .wire-toolbar button{padding-inline:4px}
+#lab:not(.practice) .setting-bar #practiceMachine{display:block!important}
+#lab #station #wireHint{margin:0;overflow:hidden}
+#lab .hintOverflow{visibility:hidden}
+#lab #station #wireHint.wiringError,#lab #notice.wiringError{background:#ffebe8;color:#952c24;box-shadow:inset 0 0 0 1px #e8a39c;border-radius:6px;padding:0 6px;line-height:1.1}
+#lab .totals [data-kind]:not([data-kind=""])::before{content:attr(data-kind);float:right;font-size:.81em;margin:.2em .2em 0 0}
+@media(max-width:850px){
+ main#lab[data-transformer-lesson="sm13-mereni"]{display:block!important;height:auto!important;width:100%!important;max-width:100%!important}
+ #lab #station,#lab #bench,#lab #charts,#lab #rigMain{display:flex!important;flex-direction:column;gap:5px}
+ #lab #station #modelPanel{order:3}
+ #lab #station #board{height:auto;flex:none}
+ #lab .setting-bar #chooseMode{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-column:1/-1}
+ #lab #chooseMode button:last-child{grid-column:1/-1}
+ #lab #station .wire-toolbar{flex-wrap:nowrap}
+ #lab #station :is(.wire-toolbar,.srow:has(#supply)) button{font-size:min(.92em,3.38vw)!important;padding-inline:3px}
+ #lab #station .card{padding:5px}
+ #lab #station #dial{height:220px;flex:none}
+ #lab #records{height:205px;flex:none}
+ #lab #charts .plot{height:270px;flex:none}
+ #lab #rigMain #meters,#lab #rigMain #instruments{flex:auto}
+}
+#lab #instruments th{height:auto;line-height:1.16}
+#lab #instruments .display :is(td,th){padding:0}
+#lab #instruments .display .katex{font-size:1em}
+#lab #station #notice{display:none}
+#lab #protocol{container-type:inline-size}
+#lab #station #controls .row{font-size:min(3.55cqi,14px);gap:3px}
+#lab #station #controls .row :is(button,select){padding-inline:3px;font-size:inherit!important}
+#lab #schemeDialog{width:min(97vw,1200px);height:min(94vh,730px);border:1px solid #aac5bf;color:#183d46;border-radius:12px;padding:8px}
+#schemeDialog::backdrop{background:#193e4a66}
+#lab #schemeDialog[open]{display:flex;flex-direction:column;gap:6px}
+#lab #schemeDialog>div:not(.row){min-height:0;flex:1;overflow:auto}
+#lab #schemeDialog svg{width:100%;height:100%;min-width:620px}
+#endCircuit{margin-left:auto}
+#lab #protocol>.srow:first-child{flex-wrap:nowrap}
+#lab #protocol>.srow:first-child :is(h2,button){font-size:.9em!important;white-space:nowrap;padding-inline:3px}
+#lab #station #controls .row{flex-wrap:nowrap}
+#lab #station #controls .row strong{font-weight:500;white-space:nowrap}
+#lab #instruments .totals{font-size:.92em}
+#lab #station #protocol #instruments .display :is(td,th){height:auto!important;font-size:.92em!important}
+#lab #station #protocol #instruments .display .katex{font-size:1em!important}
+#lab #station #wireHint{line-height:1.2}
+#lab #station #board{align-self:center}
+#lab #fieldFace{overflow:visible}
+#lab #station #actions{flex-wrap:nowrap;gap:3px}
+#lab #station #actions button{white-space:nowrap;min-width:0;font-size:.9em!important;padding-inline:2px}
+#lab #station #actions button:enabled{color:white;background:#087868}
+#lab #station #actions #rated{color:#174e4c;background:#eef5f3}
+
+#lab #settings .adjust{grid-template-columns:1fr 4.7em 1.6em}
+#lab #settings .adjust input[type=range]{grid-row:2;grid-column:1/-1}
+#lab #settings #controls{gap:0}
+#lab #settings .adjust input[type=number]{min-height:20px}
+#lab #settings #controls input[type=range]{height:16px}
+#lab #settings .adjust:has(#slope){grid-template-columns:1fr auto}
+#lab #settings #actions button{padding-inline:3px}
+#lab #station #protocol .display table{font-size:var(--lesson-text)}
+#lab #station #actions #rated{flex:.9}
+#lab #station #protocol .totals strong{font-size:.86em}
+
+@media(max-width:850px){
+ #lab #schemeDialog[open]{height:min(460px,90vh)!important}
+ #lab #schemeDialog svg{min-width:100%;height:auto}
+ #lab #schemeDialog>div:not(.row){display:grid;align-items:center}
+ #lab #schemeDialog>div[hidden]{display:none}
+}
+#lab #station #stationOverview{display:block;width:100%;height:0;flex:1;min-height:120px;padding:0;background:#f8fbfb;border:1px solid #c7dad6;border-radius:8px;cursor:zoom-in}
+#lab .station-circuit{display:block;width:100%;height:100%}
+#lab .station-circuit .inactive{opacity:.2;filter:grayscale(1)}
+#lab #station #syncPanel #dial{flex:1 1 0}
+#lab #station #syncPanel :is(#syncRead,#difference,#checks){padding:3px;gap:3px;font-size:.92em}
+#lab #station #modelPanel .srow{flex-wrap:nowrap}
+#lab #station #modelPanel .srow button{white-space:nowrap;padding-inline:4px}
+#lab #station #modelPanel .modelStage{min-height:0;flex:1}
+@media(max-width:850px){
+ #lab #station #stationOverview{height:auto;flex:none;aspect-ratio:1000/640}
+ #lab #station #modelPanel .modelStage{height:365px;flex:none}
+ #lab #station #syncPanel #dial{height:190px;flex:none}
+ #lab #station #modelPanel{order:1}
+}
+
+#lab #station #modelPanel #syncPanel{border:0;border-top:1px solid #c6dad6;padding:4px 0 0;flex:1.25;box-shadow:none;border-radius:0}
+#lab #station .synchronizing #dial{min-height:0}
+#lab #station .synchronizing .modelStage{flex:1}
+#lab #station .synchronizing #syncRead strong{display:inline;padding-inline:4px}
+#lab #station .synchronizing #syncRead{display:grid;grid-template-columns:repeat(3,1fr)}
+#lab #station .synchronizing #syncRead>div{display:grid}
+@media(max-width:850px){
+ #lab #station #modelPanel #syncPanel{flex:none}
+ #lab #station #modelPanel .modelStage{height:320px}
+}
+
+#lab [data-autotrafo]{touch-action:none;cursor:ns-resize}
+#lab [data-autotrafo]:hover{stroke:#007862;stroke-width:3;fill:#00786210}
+#lab #station #benchDials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:none}
+#lab #benchDials [data-meter-kind]{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:3px 6px;border:1px solid #b5c8c6;border-radius:8px;background:#fffef9;min-width:0}
+#lab #benchDials svg{grid-row:1;grid-column:1/-1;width:100%;height:clamp(62px,13vh,126px);display:block}
+#lab #benchDials strong{text-align:right}
+#lab #benchDials .katex{font-size:1.04em}
+@media(max-width:850px){#lab #benchDials svg{height:80px}}
+
+/* Přepnutí etapy ani značka dokončení nemění velikost ovládací lišty. */
+#lab .setting-bar #viewSwitch #acGraphs.suggested{background:#fff3cb;color:#67460c;box-shadow:inset 0 0 0 2px #db9a27}
+#lab .setting-bar #viewSwitch #acGraphs.suggested::after{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#c5770b}
+#lab .setting-bar #chooseMode button,#lab .setting-bar #viewSwitch button{font-weight:600;position:relative;text-align:center}
+#lab .setting-bar #chooseMode button{padding-inline:calc(.5em + 3px)}
+#lab .setting-bar #chooseMode button[data-done="true"]::before{content:"✓";position:absolute;left:1px;top:50%;transform:translateY(-50%);font-size:.64em;line-height:1}
+#lab #station #wireHint{height:2.25em;flex:none;display:flex;align-items:center;font-size:.95em}
+#lab #station #protocol #extra{display:grid;grid-auto-flow:column;white-space:nowrap;gap:2px;font-size:min(3.55cqi,14px)}
+#lab #station #protocol #extra:has(>span:nth-child(4)){font-size:min(3cqi,14px)}
+#lab #bench.evaluation #records .comparison :is(td,th){text-align:center;padding:1px 3px}
+#lab #bench.evaluation #records .comparison th{position:static}
+#lab #bench.evaluation #records .comparison tbody td:nth-child(2n),#lab #bench.evaluation #records .comparison thead th{border-right:1px solid #abc8c3}
+#lab .evaluation #undo,#lab .evaluation #clear{display:none}
+#lab #bench.evaluation #construction{padding:0}
+#lab #bench.evaluation #rigMain{display:flex;flex-direction:column;gap:5px}
+#lab #bench.evaluation #meters,#lab #bench.evaluation #instruments{flex:none}
+#lab #bench.evaluation #settings .adjust{grid-template-columns:auto minmax(50px,1fr) auto}
+#lab #bench.evaluation #settings .adjust input[type=range]{grid-area:1/2}
+#lab #bench.evaluation .answers{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,.5fr);gap:4px;align-items:center}
+#lab #bench.evaluation .answers label{display:grid;grid-column:1/-1;grid-template-columns:subgrid;padding:5px 8px;border:1px solid #c9ded8;border-radius:7px;background:#f6faf9}
+#lab #bench.evaluation .answers label>.katex:first-child{text-align:right}
+#lab #bench.evaluation .answers label>.katex:last-child{text-align:left}
+/* Výška ciferníků v mobilním rozložení se nevztahuje na odmocninu v KaTeXu. */
+#lab #meters .answers .katex .hide-tail svg{height:100%!important}
+#lab #bench.evaluation .answers input{width:5.2em;min-height:2em}
+#lab #bench.evaluation #settings #notice{min-height:1.4em}
+@media(min-width:851px){
+ #lab:not(.practice) .setting-bar #method{visibility:hidden}
+ #lab #bench.singleChart{grid-template-rows:min(46%,max(36%,19em)) minmax(0,1fr)}
+ #lab #bench.singleChart #ledger{grid-area:1/2/3/3}
+ #lab #bench.singleChart #charts{grid-area:2/1/3/2;grid-template-columns:minmax(0,1fr)}
+ #lab #bench.singleChart:not(.evaluation) #rigMain{container:chartControls / size}
+ #lab #bench.singleChart #rigMain #settings{gap:2px}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #settings{display:grid;grid-template-rows:36% minmax(0,1fr) auto auto;align-content:stretch;grid-template-columns:minmax(0,1fr)}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #controls{align-self:center;align-content:center}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #settings #actions{grid-row:4}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #notice{grid-row:3;height:1.35em;min-width:0;white-space:nowrap;overflow:hidden}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #settings #benchDials{min-height:0}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #settings #actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #settings #actions:has(#rated){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #lab #bench.singleChart:not(.evaluation) #rigMain #settings #actions button{min-width:0;white-space:normal;line-height:1.05;padding-block:2px}
+ #lab #bench.singleChart #panel>.row{min-height:2.1em}
+ #lab #bench.singleChart #rigMain #settings .adjust{font-size:inherit!important}
+ @container chartControls (max-height:255px){
+  #lab #bench.singleChart #rigMain #settings .adjust{grid-template-columns:auto minmax(40px,1fr) 4.7em 1.6em;gap:2px}
+  #lab #bench.singleChart #rigMain #settings .adjust input[type=range]{grid-area:1/2}
+  #lab #bench.singleChart #rigMain #settings #driveOffset{display:none}
+  #lab #bench.singleChart #rigMain #settings #controls{padding:1px 3px}
+  #lab #bench.singleChart #rigMain #settings #benchDials{min-height:4.2em}
+  #lab #bench.singleChart #rigMain #settings #actions button{min-height:24px;padding-block:1px}
+ }
+ #lab #bench.singleChart #rigMain #meters #instruments :is(.display,.readouts){font-size:min(var(--lesson-text),3.7cqi)!important}
+ #lab #bench.singleChart #series{gap:6px;flex-wrap:wrap}
+ #lab #bench.singleChart.evaluation{grid-template-rows:auto minmax(0,1fr)}
+ #lab #bench.evaluation #rigMain{display:grid;grid-template-columns:55fr 45fr;grid-template-areas:"table answers" "table notice" "slope buttons";align-items:center;container-type:inline-size}
+ #lab #bench.evaluation #rigMain :is(#meters,#settings,#instruments){display:contents}
+ #lab #bench.evaluation #rigMain :is(#construction,.answers,#controls,#notice,#actions){font-size:min(var(--lesson-text),2.3cqi)!important}
+ #lab #bench.evaluation #rigMain #construction{grid-area:table}
+ #lab #bench.evaluation #rigMain #construction table{font-size:inherit!important}
+ #lab #bench.evaluation #rigMain #construction table :is(th,td){white-space:nowrap;padding-inline:2px!important;font-size:inherit!important}
+ #lab #bench.evaluation #rigMain .answers{grid-area:answers}
+ #lab #bench.evaluation #rigMain #controls{grid-area:slope}
+ #lab #bench.evaluation #rigMain #actions{grid-area:buttons}
+ #lab #bench.evaluation #rigMain #settings #notice{grid-area:notice;white-space:normal;line-height:1.25;min-height:2.55em}
+ #lab #bench.evaluation #series{gap:8px}
+}
+@media(max-width:850px){
+ #lab #bench.singleChart .columnUnit{display:block;font-size:.88em}
+ #lab #bench.singleChart #charts{order:1}
+ #lab #bench.singleChart #ledger{order:2}
+ #lab #bench.singleChart #charts #plot{height:min(90vw,450px)}
+ #lab #bench.singleChart #ledger #records{height:min(78vh,560px)}
+ #lab #station #wireHint{height:2.55em}
+ #lab:not(.practice) #method{display:none!important}
+}
+
+#lab #station .synchronizing #syncRead{grid-template-columns:1fr 1fr .95fr;gap:6px;font-variant-numeric:tabular-nums}
+#lab #station .synchronizing #syncRead>div{grid-template-rows:auto auto 7px auto;min-width:0;align-items:center}
+#lab #station .synchronizing #syncRead>div:nth-child(-n+2){border-radius:5px;background:#193941;color:#fff;padding:1px 5px}
+#lab #station .synchronizing #syncRead>div:nth-child(-n+2) strong{font:600 1.25em/1.15 Consolas,monospace!important;color:#acffdf}
+#lab #station .synchronizing #syncRead strong .katex{font:inherit}
+#lab #syncRead .voltageTrack{display:block;height:4px;background:linear-gradient(to right,#71e6c1 var(--level),#54747a var(--level));position:relative}
+#lab #syncRead .voltageTrack::after{content:"";position:absolute;left:66.667%;top:-2px;height:8px;width:2px;background:#ffcd63}
+@media(min-width:851px){
+ #lab .setting-bar :is(button,select)[id]{font-size:.92em;padding-inline:5px}
+ #lab .setting-bar #measurementSound{min-width:8em}
+ #lab .setting-bar #exampleData{min-width:9em}
+ #lab.practice .setting-bar>button#restart:not([hidden]){display:block!important;visibility:hidden}
+}
+
+/* Stálé rozměry měřicího pracoviště při přepínání zkoušek. */
+@media(min-width:851px){
+ #lab #bench{overflow:clip}
+ #lab .setting-bar #chooseMode{flex:none;flex-wrap:nowrap;justify-self:start}
+ #lab .setting-bar #chooseMode button{flex:none;padding-inline:6px}
+ #lab .setting-bar #chooseMode button[data-done=true]::before{left:0;top:2px;transform:none;font-size:8px;color:inherit}
+ #lab .setting-bar #viewSwitch{flex:0 0 auto}
+ #lab .setting-bar #viewSwitch button{padding-inline:9px}
+ #lab .setting-bar #practiceMachine{margin-left:auto}
+ #lab .setting-bar #method{flex:none}
+ #lab .setting-bar>button[hidden]{display:none!important}
+ html[data-header-transport] #lab{container:sm13 / inline-size}
+ html[data-header-transport] #lab .setting-bar{flex-wrap:wrap}
+ @container sm13 (max-width: 86em){
+  #lab .setting-bar{display:grid;grid-template-columns:1fr auto auto}
+  #lab .setting-bar #chooseMode{grid-column:1/-1}
+  #lab .setting-bar #viewSwitch{justify-self:start;margin:0}
+ }
+ html[data-header-transport] #lab .setting-bar #practiceMachine{flex:none}
+ #lab #station #modelPanel #syncPanel :is(#difference,#checks){flex-wrap:nowrap;font-size:min(.92em,.98vw)}
+ #lab #station #modelPanel:not(:has(.modelStage[hidden])) #syncPanel,
+ #lab #station #modelPanel #benchDials{flex:0 0 max(31%,13.6em);min-height:0}
+ #lab #station #benchDials [data-meter-kind]{grid-template-rows:minmax(0,1fr) auto;min-height:0}
+ #lab #station #benchDials svg{height:100%;min-height:0}
+ #lab #station #protocol #controls{flex:none;height:max(105px,5.9em);grid-auto-rows:1fr}
+ #lab #station #protocol #controls .row{align-content:center}
+ #lab #station #protocol #instruments{flex:0 0 15.5em}
+ #lab #station #protocol #actions{flex:none;height:max(32px,1.9em)}
+ #lab #station #protocol #actions button{height:100%}
+}
+
+#lab #holdRotor[aria-pressed=true]{background:#087868;color:#fff}
+#lab #angle{touch-action:pan-y;cursor:grab}
+#lab #angle:active{cursor:grabbing}
+@media(min-width:851px) and (max-height:740px){
+ #lab #station #modelPanel.synchronizing:not(:has(.modelStage[hidden])) #syncPanel,
+ #lab #station #modelPanel #benchDials{flex-basis:max(31%,18em)}
+}
+#lab #series:has(#branchReading){gap:4px 10px;flex-wrap:wrap}
+#lab #branchReading{white-space:nowrap;color:#214e60;font-size:.94em}
+#lab #branchReading .katex{font-size:1em}
+#lab #checks .warn{color:#874500;background:#ffedc7;border-radius:4px;font-weight:700}
+#lab #rotorSection{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;background:#eef4f3}
+#lab #rotorSection:active{cursor:grabbing}
+#lab #rotorTools,#lab #rotorTools :is(#view3,#fieldKey,label){display:flex;align-items:center;gap:5px;min-width:0}
+#lab #rotorTools :is(#view3,#fieldKey,label){flex:1}
+#lab #rotorTools #shield{width:100%;min-width:24px;max-width:180px;flex:1;margin:0}
+#lab #rotorTools #fieldKey{justify-content:space-evenly}
+#lab #fieldKey span{font-weight:bold;color:#006c60}
+#lab #fieldKey span+span{color:#b43e1d}
+#lab #machineViews{display:flex;flex:none;gap:1px;background:#a6c4c0;border:1px solid #a6c4c0;border-radius:7px;overflow:hidden}
+#lab #machineViews button,#lab #rotorTools #pulseField{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+#lab #machineViews button{flex:1;min-width:0;padding:4px 2px;background:#eff7f6;color:#195465;border:none;border-radius:0;font-weight:600}
+#lab #machineViews button:hover{background:#d6ebe6}
+#lab #machineViews button:focus-visible{outline-offset:-3px}
+#lab :is(#machineViews,#pulseField) svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#lab #machineViews button[aria-pressed=true],#lab #rotorTools #pulseField[aria-pressed=true],#lab #gripSection[aria-pressed=true]{color:white;background:#087868}
+
+#lab #settings{justify-content:safe center}
+#lab #settings #benchDials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;flex:0 1 11em;min-height:5.4em}
+#lab #settings #benchDials [data-meter-kind]{grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#lab #settings #benchDials svg{height:100%;min-height:0}
+#lab #driveOffset{display:block;color:#175550;font-size:.88em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#lab #settings #driveOffset{display:inline;margin-left:.5em}
+#lab #bench.review :is(#undo,#clear){display:none}
+#lab #bench.review #controls{gap:5px;padding:6px}
+#lab #bench.review #controls label{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#lab #bench.review #controls select{min-width:0}
+#lab #records :is(tr[data-u],td[data-index]){cursor:pointer}
+#lab #records :is(tr.selected>*,td.selected,td[data-index]:hover){background:#c9eee4;color:#06463b}
+#lab #pointDetail{width:min(95vw,54em)}
+#lab #pointDetail form{margin:0}
+#lab #pointCalculations .excludedNote{grid-column:1/-1;color:#894600}
+#lab #records tr[data-excluded] button[data-pick]{color:#894600;background:#fff0d6}
+#lab #record{font-variant-numeric:tabular-nums;white-space:nowrap}
+#lab #station #actions #record.saved,#lab #settings #actions #record.saved{background:#d6f6e8;color:#07543d;border-color:#228060}
+#lab #station #actions #record.saved.warning,#lab #settings #actions #record.saved.warning{background:#fff0d6;color:#894600;border-color:#b4782d}
+#lab #plot .pf-guide{font-size:.77em;line-height:1.2}
+@media(max-width:850px){#lab #plot .pf-guide{font-size:11px!important}}
+#lab #pointCalculations{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55em}
+#lab #pointCalculations section{padding:.65em .8em}
+#lab #pointCalculations h3{line-height:1.3;margin-bottom:.3em}
+@media(max-width:680px){#lab #pointCalculations{grid-template-columns:minmax(0,1fr)}}
+#lab #pointCalculations .katex{font-size:min(1em,5.6cqi)!important}
+#lab #pointCalculations section>div{overflow:visible;padding-block:.1em;line-height:1.5}
+#lab .plot .readingLines{fill:none;stroke:#086a63;stroke-width:1.15;stroke-opacity:.84;stroke-dasharray:7 3 1 3;pointer-events:none}
+#lab .plot button.readingCross{position:absolute;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;cursor:grab;touch-action:none!important;width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0!important;background:transparent!important;border:0;box-shadow:none;color:#00665f}
+#lab .plot button.readingCross:active{cursor:grabbing}
+#lab .plot button.readingCross svg{background:transparent!important;width:30px!important;height:30px!important;fill:none;stroke:currentColor;stroke-width:1.65;pointer-events:none;filter:drop-shadow(0 0 1px white)}
+#lab .plot .readingCross>span{position:absolute;left:85%;bottom:85%;background:#fffffff5;border:1px solid #86ada7;padding:3px 6px;border-radius:5px;text-align:left;white-space:nowrap!important;color:#163d43;font-size:.88em;line-height:1.35;pointer-events:none}
+#lab .plot .readingCross>span.toLeft{left:auto;right:85%}
+#lab .plot .readingCross>span.below{bottom:auto;top:85%}
+#lab .plot .readingCross>span[hidden]{display:none!important}
+@media(max-width:850px){#lab #settings #benchDials{flex:none;height:110px}}
+
+#lab #extra.speedWarning>span:first-child,#lab #records td.speedWarning{background:#ffefd2;color:#8e4203}
+#lab #extra.speedWarning>span:first-child{border-radius:3px;box-shadow:0 0 0 2px #ffefd2}
+#lab #records button[data-pick]{white-space:nowrap;min-width:1.55em}
+#lab #records tr.selected td.speedWarning{box-shadow:inset 0 -2px #c57900}
+@media(min-width:851px){
+ #lab #bench:not(.evaluation) #rigMain{grid-template-rows:minmax(0,1fr);container-type:inline-size}
+ #lab #bench:not(.evaluation) #rigMain :is(#settings,#meters){min-height:0}
+ #lab #bench:not(.evaluation) #rigMain #settings{font-size:min(var(--lesson-text),2.3cqi)!important}
+ #lab #rigMain #settings :is(button,input,select){font-size:inherit!important}
+ #lab #bench:not(.evaluation) #rigMain #settings #actions{font-size:.92em;gap:3px}
+ #lab #rigMain #meters #instruments :is(.display,.readouts){font-size:min(var(--lesson-text),4.05cqi)!important}
+ #lab #rigMain #meters #instruments .display :is(td,th){height:auto!important;font-size:inherit!important}
+ #lab #rigMain #meters #instruments .display .katex{font-size:1em!important}
+ #lab #rigMain #meters #instruments .totals strong{font-size:.89em}
+ #lab #rigMain #settings #benchDials{flex-basis:9em;min-height:4.7em}
+}

@@ -36,10 +36,11 @@ if(opts.forces&&Math.abs(a.total)>.02){for(const t of [rv,rv+Math.PI]){const [x,
 const [px,py]=pt(232,fv);h+=`<circle cx="${C}" cy="${Y}" r="232" fill="none" stroke="#cfdfd7" stroke-width="1" stroke-dasharray="2 6"/><g class="drive-marker"><circle cx="${px}" cy="${py}" r="14" fill="#007e6c" stroke="white" stroke-width="2"/>`;if(label&&!opts.driveLabel) label("field",px,py+4,"Bₛ","white",11);else h+=`<text x="${px}" y="${py+4}" text-anchor="middle" font-size="11" style="fill:white">${opts.driveLabel||'Bₛ'}</text>`;h+="</g>";
 h+=`<text x="${C}" y="523" text-anchor="middle" font-size="11" style="fill:#6b807a">${s.type.startsWith('ipm')?(poles===2?'IPM · 4 póly · dvojité V':'IPM · 2 póly · dvojité V'):s.type.startsWith('spm')?'Povrchové permanentní magnety':s.type==='salient'?'Vyniklé póly · budicí vinutí kolem pólů':'Hladký rotor · rozložené budicí vinutí'}${s.damper?' · tlumicí klec':''}</text>`;h+=`<g transform="translate(${C} ${Y}) rotate(${-rv*radToDeg})">${windingMarks}</g>`;layer("details");return h;};
 // The same semi-closed stator-slot construction, with arbitrary winding occupancy.
-window.SlottedWindingArt=function(W,d,colors,field){
+window.SlottedWindingArt=function(W,d,colors,field,{statorOnly=false}={}){
  const pitch=2*Math.PI/W.Q,neck=Math.min(3,153*.16*pitch),body=Math.min(10,172*.32*pitch),f=n=>n.toFixed(3);
  let h='<circle r="211" fill="#e7eeec" stroke="#8caaa3" stroke-width="1.6"/><circle r="153" fill="#fafcfb" stroke="#c4d3ce"/>';
  W.theta.forEach(a=>{h+='<path transform="rotate('+(-a*180/Math.PI)+')" d="M153 '+f(-neck)+'L160 '+f(-neck)+'L160 '+f(-body)+'L183 '+f(-body)+'V'+f(body)+'H160V'+f(neck)+'H153Z" fill="#f8faf9" stroke="#a9bdb6" stroke-width=".65"/>';});
+ if(statorOnly)return h;
  h+='<circle r="147" fill="#f3eee3" stroke="#b9781c" stroke-width="1.6"/>'+field;
  W.sides.forEach((row,k)=>row.forEach(c=>{const radius=W.layers===2?(c.layer===0?176:166):171.5,a=W.theta[k],x=radius*Math.cos(a),y=-radius*Math.sin(a),val=c.sign*c.weight*d.curr[c.phase],color=colors[c.phase],rad=Math.min(4,body*.65);h+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#fffdf7" stroke="'+color+'" stroke-width=".6"/>'+current(x,y,val,color,rad); }));
  h+='<circle r="24" fill="#d6dedb" stroke="#8caaa3"/><circle r="8" fill="#fff"/>';

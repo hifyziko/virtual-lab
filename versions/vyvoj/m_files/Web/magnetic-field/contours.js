@@ -12,6 +12,8 @@ window.MagneticContours=function(a,N,R,color,extraLevels=[],selectedLevels=null,
  const visited=new Set();for(const [id,start] of entries){if(visited.has(id))continue;let current=start,prev=-1,pts=[];while(current&&!visited.has(current.key)){visited.add(current.key);pts.push(current);const next=current.neighbors.find(k=>k!==prev);prev=current.key;current=nodes.get(next);}if(pts.length<8||(options.pathFilter&&!options.pathFilter(pts)))continue;const closed=current&&current.key===id;
  // Sub-cell corner rounding is only visual; contours retain the computed topology.
  const smooth=pts.map((p,i)=>{if(!closed&&(i===0||i===pts.length-1))return p;const before=pts[(i+pts.length-1)%pts.length],after=pts[(i+1)%pts.length];return {x:(before.x+2*p.x+after.x)/4,y:(before.y+2*p.y+after.y)/4};});
+ // A spatial renderer can consume the same smoothed contours before SVG projection.
+ if(options.onContour){options.onContour(smooth,closed);continue;}
  const first=smooth[0],tail=smooth[smooth.length-1];let path=closed?`M${((first.x+tail.x)/2).toFixed(1)},${(-(first.y+tail.y)/2).toFixed(1)}`:`M${first.x.toFixed(1)},${(-first.y).toFixed(1)}`;
  for(let i=closed?0:1;i<smooth.length;i++){const p=smooth[i],next=smooth[(i+1)%smooth.length];if(!closed&&i===smooth.length-1)path+=`L${p.x.toFixed(1)},${(-p.y).toFixed(1)}`;else path+=`Q${p.x.toFixed(1)},${(-p.y).toFixed(1)} ${((p.x+next.x)/2).toFixed(1)},${(-(p.y+next.y)/2).toFixed(1)}`;}paths+=`<path d="${path}${closed?'Z':''}"/>`;
  // Orient two small arrowheads using B=(dA/dy,-dA/dx).
