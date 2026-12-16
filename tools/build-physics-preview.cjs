@@ -88,6 +88,9 @@ if(visual){
    if(name==='index.html')data=Buffer.from(data.toString('utf8')
     .replace('../../fusion/particles/vendor/three.js','../../shared/particles/vendor/three.js')
     .replace('href="../../index.html"','href="../../index.html#group-'+group+'"')
+    .replace('<p id="mc-intro"></p>',slug==='my1016'
+      ? '<p class="mc-source mc-credit">3D CAD: <a href="https://github.com/joseluizmendonca/MY_1060_reverse_engineered">José Luiz Mendonça</a> · <a href="GPL-3.0.txt">GPLv3</a></p><p id="mc-intro"></p>'
+      : '<p id="mc-intro"></p>')
     .replace('</aside>','<p class="mc-source"><a href="ZDROJE.html">Zdroje a licence / Sources and license</a></p></aside>'));
    fs.writeFileSync(path.join(place,name),data);
   }
