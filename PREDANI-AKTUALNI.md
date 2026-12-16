@@ -1,5 +1,11 @@
 # Aktuální stav předání
 
+## Měření synchronního stroje – 16. 12. 2026
+
+V Elektrických měřeních je [synchronní stroj SM13](versions/aktualni/web/index.html#sm13-mereni). Stav měření, ověřené chování a poslední změny shrnuje [karta úkolu](.project-intelligence/tasks/mereni-synchronni.md). Při kontrole naprázdno ulož poslední bod vzestupu, sniž buzení a ulož první bod sestupu. V grafu na sebe obě větve navazují i při obratu mezi odečty. Test modelu spustíš příkazem `node tools/test-generator-measurement.cjs`.
+
+Pro pokračování se zdrojovými měřeními použij soukromý ZIP. Rozbal jej do nové složky a spusť `node tools/project/restore.cjs`. Referáty, záznam a podklady stanoviště jsou v místní složce `SYNCHRO`, skeny v `1. verze_Měření na elektrických strojích`. Výklad vychází ze skenů, při rozporu v parametrech platí štítek. Podklady nepatří na GitHub ani na web. Pro sestavení z veřejných zdrojů stačí `node tools/build-release.cjs`, pro kontrolu `node tools/project/check.cjs`.
+
 ## Měření asynchronního motoru a transformátoru – 15. 12. 2026
 
 Vladimír schválil AM06 pro běžné vydání. V Elektrických měřeních je po TR09 dostupný [motor AM06](versions/aktualni/web/index.html#am06-mereni). Oba pokusy sdílejí vykreslování os a značek. Pro sestavení stačí `node tools/build-release.cjs`. Podrobnosti jsou v [kartě úkolu](.project-intelligence/tasks/mereni-asynchronni.md). Zbývá poslech na reproduktoru a zkouška na fyzickém telefonu.
