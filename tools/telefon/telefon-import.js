@@ -186,7 +186,7 @@ main#lab[data-transformer-lesson="tr09-mereni"] .graph-controls button{
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice #viewSwitch button{min-height:40px!important;padding-inline:5px!important}
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #meters svg{height:auto!important;max-height:116px!important}
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #meters output{color:inherit}
-main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"],[data-transformer-lesson="dc22-mereni"]) #charts .plot{height:250px!important;flex:none!important}
+main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"],[data-transformer-lesson="dc22-mereni"],[data-transformer-lesson="dc23-mereni"]) #charts .plot{height:250px!important;flex:none!important}
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #results :is(button,td){min-height:28px!important;padding:1px!important}
 main[data-transformer-lesson="sm13-mereni"] #records button[data-pick]{white-space:nowrap!important;padding-inline:2px!important;min-width:1.75em!important}
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #results tr{height:30px!important}
@@ -208,7 +208,7 @@ main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-m
 @media (min-width:620px){
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]) #meters{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 }
-html[data-telefon] #lab #copyForm[open],html[data-telefon] #lab:is([data-transformer-lesson=am06-mereni],[data-transformer-lesson=tr09-mereni],[data-transformer-lesson=sm13-mereni],[data-transformer-lesson=dc22-mereni]) #pointDetail[open]{
+html[data-telefon] #lab #copyForm[open],html[data-telefon] #lab:is([data-transformer-lesson=am06-mereni],[data-transformer-lesson=tr09-mereni],[data-transformer-lesson=sm13-mereni],[data-transformer-lesson=dc22-mereni],[data-transformer-lesson=dc23-mereni]) #pointDetail[open]{
   position:fixed!important;inset:var(--reading-dialog-top,8px) auto auto 50%!important;
   transform:translateX(-50%)!important;margin:0!important;
   max-height:var(--reading-dialog-height,310px)!important;max-width:calc(100% - 14px)!important;
@@ -458,7 +458,7 @@ main[data-foundation-module="mag02-hystereze"] #sample{max-height:400px!importan
     style.textContent=base.replace(/(^|\n)(main[^{]+)\{/g,'$1:is(html[data-telefon],#tel#tel#tel) body :where($2){');
     doc.head.append(style);
     if(id==='tr09-mereni'||id==='am06-mereni')pinReadingDialog(doc,frame);
-    if(['tr09-mereni','am06-mereni','sm13-mereni','dc22-mereni'].includes(id))pinReadingDialog(doc,frame,'pointDetail');
+    if(['tr09-mereni','am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(id))pinReadingDialog(doc,frame,'pointDetail');
     if(['mag02-hystereze','mag03-hysterezni-ztraty','mag04-virive-proudy','em01-indukovane-napeti','sm09-pmsm-phasor'].includes(id)){
       for(const svg of doc.querySelectorAll('main svg:has(foreignObject)')){
         window.phoneSvgLabels?.(svg,id==='mag04-virive-proudy'&&svg.id==='section'?10:0);

@@ -296,6 +296,7 @@ const dim=new T.Color('#90a1a0'), hot=new T.Color('#66d0ad');
 const ray=new T.Raycaster(), coord=new T.Vector2();
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 function permitted(p){
+ if(mode==='part')return p.id===active;
  if(['coil','rotorcoil','roebel'].includes(mode))return p.viewOnly===mode;
  if(p.viewOnly)return false;
  if(mode==='inside')return p.group!=='housing';
@@ -303,8 +304,114 @@ function permitted(p){
  if(mode==='rotor')return !!p.rotor||p.group==='rotor';
  return true;
 }
+// Opt-in sequential cutaway. Other machines keep their translation-based exploded views.
+const reveal=data.reveal&&createReveal(data.reveal);
+let prior;
+const section=reveal&&window.createPartSection(T,{
+ parts:placements.map(p=>p.placement),name:i=>loc(placements[i].name),
+ selected:()=>placements.findIndex(p=>p.id===active),
+ singles:[['excitation','Jedna budicí cívka','One field coil'],['poles','Jeden hlavní pól','One main pole'],['interpoles','Jeden pomocný pól','One interpole']]
+  .map(([id,cs,en])=>[placements.findIndex(p=>p.id===id),8,cs,en]),
+ enter(){
+  prior={mode,active,angle,play,explode,wanted,target:target.clone(),az,elev,zoom,hidden:[...hidden]};
+  hidden.clear();mode='part';play=false;angle=0;wanted=explode=0;
+  for(const p of placements){p.placement.position.set(0,0,0);p.spin.quaternion.identity()}
+ },
+ display(i,box){
+  active=placements[i].id;fitBase=box;fitExploded=box.clone();
+  fitRadius=box.getSize(new T.Vector3()).length()/2;
+  centerFit();target.copy(fitCenter);zoom=1;update()
+ },
+ redraw:queue,
+ leave(){
+  ({mode,active,angle,play,explode,wanted,az,elev,zoom}=prior);
+  prior.hidden.forEach(id=>hidden.add(id));
+  assemblyFrame();target.copy(prior.target);zoom=prior.zoom;updateLabels()
+ }
+});
+function createReveal(stops){
+ const lastIndex=stops.length-1,slider=$('explode'),track=slider.closest('label');
+ const holder=document.createElement('div'),labels=document.createElement('div');
+ holder.className='mc-reveal';labels.className='mc-stops';
+ track.before(holder);holder.append(slider,labels);track.hidden=true;
+ slider.min='0';slider.max=String(lastIndex*100);slider.step='1';
+ renderer.localClippingEnabled=true;
+ const cuts=new Map();
+ for(const [index,step] of stops.entries()){
+  const button=document.createElement('button');button.type='button';
+  button.onclick=()=>move(index,false);labels.append(button);
+  for(const id of step.remove){
+   const part=placements.find(p=>p.id===id),box=partBounds.get(id);
+   const plane=new T.Plane(new T.Vector3(0,-1,0),box.max.y+.01);
+   for(const {m} of part.materials){
+    m.clippingPlanes=[plane];m.clipShadows=true;m.side=T.DoubleSide
+   }
+   cuts.set(id,{index,plane,lo:box.min.y-.012,hi:box.max.y+.012})
+  }
+ }
+ // Interpolate between the bounds of the remaining assemblies, accounting for the cut height.
+ const limits=stops.map((_,n)=>{
+  const box=new T.Box3();
+  for(const p of placements)if((cuts.get(p.id)?.index??Infinity)>=n)box.union(partBounds.get(p.id));
+  return box
+ });
+ const removed=p=>explode*lastIndex>=(cuts.get(p.id)?.index??Infinity)+1;
+ function mark(){
+  const v=wanted*lastIndex,i=Math.floor(v),t=loc(stops[i]);
+  slider.value=String(Math.round(v*100));
+  slider.setAttribute('aria-valuetext',Number.isInteger(v)?t:t+' → '+loc(stops[i+1]));
+  [...labels.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(Math.abs(j-v)<.001)))
+ }
+ function move(v,immediate){
+  const switching=mode!=='all';if(switching){mode='all';$('mode').value=mode;assemblyFrame()}
+  const dirty=switching||hidden.size||active||!immediate;hidden.clear();active=null;
+  wanted=clamp(v,0,lastIndex)/lastIndex;
+  if(immediate)explode=wanted;
+  mark();if(dirty)update();else queue()
+ }
+ slider.addEventListener('input',()=>{
+  const v=Number(slider.value)/100,n=Math.round(v);
+  move(Math.abs(v-n)<.06?n:v,true)
+ });
+ slider.addEventListener('change',()=>{
+  const v=Number(slider.value)/100,n=Math.round(v);
+  if(Math.abs(v-n)<.15)move(n,true)
+ });
+ slider.addEventListener('keydown',e=>{
+  const dir=['ArrowLeft','ArrowDown'].includes(e.key)?-1:['ArrowRight','ArrowUp'].includes(e.key)?1:0;
+  if(dir){e.preventDefault();const x=wanted*lastIndex;move(dir>0?Math.floor(x)+1:Math.ceil(x)-1,false)}
+ });
+ let previous=-1;
+ return {
+  removed, limits,
+  labels(){
+   slider.setAttribute('aria-label',lang==='cs'?'Odkrývání motoru':'Motor cutaway');
+   [...labels.children].forEach((b,i)=>b.textContent=loc(stops[i]));mark()
+  },
+  frame(){
+   const value=explode*lastIndex;
+   for(const {plane,index,hi,lo} of cuts.values()){
+    const k=clamp(value-index,0,1);
+    plane.constant=hi+(lo-hi)*k
+   }
+   if(previous!==Math.floor(value)){
+    previous=Math.floor(value);
+    if(active&&removed({id:active}))active=null;
+    update()
+   }
+  },
+  restore(p){wanted=explode=cuts.get(p.id).index/lastIndex;mark()},
+  reset(){wanted=explode=0;mark()}
+ }
+}
+
 function centerFit(){
- const lo=fitBase.min.clone().lerp(fitExploded.min,explode),hi=fitBase.max.clone().lerp(fitExploded.max,explode);
+ let lo=fitBase.min.clone().lerp(fitExploded.min,explode),hi=fitBase.max.clone().lerp(fitExploded.max,explode);
+ if(reveal&&mode==='all'){
+  const value=explode*(reveal.limits.length-1),i=Math.min(Math.floor(value),reveal.limits.length-2);
+  const a=reveal.limits[i],b=reveal.limits[i+1],f=T.MathUtils.smoothstep(value-i,0,1);
+  lo=a.min.clone().lerp(b.min,f);hi=a.max.clone().lerp(b.max,f)
+ }
  previousCenter.copy(fitCenter);fitCenter.copy(lo).add(hi).multiplyScalar(.5);
  target.add(fitCenter).sub(previousCenter);
  return [lo,hi];
@@ -326,6 +433,8 @@ function options(control,keys,value){
  if(keys.includes(value))control.value=value;
 }
 function updateLabels(){
+ section?.labels(lang==='en');
+ if(reveal)reveal.labels();
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-text]').forEach(x=>x.textContent=tr(x.dataset.text));
  $('title').textContent=loc(data.title)||$('title').textContent;
@@ -340,7 +449,8 @@ function updateLabels(){
   const label=lang==='cs'?'Ovládání a výklad':'Controls and explanation';
   lessonOpen.textContent=$('lesson-title').textContent=label;
   $('lesson-close').textContent=lang==='cs'?'Zavřít':'Close';
-  $('lesson-text').textContent=loc(data.lesson);
+  const tip=section?(lang==='cs'?'V režimu Součást a řez vyberte budicí vinutí. Posuňte čelní řez do poloviny a porovnejte tvar otvorů s hlavními póly. Budicí proud v cívkách vytváří magnetické pole. Vraťte se tlačítkem Sestava a roztočte rotor. Cívky zůstávají na statoru.':'Open Part & section and choose Field winding. Move the front section halfway through and compare the openings with the main poles. Current in the coils creates the field. Return to Assembly and spin the rotor. The coils stay on the stator.')+'\n\n':'';
+  $('lesson-text').textContent=tip+loc(data.lesson);
   $('reset').title=tr('reset');
  }
  options($('view'),['iso','end','side','top'],view);
@@ -354,7 +464,7 @@ function update(){
  list.replaceChildren();
  const selected=placements.find(p=>(p.id===active||p.viewOnly===mode)&&permitted(p)&&!hidden.has(p.id));
  for(const p of placements){
-  const visible=permitted(p)&&!hidden.has(p.id)&&!(q.get('cut')==='1'&&mode==='rotor'&&p.id.endsWith('-retaining-ring')&&!uncoverOverride.has(p.id));
+  const visible=permitted(p)&&(!reveal||!reveal.removed(p))&&!hidden.has(p.id)&&!(q.get('cut')==='1'&&mode==='rotor'&&p.id.endsWith('-retaining-ring')&&!uncoverOverride.has(p.id));
   p.placement.visible=visible;
   p.object.traverse(o=>{if(o.isMesh)o.castShadow=visible&&(!selected||p.id===selected.id||p.viewOnly||p.group==='rotor');});
   if((p.viewOnly&&!visible)||(['coil','rotorcoil','roebel'].includes(mode)&&!p.viewOnly))continue;
@@ -367,7 +477,8 @@ function update(){
   show.title=tr(visible?'hide':'show')+': '+choose.textContent;
   show.setAttribute('aria-label',show.title);show.setAttribute('aria-pressed',String(visible));
   show.addEventListener('click',()=>{
-   if(p.viewOnly)return;
+   if(p.viewOnly||section?.open)return;
+   if(reveal?.removed(p))reveal.restore(p);
    if(!permitted(p)){mode='all';$('mode').value=mode;assemblyFrame();}
    if(visible){hidden.add(p.id);if(active===p.id)active=null;}
    else {hidden.delete(p.id);uncoverOverride.add(p.id);}
@@ -381,8 +492,8 @@ function update(){
    if(m.transparent!==nowTransparent){m.transparent=nowTransparent;m.needsUpdate=true;}
    m.opacity=ghost?opacity*(p.group==='housing'||p.group==='hardware'?.16:.23):opacity;
    m.depthWrite=ghost?false:depthWrite;
-   if(color)m.color.copy(color).lerp(active&&active!==p.id?dim:hot,active?(active!==p.id?.48:.12):0);
-   if(emissive)m.emissive.copy(emissive).lerp(hot,active===p.id?.18:0);
+   if(color)m.color.copy(color).lerp(active&&active!==p.id?dim:hot,active&&!section?.open?(active!==p.id?.48:.12):0);
+   if(emissive)m.emissive.copy(emissive).lerp(hot,active===p.id&&!section?.open ? .18 : 0);
   }
  }
  if(restore)Array.from(list.querySelectorAll('[data-focus-key]')).find(x=>x.dataset.focusKey===restore)?.focus();
@@ -395,14 +506,15 @@ function update(){
  if(mode==='roebel')winding.setTrace?.(traceStrand);
  updateSection();
  $('rotor').hidden=!!data.disableSpin||['coil','rotorcoil','roebel'].includes(mode);
- $('explode').closest('label').hidden=['coil','rotorcoil','roebel'].includes(mode);
+ if(!reveal)$('explode').closest('label').hidden=['coil','rotorcoil','roebel'].includes(mode);
  if($('fan')){$('fan').closest('label').hidden=mode!=='roebel';$('fan-label').textContent=tr(mode==='roebel'?'strands':'fan');}$('rotor').textContent=tr(play?'pause':'play');$('rotor').setAttribute('aria-pressed',String(play));
  queue();
 }
 function pick(id){
+ if(section?.open)return section.choose(placements.findIndex(p=>p.id===id));
  const p=placements.find(p=>p.id===id);
  active=id===active?null:id;
- if(active&&p){if(!permitted(p)){mode='all';$('mode').value=mode;assemblyFrame();}hidden.delete(id);p.placement.visible=true;}
+ if(active&&p){if(reveal?.removed(p))reveal.restore(p);if(!permitted(p)){mode='all';$('mode').value=mode;assemblyFrame();}hidden.delete(id);p.placement.visible=true;}
  update();
 }
 function reset(preset='iso'){
@@ -418,14 +530,16 @@ function cameraDistance(){
  let fit=fitRadius;
  for(const x of [lo.x,hi.x])for(const y of [lo.y,hi.y])for(const z of [lo.z,hi.z]){
   localPoint.set(x,y,z).sub(fitCenter);
-  fit=Math.max(fit,localPoint.dot(camDir)+Math.max(Math.abs(localPoint.dot(camRight))/w,Math.abs(localPoint.dot(camUp))/h)*1.13);
+  fit=Math.max(fit,localPoint.dot(camDir)+Math.max(Math.abs(localPoint.dot(camRight))/w,Math.abs(localPoint.dot(camUp))/h)*(reveal?1.05:1.13));
  }
  return fit/zoom;
 }
 function frameDraw(now){
  frame=0;const dt=last?Math.min(.045,(now-last)/1000):0;last=now;
  if(Math.abs(wanted-explode)<.0008||reduce.matches)explode=wanted;
+ else if(reveal)explode+=clamp(wanted-explode,-Math.max(.01,dt)*.62,Math.max(.01,dt)*.62);
  else explode+=(wanted-explode)*(1-Math.exp(-Math.max(.013,dt)*20));
+ if(reveal&&!section.open)reveal.frame();
  if(play)angle=(angle+dt*1.1)%(Math.PI*2);
  for(const p of placements){p.placement.position.copy(p.offset).multiplyScalar(explode);if(p.rotor)p.spin.quaternion.setFromAxisAngle(axis,angle);}
  const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
@@ -442,7 +556,7 @@ function frameDraw(now){
  camera.near=Math.max(1e-10,fitRadius*.008);camera.far=Math.max(.01,dist+radius*30+maxOffset*8);
  camera.lookAt(target);camera.updateProjectionMatrix();renderer.render(scene,camera);
  const mark=$('mark'),pick=placements.find(p=>p.id===active&&p.placement.visible);
- if(pick){
+ if(pick&&!section?.open){
   localPoint.copy(centers.get(pick.id)).sub(center).applyQuaternion(pick.spin.quaternion).add(center).add(pick.placement.position).project(camera);
   mark.hidden=Math.abs(localPoint.x)>1||Math.abs(localPoint.y)>1||Math.abs(localPoint.z)>1;
   if(!mark.hidden){mark.textContent=loc(pick.name)||pick.id;mark.style.left=clamp((localPoint.x+1)*w/2,40,w-40)+'px';mark.style.top=clamp((1-localPoint.y)*h/2,30,h-25)+'px';}
@@ -458,10 +572,12 @@ function pan(dx,dy){
  target.addScaledVector(right,-dx*unit).addScaledVector(localUp,dy*unit);queue();
 }
 function hit(x,y){
+ if(section?.open)return;
  const b=canvas.getBoundingClientRect();
  coord.set((x-b.left)/b.width*2-1,-((y-b.top)/b.height)*2+1);
  ray.setFromCamera(coord,camera);
  for(const hit of ray.intersectObjects(placements.filter(p=>p.placement.visible).map(p=>p.placement),true)){
+  if(hit.object.material.clippingPlanes?.some(plane=>plane.distanceToPoint(hit.point)<0))continue;
   let item=hit.object;
   while(item&&item!==rig){if(!item.visible)break;const id=item.userData.partId;if(id){pick(id);return;}item=item.parent;}
  }
@@ -501,15 +617,15 @@ canvas.addEventListener('keydown',e=>{
  else return;
  e.preventDefault();
 });
-$('explode').addEventListener('input',()=>{wanted=Number($('explode').value)/100;$('amount').textContent=$('explode').value+' %';queue();});
+if(!reveal)$('explode').addEventListener('input',()=>{wanted=Number($('explode').value)/100;$('amount').textContent=$('explode').value+' %';queue();});
 $('view').addEventListener('change',()=>reset($('view').value));
 $('roebel-shortcut')?.addEventListener('click',()=>{$('mode').value=mode==='roebel'?'all':'roebel';$('mode').dispatchEvent(new Event('change',{bubbles:true}));});
 $('trace')?.addEventListener('click',()=>{traceStrand=!traceStrand;update();});
 $('section-pos')?.addEventListener('input',()=>{cutSection=Number($('section-pos').value)/100;updateSection();queue();});
 if($('fan'))$('fan').addEventListener('input',()=>{spread=Number($('fan').value)/100;$('fan-amount').textContent=$('fan').value+' %';if(!spreadFrame)spreadFrame=requestAnimationFrame(()=>{spreadFrame=0;if(mode==='roebel')winding.spreadRoebel?.(spread);queue();});});
-$('mode').addEventListener('change',()=>{if(mode==='roebel')winding.spreadRoebel?.(0);mode=$('mode').value;spread=0;play=false;uncoverOverride.clear();if($('fan')){$('fan').value='0';$('fan-amount').textContent='0 %';}hidden.clear();active=null;assemblyFrame();update();});
+$('mode').addEventListener('change',()=>{if(mode==='roebel')winding.spreadRoebel?.(0);mode=$('mode').value;if(reveal)reveal.reset();spread=0;play=false;uncoverOverride.clear();if($('fan')){$('fan').value='0';$('fan-amount').textContent='0 %';}hidden.clear();active=null;assemblyFrame();update();});
 $('rotor').addEventListener('click',()=>{play=!play;update();});
-$('reset').addEventListener('click',()=>reset());
+$('reset').addEventListener('click',()=>{if(reveal){section.close();mode='all';hidden.clear();active=null;play=false;reveal.reset();assemblyFrame();update();}reset()});
 $('zoom-in')?.addEventListener('click',()=>scale(1.22));$('zoom-out')?.addEventListener('click',()=>scale(1/1.22));
 $('language').addEventListener('click',()=>{lang=lang==='cs'?'en':'cs';updateLabels();});
 new ResizeObserver(queue).observe(canvas);
@@ -523,6 +639,7 @@ if(q.has('explode')){
  const x=Number(q.get('explode'));
  if(Number.isFinite(x)){wanted=explode=clamp(x,0,100)/100;$('explode').value=String(wanted*100);$('amount').textContent=$('explode').value+' %';}
 }
+if(reveal)reveal.frame();
 assemblyFrame();updateLabels();reset(['iso','side','end','top'].includes(askedView)?askedView:'iso');
 };
 try{boot();}catch(e){console.error(e);error();}

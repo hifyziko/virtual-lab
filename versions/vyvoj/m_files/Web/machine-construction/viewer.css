@@ -7,6 +7,27 @@ button:hover,select:hover,.machine-header a:hover{border-color:var(--accent)}but
 .machine-header,.machine-controls{display:flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
 .machine-header h1{font-size:clamp(1.05rem,2.1vw,1.52rem);line-height:1.15;margin:0 auto 0 0}
 .machine-controls{flex-wrap:wrap}
+.machine-controls:not(.mc-isolated) .mc-slice,
+.machine-studio .machine-controls.mc-isolated>:not(#mc-isolate,.mc-slice),
+.machine-workspace:has(.mc-isolated) .mc-visible{display:none!important}
+.machine-studio .machine-workspace:has(.mc-isolated) .mc-parts li{grid-template-columns:1fr}
+.machine-studio #mc-isolate{font-size:.84rem;background:#20483c;border-color:#76c2a8;color:#ccffec}
+.mc-slice{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.machine-controls .mc-slice select{max-width:initial;min-width:0;font-size:.86rem}
+.mc-slice label{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.mc-slice input{min-width:0;flex:1;accent-color:var(--accent);touch-action:pan-y}
+.mc-slice output{width:3.3em;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ .mc-slice{display:contents}
+ .mc-slice select:first-child{flex:1}
+ .mc-slice label{flex:1 1 190px}
+ .machine-studio #mc-isolate,.machine-studio .mc-slice select{font-size:.76rem;padding:3px 5px}
+}
+@media(max-width:620px){
+ .mc-slice select:first-child{flex-basis:60%}
+ .mc-slice label{flex-basis:45%}
+ .mc-slice span{display:none}
+}
 .mc-view,.mc-explode{display:flex;align-items:center;gap:6px;min-width:0}
 .mc-explode{flex:1 1 270px}.mc-explode input{width:100%;min-width:75px;accent-color:var(--accent);touch-action:pan-y}.mc-explode output{width:3.5em;text-align:right;font-variant-numeric:tabular-nums;flex:none}
 .machine-content{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,24vw,310px);gap:8px}
@@ -110,3 +131,21 @@ body.machine-studio{
 @media(max-width:540px){.machine-studio .mc-section-ui{grid-template-columns:47px minmax(0,1fr);padding:4px 6px}.machine-studio .mc-section-ui svg{width:45px;height:45px}}
 
 @media(max-width:540px){.machine-studio [data-mode=roebel] .machine-controls .mc-fan{flex:1 0 100%}.machine-studio [data-mode=roebel] .machine-controls .mc-fan output{margin-left:3px}.machine-studio .mc-section-ui{grid-template-columns:55px minmax(0,1fr)}.machine-studio .mc-section-ui svg{width:53px;height:53px}}
+
+/* Named stops for models with a sequential cutaway. */
+.mc-reveal{flex:1 1 660px;min-width:0;display:grid;grid-template-columns:100%;row-gap:5px}
+.mc-reveal input{margin:0 calc(100% / 14 - 8px);width:calc(600% / 7 + 16px);touch-action:pan-y;accent-color:var(--accent)}
+.mc-stops{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.machine-studio .mc-stops button{border-color:transparent;background:transparent;white-space:normal;font-size:.81rem;line-height:1.13;padding:2px;color:#c3d6e0}
+.machine-studio .mc-stops button:hover{background:#274451}
+.machine-studio .mc-stops button[aria-pressed=true]{color:#ccffec;border-color:#76c2a8;background:#20483c}
+@media(max-width:720px){
+ .machine-studio .machine-controls:has(.mc-reveal){padding:4px;gap:4px}
+ .machine-studio .mc-stops button{font-size:.71rem;padding:0;overflow-wrap:anywhere}
+ .machine-controls:has(.mc-reveal) .mc-view span{display:none}
+ .machine-controls:has(.mc-reveal) select,.machine-studio .machine-controls:has(.mc-reveal) #mc-rotor{font-size:.76rem;min-width:0;padding:3px}
+}
+.machine-studio .mc-reveal input:focus-visible{outline-offset:0}
+@media(max-width:720px){
+ .machine-studio .machine-workspace:has(.mc-reveal) .machine-header :is(button:not(#mc-reset),a){font-size:.8rem;padding:3px 5px}
+}

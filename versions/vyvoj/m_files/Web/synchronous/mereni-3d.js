@@ -242,7 +242,9 @@ function mountGenerator(canvas){
   if(!flux.visible){fluxKey=null;canvas.dataset.fluxLoops='0'}
   queue();
  }
- for(const [x,r,w,paint] of [[-2,.67,1.9,cream],[.77,.86,2.1,cast],[2.45,.56,1.18,cast]]){
+ const drive=group(assembly);drive.position.set(-2,1,0);
+ measurementSiemens({box,cyl,bolt,steel,paint:cream,body:drive,feet:drive});
+ for(const [x,r,w,paint] of [[.77,.86,2.1,cast],[2.45,.56,1.18,cast]]){
   const first=assembly.children.length;
   function cover(a,b,width,pos){
    const part=cyl(assembly,x===.77?shell:paint,a,b,width,pos,1,0);
@@ -258,11 +260,7 @@ function mountGenerator(canvas){
     const a=j*Math.PI/5;
     bolt(assembly,end+sign*.05,1+r*.94*Math.sin(a),r*.94*Math.cos(a),true);
    }
-   if(x<0){
-    box(assembly,paint,w*.77,.12,.35,x,.16,sign*.54);
-    box(assembly,paint,w*.69,.43,.18,x,.41,sign*.47);
-    for(const k of [-1,1])bolt(assembly,x+k*w*.31,.23,sign*.65);
-   }else if(x<2){
+   if(x<2){
     const base=new T.Group();assembly.add(base);feet.push(base);
     roundBox(base,paint,1.66,.102,.36,x,.151,sign*.54,.019);
     roundBox(base,paint,1.47,.07,.155,x,.34,sign*.496,.014);
@@ -276,16 +274,7 @@ function mountGenerator(canvas){
     }
    }
   }
-  if(x<0){
-   for(let j=0;j<42;j++){
-    const a=j*Math.PI/21;
-    box(assembly,cream,w*.9,.12,.018,x,1+.69*Math.cos(a),.69*Math.sin(a)).rotation.x=a;
-   }
-   box(assembly,cream,.72,.35,.58,x+.25,1.8,0);
-   box(assembly,cream,.77,.04,.62,x+.25,1.99,0);
-
-  }else{
-   terminalCases.push(box(assembly,x>2?cream:cast,.56,.45,.25,x,.96,r));
+  terminalCases.push(box(assembly,x>2?cream:cast,.56,.45,.25,x,.96,r));
    for(let k=0;k<6;k++)terminalCases.push(cyl(assembly,black,.038,.038,.055,x+.31,.88+.14*(k%2),r-.08+.08*Math.floor(k/2)));
    for(const k of [-1,1]){
     for(let j=-5;j<=5;j++){
@@ -294,8 +283,7 @@ function mountGenerator(canvas){
     }
    }
    box(assembly,steel,.59,.024,.35,x,1+r*.84,r*.55).rotation.x=.58;
-  }
-  if(x>0)for(const obj of assembly.children.slice(first)){
+  for(const obj of assembly.children.slice(first)){
    if(covers.includes(obj)||terminalCases.includes(obj))continue;
    if(feet.includes(obj))continue;
    if(!surface.has(obj.material))surface.set(obj.material,obj.material.clone());

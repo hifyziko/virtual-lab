@@ -10,7 +10,8 @@
   magnetic:'Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové vazby); Fitzgerald: Electric Machinery, kap. 1.2–1.4 (materiály a střídavé buzení).',
   energy:'Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovnice); Fitzgerald: Electric Machinery, kap. 3 (síla, moment a energetická bilance).',
   transformer:'Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradní schéma).',
-  dynamometer:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 1.4, s. 20–21, obr. 1.20 a vztah (1.38).',
+  dynamoLoad:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 6.1, s. 94–96, obr. 6.1–6.3.',
+ dynamometer:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 1.4, s. 20–21, obr. 1.20 a vztah (1.38).',
   generatorTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 5.2–5.4.3 a 5.5–5.6, s. 65–73 a 75–79.',
   inductionTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 4.1, 4.3 a 4.4, s. 47–53.',
   transformerTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, 2002, kap. 3.1–3.4, s. 32–38, obr. 3.2 a 3.6. A. E. Fitzgerald, C. Kingsley Jr., S. D. Umans, Electric Machinery, 6. vyd., 2003, kap. 2.5, s. 77–80.',
@@ -84,6 +85,9 @@
  if(window.Lab?.catalog?.some(m=>m.id==='am06-mereni'))add('am06-mereni','inductionTests',
   ['Změř převod motoru při napájení statoru a rotoru.','Naprázdno snižuj napětí a sleduj otáčky a proud. Nakrátko zajisti hřídel a zvyšuj napětí až do jmenovitého proudu statoru.'],
   ['Při poklesu otáček roste skluz. Najdi minimum proudu naprázdno.','Pro rozdělení ztrát vyber část charakteristiky, kde při snižování napětí ještě neroste proud.','V pohledu Řez sleduj při rozběhu tři kroužky u výstupní hřídele. Pevné kartáče je spojují se svorkami K, L a M. Posouvej Průhlednost doprava. Po odkrytí kostry a plechů uvidíš pevný koš statorového vinutí. Uvnitř se s hřídelí a kroužky otáčí vinutí rotoru.'],null,['tr09-mereni','am01-princip']);
+ add('dc23-mereni','dynamoLoad',
+  ['Zapoj cizí buzení, spusť asynchronní motor a po rozběhu nastav na dynamu 110 V naprázdno.','Sepni vypínač K, zmenšuj odpor zátěže a ukládej body. Rozepni K a sleduj napětí a proud. Po zastavení obrať sériové vinutí. Opakuj s derivačním buzením.'],
+  ['Kompaundní vinutí zesiluje hlavní pole. Protikompaundní je zeslabuje.','Při derivačním buzení pokles napětí zeslabuje i buzení. Za ohybem klesá při zmenšování odporu také proud.'],String.raw`\Delta U=U_0-U,\qquad P=UI`,['dc22-mereni','am06-mereni']);
  add('dc22-mereni','dynamometer',
   ['Připoj stabilizovaný zdroj k A1 a A2. Zapoj buzení, tachodynamo a zátěž generátoru. Nastav budicí proud a napětí kotvy. Zapni zdroj a odečti moment naprázdno.','Přepni na pohled Dynamometr, zvyšuj zátěž a ukládej body. Sleduj pohyb kostry a ručičky.'],
   ['Reakční moment natáčí výkyvnou kostru. V ustálené poloze ho vyrovnává moment závaží.','Pro výpočet výkonu na hřídeli odečti od údaje stupnice moment naprázdno. Účinnost vztahuj k příkonu kotvy.'],String.raw`P=M\frac{\pi n}{30},\qquad\eta=\frac{P}{U_a I_a}`,['sm13-mereni','dc19-vinuti-komutace']);

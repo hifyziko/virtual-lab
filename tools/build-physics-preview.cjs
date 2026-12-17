@@ -63,12 +63,24 @@ if(visual){
  fs.copyFileSync(path.join(dir,'galerie.css'),path.join(catalog,'galerie.css'));
  fs.mkdirSync(path.join(catalog,'obrazy'),{recursive:true});
  for(const image of [
-  'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'hladky-rotor.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
+  'dc-megawatt.webp', 'transformator.webp', 'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'hladky-rotor.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
  ])fs.copyFileSync(path.join(dir,'obrazy',image),path.join(catalog,'obrazy',image));
  const links=fs.readFileSync(path.join(__dirname,'machine-construction-links.js'),'utf8');
  new vm.Script(links);
  html=html.replace('</body>',()=>'<script id="machine-construction-links">'+links+'</script></body>');
+ // The transformer uses a progressive section instead of the rotating machine viewer.
+ const tr=path.join(catalog,'transformator');
+ fs.mkdirSync(tr,{recursive:true});
+ const section=fs.readFileSync(path.join(dir,'part-section.js'),'utf8')+'\n';
+ fs.copyFileSync(path.join(dir,'transformator/model.js'),path.join(tr,'model.js'));
+ fs.writeFileSync(path.join(tr,'viewer.js'),section+fs.readFileSync(path.join(dir,'transformator/viewer.js'),'utf8'));
+ const transformerPage=fs.readFileSync(path.join(dir,'transformator/index.html'),'utf8')
+  .replace('<script src="../part-section.js"></script>','')
+  .replace('../../../fusion/particles/vendor/three.js','../../shared/particles/vendor/three.js')
+  .replace('<link rel="stylesheet" href="../viewer.css">',()=>'<style>'+fs.readFileSync(path.join(dir,'viewer.css'),'utf8')+'</style>');
+ fs.writeFileSync(path.join(tr,'index.html'),transformerPage);
  const machineModels=[
+  {"slug":"dc-megawatt","folder":"dc-megawatt/","group":"dc"},
   {"slug":"hluboka-tyc","folder":"hluboka-tyc/","group":"induction"},
   {"slug":"asynchronni","folder":"","group":"induction"},
   {"slug":"vinuty-rotor","folder":"vinuty-rotor/","group":"induction"},
@@ -85,7 +97,10 @@ if(visual){
   fs.mkdirSync(place,{recursive:true});
   for(const name of ['index.html','viewer.css','viewer.js','machine-data.js','ZDROJE.html',...licenses]){
    let data=fs.readFileSync(path.join(dir,['index.html','viewer.css','viewer.js'].includes(name)?'':folder,name));
+   if(name==='viewer.js'&&slug==='dc-megawatt')data=Buffer.from(section+data.toString('utf8'));
+   if(name==='index.html')data=Buffer.from(data.toString('utf8').replace('<script defer src="part-section.js"></script>',''));
    if(name==='index.html')data=Buffer.from(data.toString('utf8')
+    .replace('</head>',slug==='dc-megawatt'?'<style>@media(min-width:721px) and (max-height:430px){.machine-studio .machine-workspace{min-height:0;padding:4px;gap:4px}.machine-studio .machine-header,.machine-studio .machine-controls{padding:3px 5px}.machine-guide{display:none}}</style></head>':'</head>')
     .replace('../../fusion/particles/vendor/three.js','../../shared/particles/vendor/three.js')
     .replace('href="../../index.html"','href="../../index.html#group-'+group+'"')
     .replace('<p id="mc-intro"></p>',slug==='my1016'

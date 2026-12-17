@@ -151,7 +151,7 @@
       const gallery = document.createElement('a');
       gallery.className = 'physics-area-link area-machine-gallery';
       gallery.href = 'konstrukce/index.html';
-      gallery.innerHTML = '<div class="wow-card-art"><img src="konstrukce/obrazy/hero.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">KONSTRUKCE STROJŮ</span><h2>3D prohlídky</h2><p>Rozložte motor nebo generátor a prohlédněte si jednotlivé součásti.</p><strong>Otevřít galerii <span aria-hidden="true">↗</span></strong>';
+      gallery.innerHTML = '<div class="wow-card-art"><img src="konstrukce/obrazy/hero.webp" alt="" loading="lazy" decoding="async"></div><span class="eyebrow">KONSTRUKCE STROJŮ</span><h2>3D prohlídky</h2><p>Prohlédněte si konstrukci motorů, generátorů a transformátorů.</p><strong>Otevřít galerii <span aria-hidden="true">↗</span></strong>';
       grid.append(divider, measurements, exercises, gallery);
     }
     const comparison = document.createElement('p');

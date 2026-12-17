@@ -1,5 +1,11 @@
 # Aktuální stav předání
 
+## Stejnosměrné stroje · 17. 12. 2026
+
+Na [měření účinnosti DC22](versions/aktualni/web/index.html#dc22-mereni) navazuje [zatěžování dynama DC23](versions/aktualni/web/index.html#dc23-mereni). Viz [motor](.project-intelligence/tasks/mereni-stejnosmerneho.md), [dynamo](.project-intelligence/tasks/mereni-dynama.md) a [konstrukce strojů](.project-intelligence/tasks/konstrukce-3d.md). Pro kontrolu zapoj obvod, nastav po rozběhu při rozepnutém K napětí naprázdno, sepni K a při zatížení ho opět rozepni. Sleduj návrat napětí a nulový proud při nezměněném nastavení zátěže. Ověření modelů spustíš příkazem `node tools/test-generator-measurement.cjs`.
+
+Pro přenos samotných podkladů DC naklonuj veřejný repozitář a rozbal soukromý doplněk DC do jeho kořene. Referáty, fotografie, videa a vybrané skeny jsou ve složce `stejnosmerny stroj`, literatura ve `versions/vyvoj/m_files/reference/direct-current`. Zdroje webu se sestaví příkazem `node tools/build-release.cjs`. Soukromé soubory nezveřejňuj. Skript restore.cjs je určen jen pro úplnou předávku.
+
 ## Měření synchronního stroje – 16. 12. 2026
 
 V Elektrických měřeních je [synchronní stroj SM13](versions/aktualni/web/index.html#sm13-mereni). Stav měření, ověřené chování a poslední změny shrnuje [karta úkolu](.project-intelligence/tasks/mereni-synchronni.md). Při kontrole naprázdno ulož poslední bod vzestupu, sniž buzení a ulož první bod sestupu. V grafu na sebe obě větve navazují i při obratu mezi odečty. Test modelu spustíš příkazem `node tools/test-generator-measurement.cjs`.

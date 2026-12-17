@@ -124,6 +124,19 @@ function measurementAuxiliaryArt(posts,y,rails=auxiliaryRails){
    '<text class="auxiliary-label" x="'+x+'" y="'+(y+31)+'" fill="'+lead+'" font-size="14" font-family="Arial,sans-serif" text-anchor="middle">'+rail+'</text>';
  }).join('');
 }
+function dcRheostat(transform,lead){
+ return '<g transform="'+transform+'">'+
+  '<rect x="-13" y="12" width="26" height="80" fill="white" stroke="#203e4a" stroke-width="3"/>'+
+  '<path data-wiper="" fill="'+lead+'"/>'+
+  '<circle cy="110" r="5.5" fill="'+lead+'"/></g>';
+}
+function setDcWipers(root,load){
+ // Poloha je názorná. Při větším zatížení je v obvodu kratší část odporu.
+ const y=84-64*load/100;
+ const d='M0 108H36V'+(y+2)+'H26V'+(y+7)+'L13 '+y+'L26 '+(y-7)+'V'+(y-2)+'H40V112H0Z';
+ for(const wiper of root.querySelectorAll('[data-wiper]'))wiper.setAttribute('d',d);
+}
+
 function windingEdge(x,y,X,Y,color='#ac501f',turns=5){
  const len=Math.hypot(X-x,Y-y),r=Math.min(9,(len-12)/(2*turns)),pad=len/2-turns*r;
  return '<g data-winding="" transform="translate('+x+' '+y+') rotate('+Math.atan2(Y-y,X-x)*180/Math.PI+')">'+measurementTrace('M0 0H'+pad+'M'+(len-pad)+' 0H'+len)+measurementTrace('M'+pad+' 0'+('a'+r+' '+r+' 0 0 1 '+(2*r)+' 0').repeat(turns),color,4)+'</g>';
@@ -744,6 +757,31 @@ function measurementAudio(button,kind){
    osc.onended=()=>{osc.disconnect();gain.disconnect()};
   }
  }
+ // Pružné čelisti a přerušovaný šum stejnosměrného oblouku.
+ function knife(closed,arc=0){
+  if(!enabled||document.hidden||!start())return;
+  resume();
+  const rate=context.sampleRate,duration=arc ? .16+.24*arc:.085;
+  const buffer=context.createBuffer(1,Math.ceil(rate*duration),rate),data=buffer.getChannelData(0);
+  let low=0,burst=0;
+  for(let i=0;i<data.length;i++){
+   const t=i/rate,noise=2*Math.random()-1;
+   low+=(noise-low)*.29;
+   const hit=(time,f)=>time<0?0:Math.exp(-time*110)*(.105*Math.sin(2*Math.PI*f*time)
+    +.05*Math.sin(2*Math.PI*f*2.37*time)+.1*noise);
+   let level=hit(t,closed?920:1310)+.57*hit(t-.018,closed?620:850);
+   if(arc){
+    burst=Math.random()<165/rate?Math.random():burst*Math.exp(-460/rate);
+    const envelope=Math.min(1,t*260)*(1-t/duration)**.8;
+    level+=(noise-low)*(.08+.27*arc)*(.33+burst)*envelope;
+   }
+   data[i]=level;
+  }
+  const source=context.createBufferSource();
+  source.buffer=buffer;source.connect(output);
+  source.onended=()=>source.disconnect();
+  source.start();
+ }
  // Přifázování SG. Doznívající složka brumu a při větší odchylce i vyšší tóny.
  function synchronize(severity){
   if(!enabled||!context||document.hidden)return;
@@ -846,7 +884,7 @@ function measurementAudio(button,kind){
   stop();
   if(!e.persisted&&context)context.close().catch(()=>{});
  });
- return {set,click,synchronize,stop,resume};
+ return {set,click,knife,synchronize,stop,resume};
 }
 
 // Stejné světlo a odrazy pro všechna čtyři měření. Rozměry stínové kamery odpovídají měřítku scény.
@@ -1085,8 +1123,77 @@ function measurementStudio(canvas){
  return {T,gl,pixelBudget,maxSide,scene,perspective,orthographic,environment,mat,add,box,cyl,bolt,tube,V,enamel,steel,black,red,rack,leads,housing,face,rim,roundBox,casing,cablePaint,tag,post,panel,cable};
 }
 
-// Stejná drážkovaná kotva s dvouvrstvým vinutím v motoru DC22 i v rotačním budiči SM13.
-function measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V}){
+// Vnější ventilátor AM06 a pohonu DC23. Osa +x míří ke vstupní mřížce.
+function measurementCoolingFan(T,add,wheel,finish,bore){
+ const hub=bore+.036,path=new T.Shape(),height=.177,radius=.575,count=8;
+ function turn(profile){
+  const g=new T.LatheGeometry(profile.map(([r,x])=>new T.Vector2(r,x)),96);
+  add(wheel,g,finish).rotation.z=-Math.PI/2;
+ }
+ // Lisovaný ventilátor. Příruba se dvěma protilehlými otvory
+ // navazuje na náboj a mělký kužel s obvodovým lemem.
+ turn([[bore,.051],[.146,.051],[.164,.06],[.164,.079],
+  [.15,.086],[hub,.1],[hub,.139],[hub-.004,.144],[bore,.144],[bore,.051]]);
+ const disk=new T.Shape();
+ disk.absarc(0,0,.255,0,2*Math.PI,false);
+ for(const [x,y,r] of [[0,0,.162],[0,.209,.035],[0,-.209,.035]]){
+  const hole=new T.Path();hole.absarc(x,y,r,0,2*Math.PI,true);disk.holes.push(hole);
+ }
+ const plate=new T.ExtrudeGeometry(disk,{depth:.014,bevelSize:.002,bevelThickness:.002,bevelSegments:2,curveSegments:48});
+ plate.rotateY(Math.PI/2);add(wheel,plate,finish,.062).rotation.x=Math.PI/8;
+ turn([[.254,.06],[.451,-.01],[.467,-.012],[.475,-.008],[.478,.001],[.474,.008],
+  [.462,.013],[.439,.016],[.352,.04],[.278,.071],[.254,.078],[.254,.06]]);
+ path.moveTo(.067,.269);path.lineTo(.126,.269);path.lineTo(height,.399);
+ path.lineTo(height,.544);path.quadraticCurveTo(.089,.58,-.008,radius);
+ path.lineTo(-.008,.463);path.lineTo(.013,.404);path.lineTo(.036,.349);path.closePath();
+ const blade=new T.ExtrudeGeometry(path,{depth:.008,bevelSegments:3,bevelThickness:.002,bevelSize:.002,curveSegments:12});
+ blade.translate(0,0,-.004);
+ for(let j=0;j<count;j++)add(wheel,blade,finish).rotation.x=j*2*Math.PI/count;
+}
+function measurementFanGrille(T){
+ // Jedna děrovaná čelní deska. Čtvercové otvory jsou skutečné průchody.
+ const grille=new T.Shape();
+ grille.absarc(0,0,.543,0,Math.PI*2,false);
+ for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
+  const a=i*.079,b=j*.079,q=.03;
+  if((i===0&&j===0)||Math.hypot(Math.abs(a)+q,Math.abs(b)+q)>.52)continue;
+  const hole=new T.Path();
+  hole.moveTo(a-q,b-q);hole.lineTo(a-q,b+q);hole.lineTo(a+q,b+q);hole.lineTo(a+q,b-q);hole.closePath();
+  grille.holes.push(hole);
+ }
+ const meshGuard=new T.ExtrudeGeometry(grille,{depth:.014,bevelEnabled:false,curveSegments:56});
+ meshGuard.rotateY(Math.PI/2);
+ return meshGuard;
+}
+
+// Stejný plášť, svorkovnice a patky pohonu Siemens v SM13 i DC23.
+// Souřadnice jsou vztažené k ose hřídele, výšku nosníků určuje stolice.
+function measurementSiemens({box,cyl,bolt,steel,paint,body,feet,rail=.9}){
+ const r=.67,w=1.9;
+ cyl(body,paint,r,r,w,0,0,0);
+ for(const sign of [-1,1]){
+  const end=sign*w/2;
+  cyl(body,paint,r+.025,r+.025,.07,end,0,0);
+  cyl(body,paint,r*.77,r*.88,.09,end+sign*.06,0,0);
+  cyl(body,steel,.23,.23,.12,end+sign*.11,0,0);
+  for(let j=0;j<10;j++){
+   const a=j*Math.PI/5;
+   bolt(body,end+sign*.05,r*.94*Math.sin(a),r*.94*Math.cos(a),true);
+  }
+  box(feet,paint,w*.77,.12,.35,0,.06-rail,sign*.54);
+  box(feet,paint,w*.69,.43,.18,0,.31-rail,sign*.47);
+  for(const k of [-1,1])bolt(feet,k*w*.31,.13-rail,sign*.65);
+ }
+ for(let j=0;j<42;j++){
+  const a=j*Math.PI/21;
+  box(body,paint,w*.9,.12,.018,0,.69*Math.cos(a),.69*Math.sin(a)).rotation.x=a;
+ }
+ box(body,paint,.72,.35,.58,.25,.8,0);
+ box(body,paint,.77,.04,.62,.25,.99,0);
+}
+
+// Dvouvrstvé smyčkové vinutí kotvy. DC23 má dělený paket a tvarované vodiče.
+function measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V,poles=2,slots=24}){
  const PI=Math.PI;
  const drum=(p,m,x,r,w,y=0,z=0,n=80)=>cyl(p,m,r,r,w,x,y,z,n);
  function bar(p,m,a,b,r,n=20){
@@ -1094,56 +1201,138 @@ function measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V}){
   const rod=add(p,new T.CylinderGeometry(r,r,d.length(),n),m,...mid.toArray());
   rod.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return rod;
  }
- const winding=mat(0xc15d25,.54,.27),contact=mat(0xe38b55,.74,.23),lamination=mat(0x667277,.68,.39);
- const slots=24,pitch=2*PI/slots;
+ const pitch=2*PI/slots,coilSpan=2*PI/poles,compact=slots===48;
+ const winding=compact?mat(0xa34b2b,.54,.27):mat(0xc15d25,.54,.27);
+ const contact=compact?mat(0xc2794d,.78,.28):mat(0xe38b55,.74,.23),lamination=mat(0x667277,.68,.39);
+ const gap=compact ? .021 : .06;
 
- drum(armature,slate,-1.394,.167,.312,0);
- drum(armature,brass,-1.562,.145,.026,0);
+ // Činnou délku komutátoru DC23 určuje jeden kartáč na každém rameni.
+ const commRadius=compact ? .156 : .179,commLength=compact ? .134 : .269;
+ const commX=compact ? -1.254-commLength/2 : -1.399;
+ if(compact){
+  drum(armature,slate,commX,commRadius-.005,commLength+.008);
+ }else{
+  drum(armature,slate,-1.394,.167,.312,0);
+  drum(armature,brass,-1.562,.145,.026,0);
+ }
  drum(armature,iron,-.213,.134,.047,0);
- // Zuby a otevřené drážky paketu plechů.
+ // Jeden paket plechů, u menšího dynama s polouzavřenými drážkami.
  const section=new T.Shape();
  for(let j=0;j<slots;j++){
   const a=j*pitch;
-  section.absarc(0,0,.316,a+.06,a+pitch-.06,false);
-  section.absarc(0,0,.248,a+pitch-.06,a+pitch+.06,false);
+  section.absarc(0,0,.316,a+gap,a+pitch-gap,false);
+  if(compact){
+   section.lineTo(.303*Math.cos(a+pitch-.039),.303*Math.sin(a+pitch-.039));
+   section.absarc(0,0,.248,a+pitch-.039,a+pitch+.039,false);
+   section.lineTo(.303*Math.cos(a+pitch+.039),.303*Math.sin(a+pitch+.039));
+  }else section.absarc(0,0,.248,a+pitch-gap,a+pitch+gap,false);
  }
  section.closePath();
  const bore=new T.Path();bore.absarc(0,0,.114,0,2*PI,true);section.holes.push(bore);
  const stack=new T.ExtrudeGeometry(section,{depth:.742,bevelEnabled:false,curveSegments:18});
- stack.rotateY(PI/2);add(core,stack,lamination,-1.102);
- for(const x of [-1.11,-.352])drum(core,iron,x,.24,.016,0);
- // Čela cívek vedou od jedné drážky k protilehlé, v sousedních vrstvách.
+ stack.rotateY(PI/2);
+ // Hrany jednotlivých plechů přes celou délku paketu bez další geometrie.
+ const stackFinish=compact?mat(0xabb3b4,.7,.32):lamination;
+ if(compact){
+  const tone=[92,173,229,245,242,235,226,194];
+  const tex=new T.DataTexture(new Uint8Array(tone.flatMap(v=>[v,v,v,255])),tone.length,1);
+  tex.wrapS=T.RepeatWrapping;tex.generateMipmaps=true;
+  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;
+  tex.needsUpdate=true;stackFinish.map=tex;
+  const {position,uv}=stack.attributes;
+  for(let i=0;i<position.count;i++)uv.setXY(i,.5+position.getX(i)*84/.742,.5);
+ }
+ add(core,stack,stackFinish,-1.102);
+ if(compact){
+  drum(core,iron,-.73,.218,.742);
+  for(const x of [-1.111,-.349]){
+   drum(core,iron,x,.239,.018);
+   for(let j=0;j<12;j++){
+    const t=j*PI/6;
+    drum(core,lamination,x+(x<-.73 ? -.013 : .013),.011,.012,.209*Math.cos(t),.209*Math.sin(t),6);
+   }
+  }
+  const end=commX-commLength/2;
+  drum(armature,brass,end-.005,commRadius+.003,.01);
+  drum(armature,iron,end-.023,commRadius-.009,.026);
+  for(let i=0;i<8;i++){
+   const t=i*PI/4;
+   drum(armature,lamination,end-.04,.008,.012,.129*Math.cos(t),.129*Math.sin(t),6);
+  }
+  // Bandáž staženého čela těsně za komutátorem.
+  const binding=mat(0x9b7750,.16,.6);
+  const collar=new T.CylinderGeometry(.22,.22,.031,96,1,true);
+  collar.rotateZ(-PI/2);add(armature,collar,binding,-1.222);
+  const seam=new T.TorusGeometry(.22,.0016,5,96);seam.rotateY(PI/2);
+  for(let k=0;k<6;k++)add(armature,seam,binding,-1.236+.0055*k);
+ }else for(const x of [-1.11,-.352])drum(core,iron,x,.24,.016,0);
+ // Boky jedné cívky v sousedních vrstvách dělí jedna pólová rozteč.
  const radial=(x,r,a)=>[x,r*Math.sin(a),-r*Math.cos(a)];
- function conductor(points,r,segments){
-  const path=new T.CatmullRomCurve3(points.map(q=>V(...q)));
-  add(armature,new T.TubeGeometry(path,segments,r,7,false),winding);
+ // Tři tvary čel se na malé kotvě opakují po drážkové rozteči.
+ const templates=new Map();
+ function conductor(points,r,segments,slot=0,key=''){
+  if(!templates.has(key)){
+   const path=new T.CatmullRomCurve3(points.map(q=>V(...q)));
+   const geometry=new T.TubeGeometry(path,segments,r,8,false);
+   if(!compact)return add(armature,geometry,winding);
+   templates.set(key,geometry);
+  }
+  add(armature,templates.get(key),winding).rotation.x=slot*pitch;
  }
  for(let j=0;j<slots;j++){
   const a=j*pitch;
+  if(compact){
+   // Nízké praporky navazují na konce vinutí pod bandáží.
+   const mid=coilSpan/2;
+   const key=add(core,new T.BoxGeometry(.74,.012,.007),winding,...radial(-.731,.308,a));
+   key.rotation.x=a;
+   for(const radius of [.263,.291]){
+    const side=add(armature,new T.BoxGeometry(.75,.018,.02),winding,...radial(-.731,radius,a));
+    side.rotation.x=a;
+   }
+   const segment=new T.CylinderGeometry(commRadius,commRadius,commLength,6,1,true,a+mid-PI+.04*pitch,.92*pitch);
+   segment.rotateZ(-PI/2);add(armature,segment,contact,commX).name='Lamela komutátoru';
+   const riser=add(armature,new T.BoxGeometry(.015,.014,.025),contact,...radial(-1.248,commRadius+.008,a+mid+pitch/2));
+   riser.rotation.x=a+mid+pitch/2;
+   const back=[radial(-.356,.291,0)],first=[radial(-1.106,.291,0)],second=[radial(-1.106,.263,coilSpan)];
+   for(let k=0;k<=24;k++){
+    const t=k/24,offset=t*(coilSpan-pitch)/2;
+    const taper=Math.sin(Math.min(1,t/.78)*PI/2)**2;
+    back.push(radial(-.344+.117*Math.sin(PI*t),.291-.028*t-.083*Math.sin(PI*t),t*coilSpan));
+    first.push(radial(-1.118-.111*t,.291-.083*taper,offset));
+    second.push(radial(-1.118-.111*t,.263-.079*taper,coilSpan-offset));
+   }
+   back.push(radial(-.356,.263,coilSpan));
+   first.push(radial(-1.244,.166,mid-pitch/2));
+   second.push(radial(-1.244,.166,mid+pitch/2));
+   conductor(back,.008,48,j,'back');
+   conductor(first,.008,32,j,'first');
+   conductor(second,.008,32,j,'second');
+   continue;
+  }
   // Dvouvrstvé smyčkové vinutí se souměrnými vývody (Coyne, obr. 6A).
-  // Při průchodu stran cívky neutrální osou (0, π) je mezera mezi
-  // jejími lamelami uprostřed pod kartáčem v ose hlavního pólu (±π/2).
-  const segment=new T.CylinderGeometry(.179,.179,.269,8,1,false,a-PI/2+.04*pitch,.92*pitch);
-  segment.rotateZ(-PI/2);add(armature,segment,contact,-1.399).name='Lamela komutátoru';
-  const top=radial(-1.106,.291,a),bottom=radial(-1.106,.263,a+PI);
-  const backTop=radial(-.356,.291,a),backBottom=radial(-.356,.263,a+PI);
+  // Mezery mezi sousedními lamelami jsou vůči bokům cívky posunuty o půl rozteče pólu.
+  const segment=new T.CylinderGeometry(commRadius,commRadius,commLength,8,1,false,a+coilSpan/2-PI+.04*pitch,.92*pitch);
+  segment.rotateZ(-PI/2);add(armature,segment,contact,commX).name='Lamela komutátoru';
+  const top=radial(-1.106,.291,a),bottom=radial(-1.106,.263,a+coilSpan);
+  const backTop=radial(-.356,.291,a),backBottom=radial(-.356,.263,a+coilSpan);
   bar(armature,winding,top,backTop,.013,10);
   bar(armature,winding,bottom,backBottom,.012,10);
   const back=[backTop],first=[top],second=[bottom];
-  const halfSpan=PI/2-.32*pitch;
+  const halfSpan=coilSpan/2-.32*pitch;
   for(let k=0;k<=14;k++){
    const t=k/14;
-   back.push(radial(-.32+.106*Math.sin(PI*t),.291-.028*t-.105*Math.sin(PI*t),a+t*PI));
+   back.push(radial(-.32+.106*Math.sin(PI*t),.291-.028*t-.105*Math.sin(PI*t),a+t*coilSpan));
    const x=-1.131-.117*t;
    first.push(radial(x,.291-.109*t,a+halfSpan*t));
-   second.push(radial(x,.263-.109*t,a+PI-halfSpan*t));
+   second.push(radial(x,.263-.109*t,a+coilSpan-halfSpan*t));
   }
   back.push(backBottom);
   first.push(radial(-1.269,.174,a+halfSpan));
-  second.push(radial(-1.269,.151,a+PI-halfSpan));
+  second.push(radial(-1.269,.151,a+coilSpan-halfSpan));
   conductor(back,.012,28);
   conductor(first,.01,20);
   conductor(second,.01,20);
  }
- return {pitch,lamination};
+ return {pitch,commX,commRadius,lamination};
 }

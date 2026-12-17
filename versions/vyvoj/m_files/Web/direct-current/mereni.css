@@ -1,3 +1,12 @@
+#lab[data-transformer-lesson="dc23-mereni"] .setting-bar>select#series{display:block!important;min-width:0}
+#lab[data-transformer-lesson="dc23-mereni"] #bench.singleChart:not(.evaluation) #rigMain #settings #actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#lab[data-transformer-lesson="dc23-mereni"] #protocol #live tr:nth-child(3) td{color:#2358b7}
+@media(max-width:850px){
+ #lab[data-transformer-lesson="dc23-mereni"] .setting-bar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #lab[data-transformer-lesson="dc23-mereni"] .setting-bar #viewSwitch{grid-column:1/-1}
+ #lab[data-transformer-lesson="dc23-mereni"] .setting-bar select{width:100%;margin:0}
+ #lab[data-transformer-lesson="dc23-mereni"] .setting-bar #method{grid-column:1/-1}
+}
 /* Rozložení stanoviště a přístroje určuje společný styl SM13. */
 #lab #station #protocol #controls{height:auto;min-height:0;grid-auto-rows:auto}
 #lab #station #controls .adjust{grid-template-columns:4.5em minmax(38px,1fr) 5em 1.6em}

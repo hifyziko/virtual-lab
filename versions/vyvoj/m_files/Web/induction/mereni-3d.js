@@ -164,18 +164,7 @@ function mountMotor(canvas){
   box(guard,rim,.28,.044,.043,1.314,y+.656*Math.cos(a),.656*Math.sin(a)).rotation.x=a;
   bolt(guard,1.261,y+.697*Math.cos(a),.697*Math.sin(a)).rotation.x=a;
  }
- // Jedna děrovaná čelní deska. Čtvercové otvory jsou skutečné průchody.
- const grille=new T.Shape();
- grille.absarc(0,0,.543,0,Math.PI*2,false);
- for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
-  const a=i*.079,b=j*.079,q=.03;
-  if((i===0&&j===0)||Math.hypot(Math.abs(a)+q,Math.abs(b)+q)>.52)continue;
-  const hole=new T.Path();
-  hole.moveTo(a-q,b-q);hole.lineTo(a-q,b+q);hole.lineTo(a+q,b+q);hole.lineTo(a+q,b-q);hole.closePath();
-  grille.holes.push(hole);
- }
- const meshGuard=new T.ExtrudeGeometry(grille,{depth:.014,bevelEnabled:false,curveSegments:56});
- meshGuard.rotateY(Math.PI/2);
+ const meshGuard=measurementFanGrille(T);
  const screen=new T.Group();screen.position.x=guard.position.x;assembly.add(screen);
  add(screen,meshGuard,paint,1.78,y,0);
  turned(screen,paint,[[.519,-.01],[.555,-.01],[.555,.012],[.519,.012],[.519,-.01]],1.788,y,0);
@@ -318,45 +307,25 @@ function mountMotor(canvas){
   for(const s of [-1,1])add(cage,new T.TorusGeometry(pitch,.004,6,64),bronze,s*.018,0,0).rotation.y=Math.PI/2;
  }
  bearing(-1.15,.125);bearing(1.249,.09);
- // Rovné lopatky. Krátká vnitřní žebra na čele rotoru
- // ponechávají mezi paketem a kroužky místo pro vývody.
- function impeller(side,x,radius,height,bore,count){
-  const main=side>0,wheel=new T.Group();
-  wheel.name=main?'Ventilátor pod zadním krytem':'Ventilátor na čele rotoru';
-  (main?axle:rotor).add(wheel);wheel.position.x=x;
-  if(!main)wheel.rotation.y=Math.PI;
-  const hub=bore+(main?.036:.039),finish=main?enamel(0x232e36,.23,.235,.62):mat(0x89969d,.67,.29);
-  const path=new T.Shape();
-  if(main){
-   // Lisovaný ventilátor. Příruba se dvěma protilehlými otvory
-   // navazuje na náboj a mělký kužel s obvodovým lemem.
-   turned(wheel,finish,[[bore,.051],[.146,.051],[.164,.06],[.164,.079],
-    [.15,.086],[hub,.1],[hub,.139],[hub-.004,.144],[bore,.144],[bore,.051]],0,0,0);
-   const disk=new T.Shape();
-   disk.absarc(0,0,.255,0,2*Math.PI,false);
-   for(const [x,y,r] of [[0,0,.162],[0,.209,.035],[0,-.209,.035]]){
-    const hole=new T.Path();hole.absarc(x,y,r,0,2*Math.PI,true);disk.holes.push(hole);
-   }
-   const plate=new T.ExtrudeGeometry(disk,{depth:.014,bevelSize:.002,bevelThickness:.002,bevelSegments:2,curveSegments:48});
-   plate.rotateY(Math.PI/2);add(wheel,plate,finish,.062).rotation.x=Math.PI/8;
-   turned(wheel,finish,[[.254,.06],[.451,-.01],[.467,-.012],[.475,-.008],[.478,.001],[.474,.008],
-    [.462,.013],[.439,.016],[.352,.04],[.278,.071],[.254,.078],[.254,.06]],0,0,0);
-   path.moveTo(.067,.269);path.lineTo(.126,.269);path.lineTo(height,.399);
-   path.lineTo(height,.544);path.quadraticCurveTo(.089,.58,-.008,radius);
-   path.lineTo(-.008,.463);path.lineTo(.013,.404);path.lineTo(.036,.349);path.closePath();
-  }else{
-   turned(wheel,finish,[[bore,-.012],[radius-.032,-.012],[radius-.02,-.007],[radius-.02,.003],
-    [radius-.026,.008],[hub+.026,.008],[hub+.011,.012],[hub,.017],[hub,height*.79],
-    [hub-.008,height*.86],[bore,height*.86],[bore,-.012]],0,0,0);
-   path.moveTo(.003,hub-.007);path.lineTo(height,hub-.007);
-   path.lineTo(height,radius-.035);path.lineTo(.013,radius);path.lineTo(.003,radius);path.closePath();
-  }
+ // Vnitřní žebra na čele rotoru nechávají místo pro vývody ke kroužkům.
+ {
+  const wheel=new T.Group(),bore=.125,hub=bore+.039,height=.033,radius=.33,count=6;
+  wheel.name='Ventilátor na čele rotoru';
+  rotor.add(wheel);wheel.position.x=-.594;wheel.rotation.y=Math.PI;
+  const finish=mat(0x89969d,.67,.29),path=new T.Shape();
+  turned(wheel,finish,[[bore,-.012],[radius-.032,-.012],[radius-.02,-.007],[radius-.02,.003],
+   [radius-.026,.008],[hub+.026,.008],[hub+.011,.012],[hub,.017],[hub,height*.79],
+   [hub-.008,height*.86],[bore,height*.86],[bore,-.012]],0,0,0);
+  path.moveTo(.003,hub-.007);path.lineTo(height,hub-.007);
+  path.lineTo(height,radius-.035);path.lineTo(.013,radius);path.lineTo(.003,radius);path.closePath();
   const blade=new T.ExtrudeGeometry(path,{depth:.008,bevelSegments:3,bevelThickness:.002,bevelSize:.002,curveSegments:12});
   blade.translate(0,0,-.004);
   for(let j=0;j<count;j++)add(wheel,blade,finish).rotation.x=j*2*Math.PI/count;
  }
- impeller(-1,-.594,.33,.033,.125,6);
- impeller(1,1.332,.575,.177,.09,8);
+ const wheel=new T.Group();
+ wheel.name='Ventilátor pod zadním krytem';
+ axle.add(wheel);wheel.position.x=1.332;
+ measurementCoolingFan(T,add,wheel,enamel(0x232e36,.23,.235,.62),.09);
  const terminalBox=new T.Group();scene.add(terminalBox);
  // Svorkovnice bez vík. Modrá patří statoru, měděná rotoru.
  // Porcelánové můstky zůstávají přístupné i v řezu.

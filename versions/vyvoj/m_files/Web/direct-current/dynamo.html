@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zatěžování dynama</title>
+<link rel="stylesheet" href="../../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="../transformator/shared.css">
+<link rel="stylesheet" href="../module-ui.css">
+<!-- shared-measurement-styles -->
+<link rel="stylesheet" href="../synchronous/mereni.css">
+<link rel="stylesheet" href="mereni.css">
+<script src="../../fusion/particles/vendor/katex.js"></script>
+</head>
+<body>
+<main id="lab" data-plain-text class="uniform-module-layout practice" data-transformer-lesson="dc23-mereni">
+ <div class="setting-bar">
+  <div class="pair" id="viewSwitch"><button id="connectTab" aria-pressed="true">Zapojení</button><button id="acGraphs" aria-pressed="false">Grafy a protokol</button></div>
+  <select id="practiceMachine" aria-label="Hlavní buzení"><option value="0">Cizí buzení</option><option value="1">Derivační buzení</option></select>
+  <select id="series" aria-label="Sériové buzení"><option value="0">Bez sériového vinutí</option><option value="1">Kompaundní</option><option value="2">Protikompaundní</option></select>
+  <select id="method" aria-label="Režim zapojení"><option value="auto">Automaticky</option><option value="guided" selected>S vedením</option><option value="manual">Poloautomaticky</option></select>
+  <button id="modelToggle">Prohlídka 3D</button><button id="newTask">Nová úloha</button><button id="exampleData">Doplnit ukázku</button><button id="measurementSound" aria-pressed="true">Zvuk zapnutý</button>
+ </div>
+ <div id="station" class="withModel">
+  <section class="card">
+   <h2 id="heading">Zatěžování dynama</h2>
+   <div class="srow machine-plate"><span id="supplySettings">110 V · 10 A · 1 400 min⁻¹</span><button id="reverse">⇄ D1 / D2</button></div>
+   <svg id="board" class="surface" viewBox="0 0 620 728" aria-label="Měřicí deska se zdířkami"></svg>
+   <div class="srow wire-toolbar"><button id="wireAll">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button></div>
+   <div class="srow"><button id="knife" aria-pressed="false">K rozepnut</button><span id="supply"><button id="power" class="strong">Spustit pohon</button></span></div>
+   <p class="hint" id="wireHint" role="status"></p>
+  </section>
+  <section class="card" id="modelPanel">
+   <div class="srow"><h2 id="modelTitle">Soustrojí</h2><button id="modelExpand">Zvětšit 3D</button><button id="inlineModelToggle">Skrýt 3D</button></div>
+   <div id="machineViews" role="group" aria-label="Pohled na soustrojí">
+    <button id="home3" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H19M2 6H7V14H2ZM10 4H15V16H10ZM18 7V13"/></svg>Celek</button>
+    <button id="focus3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18M3 6L17 14M3 14L17 6M8 2H12M8 18H12M2 8L4 4M16 16L18 12M2 12L4 16M16 4L18 8"/></svg>Dynamo</button>
+    <button id="rotor3" title="Kartáče, vinutí kotvy a komutátor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H4M16 10H19M4 6H7V14H4ZM7 4H16V16H7ZM7 8H16M7 12H16"/></svg>Kotva</button>
+    <button id="front3" title="Pohled podél hřídele"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10ZM14 10A4 4 0 1 1 6 10A4 4 0 1 1 14 10ZM10 9V11"/></svg>Čelně</button>
+    <button id="switch3" title="Pákový vypínač zátěže"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 13H4L15 5M16 13H20"/><circle cx="4" cy="13" r="1.5"/><circle cx="16" cy="13" r="1.5"/></svg>Vypínač</button>
+    <button id="pm3" title="Asynchronní pohon Siemens"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 6Q10 2 14 6M6 14Q10 18 14 14M6 6Q2 10 6 14M14 6Q18 10 14 14"/></svg>Pohon</button>
+   </div>
+   <div class="modelStage"><canvas id="machine" aria-label="Asynchronní motor Siemens pohání dynamo přes pružnou spojku"></canvas>
+   </div>
+   <div class="srow" id="rotorTools">
+    <div id="view3"><button id="closer">+</button><button id="farther">−</button>
+     <label title="Průhlednost motoru a generátoru">Průhlednost<input type="range" min="0" max="100" step="1" value="0" id="shield" data-range-stops="15 28 58 72 82 92" data-range-ticks title="Průhledný kryt · kartáče · hlavní a pomocné póly · kotva · vinutí kotvy" aria-label="Průhlednost motoru a generátoru"></label>
+    </div>
+   </div>
+   <div id="benchDials" aria-label="Ručičkové přístroje"></div>
+  </section>
+  <section class="card" id="protocol">
+   <div class="srow"><h2 id="circuitTitle">Schéma zapojení</h2><button id="whole">Zvětšit</button></div>
+   <button id="stationOverview" aria-label="Zvětšit schéma stanoviště"></button>
+   <div id="instruments"><div class="display"><strong>Odečty soustrojí</strong><table><thead><tr><th>Veličina</th><th>Značka</th><th>Odečet</th><th>Jednotka</th></tr></thead><tbody id="live"></tbody></table></div><div class="readouts" id="extra"></div></div>
+   <div id="controls">
+    <label class="adjust"><span>Rozběh</span><input id="startTime" type="range" min="1" max="10" step="0.5" value="4" aria-label="Rozběh"><input id="startTimeNumber" type="number" min="1" max="10" step="0.5" value="4" aria-label="Rozběh [s]"><span>s</span></label>
+    <label class="adjust"><span>Buzení</span><input id="ib" type="range" min="0" max="100" step="0.1" value="0" aria-label="Buzení"><input id="ibNumber" type="number" min="0" max="100" step="0.1" value="0" aria-label="Buzení [%]"><span>%</span></label>
+    <label class="adjust" hidden title="Budicí reostat Rb · poloha jezdce"><span>Reostat</span><input id="rb" type="range" min="0" max="100" step="0.1" value="50" aria-label="Budicí reostat"><input id="rbNumber" type="number" min="0" max="100" step="0.1" value="50" aria-label="Budicí reostat [%]"><span>%</span></label>
+    <label class="adjust"><span>Zátěž</span><input id="load" type="range" min="0" max="100" step="0.01" value="0" aria-label="Zátěž"><input id="loadNumber" type="number" min="0" max="100" step="0.01" value="0" aria-label="Zátěž [%]"><span>%</span></label>
+   </div>
+   <div id="notice" role="status"></div>
+   <div class="row" id="actions"><button id="nextPoint">Další poloha</button><button id="save" disabled>Uložit</button></div>
+  </section>
+ </div>
+ <div id="bench" class="singleChart" hidden>
+  <section id="rig" class="card"><div id="rigMain"><div id="meters"></div><div id="settings"></div></div></section>
+  <section class="card" id="ledger"><div class="panel-head"><h2>Protokol měření</h2><div class="action-set"><button id="undo">Vrátit</button><button id="clear" disabled>Vymazat</button><button id="export" disabled>CSV ↓</button></div></div>
+   <div id="records" class="protocol-table"><table id="results"><thead><tr><th>Buzení</th><th>Vinutí</th><th>I [A]</th><th>U [V]</th><th>Rz [Ω]</th><th>P [W]</th><th>ΔU [V]</th><th aria-label="Odebrat"></th></tr></thead><tbody id="entries"></tbody></table></div>
+  </section>
+  <div id="charts">
+   <section class="card chart"><div class="panel-head"><h2>Cizí buzení</h2><output id="powerLegend"></output></div><div class="plot" id="powerPlot"></div></section>
+   <section class="card chart"><div class="panel-head"><h2>Derivační buzení</h2><output id="speedLegend"></output></div><div class="plot" id="speedPlot"></div></section>
+  </div>
+ </div>
+ <dialog id="pointDetail"><form method="dialog"><div class="panel-head"><h2 id="pointTitle">Výpočet bodu</h2><button autofocus>Zavřít</button></div></form><div id="pointCalculations"></div></dialog>
+<dialog id="schemeDialog" aria-labelledby="circuitDetailTitle"><div class="row"><h2 id="circuitDetailTitle">Schéma zapojení</h2><button id="endCircuit">Zavřít</button></div>
+ <div id="stationDiagram"></div></dialog>
+<template id="lesson-guide-content">
+  <section><h3>Zatěžovací charakteristiky dynama</h3>
+   <p>Změř závislost svorkového napětí <span data-tex="U"></span> na proudu zátěže <span data-tex="I"></span>. V obou grafech porovnej základní zapojení s kompaundním a protikompaundním buzením.</p>
+   <ol><li>Zvol cizí buzení bez sériového vinutí. Výstup zdroje buzení připoj k F1 a F2. Ampérmetr zapoj do série se zátěží, voltmetr paralelně k výstupu dynama. Mezi výstup ampérmetru a zátěž zapoj vypínač K. Nech ho rozepnutý.</li>
+   <li>Spusť pohon. Softstartér postupně zvyšuje napětí asynchronního motoru. Po rozběhu při <span data-tex="n=1\,400\,\mathrm{min}^{-1}"></span> nastav buzením napětí naprázdno <span data-tex="U_0=110\,\mathrm V"></span> a ulož první bod.</li>
+   <li>Sepni vypínač K kliknutím na páku. Posouvej jezdec zátěže doprava. Odpor <span data-tex="R_z"></span> se postupně zmenšuje. Polohy můžeš volit i tlačítkem <b>Další poloha</b>. Zapisuj napětí a proud. Nastavení buzení ponech stejné.</li>
+   <li>Odlehči dynamo, zastav pohon a zařaď sériové vinutí. Měření zopakuj s oběma směry proudu ve vinutí D1–D2.</li>
+   <li>Zvol derivační buzení. Mezi A1 a F1 zapoj budicí reostat <span data-tex="R_b"></span>. Spoj F2 s A2. Nech zátěž odpojenou a spusť pohon. Po rozběhu posouvej jezdec budicího reostatu doleva. Odpor klesá a dynamo se nabuzuje. Nastav <span data-tex="U_0=110\,\mathrm V"></span>.</li>
+   <li>Polohu budicího reostatu už neměň. Zatěžuj dynamo druhým jezdcem <span data-tex="R_z"></span>. Změř všechny tři průběhy.</li></ol>
+   </section>
+   <section><h3>Co sledovat</h3><p>V pohledu <b>Vypínač</b> rozepni K při malém a potom při větším proudu. Mezi čelistí a pákou krátce hoří oblouk. Proud prochází ionizovaným plynem, dokud se kontakty dostatečně nevzdálí. Po zhasnutí oblouku klesne proud zátěže na nulu a napětí se vrátí na hodnotu naprázdno. Po opětovném sepnutí porovnej odečty při stejné poloze jezdce.</p><p>U cizího buzení drž stálý budicí proud. U derivačního dynama nech reostat ve stejné poloze. S poklesem napětí klesá i budicí proud, zeslabuje se magnetický tok a klesá indukované napětí. Za ohybem charakteristiky se při dalším zmenšování odporu zátěže zmenšuje i proud.</p>
+   <p>Na hlavních pólech si všimni dvou cívek. Sériovou cívkou D1–D2 s několika silnými závity prochází po zapojení proud zátěže. Při kompaundním zapojení její pole zesiluje pole budicí cívky F1–F2. Záměnou D1 a D2 získáš protikompaundní zapojení, při němž se obě pole odečítají. Porovnej při stejném proudu úbytek napětí proti chodu naprázdno. Čím menší úbytek, tím tvrdší zdroj.</p>
+   <p data-tex="\Delta U=U_0-U,\qquad P=UI,\qquad R_z=U/I\quad (I&gt;0)"></p>
+   <p>V grafu nebo tabulce vyber bod a zkontroluj výpočet. Přerušované čáry spojují ukázkové odečty, plné čáry tvoje měření.</p></section>
+   <section><h3>Literatura</h3><p>V. Bartoš, B. Skala, <i>Měření na elektrických strojích</i>, kap. 6.1, s. 94–96, obr. 6.1–6.3.</p><p><a href="https://scbist.com/scb/uploaded/elektropoezda/er2r_23.html" target="_blank" rel="noopener">Stejnosměrný motor П-41, obr. 72</a>. Podélný a příčný řez.</p><p><a href="https://bharatskills.gov.in/pdf/E_Books/Electrician_SEM3_TT.pdf#page=175" target="_blank" rel="noopener">Bharat Skills, Electrician, Trade Theory</a>. Dvouvrstvé čtyřpólové vinutí s 36 drážkami.</p><p><a href="https://ecelabs.njit.edu/ece342/lab8.php" target="_blank" rel="noopener">NJIT, Load Test of DC Generator</a>, obr. 8.2. Nabuzení derivačního dynama.</p><p>EDIBON, <a href="https://www.edibon.com/en/cutaway-dc-compound-excitation-motor-generator" target="_blank" rel="noopener">EMT4-S</a>. Řez stejnosměrným strojem s kompaundním buzením.</p><p>Tracing Science, <i>Inside a Massive 1 Megawatt DC Motor – Detailed 3D Animation</i>. Konstrukce pólů, kotvy a kartáčů.</p><p>Siemens, <a href="https://www.pakmarkas.lt/wp-content/uploads/2021/01/siemens-bendrinis.pdf#page=149" target="_blank" rel="noopener">SIMOTICS GP, D 81.1, 2020</a>, řada 1LE1001.</p><p>Zvuk ventilátoru – Alexander, <a href="https://orangefreesounds.com/large-industrial-fan-running-industrial-noise-sound-effect-loop-free-wav/" target="_blank" rel="noopener">Large Industrial Fan Running – Industrial Noise Sound Effect Loop</a>, Orange Free Sounds, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Zkrácená, filtrovaná monofonní smyčka.</p></section>
+ </template>
+</main>
+<script type="application/octet-stream" id="motorFanRecording"></script>
+<script src="../../fusion/particles/vendor/three.js"></script><script src="../transformator/mereni-rig.js"></script>
+<script src="dynamo-model.js"></script><script src="dynamo-3d.js"></script><script src="dynamo-board.js"></script><script src="dynamo-ui.js"></script>
+</body></html>

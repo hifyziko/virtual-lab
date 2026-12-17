@@ -390,3 +390,152 @@ console.log('PASS SM13: remanence, obě větve, šestipólové pole, fázová p�
  }
 }
 console.log('PASS DC22 – pole PM, nulové otáčky a brzdný moment v obou směrech.');
+
+{
+ const D=require('../versions/vyvoj/m_files/Web/direct-current/dynamo-model.js');
+ const board=fs.readFileSync(require.resolve('../versions/vyvoj/m_files/Web/direct-current/dynamo-board.js'),'utf8');
+ const links=vm.runInNewContext(board+';dynamoLinks');
+ for(let k=0;k<6;k++){
+  const route=links(k).map(pair=>pair.join(':'));
+  assert(route.includes('I-:K1')&&route.includes('K2:Z+')&&!route.includes('I-:Z+'));
+  const loaded=D.sample(k,66,100,1400,5,true);
+  const open=D.sample(k,66,100,1400,5,false);
+  assert.equal(open.i,0);assert.equal(open.u,110);assert.equal(open.setting,66);
+  assert.equal(open.r,Infinity);
+  assert.deepEqual(D.sample(k,open.setting,100,1400,5,true),loaded);
+  assert(D.openingArc(loaded,false)>0);
+  assert.equal(D.openingArc(loaded,true),0);
+  assert.equal(D.openingArc(open,false),0);
+  assert.equal(D.openingArc(D.sample(k,0,100,1400),false),0);
+  assert.equal(D.openingArc(D.sample(k,66,100,0),false),0);
+ }
+ assert(D.openingArc(D.sample(0,90,100,1400),false)>D.openingArc(D.sample(0,25,100,1400),false));
+ const rows=D.examples();
+ assert.equal(rows.length,67);
+ for(const [k,series] of D.curves.entries()){
+  const stops=D.stops(k);
+  assert(stops.every((x,j)=>!j||x>stops[j-1]));
+  for(const [j,[i,u]] of series.entries()){
+   const p=D.sample(k,stops[j],100,1400);
+   assert(Math.abs(p.i-i)<1e-6&&Math.abs(p.u-u)<1e-6);
+   const dial=D.sample(k,+stops[j].toFixed(2),100,1400);
+   assert.equal(dial.i,i);assert.equal(dial.u,u);
+   assert(Math.abs(p.p-u*i)<1e-5&&Math.abs(p.drop+u-110)<1e-6);
+   assert(j?Math.abs(p.r*i-u)<1e-6:p.r===Infinity);
+  }
+  for(let step=1;step<=500;step++){
+   const p=D.sample(k,step/5,100,1400);
+   assert(Math.abs(p.i*p.r-p.u)<.001);
+  }
+  if(k>=3){
+   const peak=Math.max(...series.map(([i])=>i));
+   assert.equal(peak,[5.6,7.7,4.1][k-3]);
+   assert(series.at(-1)[0]<peak);
+   const shunt=(rb,load=0,n=1400)=>D.sample(k,load,0,n,rb);
+   assert.equal(shunt(5).u,110);
+   assert.equal(shunt(0,0,0).u,0);
+   assert(shunt(0).u>110&&shunt(100).u<10);
+   for(const load of stops){
+    const strong=shunt(5,load),weak=shunt(50,load);
+    assert.equal(weak.r,strong.r);
+    assert(weak.u<strong.u);
+    assert.deepEqual(weak,D.sample(k,load,100,1400,50));
+    assert.equal(weak.u0,shunt(50).u);
+    if(load)assert(Math.abs(weak.i*weak.r-weak.u)<1e-8);
+   }
+  }else{
+   assert.deepEqual(D.sample(k,50,80,1400,0),D.sample(k,50,80,1400,100));
+  }
+ }
+ for(const duration of [1,4,10]){
+  const drive=D.drive();
+  assert.equal(drive(0,true,duration).n,0);
+  const mid=drive(duration/2,true,duration);
+  assert(!mid.settled&&mid.n>0&&mid.n<700&&mid.ramp===.5);
+  assert.equal(drive(duration/2,true,duration).n,1400);
+  const coast=drive(.5,false);
+  assert(coast.n>0&&coast.n<1400&&!coast.settled);
+  assert.equal(drive(4,false).n,0);
+ }
+}
+console.log('PASS DC23 – 67 odečtů, šest charakteristik, návrat za maximem, rozběh a doběh.');
+
+// Společná geometrie kotvy. DC22 a budič SM13 si ponechávají dvoupólové vinutí.
+{
+ const root=path.join(__dirname,'../versions/vyvoj/m_files/');
+ const T=vm.runInNewContext(fs.readFileSync(root+'fusion/particles/vendor/three.js','utf8')+'; THREE',{console});
+ const rigSource=fs.readFileSync(root+'Web/transformator/mereni-rig.js','utf8');
+ const make=vm.runInNewContext(rigSource.slice(rigSource.indexOf('function measurementArmature('))+'; measurementArmature');
+ function verify(poles,slots=24){
+  const armature=new T.Group(),core=new T.Group(),V=(...v)=>new T.Vector3(...v);
+  const mat=c=>new T.MeshBasicMaterial({color:c});
+  const add=(parent,g,m,x=0,y=0,z=0)=>{const mesh=new T.Mesh(g,m);parent.add(mesh);mesh.position.set(x,y,z);return mesh};
+  const cyl=(p,m,r1,r2,d,x,y,z,n)=>add(p,new T.CylinderGeometry(r1,r2,d,n),m,x,y,z);
+  const {pitch,commX,commRadius}=make({T,armature,core,V,add,cyl,mat,poles,slots});
+  const segments=armature.children.filter(o=>o.name==='Lamela komutátoru');
+  assert.equal(segments.length,slots);
+  assert(segments.every(o=>o.position.x===commX&&o.geometry.parameters.radiusTop===commRadius));
+  if(slots===48)assert(segments[0].geometry.parameters.height<.16);
+  const coils=armature.children.map(o=>o.geometry.parameters).map(p=>p.path||p.options?.extrudePath).filter(Boolean);
+  assert.equal(coils.length,slots*3);
+  const step=slots/(poles||2);
+  for(let j=0;j<slots;j++){
+   const path=coils[j*3];
+   const angle=p=>Math.atan2(p.y,-p.z);
+   const a=angle(path.getPoint(0)),b=angle(path.getPoint(1));
+   assert(Math.abs(Math.cos(b-a-step*pitch)-1)<1e-10);
+  }
+  console.log('PASS vinutí kotvy, pólů',poles||2,'– krok v drážkách',step);
+ }
+ verify();verify(4);verify(4,48);
+
+ // DC23 – všechny boky cívek musí procházet drážkou a protilehlý bok
+ // musí mít po posunutí o pólovou rozteč tutéž fázi.
+ const src=fs.readFileSync(root+'Web/direct-current/dynamo-3d.js','utf8');
+ const driveGeometry=src.slice(0,src.indexOf('function mountDynamoStand('));
+ const layout=vm.runInNewContext(driveGeometry+';dynamoDriveLayout')(T);
+ const winding=vm.runInNewContext(driveGeometry+';dynamoDriveWinding')(T,layout);
+ const points=winding.attributes.position;
+ // Obě čela vinutí zůstávají uvnitř pláště a mimo prostor rotoru.
+ for(let i=0;i<points.count;i++){
+  const r=Math.hypot(points.getY(i),points.getZ(i)),x=Math.abs(points.getX(i));
+  assert(x<.95&&r<.65&&r>.424);
+ }
+ // Kolo je za štítem, jeho obálka se při otáčení vejde pod nepohyblivý kryt.
+ const makeWheel=vm.runInNewContext(rigSource.slice(rigSource.indexOf('function measurementCoolingFan('),rigSource.indexOf('function measurementFanGrille('))+';measurementCoolingFan');
+ const addWheelPart=(parent,g,m,x=0)=>{const mesh=new T.Mesh(g,m);mesh.position.x=x;parent.add(mesh);return mesh};
+ for(const bore of [.09,.098]){
+  const wheel=new T.Group();
+  makeWheel(T,addWheelPart,wheel,new T.MeshBasicMaterial(),bore);
+  const blade=wheel.children.at(-1).geometry;
+  assert.equal(wheel.children.filter(part=>part.geometry===blade).length,8);
+  const plate=wheel.children.find(o=>o.geometry.type==='ExtrudeGeometry'&&o.geometry!==blade);
+  assert.equal(plate.geometry.parameters.shapes.holes.length,3);
+  wheel.updateMatrixWorld(true);
+  const p=new T.Vector3();
+  for(const part of wheel.children){
+   const points=part.geometry.attributes.position;
+   for(let i=0;i<points.count;i++){
+    p.fromBufferAttribute(points,i).applyMatrix4(part.matrixWorld);
+    const r=Math.hypot(p.y,p.z);
+    assert(r<.70&&p.x<.278);
+    if(r<.23)assert(p.x>.005);
+    else assert(p.x>-.06);
+   }
+  }
+ }
+ const {pitch,slots,poles,stack,slotColors,coilParams}=layout;
+ const step=slots/poles,section=new T.Mesh(stack,new T.MeshBasicMaterial({side:T.DoubleSide}));
+ assert.equal(poles,4);assert.equal(step,9);
+ assert.equal(new Set(slotColors).size,3);
+ const throughIron=(angle,r)=>new T.Raycaster(new T.Vector3(-1,r*Math.cos(angle),r*Math.sin(angle)),new T.Vector3(1,0,0)).intersectObject(section).length>0;
+ for(let j=0;j<slots;j++){
+  assert.equal(slotColors[j],slotColors[(j+step)%slots]);
+  assert.equal(slotColors[j]===slotColors[(j+1)%slots],j%3!==2);
+  for(const r of [coilParams.inner,coilParams.outer]){
+   assert(!throughIron(j*pitch,r));
+   assert(throughIron((j+.5)*pitch,r));
+  }
+ }
+ console.log('PASS DC23 – 4 póly, 36 drážek, 3 fáze, krok 9, dvě vrstvy bez průniku do zubů.');
+}

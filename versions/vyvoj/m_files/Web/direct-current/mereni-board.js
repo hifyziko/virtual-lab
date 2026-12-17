@@ -29,18 +29,6 @@ const dcWireIndex=(()=>{
  return {key,match,swap,route:edge=>byKey.get(key(edge)),index:edge=>byKey.get(key(edge))?.index??-1};
 })();
 // Místní osa y vede od fáze k uzlu hvězdy. Jezdec přemosťuje konec odporu.
-function dcRheostat(transform,lead){
- return '<g transform="'+transform+'">'+
-  '<rect x="-13" y="12" width="26" height="80" fill="white" stroke="#203e4a" stroke-width="3"/>'+
-  '<path data-wiper="" fill="'+lead+'"/>'+
-  '<circle cy="110" r="5.5" fill="'+lead+'"/></g>';
-}
-function setDcWipers(root,load){
- // Poloha je názorná. Při větším zatížení je v obvodu kratší část odporu.
- const y=84-64*load/100;
- const d='M0 108H36V'+(y+2)+'H26V'+(y+7)+'L13 '+y+'L26 '+(y-7)+'V'+(y-2)+'H40V112H0Z';
- for(const wiper of root.querySelectorAll('[data-wiper]'))wiper.setAttribute('d',d);
-}
 function mountDcBoard(svg,notify){
  const {match,swap,index}=dcWireIndex,posts={};
  const blue='#174ec2',red='#c33719',ink='#213447',green='#007658';

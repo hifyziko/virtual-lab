@@ -49,6 +49,7 @@ const modules=[
  {id:'am06-mereni',group:'measurement-machines',num:'02',title:'Měření asynchronního motoru',file:'../induction/mereni.html',draft:false,description:'Změř kroužkový motor naprázdno, nakrátko a urči převod při stejném sycení. Zapojení, 3D sestava a měřicí protokol.'},
  {id:'sm13-mereni',group:'measurement-machines',num:'03',title:'Měření na synchronním stroji',file:'../synchronous/mereni.html',draft:false,description:'Změř charakteristiky alternátoru a jeho reaktance. Připoj generátor na síť a při stálém činném výkonu změř V-křivky.'},
  {id:'dc22-mereni',group:'measurement-machines',num:'04',title:'Měření účinnosti stejnosměrného motoru',file:'../direct-current/mereni.html',draft:false,description:'Zapoj motor, nastav zátěž a urči účinnost z příkonu, momentu a otáček.'},
+ {id:'dc23-mereni',group:'measurement-machines',num:'05',title:'Zatěžování dynama',file:'../direct-current/dynamo.html',draft:false,description:'Změř šest zatěžovacích charakteristik dynama a porovnej účinek sériového vinutí.'},
  {id:'tr02-magnetizacni',num:'06',title:'Magnetizační proud',file:'TR02_magnetizacni_proud.html',description:'Od napětí a magnetické indukce přes B–H charakteristiku k proudu. Vliv vzduchové mezery.'},
  {id:'tr08-zkratovy-proud',num:'08',title:'Zkratový proud transformátoru',file:'zkratovy-proud.html',description:'Vznik zkratu, střídavá a stejnosměrná složka proudu, proudové obálky a první špička. Vliv okamžiku zkratu, napětí nakrátko a poměru X/R.'},
  {id:'tr06-hodinove-cislo',num:'09',title:'Hodinové číslo transformátoru',file:'hodinove-cislo-navrh.html',description:'Od napětí jednotlivých vinutí přes sdružená napětí k hodinovému číslu. Zapojení Y/D/Z a postupná konstrukce fázorů.'}
@@ -88,7 +89,7 @@ function cleanLegacyBanner(source){
 }
 const payload=modules.map(m=>{
  let source=cleanLegacyBanner(fs.readFileSync(path.join(dir,m.file),'utf8'));
- if(['tr09-mereni','am06-mereni','sm13-mereni','dc22-mereni'].includes(m.id)){
+ if(['tr09-mereni','am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(m.id)){
   // The lazy iframe has no standalone file base. Keep shared.css before the
   // lesson rules. The common frame inlines module-ui.css for every lesson.
   const vendor=path.join(dir,'../../fusion/particles/vendor');
@@ -100,7 +101,7 @@ const payload=modules.map(m=>{
       .replace('<script src="../../fusion/particles/vendor/three.js"></script>',()=>'<script>/*'+fs.readFileSync(path.join(vendor,'THREE-LICENSE.txt'),'utf8')+'*/\n'+fs.readFileSync(path.join(vendor,'three.js'),'utf8')+'\n</script>');
   const local=path.dirname(path.join(dir,m.file));
   source=source.replace(/<script src="(?:\.\.\/transformator\/)?mereni-rig\.js"><\/script>/,()=>'<script>'+fs.readFileSync(path.join(dir,'mereni-rig.js'),'utf8')+'\n</script>');
-  const embeds=m.id==='tr09-mereni'?['mereni-data.js','mereni-cad.js','mereni-3d.js']:['mereni-model.js','mereni-3d.js','mereni-board.js','mereni-ui.js'];
+  const embeds=m.id==='dc23-mereni'?['dynamo-model.js','dynamo-3d.js','dynamo-board.js','dynamo-ui.js']:m.id==='tr09-mereni'?['mereni-data.js','mereni-cad.js','mereni-3d.js']:['mereni-model.js','mereni-3d.js','mereni-board.js','mereni-ui.js'];
   if(m.id==='sm13-mereni'||m.id==='dc22-mereni'){
    embeds.push(m.id==='sm13-mereni'?'machine-art.js':'../synchronous/machine-art.js',
     '../magnetic-field/contours.js','../transformator/mereni-flux.js','mereni-field-basis.js','mereni-field.js');
@@ -108,9 +109,9 @@ const payload=modules.map(m=>{
   if(m.id==='sm13-mereni'){
    source=require('./synchronous/mereni-reaktance.cjs')(source);
   }
-  if(m.id==='dc22-mereni')source=source.replace('<link rel="stylesheet" href="../synchronous/mereni.css">',()=>'<style>'+fs.readFileSync(path.join(local,'../synchronous/mereni.css'),'utf8')+'</style>');
+  if(['dc22-mereni','dc23-mereni'].includes(m.id))source=source.replace('<link rel="stylesheet" href="../synchronous/mereni.css">',()=>'<style>'+fs.readFileSync(path.join(local,'../synchronous/mereni.css'),'utf8')+'</style>');
   if(m.id!=='tr09-mereni'){
-   if(['am06-mereni','sm13-mereni','dc22-mereni'].includes(m.id))source=source.replace('id="motorFanRecording"></script>',()=>`id="motorFanRecording">${fs.readFileSync(path.join(dir,'../induction/mereni-ventilator.wav')).toString('base64')}</script>`);
+   if(['am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(m.id))source=source.replace('id="motorFanRecording"></script>',()=>`id="motorFanRecording">${fs.readFileSync(path.join(dir,'../induction/mereni-ventilator.wav')).toString('base64')}</script>`);
    const transformer=fs.readFileSync(path.join(dir,'mereni.html'),'utf8');
    const start=transformer.indexOf('<style>'),end=transformer.indexOf('</style>',start)+8;if(start<0||end<8)throw Error('Missing transformer measurement layout');
    source=source.replace('<!-- shared-measurement-styles -->',()=>transformer.slice(start,end).replaceAll('tr09-mereni',m.id));
@@ -148,7 +149,7 @@ const script=`\n<!-- transformer-modules:start -->\n<style>
 </style>\n<script>\n(function(){\nconst entries=${JSON.stringify(payload).replace(/</g,'\\u003c')};\nfor(const entry of entries){Lab.register({id:entry.id,title:entry.title,mount(app){\napp.innerHTML='<div class="workspace imported-workspace'+''+'"><div class="modulehead"><a class="back" href="#group-'+entry.group+'">← '+(entry.group==='induction'?'Asynchronní stroje':entry.group==='sync'?'Synchronní stroje':entry.group==='electromagnetism'?'Účinky elektrického proudu a elektromagnetická indukce':entry.group==='measurement-machines'?'Elektrické stroje':'Transformátory')+'</a><span class="num">'+(Lab.catalog.find(item=>item.id===entry.id)?.num||entry.num)+'</span><h1>'+(entry.heading||entry.title)+'</h1>'+(entry.draft?'<span class="badge">Rozpracováno</span>':'')+'<div class="actions">'+(['am02-momentova-charakteristika','am06-mereni','sm13-mereni'].includes(entry.id)?'<button id="import-guide" type="button" aria-haspopup="dialog" aria-controls="module-guide-dialog">Ovládání a výklad</button>':'')+'<button id="import-fullscreen">Celá obrazovka</button></div></div><iframe id="transformer-frame" class="transformer-frame" title="'+entry.title+'"></iframe></div>';\nif(window.__schemaReturnTarget===entry.id){const back=document.createElement('a');back.className='back';back.href='#tr03-schema';back.textContent='← Zpět k náhradnímu schématu';app.querySelector('.modulehead').after(back);}
 const frame=document.getElementById('transformer-frame');
 let modeObserver=null;
-const headingActionsByLesson={'dc22-mereni':['modelToggle','exampleData','measurementSound','newTask'],'sm13-mereni':['modelToggle','exampleData','measurementSound','restart'],'tr09-mereni':['modelToggle','exampleData','measurementSound'],'am06-mereni':['modelToggle','exampleData','measurementSound'],'mag01-magnetizace':['playBtn','resetBtn'],'em01-indukovane-napeti':['play'],'am01-princip':['releaseRotor'],'am05-odpor-rotoru':['play','reset'],'tr01-matematicky':['play','reset'],'tr04-pricna-vetev':['play','reset'],'tr05-rozptylova-reaktance':['play','reset']};
+const headingActionsByLesson={'dc23-mereni':['modelToggle','exampleData','measurementSound','newTask'],'dc22-mereni':['modelToggle','exampleData','measurementSound','newTask'],'sm13-mereni':['modelToggle','exampleData','measurementSound','restart'],'tr09-mereni':['modelToggle','exampleData','measurementSound'],'am06-mereni':['modelToggle','exampleData','measurementSound'],'mag01-magnetizace':['playBtn','resetBtn'],'em01-indukovane-napeti':['play'],'am01-princip':['releaseRotor'],'am05-odpor-rotoru':['play','reset'],'tr01-matematicky':['play','reset'],'tr04-pricna-vetev':['play','reset'],'tr05-rozptylova-reaktance':['play','reset']};
 const promotedActions=headingActionsByLesson[entry.id];
 if(promotedActions){
  frame.addEventListener('load',()=>{
