@@ -92,7 +92,11 @@ const transformerTests=(()=>{
  function shortCircuit(t,u){
   const r=u/t.uk;
   if(!t.short)return sample(u,r*t.current,t.pk*r*r);
-  const a=t.short[0];
+  const a=t.short[0],last=t.short.at(-1);
+  if(u>last.u){
+   const scale=u/last.u;
+   return sample(u,last.i*scale,last.p*scale**2,last.amps.map(i=>i*scale));
+  }
   const i=u<a.u?a.i*u/a.u:interpolate(t.short,u,'i');
   const lossPerI2=u<a.u?a.lossPerI2:interpolate(t.short,u,'lossPerI2');
   return sample(u,i,lossPerI2*i*i);

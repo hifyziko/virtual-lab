@@ -99,8 +99,9 @@ function mesh(group,shape,finish,pos){
  if(pos)obj.position.copy(pos);
  group.add(obj);return obj;
 }
+const assembly=new T.Group();scene.add(assembly);
 for(const part of D.parts){
- const solid=mesh(scene,geometry(part),material(part));solid.name=part.id;solid.castShadow=true;solid.receiveShadow=true;
+ const solid=mesh(assembly,geometry(part),material(part));solid.name=part.id;solid.castShadow=true;solid.receiveShadow=true;
  const group=part.id.startsWith('terminal_screw_')?'terminals':/^(sleeve|jacket)_/.test(part.id)?'leads':part.group==='hardware'?'frame':part.group;
  if(!cadLayers.has(group))cadLayers.set(group,[]);
  cadLayers.get(group).push(solid);
@@ -259,7 +260,8 @@ function connect(state){
  canvas.dataset.bridges=jumpers.join(',');
 }
 let az=.16,el=.82,zoom=1,view='all',key='',frame=0,drag=null;
-function render(){
+const vibration=measurementVibration(assembly,queue);
+function render(now=performance.now()){
  frame=0;
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
  // High-resolution idle frame, bounded by the graphics device and working memory.
@@ -273,6 +275,7 @@ function render(){
  const center=preview?(top?V(0,.39,0):V(0,.215,0)):(top?V(0,.433,-.19):V(0,.275,-.175));
  const distance=(preview?Math.max(top?.86:1.04,.94/camera.aspect):top?Math.max(1.21,1.31/camera.aspect):Math.max(1.62,1.51/camera.aspect))/zoom;
  camera.position.copy(center).add(V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(distance));
+ vibration.render(now,preview||top,Math.min(1,1/zoom));
  camera.lookAt(center);camera.updateProjectionMatrix();renderer.render(scene,camera);
 }
 function queue(){if(!frame)frame=requestAnimationFrame(render)}
@@ -316,7 +319,7 @@ return {
  },
  labels(value){showLabels=value;applyVisibility()},
  layers(visible){previewLayers=new Set(visible);applyVisibility()},
- reset,scale,
+ reset,scale,vibration:vibration.set,
  dispose(){observer.disconnect();cancelAnimationFrame(frame);clear(scene);sun.shadow.dispose();reflection.dispose();renderer.dispose();renderer.forceContextLoss()}
 };
 };

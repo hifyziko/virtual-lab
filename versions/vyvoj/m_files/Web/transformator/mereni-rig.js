@@ -651,6 +651,35 @@ function drawMeasurementAuxiliary({box,cylinder,textTag,V,rig,posts}){
    }
   });
 }
+// Same overload sound and movement as in the synchronous-machine bench.
+function measurementOverload(ratio){
+ const excess=Math.max(0,ratio-1);
+ return Math.min(1,.45*(1-Math.exp(-120*excess))+4*excess);
+}
+function measurementVibration(assembly,queue){
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+ let target=0,level=0,last=null;
+ return {
+  set(ratio){
+   const next=measurementOverload(Math.max(0,ratio-.2));
+   if(next===target)return;
+   target=next;
+   queue();
+  },
+  render(now,detail,scale=1){
+   const goal=detail||reducedMotion.matches?0:target;
+   const dt=last===null?1/60:Math.min(.1,(now-last)/1000);
+   last=now;
+   level+=(goal-level)*(1-Math.exp(-dt/(goal>level?.12:.28)));
+   if(level<.001&&!goal)level=0;
+   const amplitude=detail||reducedMotion.matches?0:level*scale;
+   const t=now*.001*2*Math.PI;
+   assembly.rotation.x=amplitude*(.011*Math.sin(5.2*t)+.004*Math.sin(8.7*t+.6));
+   assembly.rotation.z=amplitude*.0028*Math.sin(6.4*t+.9);
+   if(goal||level)queue();
+  }
+ };
+}
 // The instruments share a mute preference. Only energizing a circuit starts audio.
 function measurementAudio(button,kind){
  const generator=kind==='generator',rotating=kind==='motor'||generator;
@@ -690,7 +719,7 @@ function measurementAudio(button,kind){
    if(!context){
     context=new Audio();
     output=context.createGain();output.connect(context.destination);
-    voices=Array.from({length:generator?5:2},()=>{
+    voices=Array.from({length:5},()=>{
      const osc=context.createOscillator(),gain=context.createGain();
      gain.gain.value=0;osc.connect(gain);gain.connect(output);osc.start();
      return {osc,gain};
@@ -739,16 +768,14 @@ function measurementAudio(button,kind){
   if(!context||!enabled||document.hidden)return;
   const now=context.currentTime,flux=Math.max(0,Math.min(1.2,voltage));
   const shaft=Math.round(Math.max(0,rpm)/5)*5/60,fan=Math.min(1,shaft/25);
-  const strain=generator?Math.round(stress*100)/100:0;
+  const strain=Math.round(stress*100)/100;
   const key=[flux,hz,shaft,strain].join('/');
   if(key===signature)return;
   signature=key;
   const layers=[[2*hz,.021*flux**2],[4*hz,.004*flux**2]];
-  if(generator){
-   // Dvě blízké složky brumu vytvářejí rázy. S přetížením se přidá vyšší tón.
-   layers[0][1]+=.011*strain;
-   layers.push([6*hz,.026*strain],[6*hz+3+5*strain,.015*strain],[12*hz+20*strain,.011*strain*strain]);
-  }
+  // Dvě blízké složky brumu vytvářejí rázy. S přetížením se přidá vyšší tón.
+  layers[0][1]+=.011*strain;
+  layers.push([6*hz,.026*strain],[6*hz+3+5*strain,.015*strain],[12*hz+20*strain,.011*strain*strain]);
   voices.forEach(({osc,gain},i)=>{
    const [freq,level]=layers[i];
    osc.frequency.setTargetAtTime(freq,now,.04);

@@ -37,6 +37,15 @@
    }));
   }else readout.textContent=rounded+' min⁻¹ · '+nf(live.i,2)+' A'+(rotor?' · U′ᵢ₂ '+nf(live.inducedRotor,2)+' V':'');
  }
+ function updateFeedback(state){
+  const rotorFeed=mode==='ratio'&&side==='rotor';
+  const voltageRatio=powered?nval()/(rotorFeed?M.un/M.k:M.un):0;
+  const point=mode==='no'?state.live:powered?value():null;
+  const currentRatio=powered?(point?.i??0)/(rotorFeed?M.ratedI*M.k:M.ratedI):0;
+  const ratio=Math.max(voltageRatio,currentRatio);
+  model?.vibration(ratio);
+  sound.set({powered,voltage:mode==='short'?currentRatio:voltageRatio,rpm:state.rpm,stress:measurementOverload(ratio)});
+ }
  function animate(now){
   animation=0;
   const state=advance(now);
@@ -50,8 +59,7 @@
    }
    lastShaftPaint=now;
   }
-  const {rpm}=state;
-  sound.set({powered,voltage:powered?nval()/M.un:0,rpm});
+  updateFeedback(state);
   if(motion.moving())animation=requestAnimationFrame(animate);
  }
  function updateMotion(){
@@ -68,7 +76,7 @@
   const state=advance(now);
   if(switchedOn)startCurrent=state.live.i;
   showShaft(state,free&&(powered||state.rpm>0));
-  sound.set({powered,voltage:voltage/M.un,rpm:state.rpm});
+  updateFeedback(state);
   if(!motion.moving()&&animation){cancelAnimationFrame(animation);animation=0;}
   if(!animation&&motion.moving())animation=requestAnimationFrame(animate);
   return state.live;

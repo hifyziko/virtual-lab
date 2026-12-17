@@ -119,3 +119,5 @@ Vladimír požaduje naladit jmenovitý proud bez časového omezení. Zdroj lze 
 - Značení účiníku λ bez indexu shodně s TR09 na stupnici, v protokolu, CSV, výkladu i dosazení.
 - V obou modulech uvádět u účiníku v záhlaví protokolu, CSV a na pravé ose první charakteristiky λ [–].
 - Vzhled grafů AM06 převzít z TR09. Sdílený measurementPlotStyle v mereni-rig.js zachovává původní sazbu KaTeX, barvy, dělení os a značky TR09. Datové řady a vyhodnocení patří každému pokusu zvlášť.
+Zvuk přetížení sdílí s TR09 a SM13 složky brumu a vyšší tón. V AM06 a TR09 začíná po překročení jmenovitého napětí či proudu, vibrace modelu až nad 120 %. V AM06 se využívá i okamžitý proud při rozběhu, v TR09 jmenovité hodnoty napájené strany.
+Nakrátko se intenzita základního brumu řídí relativním proudem. Rozsah TR09 sahá v modelu k 1,5 Iₙ. Nad měřeným rozsahem TNC-10 odpovídá pokračování konstantní impedanci z posledního bodu. Naměřená řada se nemění.

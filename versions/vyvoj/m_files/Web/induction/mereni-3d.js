@@ -18,7 +18,7 @@ function mountMotor(canvas){
  for(const light of studio.children){light.geometry.dispose();light.material.dispose();}
  const mat=(color,metalness=.1,roughness=.45)=>new T.MeshStandardMaterial({color,metalness,roughness});
  const paint=mat(0x315e6b,.26,.41),rim=mat(0x4d6971,.43),dark=mat(0x26323b,.5),steel=mat(0xaeb9bb,.84,.27),iron=mat(0x303d46,.42),copper=mat(0xc47235,.46),bronze=mat(0xc9a04c,.53,.27),plate=mat(0x9aabad,.28),rubber=mat(0x30342f),orange=mat(0x9e461a,.22),ivory=mat(0xffe6b5);
- const outer=new T.Group(),axle=new T.Group(),inside=new T.Group(),lock=new T.Group(),power=new T.Group();scene.add(outer,inside,axle,lock,power);
+ const outer=new T.Group(),axle=new T.Group(),inside=new T.Group(),lock=new T.Group(),power=new T.Group();const assembly=new T.Group();scene.add(assembly,power);assembly.add(outer,inside,axle,lock);
  function add(parent,g,m,x=0,y=0,z=0){const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
  const box=(p,m,w,h,d,x,y,z)=>add(p,new T.BoxGeometry(w,h,d),m,x,y,z);
  function cyl(p,m,r1,r2,d,x,y,z,n=64){const o=add(p,new T.CylinderGeometry(r1,r2,d,n),m,x,y,z);o.rotation.z=-Math.PI/2;return o}
@@ -160,7 +160,8 @@ function mountMotor(canvas){
  const center=homeCenter.clone(),pointers=new Map();
  let az=-.37,el=homeAngle,d=homeDistance,full=true,radius=d,frame=0;
  function queue(){if(!frame)frame=requestAnimationFrame(render)}
- function render(){
+ const vibration=measurementVibration(assembly,queue);
+ function render(now=performance.now()){
   frame=0;
   const w=canvas.clientWidth,h=canvas.clientHeight,pr=gl.getPixelRatio();
   if(!w||!h)return;
@@ -168,6 +169,7 @@ function mountMotor(canvas){
   camera.aspect=w/h;camera.updateProjectionMatrix();radius=d*(camera.aspect>2.65?.87:1)*Math.max(1,1.13/camera.aspect);
   camera.position.copy(center).add(V(radius*Math.cos(el)*Math.sin(az),radius*Math.sin(el),radius*Math.cos(el)*Math.cos(az)));
   camera.lookAt(center);
+  vibration.render(now,!full,Math.min(1,d/homeDistance));
   gl.render(scene,camera);
  }
  function set(next){lock.visible=next.block;route(next.links||[],next.auxiliary);}
@@ -197,6 +199,6 @@ function mountMotor(canvas){
  const resize=new ResizeObserver(queue);resize.observe(canvas);
  cut(false);set({block:false});
  window.addEventListener('pagehide',()=>{resize.disconnect();cancelAnimationFrame(frame);environment.dispose();scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose();}});gl.dispose()},{once:true});
- return {set,cut,zoom,home,readings(values){readMeters(values);queue()},
+ return {set,cut,zoom,home,vibration:vibration.set,readings(values){readMeters(values);queue()},
   rotate(angle){if(axle.rotation.x!==angle){axle.rotation.x=angle;queue()}}};
 }

@@ -663,10 +663,12 @@ function configure(t){
  const openStep=t.openHV?.01:1;
  const ratedOpen=Number((openStep*Math.round(nominal/openStep)).toFixed(4));
  const sc=v=>Number((v*feedScale('short')).toFixed(4));
+ const lastShort=t.short?.at(-1);
+ const maxShort=1.5*t.current*(lastShort?lastShort.u/lastShort.i:t.uk/t.current);
  spec={
   open:{max:Math.max(nominal*1.2,t.open.at(-1).u*feedScale("open")),step:openStep,rated:ratedOpen,label:'Naprázdno',channels:['u1','i1','p1']},
   ratio:{max:Math.round(ratioV*.3),step:1,label:'Převod',channels:['u1','u2']},
-  short:{max:sc(t.short?.at(-1).u??t.uk),step:!fedHigh("short") ? .0001 : t.short ? .01 : .1,rated:sc(t.uk),label:'Nakrátko',channels:['u1','i1','p1']},
+  short:{max:sc(maxShort),step:!fedHigh("short") ? .0001 : t.short ? .01 : .1,rated:sc(t.uk),label:'Nakrátko',channels:['u1','i1','p1']},
  };
  for(const test of allTests){
   const d=spec[test];
@@ -1441,7 +1443,7 @@ modelPanel.innerHTML='<div class="srow"><h2>Výukový model · <span id="modelGr
  '<fieldset id="modelLayers"><legend>Části transformátoru</legend>'+
  [['core','Jádro'],['hv','Vinutí VN'],['lv','Vinutí NN'],['insulation','Izolace'],['leads','Vývody'],['terminals','Svorkovnice'],['frame','Stahovací konstrukce']].map(([key,title])=>
   '<label><input type="checkbox" value="'+key+'" checked> '+title+'</label>').join('')+'</fieldset>';
-let modelViewer=null,modelPending=false,rackReadings={},inlineModelVisible=true,inlineModelWide=false;
+let modelViewer=null,modelPending=false,rackReadings={},loadRatio=0,inlineModelVisible=true,inlineModelWide=false;
 function updateRack(values){
  rackReadings=values;
  modelViewer?.readings(values);
@@ -1492,6 +1494,7 @@ function loadModel(){
    if(modelPanel.hidden||!modelPanel.isConnected)return;
    try{
     modelViewer=window.createWiringModel(byId('modelCanvas'));
+    modelViewer.vibration(loadRatio);
     modelViewer.labels(modelControl('tagTerminals').checked);
     syncModel();loading.hidden=true;
    }catch(error){
@@ -1556,7 +1559,7 @@ modelDialog.onclose=()=>{
 window.addEventListener('pagehide',e=>{if(!e.persisted)modelViewer?.dispose()});
 
 function leaveStation(){
- sound.stop();rackReadings={};
+ sound.stop();rackReadings={};loadRatio=0;modelViewer?.vibration(0);
  byId('liveCurve')?.remove();
  modelPanel.hidden=true;inlineToggle.hidden=true;
  station.classList.remove('wideModel','withModel');
@@ -1609,7 +1612,12 @@ function benchReadings(){
  }else byId('acFaces').innerHTML=gauges.join('');
  updateRack(readings);
  const nominalVoltage=fedHigh(work)?machine.hv:machine.lv;
- sound.set({powered,voltage:powered?row.u1/nominalVoltage:0,hz:machine.hz});
+ const voltageRatio=powered?row.u1/nominalVoltage:0;
+ const ratedCurrent=machine.s/(Math.sqrt(3)*nominalVoltage);
+ const currentRatio=powered&&!ratio?Math.max(row.i1,...(row.amps??[]))/ratedCurrent:0;
+ loadRatio=Math.max(voltageRatio,currentRatio);
+ modelViewer?.vibration(loadRatio);
+ sound.set({powered,voltage:work==='short'?currentRatio:voltageRatio,hz:machine.hz,stress:measurementOverload(loadRatio)});
  byId('acNominal').disabled=!powered;
  byId('acValue').innerHTML=math(valueTex('u1',row));
  byId('acRange').disabled=!powered;

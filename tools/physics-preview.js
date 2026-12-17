@@ -118,6 +118,10 @@
     // A previously open <details name="home-topic"> in another area would
     // close this group on insertion. Open it after the other areas are gone.
     if (current.area?.id === 'theory') home.querySelector('#group-obvody').open = true;
+    if (current.area?.id === 'measurements') {
+      const topics = home.querySelectorAll('.physics-area .topic-group');
+      if (topics.length === 1 && topics[0].matches('details')) topics[0].open = true;
+    }
     return template.innerHTML;
   };
   const route = Lab.route;
