@@ -198,7 +198,10 @@ async function checkTnc(lesson) {
   async function originalPoints(test, rated) {
     await select(test);
     const expected = reference[test];
-    assert.deepEqual(await slider.evaluate(el => [Number(el.max), Number(el.step)]), [expected.at(-1), 0.01]);
+    // Rozsah nakrátko sahá do 1,5 Iₙ. Krokování protokolu končí posledním měřením.
+    const shortMax = 1.5 * (10000 / (Math.sqrt(3) * 380)) * (23.09 / 17.96);
+    const max = test === 'short' ? Number(shortMax.toFixed(4)) : expected.at(-1);
+    assert.deepEqual(await slider.evaluate(el => [Number(el.max), Number(el.step)]), [max, 0.01]);
     await field('rated').click();
     await checkPoint(test, rated);
     const seen = [];

@@ -293,7 +293,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #lab #modelCanvas:active{cursor:grabbing}
 #lab #station.wideModel{grid-template-columns:1fr}
 #station.wideModel>section:first-child,#station.wideModel #protocol{display:none!important}
-#lab #station.withModel:not(.wideModel){grid-template-columns:minmax(0,34fr) minmax(0,35fr) minmax(0,31fr)}
+#lab #station.withModel:not(.wideModel){grid-template-columns:minmax(0,34fr) minmax(0,41.2fr) minmax(0,24.8fr)}
 #lab #station.withModel #modelPanel{order:1}
 #lab #station.withModel #protocol{order:2}
 #lab #station.withModel .srow{gap:4px}
@@ -307,7 +307,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #lab #station.withModel #protocol table{table-layout:auto}
 #lab #station #acMeters{background:#fff}
 @media(min-width:851px) and (max-width:1180px){
- #lab #station.withModel:not(.wideModel){grid-template-columns:minmax(0,33fr) minmax(0,33fr) minmax(0,34fr)}
+ #lab #station.withModel:not(.wideModel){grid-template-columns:minmax(0,33fr) minmax(0,39.8fr) minmax(0,27.2fr)}
  #lab #station.withModel .entry{width:5.5em}
  #lab #station.withModel .srow{font-size:.92em}
  #lab #station.withModel .meterBox{grid-template-columns:45fr 55fr}
@@ -318,6 +318,22 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #lab #modelPanel .srow{justify-content:flex-start}
 #modelPanel h2,#modelPanel label{margin-right:auto}
 #lab #modelPanel select{max-width:13em}
+/* Stupnice se kreslí mimo nativní dráhu, aby ji jezdec nezakrýval. */
+#lab #modelPanel label:has(> #shield[data-range-ticks]){
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center
+}
+#lab #modelPanel #shield[data-range-ticks]{
+ grid-area:1/2;box-sizing:border-box;height:30px;padding:0;background:none
+}
+#lab #modelPanel label:has(> #shield[data-range-ticks])::after{
+ content:"";grid-area:1/2;align-self:end;height:8px;margin-inline:7px;pointer-events:none;
+ background:var(--range-ticks,none)
+}
+@media(pointer:coarse){
+ #lab #modelPanel #shield[data-range-ticks]{height:36px}
+}
+#lab #modelPanel .trafo-opacity{display:flex;align-items:center;gap:8px;flex:none;width:100%;margin:0;white-space:nowrap}
+#lab #modelPanel .trafo-opacity #shield{flex:1;min-width:0;width:100%;max-width:none;margin:0}
 @media(max-width:850px){#lab #modelPanel .modelStage{flex:none;height:clamp(305px,96vw,70vh)}#lab #modelToggle{grid-column:1/-1}#lab #modelExpand{display:none}}
 .acTotals .phase-origin{display:grid;place-items:center;min-block-size:2.55em;line-height:1.15;font-size:.76em;text-align:center;color:#45616a}
 .acTotals{display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;font-size:.85em!important}#acFaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
@@ -1440,6 +1456,7 @@ modelPanel.className='card';modelPanel.id='modelPanel';modelPanel.hidden=true;
 modelPanel.innerHTML='<div class="srow"><h2>Výukový model · <span id="modelGroup"></span></h2><button id="modelExpand">Zvětšit</button><button id="modelBack">Skrýt 3D</button></div>'+
  '<div class="modelStage"><canvas id="modelCanvas" aria-label="Zapojení přístrojů a svorek transformátoru ve 3D"></canvas><div id="cadLoad"><progress aria-label="Příprava modelu"></progress></div></div>'+
  '<div class="srow"><button id="modelAll">Celek</button><button id="modelTop">Svorky</button><button id="modelIn" aria-label="Přiblížit">+</button><button id="modelOut" aria-label="Oddálit">−</button><label><input id="tagTerminals" type="checkbox" checked> Popisky</label><select id="cordChoice" aria-label="Zvýraznit vodič"></select></div>'+
+ '<label class="trafo-opacity">Průhlednost<input type="range" min="0" max="100" step="1" value="0" id="shield" data-range-stops="30 55 68" data-range-ticks title="Vinutí VN · mezivrstvová izolace · vinutí NN · jádro" aria-label="Průhlednost transformátoru"></label>'+
  '<fieldset id="modelLayers"><legend>Části transformátoru</legend>'+
  [['core','Jádro'],['hv','Vinutí VN'],['lv','Vinutí NN'],['insulation','Izolace'],['leads','Vývody'],['terminals','Svorkovnice'],['frame','Stahovací konstrukce']].map(([key,title])=>
   '<label><input type="checkbox" value="'+key+'" checked> '+title+'</label>').join('')+'</fieldset>';
@@ -1456,6 +1473,8 @@ function updateModelLayers(){
  modelViewer?.layers(Array.from(modelLayers.querySelectorAll('input:checked'),input=>input.value));
 }
 modelLayers.onchange=updateModelLayers;
+const modelShield=modelControl('shield');
+modelShield.oninput=()=>modelViewer?.shield(+modelShield.value);
 function syncModel(){
  if(modelPanel.hidden||!modelPanel.isConnected)return;
  byId('modelGroup').textContent=machine.group;
@@ -1495,6 +1514,7 @@ function loadModel(){
    try{
     modelViewer=window.createWiringModel(byId('modelCanvas'));
     modelViewer.vibration(loadRatio);
+    modelViewer.shield(+modelShield.value);
     modelViewer.labels(modelControl('tagTerminals').checked);
     syncModel();loading.hidden=true;
    }catch(error){

@@ -162,6 +162,8 @@ const GeneratorBench = (() => {
   if(!s.running)cancelReversal(s);
   if(s.reversal)rampDrive(s,dt);
   else s.rpm=s.connected?1000:approach(s.rpm,s.running?20*s.hz:0,.38);
+  // Při nulovém povelu dokončíme doběh bez zbytkového otáčení.
+  if(!s.connected&&!s.reversal&&(!s.running||s.hz===0)&&s.rpm<.01)s.rpm=0;
   s.phase=s.connected?0:wrap(s.phase+turn*((old+s.rpm)/40-50)*dt);
   s.slip=wrap(s.slip+turn*(50-(old+s.rpm)/40)*dt);
   s.field=approach(s.field,s.running?s.excitation:0,.16);

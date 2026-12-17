@@ -290,7 +290,7 @@
   if(dual)options+=button('holdRotor',s.rotorHeld?'Uvolnit rotor':'Přidržet rotor',s.rotorHeld);
   if(sync)options+='<select id="bulbs" aria-label="Žárovky"><option>Na tmu</option><option>Smíšené</option></select>';
   if(load)options+='<label>Cíl <select id="target">'+loadTargets.map(p=>'<option value="'+p+'">'+String(p).replace('-','−')+' W</option>').join('')+'</select></label>'+button('hold','Držet výkon',s.hold);
-  $('controls').innerHTML=(options?row(options):'')+(dual?slider('angle',0,120,.1):slider('hz',load?driveRange.min:slip?49.51:45,load?driveRange.max:slip?50.49:55,load?.001:.01))+
+  $('controls').innerHTML=(options?row(options):'')+(dual?slider('angle',0,120,.1):slider('hz',load?driveRange.min:slip?49.51:0,load?driveRange.max:slip?50.49:55,load?.001:.01))+
     (slip||dual?slider('feed',dual?1:40,dual?30:100,.1):slider('excitation',0,mode==='short'?47:100,.1));
   for(const k in labels){
    const input=$(k),number=$(k+'Num');
@@ -662,7 +662,7 @@
    if($('direction').textContent!==name)$('direction').textContent=name;
    if(changing||hz.disabled){
     hz.disabled=num.disabled=changing;
-    hz.min=num.min=changing?0:mode==='slip'?49.51:45;
+    hz.min=num.min=!changing&&mode==='slip'?49.51:0;
     hz.value=num.value=s.hz.toFixed(2);
    }
   }
@@ -1352,7 +1352,7 @@
   div.querySelector('.live').innerHTML=selection(div)+(live&&!locked()&&(s.running||review)&&!slip&&!fit?trail+style.marker(x(pointX(live)),y(pointY(live)),'#e99819',0,4):'');
  }
  let hidden3=false,wide=false,phaseTable=false;
- let fieldOpen=false,paintSection,shieldSetting,drag,modelMode,selectedView='home3';
+ let fieldOpen=false,paintSection,shieldSetting,detailShield,drag,modelMode,selectedView='home3';
  // Při 50 Hz odpovídají tři sekundy obrazu jedné periodě. Měření má vlastní čas.
  let pulsing=false,phaseTime=0;
  // Relativní amplituda při stálé frekvenci, plný kontrast na horní odbočce.
@@ -1361,18 +1361,20 @@
  function updateModel(){
   const assemblyMode=mode==='load'?'sync':mode;
   if(modelMode!==assemblyMode){
-   modelMode=assemblyMode;selectedView='home3';fieldOpen=false;phaseTime=0;
+   modelMode=assemblyMode;selectedView='home3';detailShield=undefined;fieldOpen=false;phaseTime=0;
    model?.home?.();
   }
   const dual=mode==='dual',cut=dual&&fieldOpen;
   $('showField').hidden=$('pulseField').hidden=!dual;
   $('machineViews').hidden=hidden3;
   for(const button of $('machineViews').children)button.setAttribute('aria-pressed',String(button.id===selectedView));
-  $('modelTitle').textContent=cut?'Pole generátoru':'Soustrojí';
+  $('modelTitle').textContent=cut?'Pole generátoru':selectedView==='section3'?'Generátor a budič':'Soustrojí';
   $('machine').hidden=cut||!model?.shield;
   $('view3').hidden=cut;
   $('fieldKey').hidden=!cut;section.toggleAttribute('hidden',!cut);
-  $('shield').value=selectedView==='front3'?100:selectedView==='focus3'?93:shieldSetting??(dual?83:0);
+  const defaultShield=selectedView==='front3'||selectedView==='section3'?100:selectedView==='focus3'?93:shieldSetting??(dual?83:0);
+  $('shield').value=detailShield??defaultShield;
+  describeShield();
   model?.shield?.(+$('shield').value,dual&&s.running);
   if(cut){
    $('modelExpand').textContent=wide?'Zmenšit':'Zvětšit';
@@ -1381,13 +1383,22 @@
    paintSection(s,wave());
   }else model?.rotate(dual?s.angle*Math.PI/180:rotation,wave());
  }
+ function describeShield(){
+  const slider=$('shield'),value=+slider.value;
+  const section=selectedView==='section3'||selectedView==='home3';
+  const label=value===100&&section?'Podélný řez':value>=195?'Vinutí rotoru':
+   section&&value>=149&&value<=156?'Statorové vinutí':(value/2).toLocaleString('cs-CZ')+' %';
+  slider.setAttribute('aria-valuetext',label);
+ }
  $('shield').oninput=()=>{
   if(selectedView==='home3')shieldSetting=+$('shield').value;
+  else detailShield=+$('shield').value;
+  describeShield();
   model?.shield?.(+$('shield').value,mode==='dual'&&s.running);
  };
  for(const button of $('machineViews').children)button.onclick=()=>{
-  selectedView=button.id;fieldOpen=selectedView==='showField';
-  if(!fieldOpen)model?.[({home3:'home',focus3:'focus',front3:'front'})[selectedView]]?.();
+  detailShield=undefined;selectedView=button.id;fieldOpen=selectedView==='showField';
+  if(!fieldOpen)model?.[({home3:'home',section3:'section',focus3:'focus',front3:'front'})[selectedView]]?.();
   layout();refresh();
  };
  $('pulseField').onclick=()=>{

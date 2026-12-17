@@ -197,8 +197,9 @@ function axes(plot,xTicks,yTicks,xTitle,yTitle,nominal,second){
  const em=parseFloat(getComputedStyle(plot).fontSize);
  const left=em*3.6,right=w-em*(second?3.6:1.65),top=em*2.1,bottom=h-em*(2.1+(nominal.titleInset??.55));
  const maxX=xTicks.at(-1),x=value=>left+value/maxX*(right-left);
- const y=value=>bottom-value/yTicks.at(-1)*(bottom-top);
- const y2=value=>bottom-value/second.ticks.at(-1)*(bottom-top);
+ const ordinate=(value,ticks)=>bottom-(value-ticks[0])/(ticks.at(-1)-ticks[0])*(bottom-top);
+ const y=value=>ordinate(value,yTicks);
+ const y2=value=>ordinate(value,second.ticks);
  let labels='',grid='';
  function label(px,py,tex,color='#405b67',anchor=''){
   labels+=`<span class="plot-label ${anchor}" style="left:${px}px;top:${py}px;color:${color}">${math(tex)}</span>`;
@@ -211,7 +212,7 @@ function axes(plot,xTicks,yTicks,xTitle,yTitle,nominal,second){
   label(x(t),bottom+em*.98,tickNumber(t/nominal.xScale),axisColor);
  }
  for(const v of yTicks){
-  if(v)grid+=line(`M${left} ${y(v)}H${right}`,'#dce7e5',1);
+  if(v!==yTicks[0])grid+=line(`M${left} ${y(v)}H${right}`,'#dce7e5',1);
   grid+=line(`M${left-4} ${y(v)}h4`,nominal.yColor,1.3);
   label(left-em*.55,y(v),tickNumber(v/nominal.yScale),nominal.yColor,'tick-end');
  }
@@ -656,12 +657,12 @@ function measurementOverload(ratio){
  const excess=Math.max(0,ratio-1);
  return Math.min(1,.45*(1-Math.exp(-120*excess))+4*excess);
 }
-function measurementVibration(assembly,queue){
+function measurementVibration(assembly,queue,response=ratio=>measurementOverload(Math.max(0,ratio-.2))){
  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
  let target=0,level=0,last=null;
  return {
   set(ratio){
-   const next=measurementOverload(Math.max(0,ratio-.2));
+   const next=response(ratio);
    if(next===target)return;
    target=next;
    queue();
@@ -682,7 +683,7 @@ function measurementVibration(assembly,queue){
 }
 // The instruments share a mute preference. Only energizing a circuit starts audio.
 function measurementAudio(button,kind){
- const generator=kind==='generator',rotating=kind==='motor'||generator;
+ const dc=kind==='dc',generator=kind==='generator',rotating=dc||kind==='motor'||generator;
  const preference='hifyziko.measurementSound';
  let context,output,voices=[],enabled=true,powered=false,last={},signature='',fanVoice;
  try{enabled=sessionStorage.getItem(preference)!=='off'}catch{}
@@ -772,10 +773,21 @@ function measurementAudio(button,kind){
   const key=[flux,hz,shaft,strain].join('/');
   if(key===signature)return;
   signature=key;
-  const layers=[[2*hz,.021*flux**2],[4*hz,.004*flux**2]];
-  // Dvě blízké složky brumu vytvářejí rázy. S přetížením se přidá vyšší tón.
-  layers[0][1]+=.011*strain;
-  layers.push([6*hz,.026*strain],[6*hz+3+5*strain,.015*strain],[12*hz+20*strain,.011*strain*strain]);
+  const layers=[];
+  if(dc){
+   // Hlubší složky sílí s proudem kotvy. Komutátor má 24 lamel.
+   const run=Math.min(1,shaft/6),pull=flux*run;
+   layers.push([Math.max(20,3*shaft),.012*run+.064*pull+.026*strain*run],
+               [Math.max(20,6*shaft),.009*run+.036*pull],
+               [Math.max(20,12*shaft),.004*run+.009*pull],
+               [Math.max(20,24*shaft),.002*run+.006*pull],
+               [Math.max(20,3*shaft+3+4*strain),.034*strain*run]);
+  }else{
+   layers.push([2*hz,.021*flux**2],[4*hz,.004*flux**2]);
+   // Dvě blízké složky brumu vytvářejí rázy. S přetížením se přidá vyšší tón.
+   layers[0][1]+=.011*strain;
+   layers.push([6*hz,.026*strain],[6*hz+3+5*strain,.015*strain],[12*hz+20*strain,.011*strain*strain]);
+  }
   voices.forEach(({osc,gain},i)=>{
    const [freq,level]=layers[i];
    osc.frequency.setTargetAtTime(freq,now,.04);
@@ -783,8 +795,8 @@ function measurementAudio(button,kind){
   });
   if(fanVoice){
    const {source,filter,gain,recorded}=fanVoice;
-   source.playbackRate.setTargetAtTime(.72+.28*fan,now,.09);
-   filter.frequency.setTargetAtTime(175+1175*fan,now,.09);
+   source.playbackRate.setTargetAtTime(dc?Math.max(.15,Math.min(3.6,shaft/25)):.72+.28*fan,now,.09);
+   filter.frequency.setTargetAtTime(175+1175*(dc?Math.min(3,shaft/25):fan),now,.09);
    gain.gain.setTargetAtTime((recorded?.085:.047)*fan**1.4,now,fan?.11:.025);
   }
  }
@@ -835,4 +847,303 @@ function measurementAudio(button,kind){
   if(!e.persisted&&context)context.close().catch(()=>{});
  });
  return {set,click,synchronize,stop,resume};
+}
+
+// Stejné světlo a odrazy pro všechna čtyři měření. Rozměry stínové kamery odpovídají měřítku scény.
+function measurementLighting(gl,scene,scale=1,reflectors=[]){
+ const T=THREE;
+ gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.setClearColor(0xeef4f3);
+ gl.outputColorSpace=T.SRGBColorSpace;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=.97;
+ scene.add(new T.HemisphereLight(0xe7f2ff,0x647581,1.15));
+ const key=new T.DirectionalLight(0xffefd7,2.7);key.position.set(-2,6,3);key.position.multiplyScalar(scale);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-3.6*scale,right:3.6*scale,top:3.7*scale,bottom:-3.4*scale,near:.1*scale,far:12*scale});key.shadow.normalBias=.018*scale;scene.add(key);
+ const fill=new T.DirectionalLight(0xc5ddff,1.35);fill.position.set(1,2,-4);scene.add(fill);
+ // Neutral studio reflections give machined steel and cast paint distinct finishes.
+ const studio=new T.Scene();studio.background=new T.Color(0x334657);
+ for(const [w,h,p,e] of [
+  [5,3,[-5,4,3],3.7],[2,5,[4,3,-4],3],[4,2,[0,6,0],4.6],[4,3,[1,1,6],1.4],
+  [11,.52,[0,4.2,5.4],11],[10,.72,[0,5,-2.8],10],[9,.4,[0,.15,5.6],5.5],...reflectors
+ ]){
+  const light=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color().setRGB(e,e,e),toneMapped:false,side:T.DoubleSide}));
+  light.position.fromArray(p);light.lookAt(0,0,0);studio.add(light);
+ }
+ const pmrem=new T.PMREMGenerator(gl),environment=pmrem.fromScene(studio,.012);pmrem.dispose();scene.environment=environment.texture;
+ for(const light of studio.children){light.geometry.dispose();light.material.dispose();}
+ return {environment,key};
+}
+
+// Každá pohledová vrstva má vlastní materiály. Sdílený lak a kov
+// ostatních částí zůstávají neprůhledné. Zachováme i shader plechů.
+function measurementLayer(...groups){
+ const materials=new Map(),parts=[];
+ for(const group of groups)group.traverse(o=>{
+  if(!o.isMesh)return;
+  const source=o.material;
+  if(!materials.has(source)){
+   const copy=source.clone();
+   copy.onBeforeCompile=source.onBeforeCompile;
+   copy.customProgramCacheKey=source.customProgramCacheKey;
+   materials.set(source,copy);
+  }
+  o.material=materials.get(source);parts.push({mesh:o,casts:o.castShadow});
+ });
+ let previous;
+ return value=>{
+  if(value===previous)return;
+  previous=value;
+  for(const group of groups)group.visible=value>0;
+  for(const m of materials.values()){
+   if(m.transparent!==(value<1)){
+    m.transparent=value<1;m.depthWrite=!m.transparent;m.needsUpdate=true;
+   }
+   m.opacity=value;
+  }
+  for(const {mesh,casts} of parts)mesh.castShadow=casts&&value===1;
+ };
+}
+
+// Obě čela a oba boky tvoří jedinou cívku. V řezu skončí každý vodič
+// v rovině řezu, včetně těch, jejichž druhý bok leží v odkryté části.
+function measurementWinding(T,{slots,poles,half,reach,inner,outer,size,offset=0,cut}){
+ const tau=2*Math.PI,pitch=tau/slots,span=tau/poles;
+ const positions=[],colors=[],indices=[];
+ const varnish=[0x9b3917,0xb64c21,0x883319,0xad411b].map(c=>new T.Color(c));
+ const end=new T.Color(0xf19a49);
+ // Zaoblený obdélník průřezu izolovaného vodiče.
+ const profile=[[1,.65],[.65,1],[-.65,1],[-1,.65],[-1,-.65],[-.65,-1],[.65,-1],[1,-.65]];
+ const steps=24;
+ function bridge(a,b){
+  for(let k=0;k<8;k++){
+   const j=(k+1)%8;
+   indices.push(a+k,a+j,b+k,b+k,a+j,b+j);
+  }
+ }
+ function close(i,reverse){
+  const n=positions.length/3;
+  for(let j=0;j<8;j++){
+   const k=3*(i+(reverse?7-j:j));
+   positions.push(positions[k],positions[k+1],positions[k+2]);
+   colors.push(end.r,end.g,end.b);
+   if(j>1)indices.push(n,n+j-1,n+j);
+  }
+ }
+ for(let slot=0;slot<slots;slot++){
+  let a=(slot+offset)*pitch;
+  if(cut){
+   if(a<cut[0]-span-.5*pitch)a+=tau;
+   if(a>cut[1]+.5*pitch)a-=tau;
+  }
+  if(cut&&(a>cut[1]+pitch/2||a+span<cut[0]-pitch/2))continue;
+  for(let row=-1;row<=1;row++)for(let lane=-1;lane<=1;lane++){
+   const color=varnish[(slot+row+2*lane+4)%4],path=[];
+   for(let j=0;j<=steps;j++){
+    const t=j/steps,v=2*t-1;
+    // Plynulý přechod z axiálního boku do šikmého čela a do druhé vrstvy.
+    const u=t-Math.sin(2*Math.PI*t)/(2*Math.PI);
+    const r=inner+(outer-inner)*u+row*size;
+    const x=half+reach*(1-Math.sqrt(v*v+.016)/1.008)-size*lane*Math.sin(Math.PI*t);
+    const angle=a+span*u+lane*size*Math.cos(Math.PI*t)/r;
+    path.push({x,r,angle});
+   }
+   const lo=cut?Math.max(cut[0],path[0].angle):path[0].angle;
+   const hi=cut?Math.min(cut[1],path[steps].angle):path[steps].angle;
+   if(hi-lo<1e-6)continue;
+   const left=lo>path[0].angle,right=hi<path[steps].angle;
+   // Obě čela mají v rovině řezu stejný soubor průsečíků.
+   const curve=[];
+   for(let j=0;j<steps;j++){
+    const p=path[j],q=path[j+1];
+    if(q.angle<=lo||p.angle>=hi)continue;
+    function point(angle){
+     const f=(angle-p.angle)/(q.angle-p.angle);
+     curve.push({angle,x:p.x+f*(q.x-p.x),r:p.r+f*(q.r-p.r)});
+    }
+    if(!curve.length)point(Math.max(p.angle,lo));
+    point(Math.min(hi,q.angle));
+   }
+   const ends=[];
+   for(const side of [1,-1]){
+    let prev;
+    for(let i=0;i<curve.length;i++){
+     const {x,r,angle}=curve[i],first=i===0,last=i===curve.length-1;
+     const p=curve[first?0:i-1],q=curve[last?i:i+1];
+     const slope=first&&!left?0:last&&!right?Math.PI:Math.atan2(r*(q.angle-p.angle),q.x-p.x);
+     const cap=first&&left||last&&right;
+     const start=positions.length/3;
+     for(const [h,w] of profile){
+      const radius=r+h*.485*size,width=w*.485*size;
+      const theta=cap?angle:angle+width*Math.cos(slope)/r;
+      const dx=cap?width/Math.max(.5,Math.sin(slope)):width*Math.sin(slope);
+      positions.push(side*(x-dx),radius*Math.cos(theta),radius*Math.sin(theta));
+      colors.push(color.r,color.g,color.b);
+     }
+     if(!first)side===1?bridge(prev,start):bridge(start,prev);
+     if(cap)close(start,first===(side===1));
+     if(first||last)ends.push(start);
+     prev=start;
+    }
+   }
+   if(!left)bridge(ends[2],ends[0]);
+   if(!right)bridge(ends[1],ends[3]);
+  }
+ }
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ g.setIndex(indices);g.computeVertexNormals();
+ return g;
+}
+
+// Společná 3D měřicí deska, studiové osvětlení, přístroje a vodiče SM13 a DC22.
+function measurementStudio(canvas){
+ const T=THREE;
+ const gl=new T.WebGLRenderer({canvas,antialias:true});
+ // Vyšší vzorkování v panelu i ve zvětšeném okně s omezením velikosti bufferu.
+ const pixelBudget=matchMedia('(pointer:coarse)').matches?3200000:7200000;
+ const maxSide=Math.min(gl.capabilities.maxTextureSize,gl.getContext().getParameter(gl.getContext().MAX_RENDERBUFFER_SIZE));
+ const scene=new T.Scene(),perspective=new T.PerspectiveCamera(33,1,.05,60);
+ const orthographic=new T.OrthographicCamera(-1,1,1,-1,.05,60);
+ const {environment}=measurementLighting(gl,scene);
+ const mat=(color,metalness=.1,roughness=.45)=>new T.MeshStandardMaterial({color,metalness,roughness});
+ function add(parent,g,m,x=0,y=0,z=0){const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+ const box=(p,m,w,h,d,x,y,z)=>add(p,new T.BoxGeometry(w,h,d),m,x,y,z);
+ function cyl(p,m,r1,r2,d,x,y,z,n=112){const o=add(p,new T.CylinderGeometry(r1,r2,d,n),m,x,y,z);o.rotation.z=-Math.PI/2;return o}
+ function bolt(p,x,y,z,a=false){const o=add(p,new T.CylinderGeometry(.038,.038,.03,6),steel,x,y,z);if(a)o.rotation.z=Math.PI/2;return o}
+ function tube(p,m,points,r=.021){return add(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(q=>new T.Vector3(...q))),72,r,14,false),m)}
+ const floor=new T.Mesh(new T.PlaneGeometry(90,90),new T.ShadowMaterial({opacity:.23,color:0x293f47}));floor.rotation.x=-Math.PI/2;floor.position.y=-.008;floor.receiveShadow=true;scene.add(floor);
+ const V=(...args)=>new T.Vector3(...args);
+ const enamel=(color,metalness,roughness,clearcoat)=>new T.MeshPhysicalMaterial({
+  color,metalness,roughness,clearcoat,clearcoatRoughness:.16
+ });
+ const steel=mat(0xb7bdc0,.8,.18);
+ const black=mat(0x22292c,.1,.31),red=mat(0xb94226,.14,.25);
+ const rack=new T.Group(),leads=new T.Group();
+ const housing=enamel(0x334856,.26,.26,.55),face=enamel(0xe1e6e2,.07,.29,.35),rim=mat(0x586771,.48,.25);
+ const collar=mat(0x363f42,.32),socketMetal=mat(0x91a4ab,.72,.2),socketHole=mat(0x19262c);
+ function roundBox(p,m,w,h,d,x,y,z,r=.035){
+  r=Math.min(r,w*.23,h*.23,d*.23);
+  const a=w/2-r,b=h/2-r,s=new T.Shape();
+  s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);
+  s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);
+  const g=new T.ExtrudeGeometry(s,{depth:d-2*r,bevelSize:r,bevelThickness:r,bevelSegments:3,curveSegments:5});
+  g.translate(0,0,-d/2+r);return add(p,g,m,x,y,z);
+ }
+ function casing(parent,w,top,d,x,z){
+  const body=roundBox(parent,housing,w,d,top,x,top/2,z,.035);
+  const lid=roundBox(parent,face,w-.02,d-.02,.046,x,top,z,.01);
+  body.rotation.x=lid.rotation.x=-Math.PI/2;
+  // Měkký kontaktní stín základny doplňuje směrový stín světla.
+  const pad=.19,bitmap=document.createElement('canvas'),density=160;
+  bitmap.width=Math.ceil((w+2*pad)*density);bitmap.height=Math.ceil((d+2*pad)*density);
+  const ctx=bitmap.getContext('2d');
+  ctx.scale(density,density);ctx.fillStyle=ctx.shadowColor='#263c47';
+  ctx.shadowBlur=.105*density;
+  ctx.beginPath();ctx.roundRect(pad,pad,w,d,.065);ctx.fill();
+  const map=new T.CanvasTexture(bitmap);map.colorSpace=T.SRGBColorSpace;
+  const shadow=add(parent,new T.PlaneGeometry(w+2*pad,d+2*pad),
+   new T.MeshBasicMaterial({map,transparent:true,opacity:.38,depthWrite:false,toneMapped:false}),x+.023,-.003,z+.03);
+  shadow.rotation.x=-Math.PI/2;shadow.castShadow=shadow.receiveShadow=false;
+ }
+ const cablePaint=[0x1654c0,0xcd421e,0x008763].map(color=>mat(color,.1,.28));
+ function tag(parent,x,y,z,w,h,caption,bg='#e1e6e2',ink='#294650'){
+  const image=document.createElement('canvas');
+  image.width=Math.max(256,Math.round(680*w));image.height=Math.round(image.width*h/w);
+  const c=image.getContext('2d'),map=new T.CanvasTexture(image);
+  const draw=reading=>{paintMeasurementFace(c,image.width,image.height,caption,ink,bg,reading);map.needsUpdate=true};
+  draw();map.colorSpace=T.SRGBColorSpace;
+  map.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());
+  const o=add(parent,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}),x,y,z);
+  o.rotation.x=-Math.PI/2;o.castShadow=false;return draw;
+ }
+ function post(parent,x,y,z,color,front=false){
+  function ring(radius,height,offset,material){
+   const part=add(parent,new T.CylinderGeometry(radius,radius,height,32),material,x,y+(front?0:offset),z+(front?offset:0));
+   if(front)part.rotation.x=Math.PI/2;
+  }
+  ring(.082,.036,.004,collar);
+  ring(.069,.022,.03,color===black||color===rim?socketMetal:color);
+  ring(.045,.012,.042,socketMetal);
+  ring(.034,.009,.046,socketHole);
+  return [x,y,z];
+ }
+ function panel(x,w,caption,parent=rack){
+  casing(parent,w,.478,1.52,x,3.04);
+  tag(parent,x,.506,3.54,w-.12,.33,caption);
+ }
+ function cable(a,b,paint,via,front=false,otherFront=false,thickness=.032){
+  const parts=[];
+  const end=(p,facing)=>{
+   const [x,y,z]=p;
+   const plug=add(leads,new T.CylinderGeometry(.052,.059,.148,18),paint,x,y+(facing?0:.09),z+(facing?.09:0));
+   parts.push(plug);
+   if(facing)plug.rotation.x=Math.PI/2;
+   return [x,y+(facing?0:.15),z+(facing?.15:0)];
+  };
+  const points=[end(a,front),...via,end(b,otherFront)];
+  parts.push(tube(leads,paint,points,thickness));
+  return parts;
+ }
+ return {T,gl,pixelBudget,maxSide,scene,perspective,orthographic,environment,mat,add,box,cyl,bolt,tube,V,enamel,steel,black,red,rack,leads,housing,face,rim,roundBox,casing,cablePaint,tag,post,panel,cable};
+}
+
+// Stejná drážkovaná kotva s dvouvrstvým vinutím v motoru DC22 i v rotačním budiči SM13.
+function measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V}){
+ const PI=Math.PI;
+ const drum=(p,m,x,r,w,y=0,z=0,n=80)=>cyl(p,m,r,r,w,x,y,z,n);
+ function bar(p,m,a,b,r,n=20){
+  const end=V(...b),start=V(...a),d=end.clone().sub(start),mid=start.lerp(end,.5);
+  const rod=add(p,new T.CylinderGeometry(r,r,d.length(),n),m,...mid.toArray());
+  rod.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return rod;
+ }
+ const winding=mat(0xc15d25,.54,.27),contact=mat(0xe38b55,.74,.23),lamination=mat(0x667277,.68,.39);
+ const slots=24,pitch=2*PI/slots;
+
+ drum(armature,slate,-1.394,.167,.312,0);
+ drum(armature,brass,-1.562,.145,.026,0);
+ drum(armature,iron,-.213,.134,.047,0);
+ // Zuby a otevřené drážky paketu plechů.
+ const section=new T.Shape();
+ for(let j=0;j<slots;j++){
+  const a=j*pitch;
+  section.absarc(0,0,.316,a+.06,a+pitch-.06,false);
+  section.absarc(0,0,.248,a+pitch-.06,a+pitch+.06,false);
+ }
+ section.closePath();
+ const bore=new T.Path();bore.absarc(0,0,.114,0,2*PI,true);section.holes.push(bore);
+ const stack=new T.ExtrudeGeometry(section,{depth:.742,bevelEnabled:false,curveSegments:18});
+ stack.rotateY(PI/2);add(core,stack,lamination,-1.102);
+ for(const x of [-1.11,-.352])drum(core,iron,x,.24,.016,0);
+ // Čela cívek vedou od jedné drážky k protilehlé, v sousedních vrstvách.
+ const radial=(x,r,a)=>[x,r*Math.sin(a),-r*Math.cos(a)];
+ function conductor(points,r,segments){
+  const path=new T.CatmullRomCurve3(points.map(q=>V(...q)));
+  add(armature,new T.TubeGeometry(path,segments,r,7,false),winding);
+ }
+ for(let j=0;j<slots;j++){
+  const a=j*pitch;
+  // Dvouvrstvé smyčkové vinutí se souměrnými vývody (Coyne, obr. 6A).
+  // Při průchodu stran cívky neutrální osou (0, π) je mezera mezi
+  // jejími lamelami uprostřed pod kartáčem v ose hlavního pólu (±π/2).
+  const segment=new T.CylinderGeometry(.179,.179,.269,8,1,false,a-PI/2+.04*pitch,.92*pitch);
+  segment.rotateZ(-PI/2);add(armature,segment,contact,-1.399).name='Lamela komutátoru';
+  const top=radial(-1.106,.291,a),bottom=radial(-1.106,.263,a+PI);
+  const backTop=radial(-.356,.291,a),backBottom=radial(-.356,.263,a+PI);
+  bar(armature,winding,top,backTop,.013,10);
+  bar(armature,winding,bottom,backBottom,.012,10);
+  const back=[backTop],first=[top],second=[bottom];
+  const halfSpan=PI/2-.32*pitch;
+  for(let k=0;k<=14;k++){
+   const t=k/14;
+   back.push(radial(-.32+.106*Math.sin(PI*t),.291-.028*t-.105*Math.sin(PI*t),a+t*PI));
+   const x=-1.131-.117*t;
+   first.push(radial(x,.291-.109*t,a+halfSpan*t));
+   second.push(radial(x,.263-.109*t,a+PI-halfSpan*t));
+  }
+  back.push(backBottom);
+  first.push(radial(-1.269,.174,a+halfSpan));
+  second.push(radial(-1.269,.151,a+PI-halfSpan));
+  conductor(back,.012,28);
+  conductor(first,.01,20);
+  conductor(second,.01,20);
+ }
+ return {pitch,lamination};
 }

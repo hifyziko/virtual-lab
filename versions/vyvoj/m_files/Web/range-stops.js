@@ -52,24 +52,31 @@
       if (values.length && input.dataset.rangeStopDrawing !== drawing) {
         input.dataset.rangeStopDrawing = drawing;
         input.dataset.lessonDetents = signature;
-        input.style.setProperty('--lesson-detent-ink', values.map(value =>
+        if (input.hasAttribute('data-range-ticks')) {
+          input.parentElement.style.setProperty('--range-ticks', values.map(value =>
+            'linear-gradient(#456e69 0 0) '+(100*(value-lo)/(hi-lo))+'% bottom / 2px 7px no-repeat'
+          ).join(','));
+        } else input.style.setProperty('--lesson-detent-ink', values.map(value =>
           'radial-gradient(circle,#698c83 1px,transparent 1.7px) '+(100*(value-lo)/(hi-lo))+'% calc(100% - 1px) / 4px 4px no-repeat'
         ).join(','));
       } else if (!values.length && input.dataset.rangeStopDrawing) {
         delete input.dataset.rangeStopDrawing;
         delete input.dataset.lessonDetents;
         input.style.removeProperty('--lesson-detent-ink');
+        if (input.hasAttribute('data-range-ticks')) input.parentElement.style.removeProperty('--range-ticks');
       }
       return values;
     }
-    let active = null;
+    let active = null, held = null, touch = false;
     doc.addEventListener('focusin',event=>setup(event.target),true);
     doc.addEventListener('pointerdown', event => {
       if (event.isPrimary && event.button === 0 && setup(event.target).length) {
         active = event.target;
+        touch = event.pointerType === 'touch';
+        held = Number(active.value);
       }
     }, true);
-    const release = () => { active = null; };
+    const release = () => { active = null; held = null; };
     doc.addEventListener('pointerup', release, true);
     doc.addEventListener('pointercancel', release, true);
     doc.addEventListener('lostpointercapture', release, true);
@@ -84,10 +91,24 @@
       const frame = doc.defaultView?.frameElement;
       const scale = frame?.clientWidth ? frame.getBoundingClientRect().width / frame.clientWidth : 1;
       const width = input.getBoundingClientRect().width * scale;
-      if (!(hi > lo) || width < 24 || step / (hi-lo) * width >= radius) return;
-
+      if (!(hi > lo) || width < 24) return;
       const value = Number(input.value);
-      if (value === lo || value === hi) return;
+      if (value === lo || value === hi) { held = null; return; }
+      if (input.hasAttribute('data-range-ticks')) {
+        // Přichycení a uvolnění mají různé prahy, aby se jezdec u rysky nechvěl.
+        // Zachovat mezipolohy i na krátké dráze a mezi blízkými ryskami.
+        const stops = setup(input);
+        if (!stops.length) return;
+        const nearest = stops.reduce((a,b) => Math.abs(value-a) <= Math.abs(value-b) ? a : b);
+        const gap = Math.min(nearest-lo, hi-nearest, ...stops.filter(s => s!==nearest).map(s => Math.abs(s-nearest)));
+        const locked = held === nearest;
+        const pixels = touch ? (locked ? 24 : 16) : (locked ? 19 : 12);
+        const reach = Math.min(gap * (locked ? .46 : .36), Math.max(step, pixels * (hi-lo) / Math.max(1,width-16*scale)));
+        held = Math.abs(value-nearest) <= reach ? nearest : null;
+        if (held !== null && value !== held) input.value = String(held);
+        return;
+      }
+      if (step / (hi-lo) * width >= radius) return;
       let closest = value;
       let distance = Math.min(radius * (hi-lo) / width, (hi-lo) * .03);
       for (const reference of setup(input)) {

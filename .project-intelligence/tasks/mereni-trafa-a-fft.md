@@ -1,5 +1,19 @@
 # Měření transformátoru a FFT průběhů
 
+## 17. 12. 2026 · Konstrukce stroje
+
+AM06, TR09, SM13 a DC22 používají measurementLighting ze společného mereni-rig.js. TR09 má menší prostor pro výpočet stínů podle měřítka CAD a doplňkové svislé odrazné plochy pro válcová vinutí. Výpočty se nemění.
+
+TR09 ponechává při pohybu kamery stejné rozlišení jako při stání. Ve webu v Edge při ploše 1540 × 940 a měřítku 1,75 mělo plátno před tažením, během něj i po něm 1408 × 1726 pixelů. Telefonní kopie souhlasí v 537 souborech.
+
+TR09 má pod modelem plný posuvník Průhlednost. Na 30, 55 a 68 % se přichytí u vnějšího vinutí VN, izolace a vnitřního vinutí NN. Na konci zůstane jádro. Zapojování ponechává svorky a vodiče, samostatná prohlídka respektuje volby vrstev. V sestaveném webu v Edge ověřen klik jeden krok vedle každé polohy a jemný posun šipkou. Společný range-stops.js používá data-range-ticks. Rysky jsou pod dráhou v samostatné vrstvě společného stylu z transformator/mereni.html. Nativnímu posuvníku zachovat nulové odsazení, jinak se kolečko v Chromiu vychýlí z osy. Přitažení a uvolnění mají při tažení myší prahy 12 a 19 px, při dotyku 16 a 24 px, omezené roztečí rysek.
+
+## 17. 12. 2026 · Zapojení s 3D modelem
+
+U TNC-10 krokování protokolu nakrátko končí na 23,09 V, ale posuvník umožňuje přetížení do 1,5 Iₙ, tedy do 29,2998 V. Test rozlišuje naměřenou řadu a rozsah zdroje. Samostatná kontrola TNC-10 prošla v sestaveném webu.
+
+Po schválení náhledu sdílejí AM06, SM13, TR09 a DC22 v pohledu Zapojení stejnou mřížku pro 3D model. Pravý panel je o 20 % užší ve prospěch scény. Poměry šířek jsou 34 / 41,2 / 24,8 a v užších oknech 33 / 39,8 / 27,2. V místním sestavení ověřeny všechny čtyři panely při 1480 × 940 bez přetečení a emulace telefonu při šířce 390 px.
+
 ## Stabilita pracoviště při přepnutí karet
 
 Zapojení používá stejnou výšku výřezu svorkovnice pro DC a AC a při změně uspořádání přístrojů ukotvuje výřez vůči vývodům vinutí. Název zkoušky a štítek mají každý vlastní řádek. V místním sestavení ověřeno opakované přepnutí Odpory a Naprázdno v Edge od 1024 × 640 do 1920 × 1080. Poloha svorek se měnila nejvýše o půl pixelu v souřadnicích vložené stránky. Kontrola případu 1200 × 850 je součástí testu měření transformátoru.

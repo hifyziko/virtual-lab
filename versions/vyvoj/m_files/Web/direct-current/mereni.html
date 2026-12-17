@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Měření účinnosti stejnosměrného motoru</title>
+<link rel="stylesheet" href="../../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="../transformator/shared.css">
+<link rel="stylesheet" href="../module-ui.css">
+<!-- shared-measurement-styles -->
+<link rel="stylesheet" href="../synchronous/mereni.css">
+<link rel="stylesheet" href="mereni.css">
+<script src="../../fusion/particles/vendor/katex.js"></script>
+</head>
+<body>
+<main id="lab" data-plain-text class="uniform-module-layout practice" data-transformer-lesson="dc22-mereni">
+ <div class="setting-bar">
+  <div class="pair" id="viewSwitch"><button id="connectTab" aria-pressed="true">Zapojení</button><button id="acGraphs" aria-pressed="false">Grafy a protokol</button></div>
+  <select id="practiceMachine" aria-label="Postup"><option value="task">Laboratorní úloha</option><option value="free">Volné měření</option></select>
+  <select id="method" aria-label="Režim zapojení"><option value="auto">Automaticky</option><option value="guided" selected>S vedením</option><option value="manual">Poloautomaticky</option></select>
+  <button id="modelToggle">Prohlídka 3D</button><button id="newTask">Nová úloha</button><button id="exampleData">Doplnit ukázku</button><button id="measurementSound" aria-pressed="true">Zvuk zapnutý</button>
+ </div>
+ <div id="station" class="withModel">
+  <section class="card">
+   <h2 id="heading">Přímé měření účinnosti</h2>
+   <div class="srow machine-plate"><span id="supplySettings"></span><button id="swapArm" title="Prohodit přívody A1 a A2" disabled>⇄ Kotva</button><button id="swapField" title="Prohodit přívody F1 a F2" disabled>⇄ Buzení</button></div>
+   <svg id="board" class="surface" viewBox="0 0 620 728" aria-label="Měřicí deska se zdířkami"></svg>
+   <div class="srow wire-toolbar"><button id="wireAll">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button></div>
+   <div class="srow"><button id="zeroLoad">Naprázdno</button><span id="supply"><button id="power" class="strong">Zapnout zdroj</button></span></div>
+   <p class="hint" id="wireHint" role="status"></p>
+  </section>
+  <section class="card" id="modelPanel">
+   <div class="srow"><h2 id="modelTitle">Soustrojí</h2><button id="modelExpand">Zvětšit 3D</button><button id="inlineModelToggle">Skrýt 3D</button></div>
+   <div id="machineViews" role="group" aria-label="Pohled na soustrojí">
+    <button id="home3" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H19M2 6H7V14H2ZM10 4H15V16H10ZM18 7V13"/></svg>Celek</button>
+    <button id="focus3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18M3 6L17 14M3 14L17 6M8 2H12M8 18H12M2 8L4 4M16 16L18 12M2 12L4 16M16 4L18 8"/></svg>Dynamometr</button>
+    <button id="rotor3" title="Detail kotvy a komutátoru"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H4M16 10H19M4 6H7V14H4ZM7 4H16V16H7ZM7 8H16M7 12H16"/></svg>Kotva</button>
+    <button id="front3" title="Čelní pohled na stupnici"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10ZM14 10A4 4 0 1 1 6 10A4 4 0 1 1 14 10ZM10 9V11"/></svg>Čelně</button>
+    <button id="pm3" title="Detail generátoru PMSM a jeho pole"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M6 6Q10 2 14 6M6 14Q10 18 14 14M6 6Q2 10 6 14M14 6Q18 10 14 14"/></svg>PMSM</button>
+    <button id="showField" title="Magnetické pole v řezu generátorem PMSM" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10C2 1 18 1 18 10S2 19 2 10ZM5 10C5 5 15 5 15 10S5 15 5 10ZM8 1L11 3L8 5"/></svg>Pole</button>
+   </div>
+   <div class="modelStage"><canvas id="machine" aria-label="Stojan, stejnosměrný motor, generátor a tachodynamo"></canvas>
+    <svg id="rotorSection" viewBox="-248 -248 496 496" role="img" aria-label="PMSM, čtyři povrchové magnety, magnetické pole a brzdný moment" hidden></svg>
+   </div>
+   <div class="srow" id="rotorTools">
+    <div id="view3"><button id="closer">+</button><button id="farther">−</button>
+     <label title="Průhlednost motoru a generátoru">Průhlednost<input type="range" min="0" max="100" step="1" value="0" id="shield" data-range-stops="50 72 82 92" data-range-ticks title="Ložiskový štít · statorové vinutí · rotor · vinutí kotvy" aria-label="Průhlednost motoru a generátoru"></label>
+    </div>
+    <div id="fieldKey" hidden><span>Pole</span><span>Brzdný moment <output id="brakeValue">0,00 N·m</output></span><button id="gripSection" aria-pressed="false">Přidržet obraz</button></div>
+   </div>
+   <div id="benchDials" aria-label="Ručičkové přístroje"></div>
+  </section>
+  <section class="card" id="protocol">
+   <div class="srow"><h2 id="circuitTitle">Schéma · Přímá metoda</h2><button id="whole">Zvětšit</button></div>
+   <button id="stationOverview" aria-label="Zvětšit schéma stanoviště"></button>
+   <div id="instruments"><div class="display"><strong>Odečty soustrojí</strong><table><thead><tr><th>Veličina</th><th>Značka</th><th>Odečet</th><th>Jednotka</th></tr></thead><tbody id="live"></tbody></table></div><div class="readouts" id="extra"></div></div>
+   <div id="controls">
+    <label class="adjust"><span>Kotva</span><input id="ua" type="range" min="0" max="200" step="1" value="0" aria-label="Napětí kotvy"><input id="uaNumber" type="number" min="0" max="200" step="1" value="0" aria-label="Napětí kotvy ve voltech"><span>V</span></label>
+    <label class="adjust"><span>Buzení</span><input id="ib" type="range" min="0" max="0.8" step="0.01" value="0" aria-label="Budicí proud"><input id="ibNumber" type="number" min="0" max="0.8" step="0.01" value="0" aria-label="Budicí proud v ampérech"><span>A</span></label>
+    <label class="adjust"><span>Zátěž</span><input id="load" type="range" min="0" max="100" step="0.1" value="0" disabled><input id="loadNumber" type="number" min="0" max="100" step="0.1" value="0" aria-label="Zátěž generátoru v procentech" disabled><span>%</span></label>
+   </div>
+   <div id="notice" role="status"></div>
+   <div class="row" id="actions"><button id="tare" disabled>Odečíst Mₖ</button><button id="save" disabled>Uložit</button></div>
+  </section>
+ </div>
+ <div id="bench" class="singleChart" hidden>
+  <section id="rig" class="card"><div id="rigMain"><div id="meters"></div><div id="settings"></div></div></section>
+  <section class="card" id="ledger"><div class="panel-head"><h2>Protokol měření</h2><div class="action-set"><button id="undo">Vrátit</button><button id="clear" disabled>Vymazat</button><button id="export" disabled>CSV ↓</button></div></div>
+   <div id="records" class="protocol-table"><table id="results"><thead><tr><th>Iₐ [A]</th><th>Uₐ [V]</th><th>Iᵦ [A]</th><th>M [N·m]</th><th>n [min⁻¹]</th><th>Pₚ [W]</th><th>P [W]</th><th>η [–]</th><th aria-label="Odebrat"></th></tr></thead><tbody id="entries"></tbody></table></div>
+  </section>
+  <div id="charts">
+   <section class="card chart"><div class="panel-head"><h2>Příkon, výkon a moment</h2><output id="powerLegend"></output></div><div class="plot" id="powerPlot"></div></section>
+   <section class="card chart"><div class="panel-head"><h2>Otáčky a účinnost</h2><output id="speedLegend"></output></div><div class="plot" id="speedPlot"></div></section>
+  </div>
+ </div>
+ <dialog id="pointDetail"><form method="dialog"><div class="panel-head"><h2 id="pointTitle">Výpočet bodu</h2><button autofocus>Zavřít</button></div></form><div id="pointCalculations"></div></dialog>
+<dialog id="schemeDialog" aria-labelledby="circuitDetailTitle"><div class="row"><h2 id="circuitDetailTitle">Schéma · Přímá metoda</h2><button id="endCircuit">Zavřít</button></div>
+ <div id="stationDiagram"></div></dialog>
+<template id="lesson-guide-content">
+  <section><h3>Přímé měření účinnosti</h3>
+   <p>Kladný výstup stabilizovaného zdroje připoj na A1 a záporný na A2 v části <b>Kotva</b> horní svorkovnice. Tachodynamo T+ a T− připoj k voltmetru. Z kladné zdířky zdroje buzení veď proud přes ampérmetr do F1. Svorku F2 spoj se zápornou zdířkou téhož zdroje. K vývodům U, V, W třífázového generátoru připoj tři větve odporové zátěže.</p>
+   <p>Nech napětí kotvy a zátěž na nule. Zapni zdroj a nastav buzení <span data-tex="I_b=0{,}6\,\mathrm A"></span>. Potom postupně zvyš napětí kotvy na <span data-tex="U_a=80\,\mathrm V"></span>. Po ustálení odečti v pohledu <b>Čelně</b> moment naprázdno tlačítkem <b>Odečíst Mₖ</b>. Ulož první bod.</p>
+   <p>Postupně přidávej zátěž. Napětí kotvy a budicí proud drž stálé. Při každém ustáleném nastavení zkontroluj proud kotvy <span data-tex="I_a"></span>, údaj stupnice <span data-tex="M_s"></span> a napětí tachodynama <span data-tex="U_t"></span>. Tlačítkem <b>Uložit</b> je zapíšeš do protokolu.</p>
+   <p>V pohledu <b>Pole</b> nech odpor zátěže i buzení motoru beze změny a snižuj napětí kotvy. S otáčkami klesá indukované napětí generátoru, proud zátěží i brzdný moment. Červená šipka míří proti otáčení. Po zastavení zůstává pole magnetů, brzdný moment je nulový.</p>
+   <p>V protokolu vyber řádek a zkontroluj výpočet. Od údaje stupnice odečti korekci naprázdno <span data-tex="M_k"></span>. Do grafu vynes moment na hřídeli <span data-tex="M"></span>. Z grafu urči, při jakém proudu má motor nejvyšší účinnost a jak se s rostoucí zátěží mění otáčky.</p>
+   <p data-tex="M=M_s-M_k,\qquad n=U_t/k_t,\qquad k_t=0{,}02\,\mathrm{V/(min^{-1})}"></p>
+   <p data-tex="P_p=U_a I_a,\qquad P=M\pi n/30,\qquad \eta=P/P_p"></p>
+   <p>V pohledu <b>PMSM</b> postupně zvětšuj průhlednost. Sleduj, jak čela cívek spojují vodiče ve dvou různých drážkách. V pohledu <b>Pole</b> porovnej chod naprázdno a se zátěží. Proud ve vinutí generátoru vyvolá brzdný moment. Jak se změní proud kotvy motoru?</p>
+   <p>Účinnost vztahuj k příkonu kotvy. Při změně buzení nebo napětí zůstává poslední ruční odečet <span data-tex="M_k"></span> v platnosti. Chceš-li korekci aktualizovat, odlehči motor a znovu odečti moment naprázdno.</p>
+  </section>
+ <section><h3>Literatura</h3><p>V. Bartoš, B. Skala, <i>Měření na elektrických strojích</i>, kap. 1.4, s. 20–21, obr. 1.20 a vztah (1.38).</p><p>Coyne, <a href="https://www.worldradiohistory.com/Archive-Courses/Coyne-Applied-Practical-Electricity-1946/Coyne-Vol-5-Armatures.pdf#page=75" target="_blank" rel="noopener">Practical Applied Electricity, sv. 5, Armature Winding</a>, oddíl 11, obr. 6A a 6B.</p><p>Westinghouse, <a href="https://www.electricalpartmanuals.com/part_manuals/pdf/motorControl/Westinghouse/Motors/IB5207.pdf#page=19" target="_blank" rel="noopener">Main Roll Drives, A-C. and D-C. Motors</a>, příručka 5207, část <i>Locating Brush Position</i>.</p><p>TU Darmstadt, <a href="https://www.ew.tu-darmstadt.de/media/ew/rd/ew_alte_lv/lv_emd/EMD_10.pdf#page=12" target="_blank" rel="noopener">Electrical Machines and Drives – DC Machines</a>, kap. 10, obr. 10.21 a vztahy (10.35)–(10.36).</p><p>Zvuk ventilátoru – Alexander, <a href="https://orangefreesounds.com/large-industrial-fan-running-industrial-noise-sound-effect-loop-free-wav/" target="_blank" rel="noopener">Large Industrial Fan Running – Industrial Noise Sound Effect Loop</a>, Orange Free Sounds, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Zkrácená, filtrovaná monofonní smyčka.</p></section>
+ </template>
+</main>
+<script type="application/octet-stream" id="motorFanRecording"></script>
+<script src="../../fusion/particles/vendor/three.js"></script><script src="../transformator/mereni-rig.js"></script>
+<script src="../synchronous/machine-art.js"></script>
+<script src="../magnetic-field/contours.js"></script>
+<script src="../transformator/mereni-flux.js"></script>
+<script src="mereni-field-basis.js"></script>
+<script src="mereni-field.js"></script>
+<script src="mereni-model.js"></script><script src="mereni-3d.js"></script><script src="mereni-board.js"></script><script src="mereni-ui.js"></script>
+</body></html>

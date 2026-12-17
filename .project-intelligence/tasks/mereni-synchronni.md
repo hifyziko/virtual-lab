@@ -1,5 +1,25 @@
 # Měření na synchronním stroji · sm13-mereni
 
+## 17. 12. 2026 · Konstrukce stroje
+
+Pohled Řez ukazuje podélně šestipólový alternátor a rotační budič. Podle zaslaného řezu je komutátor na vnějším konci budiče, mezi stroji jsou dva hladké sběrací kroužky. Stojan má budič vpravo. Zachovat rozdíl mezi pevnými držáky, rotujícími kroužky a lamelami. Kotva budiče využívá stejnou geometrii jako DC22, upravenou měřítkem. Řez má odhadnuté rozměry a nezměnil počet pólů ani výpočet pole. V pohledech Rotor a Čelně se budič nadále odkládá.
+
+V sestaveném webu ověřen přechod Řez a Celek v Edge při 1540 × 940 se zachováním všech 15 vodičů. Emulace telefonu 390 × 844 ověřila otevření řezu, snímek a nastavení průhlednosti na 100 %. Obnovená telefonní kopie souhlasí v 537 souborech.
+
+Svazky z drážek pokračují přes obě čela pomocí measurementWinding, konce vznikají přímo v řezu. Samostatné konce vedle rotoru jsou odstraněny. Pevné přívody od kartáčů obou kroužků vedou ke kartáčům komutátoru budiče vpravo. Kontrola v Edge potvrdila zachování všech 15 vodičů po návratu z řezu. Ověřen snímek řezu v emulaci 390 × 844.
+
+Měnič u úloh naprázdno, nakrátko a před přifázováním má rozsah 0 až 55 Hz po 0,01 Hz, včetně návratu po změně směru. Při nulovém povelu se hřídel po doběhu zastaví. Pro pozorování použij 1 Hz, tedy 20 min⁻¹ při šestipólovém pohonu. Zachováno zpomalení animace 1 : 10. U skluzové metody je zachován jemný rozsah kolem synchronismu, po přifázování otáčky určuje síť. Numerický test 50 → 0 → 1 → 0 Hz prošel ve všech třech volných režimech.
+
+Autor následně schválil úplné odkrytí po vzoru AM06. Posuvník má 200 kroků. Řez nastavuje 100, po odkrytí zadní kostry a plechů se na 150 složí celý koš statoru. Potom mizí statorové vinutí, pevné části budiče, kartáče i železo rotoru. Na 200 jsou vidět cívky všech šesti pólů, kroužky, vinutí kotvy budiče a komutátor. Zvětšení zachovává polohu. Oba stroje používají společnou funkci measurementLayer.
+
+V Edge při šířce 1540 px ověřeny polohy 100, 150 a 200, dále Rotor, Čelně a návrat ke všem 15 vodičům. U AM06 zůstalo všech 21 vodičů. Místní sestavení pro Pages ověřeno přes HTTP v Chromiu a WebKitu při 390 × 844. Posuvník měl v obou případech šířku 236 px, obsah se vešel bez vodorovného přesahu. Telefonní kopie souhlasila v 537 souborech.
+
+Posuvník Průhlednost přichytává na 50, 100, 150 a 178 z 200 kroků pro plášť, řez, celý koš statoru a rotor. V sestaveném webu v Edge ověřen klik jeden krok vedle každé polohy a jemný posun šipkou. Společný range-stops.js používá data-range-ticks. Rysky jsou pod dráhou v samostatné vrstvě společného stylu z transformator/mereni.html. Nativnímu posuvníku zachovat nulové odsazení, jinak se kolečko v Chromiu vychýlí z osy. Přitažení a uvolnění mají při tažení myší prahy 12 a 19 px, při dotyku 16 a 24 px, omezené roztečí rysek.
+
+## 17. 12. 2026 · Zapojení s 3D modelem
+
+Po schválení náhledu sdílejí AM06, SM13, TR09 a DC22 v pohledu Zapojení stejnou mřížku pro 3D model. Pravý panel je o 20 % užší ve prospěch scény. Poměry šířek jsou 34 / 41,2 / 24,8 a v užších oknech 33 / 39,8 / 27,2. V místním sestavení ověřeny všechny čtyři panely při 1480 × 940 bez přetečení a emulace telefonu při šířce 390 px.
+
 16. 12. 2026. Elektrická měření → Elektrické stroje. Zdroj v adresáři Web/synchronous, soubory mereni*. Sestavení v integrate-transformers.cjs sdílí s AM06 a TR09 styly panelů a měřicí grafy mereni-rig.js. Ciferník vychází z cviceni/sit.js. SM13 používá samostatný dynamický model.
 
 Vladimír určil jako jediný podklad pro názvy, metody a výklad V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 5.2–5.4.3 a 5.5–5.6. Skeny 0034–0035, 0037–0041. Obr. 5.10 a vztahy 5.14–5.15 rozlišují nasycenou a nenasycenou podélnou reaktanci. Metoda dvojfázového napájení používá maximální proudy v podélné poloze a minimální v příčné. Obr. 5.17 a 5.18 určují fázování na tmu a smíšené. V-křivky jsou zatěžovací charakteristiky podle 5.30, hladiny výkonu podle 5.32. Protokoly studentů nejsou zdrojem teorie. Soukromé skeny, fotky a video jsou mimo web.

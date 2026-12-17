@@ -1,5 +1,29 @@
 # Měření na asynchronním motoru s vinutým rotorem
 
+## 17. 12. 2026 · Konstrukce stroje
+
+Podélný řez vychází z poslední fotografie skutečného vinutého AM od autora. Zachovat společnou modrou skříň a svorkovnici se dvěma trojicemi. Vlevo od vinutí jsou tři hladké kroužky, pevné kartáče, ložisko a výstupní hřídel. Na opačném konci je hlavní černé kolo s osmi rovnými lopatkami a modrým krytem s děrovanou mřížkou. Šest krátkých vnitřních lopatek na čele rotoru, uložení a proporce jsou názorné. Srovnávací provedení FLSB-FLSLB v návodu Leroy-Somer 3770, oddíl 11.2, má odlišné uspořádání. Pro polohu kroužků je rozhodující autorova fotografie. Tlačítko Řez zaměří motor, Celek vrací zapojovací pracoviště.
+
+V sestaveném webu ověřen přechod Řez a Celek v Edge při 1540 × 940 se zachováním všech 21 vodičů. Emulace telefonu 390 × 844 ověřila otevření řezu, snímek a nastavení průhlednosti na 100 %. Obnovená telefonní kopie souhlasí v 537 souborech.
+
+AM06 má souvislé dvouvrstvé vinutí statoru a rotoru. Funkce measurementWinding v mereni-rig.js vede jednotlivé vodiče oběma drážkami i čely, v rovině řezu je ukončí měděnou ploškou. Řez a počet zobrazených vodičů jsou názorné. Doplněny opracované povrchy zubů, stínování, porcelánové svorky a napojení patek na odlitek. Kontrola webu v Edge potvrdila zachování všech 21 vodičů po návratu z řezu, snímek řezu ověřen také v emulaci 390 × 844.
+
+Průhlednost má 200 kroků. Řez i Odkrytovat nastaví krok 100 a zachovají schválenou geometrii. Dál mizí zadní odlitek a paket statoru, na kroku 150 je vidět celý koš. Do konce rozsahu se odkryje vinutí rotoru. Při zapojování zůstane svorkovnice u vodičů. Po následném schválení používá i SM13 stejný postup. Oba stroje sdílejí funkci measurementLayer v mereni-rig.js.
+
+Posuvník Průhlednost přichytává na 50, 100, 150 a 178 z 200 kroků pro plášť, řez, celý koš statoru a rotor. V sestaveném webu v Edge ověřen klik jeden krok vedle každé polohy a jemný posun šipkou. Společný range-stops.js používá data-range-ticks. Rysky jsou pod dráhou v samostatné vrstvě společného stylu z transformator/mereni.html. Nativnímu posuvníku zachovat nulové odsazení, jinak se kolečko v Chromiu vychýlí z osy. Přitažení a uvolnění mají při tažení myší prahy 12 a 19 px, při dotyku 16 a 24 px, omezené roztečí rysek.
+
+V emulaci dotykového WebKitu byly správné pixely v bufferu WebGL, ale při změně rozměrů a přesunu plátna do dialogu mohl být na stránce vidět jen podklad. AM06 v dotykovém WebKitu předává hotový snímek přes drawImage, v Chromiu a na PC dál vykresluje přímo. Ověřeno na sestaveném webu v emulaci 390 × 844 ve WebKitu i Chromiu před zvětšením, ve zvětšené prohlídce a po návratu. Ověřeno přichycení dotykem ve všech čtyřech měřeních a tažení v Edge. Telefonní kopie souhlasí v 537 souborech.
+
+## 17. 12. 2026 · Zapojení s 3D modelem
+
+V Edge při 1920 × 1080 prošlo zapojování, měřidla, všechny tři zkoušky a protokol. Při softwarovém vykreslení test čeká na povolení zápisu po ustálení při 400 i 320 V až 90 s. Časování simulace zůstalo stejné.
+
+Výchozí je uzavřený čtyřpólový kroužkový motor s lesklým modrým lakem. Průhlednost a Odkrytovat ukazují vinutí, izolované kroužky, kartáče a vývody. Počty drážek 36 a 24 jsou volbou pro názorný model. Při 50 Hz odpovídají čtyřem pólům synchronní otáčky 1 500 min⁻¹.
+
+Na přání autora ponechat pouze schéma aktuální zkoušky. Samostatnou neúplnou kresbu Aronova zapojení ani její přepínač nevracet. Oba wattmetry a výpočet příkonu jejich součtem zůstávají. V Edge ověřeny vodiče při přepnutí Převod, Nakrátko a Naprázdno, dvě výkonová měřidla u obou výkonových zkoušek a oba ovladače průhlednosti. Numerická kontrola AM06 prošla.
+
+Po schválení náhledu sdílejí AM06, SM13, TR09 a DC22 v pohledu Zapojení stejnou mřížku pro 3D model. Pravý panel je o 20 % užší ve prospěch scény. Poměry šířek jsou 34 / 41,2 / 24,8 a v užších oknech 33 / 39,8 / 27,2. V místním sestavení ověřeny všechny čtyři panely při 1480 × 940 bez přetečení a emulace telefonu při šířce 390 px.
+
 **Schváleno 15. 12. 2026.** AM06 je v běžném sestavení v Elektrických měřeních za TR09. Vývojový filtr byl odstraněn. Ověřeno v Edge a emulaci telefonu. Poslech na reproduktoru a fyzický telefon zbývají.
 
 **Cíl** je samostatný pokus se třemi zkouškami, zápisem a grafickým vyhodnocením.

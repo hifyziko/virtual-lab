@@ -45,6 +45,9 @@
 #lab #modelPreview #inlineModelToggle{display:none}
 #lab #modelPreview h2{font-size:var(--lesson-heading,16px);line-height:1.2}
 #lab #mechanical{margin-left:auto}
+#lab #modelPanel .srow:has(.motor-opacity){flex-wrap:wrap}
+#lab #modelPanel .motor-opacity:not([hidden]){display:flex;align-items:center;gap:8px;order:1;flex:1 1 32em;min-width:0;white-space:nowrap}
+#lab #modelPanel .motor-opacity #shield{width:100%;min-width:0;max-width:none;flex:1;margin:0}
 .motor-scene-key{position:absolute;left:8px;bottom:6px;background:#f9fcfde8;border:1px solid #d3e1e4;padding:2px 6px;border-radius:4px;pointer-events:none}
 #shaftSpeed{left:auto;right:8px;top:6px;bottom:auto;max-width:calc(100% - 16px);text-align:right}
 #shaftSpeed>span{display:inline-block;white-space:nowrap;margin-inline:2px}

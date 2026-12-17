@@ -27,29 +27,29 @@
  <div id="station" class="withModel">
   <section class="card">
    <h2 id="boardTitle">Naprázdno · AC</h2>
-   <div class="srow machine-plate"><span>400 V · Y/Y · 50 Hz</span></div><div class="srow machine-plate measurement-feed"><span id="feedLabel">Napájení</span><div id="feed" class="feed-switch" hidden role="group" aria-label="Napájená strana"><button type="button" data-feed="stator">Stator</button><button type="button" data-feed="rotor">Rotor</button></div><span id="feedState">Stator · Y</span></div>
+   <div class="srow machine-plate"><span>400 V · Y/Y · 50 Hz · 4 póly</span></div><div class="srow machine-plate measurement-feed"><span id="feedLabel">Napájení</span><div id="feed" class="feed-switch" hidden role="group" aria-label="Napájená strana"><button type="button" data-feed="stator">Stator</button><button type="button" data-feed="rotor">Rotor</button></div><span id="feedState">Stator · Y</span></div>
    <svg id="board" class="surface" viewBox="0 -190 620 728" aria-label="Měřicí deska se zdířkami"></svg>
    <div class="srow wire-toolbar"><button id="wireAll">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button></div>
    <div class="srow"><button id="auxiliaryStrip" aria-pressed="true">Pomocná svorkovnice</button><button id="lock">Zajistit hřídel</button><button id="power" class="strong">Zapnout zdroj</button></div>
    <p class="hint" id="wireHint" role="status"></p>
   </section>
   <section class="card" id="modelPanel">
-   <div class="srow"><h2>Výukový model · Y/Y</h2><button id="modelExpand">Zvětšit</button><button id="inlineModelToggle">Skrýt 3D</button></div>
+   <div class="srow"><h2>Model · Y/Y</h2><button id="sectionView" title="Podélný řez motorem">Řez</button><button id="modelExpand">Zvětšit</button><button id="inlineModelToggle">Skrýt 3D</button></div>
    <div class="modelStage">
     <canvas id="modelCanvas" aria-label="Interaktivní model asynchronního motoru na patkách"></canvas>
     <svg id="motorFallback" viewBox="0 0 360 170" role="img" aria-label="Náhradní nákres patkového motoru" hidden>
      <rect x="28" y="146" width="313" height="10" rx="3" fill="#62757e"/><path d="M92 121h24v22H86zm119 0h24l12 22h-37z" fill="#366178"/>
      <rect x="103" y="45" width="128" height="87" rx="9" fill="#37637a"/><path d="M105 54H227M105 64H227M105 75H227M105 86H227M105 97H227M105 108H227M105 119H227" stroke="#7198ad" stroke-width="3"/>
      <ellipse cx="106" cy="88" rx="19" ry="43" fill="#567f96"/><rect x="51" y="83" width="50" height="10" fill="#9eb4bf"/><path d="M231 49h32q20 38 0 80h-32z" fill="#2f5268"/>
-     <rect x="124" y="26" width="40" height="22" rx="4" fill="#406e84"/><rect x="242" y="37" width="38" height="22" rx="4" fill="#ad642d"/><path id="fallbackLock" d="M54 144V84h13v60z" fill="#b65c24" visibility="hidden"/>
+     <rect x="89" y="26" width="104" height="22" rx="4" fill="#406e84"/><path id="fallbackLock" d="M54 144V84h13v60z" fill="#b65c24" visibility="hidden"/>
     </svg>
     <span id="caseLabel" class="motor-scene-key">Kroužkový motor · montáž na patkách</span>
     <span id="shaftSpeed" class="motor-scene-key" title="Odhad otáček, statorový proud a při nízkém napětí také odhad indukovaného napětí rotoru" hidden></span>
    </div>
-   <div class="srow"><button id="homeView">Celek</button><button id="cut" aria-pressed="false">Odkrytovat</button><button id="closer" aria-label="Přiblížit model">+</button><button id="farther" aria-label="Oddálit model">−</button><strong id="mechanical">Hřídel volná</strong></div>
+   <div class="srow"><button id="homeView">Celek</button><button id="cut" aria-pressed="false">Odkrytovat</button><button id="closer" aria-label="Přiblížit model">+</button><button id="farther" aria-label="Oddálit model">−</button><label class="motor-opacity">Průhlednost<input type="range" min="0" max="200" step="1" value="0" id="shield" data-range-stops="50 100 150 178" data-range-ticks title="Plášť · podélný řez · statorové vinutí · rotor · vinutí rotoru" aria-label="Průhlednost motoru" aria-valuetext="Zakrytovaný motor"></label><strong id="mechanical">Hřídel volná</strong></div>
   </section>
   <section class="card" id="protocol">
-   <div class="srow"><select id="schemaMode" aria-label="Co zobrazit ve schématu"><option value="base">Schéma zapojení</option><option value="aron">Aronovo zapojení</option></select><span id="status" role="status"></span></div>
+   <div class="srow"><h2>Schéma zapojení</h2><span id="status" role="status"></span></div>
    <div class="motor-diagram" id="diagram"></div>
    <div id="meterBlock"><div id="ratioLive" hidden></div>
    <div id="acFaces" aria-label="Analogové měřicí přístroje"></div></div>
@@ -79,6 +79,7 @@
 <p>Zajisti hřídel. Napájej stator a rotorové vinutí nech rozpojené. Při <span data-tex="U_{1\mathrm N}=400\,\mathrm V"></span> zapiš statorový proud <span data-tex="I_1"></span> a indukované napětí rotoru <span data-tex="U_{\mathrm i2}"></span>. Vypni zdroj, přepni napájení na rotor a zapoj přístroje. Při několika napětích změř proud rotoru a napětí na rozpojeném statorovém vinutí.</p>
 <p>Ve druhém grafu najdi průsečík charakteristiky s přímkou o směrnici <span data-tex="U_{\mathrm i2}/I_1"></span>. Získáš bod se stejnou vzájemnou reaktancí. Odečti <span data-tex="U_{\mathrm i1}"></span> a urči převod <span data-tex="p=U_{\mathrm i1}/U_{\mathrm i2}"></span>.</p></section>
 <section><h3>Naprázdno</h3>
+<p>Zvětši průhlednost motoru a sleduj tři přívody od svorek K, L a M ke kartáčům. Při rozběhu se kroužky otáčejí s rotorem, kartáče zůstávají na místě.</p>
 <p>Spoj rotorové svorky K, L a M, hřídel nech volnou. Nastav <span data-tex="400\,\mathrm V"></span> a zapni zdroj. Sleduj, jak s růstem otáček klesá proud. Při <span data-tex="50\,\mathrm{Hz}"></span> má čtyřpólový motor synchronní otáčky <span data-tex="n_{\mathrm s}=1500\,\mathrm{min}^{-1}"></span>.</p>
 <p>Snižuj napětí po krocích až na <span data-tex="220\,\mathrm V"></span>. Po ustálení zapisuj napětí, proud a výkony obou wattmetrů. Záporný údaj započti se znaménkem. Příkon je <span data-tex="P_0=W_1+W_2"></span>. Účiník naprázdno urči ze vztahu <span data-tex="\lambda=P_0/(\sqrt{3}\,U_1 I_0)"></span>. V grafu sleduj proud na vodorovné ose. Při přesycení vyvolá i malé zvýšení napětí velký nárůst proudu.</p></section>
 <section><h3>Rozdělení ztrát</h3>

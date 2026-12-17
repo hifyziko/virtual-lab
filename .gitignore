@@ -37,6 +37,7 @@
 !/.project-intelligence/modules/dc17-rozvinuti.md
 !/.project-intelligence/modules/dc18-dve-pole.md
 !/.project-intelligence/modules/dc19-vinuti-komutace.md
+!/.project-intelligence/modules/dc22-mereni.md
 !/.project-intelligence/modules/em01-indukovane-napeti.md
 !/.project-intelligence/modules/em01-pohybove-napeti.md
 !/.project-intelligence/modules/em02-vzajemna-indukcnost.md
@@ -130,6 +131,7 @@
 !/.project-intelligence/tasks/matematicke-pokusy.md
 !/.project-intelligence/tasks/menice-a-dc-motor.md
 !/.project-intelligence/tasks/mereni-asynchronni.md
+!/.project-intelligence/tasks/mereni-stejnosmerneho.md
 !/.project-intelligence/tasks/mereni-synchronni.md
 !/.project-intelligence/tasks/mereni-trafa-a-fft.md
 !/.project-intelligence/tasks/odborna-revize.md
@@ -314,6 +316,7 @@
 !/versions/vyvoj/m_files/Web/direct-current/bldc-field-basis.js
 !/versions/vyvoj/m_files/Web/direct-current/bldc.js
 !/versions/vyvoj/m_files/Web/direct-current/brush-field-basis.js
+!/versions/vyvoj/m_files/Web/direct-current/build-mereni-field.cjs
 !/versions/vyvoj/m_files/Web/direct-current/coil-field-basis.js
 !/versions/vyvoj/m_files/Web/direct-current/commutation.js
 !/versions/vyvoj/m_files/Web/direct-current/compact-controls.js
@@ -324,6 +327,14 @@
 !/versions/vyvoj/m_files/Web/direct-current/geometry.js
 !/versions/vyvoj/m_files/Web/direct-current/integrate.cjs
 !/versions/vyvoj/m_files/Web/direct-current/lessons.js
+!/versions/vyvoj/m_files/Web/direct-current/mereni-3d.js
+!/versions/vyvoj/m_files/Web/direct-current/mereni-board.js
+!/versions/vyvoj/m_files/Web/direct-current/mereni-field-basis.js
+!/versions/vyvoj/m_files/Web/direct-current/mereni-field.js
+!/versions/vyvoj/m_files/Web/direct-current/mereni-model.js
+!/versions/vyvoj/m_files/Web/direct-current/mereni-ui.js
+!/versions/vyvoj/m_files/Web/direct-current/mereni.css
+!/versions/vyvoj/m_files/Web/direct-current/mereni.html
 !/versions/vyvoj/m_files/Web/direct-current/operating.js
 !/versions/vyvoj/m_files/Web/direct-current/simple-field-basis.js
 !/versions/vyvoj/m_files/Web/direct-current/style.css
@@ -716,6 +727,7 @@
 !/versions/vyvoj/m_files/Web/transformator/mereni-3d.js
 !/versions/vyvoj/m_files/Web/transformator/mereni-cad.js
 !/versions/vyvoj/m_files/Web/transformator/mereni-data.js
+!/versions/vyvoj/m_files/Web/transformator/mereni-flux.js
 !/versions/vyvoj/m_files/Web/transformator/mereni-rig.js
 !/versions/vyvoj/m_files/Web/transformator/mereni.html
 !/versions/vyvoj/m_files/Web/transformator/nahradni_schema.html

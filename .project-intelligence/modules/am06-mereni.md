@@ -88,6 +88,7 @@ V evidenci nedoloženo.
 ## Statická nastavení vstupů
 
 - `id="graphVoltage" type="range"`
+- `type="range" min="0" max="200" step="1" value="0" id="shield"`
 - `id="voltage" type="range"`
 
 ## Odkazy stránky

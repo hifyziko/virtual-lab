@@ -15,6 +15,7 @@ Odborná kontrola implementace v samostatné poznámce zatím neevidována.
 
 - Při změně buzení porovnej statorový proud a jalový výkon.
 - Najdi minimum každé V-křivky.
+- Naprázdno nastav měnič na nulu a zapni zdroj. V pohledu Řez pomalu zvyšuj frekvenci měniče a sleduj hřídel. Vpravo se pod kartáči budiče střídají lamely komutátoru. Uprostřed se každý kartáč dotýká stále stejného hladkého kroužku. Tudy přivádíš stejnosměrný proud do budicího vinutí rotoru generátoru. Posuň Průhlednost ze středu do tří čtvrtin. Koš statorového vinutí stojí. Na konci dráhy uvidíš, jak se s hřídelí otáčejí budicí cívky šesti pólů i vinutí kotvy budiče.
 
 ## Vztah ve výkladu
 
@@ -49,6 +50,7 @@ V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 5.2–5.4.3 a 5
 - versions/vyvoj/m_files/Web/synchronous/mereni-model.js
 - versions/vyvoj/m_files/Web/synchronous/mereni-ui.js
 - versions/vyvoj/m_files/Web/synchronous/mereni.css
+- versions/vyvoj/m_files/Web/transformator/mereni-flux.js
 - versions/vyvoj/m_files/Web/transformator/mereni-rig.js
 - versions/vyvoj/m_files/Web/transformator/shared.css
 
@@ -144,7 +146,7 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Statická nastavení vstupů
 
-- `type="range" min="0" max="100" step="1" value="0" id="shield"`
+- `type="range" min="0" max="200" step="1" value="0" id="shield"`
 
 ## Odkazy stránky
 

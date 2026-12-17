@@ -1,7 +1,8 @@
 /* Výuková aproximace pro symetrický třífázový stroj Y/Y; nejde o naměřená data. */
 'use strict';
 const MotorBench=(()=>{
- const un=400, ratedI=10, ns=1500,k=1.8,r1=.82,r2=.39,root3=Math.sqrt(3),x1=2.8,x2=1.25;
+ const poles=4,frequency=50;
+ const un=400, ratedI=10, ns=120*frequency/poles,k=1.8,r1=.82,r2=.39,root3=Math.sqrt(3),x1=2.8,x2=1.25;
  // Monotónní saturační magnetizace: tečna se nemění skokově.
  const e=i=>68*(.54*i+.46*4*Math.atan(i/4));
  const solve=(f,target,lo=0,hi=100)=>{for(let n=0;n<55;n++){const m=(lo+hi)/2;if(f(m)<target)lo=m;else hi=m}return (lo+hi)/2};
@@ -194,6 +195,6 @@ const MotorBench=(()=>{
    return [u0+du,y0+slope*du+curvature*du**2];
   });
  }
- return {shortCopper,fitRows,evaluateLosses,rotorR,rotorX,labFit,rotorMotion,extendedPoint,descendingBranch,saturationTail,lowVoltageSweep,startingTimeScale,un,ratedI,ns,k,r1,r2,noLoad,locked,ratio,fromCurrent,evaluate,aron,intercept,lockRated:Math.round(10*solve(u=>locked(u).i,ratedI,0,500))/10,lockMax:Math.floor(solve(u=>locked(u).i,1.5*ratedI,0,500))};
+ return {poles,frequency,shortCopper,fitRows,evaluateLosses,rotorR,rotorX,labFit,rotorMotion,extendedPoint,descendingBranch,saturationTail,lowVoltageSweep,startingTimeScale,un,ratedI,ns,k,r1,r2,noLoad,locked,ratio,fromCurrent,evaluate,aron,intercept,lockRated:Math.round(10*solve(u=>locked(u).i,ratedI,0,500))/10,lockMax:Math.floor(solve(u=>locked(u).i,1.5*ratedI,0,500))};
 })();
 if(typeof module!=='undefined')module.exports=MotorBench;

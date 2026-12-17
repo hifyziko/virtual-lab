@@ -10,6 +10,7 @@
   magnetic:'Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové vazby); Fitzgerald: Electric Machinery, kap. 1.2–1.4 (materiály a střídavé buzení).',
   energy:'Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovnice); Fitzgerald: Electric Machinery, kap. 3 (síla, moment a energetická bilance).',
   transformer:'Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradní schéma).',
+  dynamometer:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 1.4, s. 20–21, obr. 1.20 a vztah (1.38).',
   generatorTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 5.2–5.4.3 a 5.5–5.6, s. 65–73 a 75–79.',
   inductionTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 4.1, 4.3 a 4.4, s. 47–53.',
   transformerTests:'V. Bartoš, B. Skala, Měření na elektrických strojích, 2002, kap. 3.1–3.4, s. 32–38, obr. 3.2 a 3.6. A. E. Fitzgerald, C. Kingsley Jr., S. D. Umans, Electric Machinery, 6. vyd., 2003, kap. 2.5, s. 77–80.',
@@ -82,13 +83,16 @@
   ['Příčná větev reprezentuje magnetování a ztráty v železe; podélné prvky odpor vinutí a rozptyl.','Přepočet na jednu stranu zachovává výkonovou bilanci; přepočtený proud není skutečný proud druhého vinutí.'],null,['tr09-mereni','tr04-pricna-vetev','tr05-rozptylova-reaktance']);
  if(window.Lab?.catalog?.some(m=>m.id==='am06-mereni'))add('am06-mereni','inductionTests',
   ['Změř převod motoru při napájení statoru a rotoru.','Naprázdno snižuj napětí a sleduj otáčky a proud. Nakrátko zajisti hřídel a zvyšuj napětí až do jmenovitého proudu statoru.'],
-  ['Při poklesu otáček roste skluz. Najdi minimum proudu naprázdno.','Pro rozdělení ztrát použij jen body s téměř stálými otáčkami.'],null,['tr09-mereni','am01-princip']);
+  ['Při poklesu otáček roste skluz. Najdi minimum proudu naprázdno.','Pro rozdělení ztrát vyber část charakteristiky, kde při snižování napětí ještě neroste proud.','V pohledu Řez sleduj při rozběhu tři kroužky u výstupní hřídele. Pevné kartáče je spojují se svorkami K, L a M. Posouvej Průhlednost doprava. Po odkrytí kostry a plechů uvidíš pevný koš statorového vinutí. Uvnitř se s hřídelí a kroužky otáčí vinutí rotoru.'],null,['tr09-mereni','am01-princip']);
+ add('dc22-mereni','dynamometer',
+  ['Připoj stabilizovaný zdroj k A1 a A2. Zapoj buzení, tachodynamo a zátěž generátoru. Nastav budicí proud a napětí kotvy. Zapni zdroj a odečti moment naprázdno.','Přepni na pohled Dynamometr, zvyšuj zátěž a ukládej body. Sleduj pohyb kostry a ručičky.'],
+  ['Reakční moment natáčí výkyvnou kostru. V ustálené poloze ho vyrovnává moment závaží.','Pro výpočet výkonu na hřídeli odečti od údaje stupnice moment naprázdno. Účinnost vztahuj k příkonu kotvy.'],String.raw`P=M\frac{\pi n}{30},\qquad\eta=\frac{P}{U_a I_a}`,['sm13-mereni','dc19-vinuti-komutace']);
  add('sm13-mereni','generatorTests',
   ['Změř charakteristiky naprázdno a nakrátko a urči reaktance.','Porovnej sled fází, frekvenci, napětí a fázový rozdíl. Po připojení udržuj výkon měničem.'],
-  ['Při změně buzení porovnej statorový proud a jalový výkon.','Najdi minimum každé V-křivky.'],null,['sm12-synchronizing','sm11-v-curves']);
+  ['Při změně buzení porovnej statorový proud a jalový výkon.','Najdi minimum každé V-křivky.','Naprázdno nastav měnič na nulu a zapni zdroj. V pohledu Řez pomalu zvyšuj frekvenci měniče a sleduj hřídel. Vpravo se pod kartáči budiče střídají lamely komutátoru. Uprostřed se každý kartáč dotýká stále stejného hladkého kroužku. Tudy přivádíš stejnosměrný proud do budicího vinutí rotoru generátoru. Posuň Průhlednost ze středu do tří čtvrtin. Koš statorového vinutí stojí. Na konci dráhy uvidíš, jak se s hřídelí otáčejí budicí cívky šesti pólů i vinutí kotvy budiče.'],null,['sm12-synchronizing','sm11-v-curves']);
  add('tr09-mereni','transformerTests',
   ['Změř odpory obou vinutí a převod transformátoru.','Při zkoušce naprázdno nech sekundární vinutí rozpojené. Nakrátko spoj jeho tři svorky a při sníženém napětí nastav jmenovitý proud primáru.'],
-  ['Při nasycení porovnej přírůstky napětí a proudu.','Nakrátko přepočti odpor sekundáru na primár a porovnej ztráty při plném a polovičním proudu.'],null,
+  ['Při nasycení porovnej přírůstky napětí a proudu.','V prohlídce transformátoru posouvej Průhlednost doprava. Pod vnějším vinutím VN uvidíš vinutí NN blíže k jádru. Obě vinutí na jednom sloupku spřahuje společný magnetický tok.','Nakrátko přepočti odpor sekundáru na primár a porovnej ztráty při plném a polovičním proudu.'],null,
   ['tr02-magnetizacni','tr03-schema','tr04-pricna-vetev','tr05-rozptylova-reaktance','tr08-zkratovy-proud']);
  add('tr04-pricna-vetev','transformer',
   ['Posuňte ovladač od ideálního ke skutečnému jádru a sledujte, jak konečná permeabilita zvyšuje potřebné magnetické napětí a proud naprázdno.','Přidejte odporovou zátěž a sledujte, jak se v náhradním schématu objeví proud sekundáru.'],

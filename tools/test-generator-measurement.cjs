@@ -5,6 +5,17 @@ const path=require('node:path');
 const vm=require('node:vm');
 const file=path.join(__dirname,'../versions/vyvoj/m_files/Web/synchronous/mereni-model.js');
 const bench=vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nGeneratorBench');
+// Pohon před připojením k síti lze zpomalit až do úplného zastavení.
+for(const mode of ['no','short','sync']){
+ const drive={...bench.create(),running:true};
+ for(const hz of [50,0,1,0]){
+  drive.hz=hz;
+  for(let i=0;i<180;i++)bench.step(drive,.04,mode);
+  const point=bench.read(drive,mode);
+  assert.ok(Math.abs(point.rpm-20*hz)<.001);
+  if(!hz)assert.equal(point.rpm,0);
+ }
+}
 // Obvody buzení musejí být zapojitelné v libovolném pořadí a z obou stran.
 {
  const surface={querySelector:()=>null},strip={setAttribute(){}};
@@ -52,7 +63,7 @@ const bench=vm.runInNewContext(fs.readFileSync(file,'utf8')+'\nGeneratorBench');
 const scope={};
 scope.window=scope;
 vm.createContext(scope);
-for(const name of ['../magnetic-field/contours.js','mereni-field-basis.js','mereni-field.js']){
+for(const name of ['../magnetic-field/contours.js','../transformator/mereni-flux.js','mereni-field-basis.js','mereni-field.js']){
  vm.runInContext(fs.readFileSync(path.join(path.dirname(file),name),'utf8'),scope);
 }
 const {N,R,fields,effective,geometry}=scope.GeneratorFields;
@@ -307,3 +318,75 @@ for(const [angle,rest] of [[0,30],[59.5,30],[60.5,90],[120,90],[29,30],[91,90]])
  assert.ok(rotor.settled>.35);
 }
 console.log('PASS SM13: remanence, obě větve, šestipólové pole, fázová pásma, vratká poloha d, ustálení v q, sled fází, žárovky, pohon, V-křivky a regulace výkonu.');
+
+// DC22 používá shodné vykreslení a samostatný zdroj pole PM i při nulových otáčkách.
+{
+ const root=path.join(path.dirname(file),'../direct-current');
+ for(const name of ['mereni-field-basis.js','mereni-field.js']){
+  vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),scope);
+ }
+ const pm=vm.runInContext('PmsmSection',scope),dc=require(path.join(root,'mereni-model.js'));
+ assert.equal(pm.magnets.length,4);
+ assert.equal(pm.geometry.slots/(pm.magnets.length*3),2);
+ assert.equal(pm.geometry.coilSpan,5);
+ const {N,fields}=scope.PmsmBenchFields,c=(N-1)/2;
+ const at=(x,y)=>fields[0][(c+y)*N+c+x];
+ // Radiální složka B na osách sousedních pólů musí změnit znaménko.
+ assert(at(52,1)>at(52,-1)&&at(-1,52)<at(1,52));
+ for(const reaction of [-.4,0,.4]){
+  const curves=pm.trace(reaction,false);
+  assert.equal(curves.length,24);
+  assert.ok(curves.some(loop=>loop.arrow));
+  assert.ok(curves.every(loop=>loop.points.every(p=>Number.isFinite(p.x+p.y))));
+ }
+ assert.equal(dc.readings.length,13);
+ for(const [j,row] of dc.readings.entries()){
+  const original=dc.original[j];
+  assert.equal(row[0],original[0]);
+  assert(Math.abs(row[1]-original[1])<.028&&Math.abs(row[2]-original[2])<.42);
+  if(!j||j===dc.readings.length-1)assert.deepEqual(row,original);
+  const p=dc.at(100*(row[0]-.415)/2.585);
+  assert(Math.abs(p.scale-row[1])<1e-10&&Math.abs(p.tach-row[2])<1e-10);
+ }
+ let prior=dc.at(0),peaks=0,rising=true;
+ for(let j=1;j<=1000;j++){
+  const p=dc.at(j/10);
+  assert(p.n<prior.n&&p.torque>prior.torque&&p.eta>=0&&p.eta<1);
+  if(rising&&p.eta<prior.eta)peaks++;
+  rising=p.eta>prior.eta;prior=p;
+ }
+ assert.equal(peaks,1);
+ for(const sign of [-1,1]){
+  const drive=dc.drive();
+  const stopped=drive.advance(3,true,0,0,.8,sign,null);
+  assert.equal(Math.abs(stopped.n),0);
+  assert.equal(Math.abs(stopped.brake),0);
+  const loaded=drive.advance(5,true,100,80,.6,sign,null);
+  assert.ok(loaded.settled&&loaded.brake*loaded.n<0);
+  assert.equal(loaded.n,sign*1275);
+  assert.ok(Math.abs(loaded.brake+loaded.torque)<1e-8);
+  const close=(a,b)=>assert(Math.abs(a-b)<1e-8);
+  for(const u of [60,40,20,0]){
+   const p=dc.at(100,null,u,.6,sign),ratio=p.n/loaded.n;
+   close(p.emfPu,loaded.emfPu*ratio);
+   close(p.currentPu,loaded.currentPu*ratio);
+   close(p.brake,loaded.brake*ratio);
+   close(p.loadPower,loaded.loadPower*ratio**2);
+   assert(Math.abs(p.scale)<Math.abs(loaded.scale));
+  }
+  const opening=drive.advance(.001,false,100,80,.6,sign,null);
+  assert(opening.i>0&&opening.i<loaded.i&&opening.ua===0);
+  const coasting=drive.advance(.119,false,100,80,.6,sign,null);
+  assert(coasting.i===0&&coasting.scale*sign>0);
+  assert(coasting.off&&Math.abs(coasting.n)<1275&&coasting.brake*coasting.n<0);
+  close(coasting.brake,loaded.brake*coasting.n/loaded.n);
+  const overshoot=drive.advance(.3,false,100,80,.6,sign,null);
+  assert(overshoot.scale*sign<0&&Math.abs(overshoot.scale)<.3*Math.abs(loaded.scale));
+  assert(overshoot.n*sign>0&&Math.abs(overshoot.n)<Math.abs(coasting.n));
+  const rest=drive.advance(8,false,100,80,.6,sign,null);
+  assert(rest.settled&&rest.n===0&&rest.brake===0&&rest.loadPower===0);
+  const free=dc.at(0,null,80,.6,sign);
+  assert(free.emfPu!==0&&free.brake===0);
+ }
+}
+console.log('PASS DC22 – pole PM, nulové otáčky a brzdný moment v obou směrech.');

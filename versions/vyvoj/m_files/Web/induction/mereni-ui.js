@@ -86,7 +86,7 @@
  const narrow=()=>{$('lab').toggleAttribute('data-motor-narrow',hostWidth()<851)};
  const refreshForResize=()=>{narrow();if(view==='graphs')requestAnimationFrame(paintPlots)};
  window.addEventListener('resize',refreshForResize);narrow();
- try{model=mountMotor($('modelCanvas'))}catch(err){$('modelCanvas').hidden=true;$('motorFallback').hidden=false;for(const id of ['cut','homeView','closer','farther'])$(id).hidden=true}
+ try{model=mountMotor($('modelCanvas'))}catch(err){$('modelCanvas').hidden=true;$('motorFallback').hidden=false;$('shield').parentElement.hidden=true;for(const id of ['cut','homeView','closer','farther'])$(id).hidden=true}
  const nval=()=>mem[key()];
  const value=()=>mode==='no'?M.noLoad(nval()):mode==='short'?M.locked(nval()):M.ratio(side,nval());
  const shown=()=>powered?value():hold;
@@ -274,25 +274,6 @@
   const links=[...routes].map(([id,path])=>'<g data-schematic-link="'+id+'">'+stroke(path.d,'white',5.5)+stroke(path.d,path.color,2.4)+'</g>').join('');
   return '<svg viewBox="0 0 540 ' + (ratio?bottom+106:590) + '" role="img" aria-label="Schéma měřicí desky a dvou vinutí motoru">'+links+art+[...dots.values()].join('')+sockets()+'</svg>';
  }
- function aronScheme(v){
-  const values=v&&M.aron(v.u,v.i,v.cos),c=powered?C.p:C.grey;
-  return `<svg viewBox="0 0 450 163" role="img" aria-label="Aronovo zapojení wattmetrů. Proudové cívky v L1 a L3, napětí U–V a W–V, společný uzel V.">
-  <g fill="none" stroke="${c}" stroke-width="2"><path d="M75 41h218m-218 40h218m-218 40h218"/>
-  <path d="M175 41v24h36v16m-36 40V96h36V81" stroke="${C.u}" stroke-dasharray="4 2"/>
-  <path data-watt-current="1" d="M94 41h26m-5-4 5 4-5 4" stroke="${C.i}"/>
-  <path data-watt-current="2" d="M94 121h26m-5-4 5 4-5 4" stroke="${C.i}"/>
-  <path data-watt-voltage="1" d="M175 47v12m-4-4 4 4 4-4" stroke="${C.u}"/>
-  <path data-watt-voltage="2" d="M175 115v-12m-4 4 4-4 4 4" stroke="${C.u}"/></g>
-  <g font-family="system-ui,sans-serif" font-weight="650" font-size="15" text-anchor="middle" fill="#204854">
-  <rect x="28" y="27" width="48" height="110" rx="8" fill="white" stroke="${c}" stroke-width="2"/><text x="52" y="87">3~</text>
-  <circle cx="149" cy="41" r="13" fill="white" stroke="${c}"/><text x="149" y="46" font-size="13">W₁</text>
-  <circle cx="149" cy="121" r="13" fill="white" stroke="${c}"/><text x="149" y="126" font-size="13">W₂</text>
-  <circle cx="211" cy="81" r="3" fill="${C.u}"/><text x="224" y="59" font-size="12" fill="${C.u}">U–V</text>
-  <text x="224" y="108" font-size="12" fill="${C.u}">W–V</text>
-  <text x="147" y="19">${nf(values?.[0]??0,1)} W</text><text x="147" y="153">${nf(values?.[1]??0,1)} W</text>
-  <rect x="293" y="27" width="132" height="110" rx="9" fill="white" stroke="#7999a4"/>
-  <text x="352" y="48">U · stator</text><text x="352" y="86">V · stator</text><text x="352" y="125">W · stator</text></g></svg>`;
- }
  function benchReadings(v){
   const ratio=mode==='ratio',no=mode==='no',u=v?.u??0,i=v?.i??0;
   const [w1,w2]=!ratio&&v&&M.aron(u,i,v.cos)||[0,0];
@@ -331,7 +312,6 @@
   const readings=benchReadings(v);
   model?.readings(readings);
   meters(v,readings);
-  if(mode!=='ratio'&&$('schemaMode').value==='aron')$('diagram').innerHTML=aronScheme(v);
  }
  function updateSave(v,live){
   lowReading=mode==='no'&&powered&&live.u<212?M.extendedPoint(live):null;
@@ -743,8 +723,7 @@
   $('previewStatus').textContent=!powered&&!hold&&v?'Odečet v grafu':$('status').textContent;$('mechanical').textContent=block?'Hřídel zajištěna':powered&&mode==='no'?'Volný chod':'Hřídel volná';
   $('fallbackLock').setAttribute('visibility',block?'visible':'hidden');model?.set({block,...board.physical()});
   const live=updateMotion();
-  $('schemaMode').options[1].disabled=mode==='ratio';
-  if(mode==='ratio'||$('schemaMode').value!=='aron')$('diagram').innerHTML=terminalScheme();
+  $('diagram').innerHTML=terminalScheme();
   $('graphDiagram').innerHTML=wiring();showMeters(powered&&mode==='no'?live:v);updateSave(v,live);table();plots(mode==='no'&&powered?live:v);
  }
  for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>change(b.dataset.mode);
@@ -769,7 +748,7 @@
   plots(reading());
  };
  $('method').onchange=()=>{message='';draw()};
- $('connectTab').onclick=()=>show('station');$('acGraphs').onclick=()=>{message='';show('graphs')};$('schemaMode').onchange=draw;
+ $('connectTab').onclick=()=>show('station');$('acGraphs').onclick=()=>{message='';show('graphs')};
  $('wireAll').onclick=board.fill;$('wireUndo').onclick=board.undo;$('wireClear').onclick=board.clear;$('wireHelp').onclick=board.next;
  $('lock').onclick=()=>{if(powered||mode==='no')return;block=!block;hold=null;message='';draw()};
  $('power').onclick=()=>{
@@ -812,7 +791,19 @@
  for(const id of ['save','record'])$(id).onclick=copyReadings;
  $('prev').onclick=()=>{pages[key()]--;draw()};$('next').onclick=()=>{pages[key()]++;draw()};
  $('exampleData').onclick=sample;$('clear').onclick=()=>{const k=key();memo(k);log[k]=[];draw()};$('undo').onclick=()=>{const k=key();if(hist[k].length)log[k]=hist[k].pop();draw()};
- $('cut').onclick=()=>{cut=!cut;model?.cut(cut);$('cut').setAttribute('aria-pressed',cut);$('cut').textContent=cut?'Zakrytovat':'Odkrytovat';$('caseLabel').textContent=cut?'Vinutý rotor a sběrací kroužky':'Kroužkový motor · montáž na patkách'};
+ const shield=$('shield');
+ function reveal(){
+  const t=+shield.value/100;cut=t>=1;model?.cut(t);
+  $('cut').setAttribute('aria-pressed',String(cut));$('cut').textContent=cut?'Zakrytovat':'Odkrytovat';
+  const label=t>=1.94?'Vinutí rotoru a sběrací kroužky':t>=1.75?'Vinutý rotor':
+   t>=1.45?'Statorové vinutí':t>0?'Vinutý rotor a sběrací kroužky':'Kroužkový motor · montáž na patkách';
+  $('caseLabel').textContent=label;
+  shield.setAttribute('aria-valuetext',t===1?'Podélný řez':label+' · '+(+shield.value/2).toLocaleString('cs-CZ')+' %');
+ }
+ shield.oninput=reveal;
+ $('cut').onclick=()=>{shield.value=cut?0:100;reveal()};
+ $('sectionView').hidden=!model;
+ $('sectionView').onclick=()=>{shield.value=100;reveal();model.section()};
  $('closer').onclick=()=>model?.zoom(.87);$('farther').onclick=()=>model?.zoom(1.15);$('homeView').onclick=()=>model?.home();
  const preview=$('modelPreview'),panel=$('modelPanel'),mount=$('station'),before=$('protocol');
  function expand(){if(preview.open)return;preview.prepend(panel);panel.hidden=false;preview.showModal();}

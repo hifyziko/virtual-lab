@@ -14,6 +14,7 @@ ID `tr09-mereni` · skupina `neurčeno`
 ## Princip a omezení podle výkladu
 
 - Při nasycení porovnej přírůstky napětí a proudu.
+- V prohlídce transformátoru posouvej Průhlednost doprava. Pod vnějším vinutím VN uvidíš vinutí NN blíže k jádru. Obě vinutí na jednom sloupku spřahuje společný magnetický tok.
 - Nakrátko přepočti odpor sekundáru na primár a porovnej ztráty při plném a polovičním proudu.
 
 ## Vztah ve výkladu
@@ -119,6 +120,7 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 - `type="range" min="10" max="100" step="1" id="shareR"`
 - `value="'+Number(val.toPrecision(10)).toString().replace('.',',')+'"`
 - `id="tagTerminals" type="checkbox"`
+- `type="range" min="0" max="100" step="1" value="0" id="shield"`
 - `type="checkbox" value="'+key+'"`
 - `id="acRange" type="range" min="0" max="'+d.max+'" step="'+d.step+'" value="0"`
 - `type="range" min="0" max="900" step="0.1" id="dcSet" value="'+sliderR+'"`

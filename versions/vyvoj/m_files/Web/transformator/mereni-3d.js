@@ -3,41 +3,17 @@
 window.createWiringModel=function(canvas){
 const T=THREE,D=window.TrafoLabCAD;
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=T.PCFSoftShadowMap;
-renderer.shadowMap.autoUpdate=false;
-renderer.shadowMap.needsUpdate=true;
-renderer.setClearColor(0xf1f6f5);
-renderer.outputColorSpace=T.SRGBColorSpace;
-renderer.toneMapping=T.ACESFilmicToneMapping;
-renderer.toneMappingExposure=.92;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.005,7);
-scene.add(new T.HemisphereLight(0xffffff,0x89969e,.55));
-const sun=new T.DirectionalLight(0xfff3dd,2.2);sun.position.set(-.62,1.35,.65);scene.add(sun);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1536,1536);
-Object.assign(sun.shadow.camera,{left:-.67,right:.67,top:.86,bottom:-.58,near:.3,far:2.6});
-sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.0011;sun.shadow.bias=-.00015;
-const fill=new T.DirectionalLight(0xc8e1ff,.8);fill.position.set(.5,.4,-.7);scene.add(fill);
+// Svislé válce vinutí odrážejí při pohledu shora dolní část okolí.
+const {environment:reflection,key:sun}=measurementLighting(renderer,scene,.21,[
+ [.42,3.8,[-1.85,-1.85,1.5],5.6],[.14,3.6,[-1.36,-1.9,1.83],2.7],
+ [.64,3.4,[1.84,-1.72,.92],3.7],[.35,2.1,[.28,-1.3,1.73],1.2],
+ [.62,3.2,[-1,-1.65,-1.9],4.6],[.35,4,[-2,.4,2.4],3],[.6,4,[3,.3,1.5],2]
+]);
+renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+sun.shadow.normalBias=.0011;sun.shadow.bias=-.00015;
 const materialKey=part=>{const endpoint=/^(stub|sleeve|wire|jacket)_([12])/.exec(part.id);if(endpoint)return (/^(sleeve|jacket)$/.test(endpoint[1])?'jacket':'lead')+(endpoint[2]==='1'?'HV':'LV');return part.group==='core'?'core':part.group==='lv'?'lv':part.group==='hv'?'hv':part.group==='frame'?'frame':part.group==='hardware'?'hardware':part.group==='leads'?'copper':part.id==='terminal_board'?'board':part.id.startsWith('terminal_contact_')?'brass':part.id.startsWith('terminal_body_')?(part.id.startsWith('terminal_body_1')?'terminalHV':'terminalLV'):part.id.startsWith('wrap_')?'wrap':part.id.startsWith('stand_')?'ceramic':'bobbin';};
-// Procedural studio reflections stay entirely local: no HDR download or texture dependency.
-const studio=new T.Scene();studio.background=new T.Color('#374656');
-function softbox(w,h,position,power){const m=new T.MeshBasicMaterial({color:new T.Color().setRGB(power,power,power),side:T.DoubleSide,toneMapped:false}),p=new T.Mesh(new T.PlaneGeometry(w,h),m);p.position.fromArray(position);p.lookAt(0,0,0);studio.add(p);}
-softbox(1.25,4,[-3,.6,1.6],8);
-softbox(.28,4,[-2,.4,2.4],12);
-softbox(.96,4,[3,.3,1.5],6);
-softbox(3,.58,[0,3,-2],9);
-softbox(1,3,[.5,0,-3],3.8);
-softbox(2.4,3,[-.3,.3,4],.58);
-softbox(6,6,[0,-4,0],.08);
-softbox(.42,3.8,[-1.85,-1.85,1.5],8.5);
-softbox(.16,3.6,[-1.36,-1.9,1.83],4);
-softbox(.76,3.4,[1.84,-1.72,.92],5);
-softbox(.38,2.1,[.28,-1.3,1.73],2.7);
-softbox(.68,3.2,[-1,-1.65,-1.9],6);
-softbox(3,1,[.8,3,1.6],1.7);
-const pmrem=new T.PMREMGenerator(renderer),reflection=pmrem.fromScene(studio,.01,.1,20);scene.environment=reflection.texture;pmrem.dispose();for(const p of studio.children){p.geometry.dispose();p.material.dispose();}
-const floor=new T.Mesh(new T.PlaneGeometry(3,3),new T.ShadowMaterial({opacity:.095,color:0x142738,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.receiveShadow=true;scene.add(floor);
+const floor=new T.Mesh(new T.PlaneGeometry(3,3),new T.ShadowMaterial({opacity:.16,color:0x293f47,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.y=-.001;floor.receiveShadow=true;scene.add(floor);
 // Diffuse contact shadow in floor coordinates, anchored to the four feet.
 const contact=new T.Mesh(new T.PlaneGeometry(1.3,1.3),new T.ShaderMaterial({
  transparent:true,depthWrite:false,uniforms:{showStand:{value:1},showFeet:{value:1}},
@@ -74,13 +50,13 @@ function geometry(data){if(!data)return null;const p=decode(data.positions).map(
 const materialCache=new Map();
 // The CAD surfaces share a local studio environment. Only exposed metal is metallic.
 const finishes={
- board:{color:'#15212a',roughness:.62,clearcoat:.22,clearcoatRoughness:.29,envMapIntensity:.35},
- wrap:{color:'#9b5022',metalness:.32,roughness:.2,clearcoat:1,clearcoatRoughness:.085,envMapIntensity:1.04},
+ board:{color:'#101923',roughness:.41,clearcoat:.22,clearcoatRoughness:.19,envMapIntensity:.14},
+ wrap:{color:'#a14313',metalness:.52,roughness:.24,clearcoat:.66,clearcoatRoughness:.14,envMapIntensity:.84},
  bobbin:{color:'#c29966',roughness:.38,clearcoat:.42,clearcoatRoughness:.23},
  core:{roughness:.29,envMapIntensity:1.05},
- frame:{roughness:.19,envMapIntensity:1.2},
- hardware:{roughness:.15,envMapIntensity:1.2},
- brass:{color:'#e4ac45',roughness:.16,envMapIntensity:1.35}
+ frame:{color:'#647481',roughness:.3,envMapIntensity:.49},
+ hardware:{roughness:.19,envMapIntensity:.92},
+ brass:{color:'#cb8c29',roughness:.2,envMapIntensity:1.02}
 };
 for(const name of ['hv','lv','copper','leadHV','leadLV'])finishes[name]={roughness:.17,clearcoat:.55,clearcoatRoughness:.11,envMapIntensity:1.22};
 for(const name of ['jacketHV','jacketLV','terminalHV','terminalLV'])finishes[name]={roughness:.32,clearcoat:.6,clearcoatRoughness:.18};
@@ -92,7 +68,7 @@ scene.add(rig,lines,marks);
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const contacts=Object.fromEntries(D.terminals.map(t=>[t.id,V(...t.xyz)]));
 const seats={},posts={},cords=[],jumpers=[],cadLayers=new Map();
-let previewLayers=null,showLabels=true,readMeters=()=>{};
+let previewLayers=null,showLabels=true,readMeters=()=>{},opening=0;
 const standard=(color,metalness=.1)=>new T.MeshStandardMaterial({color,roughness:metalness>.5?.17:.31,metalness});
 function mesh(group,shape,finish,pos){
  const obj=new T.Mesh(shape,finish);
@@ -111,6 +87,19 @@ for(const part of D.parts){
   seats[part.id.slice('terminal_contact_'.length)]=seat;
  }
 }
+// Posuvník ovládá fyzické vrstvy. Výběr částí v prohlídce zůstává nezávislý.
+const layers=new Map();
+for(const [group,parts] of cadLayers){
+ for(const part of parts){
+  const name=part.name;
+  const layer=/^(stand|board)_/.test(name)||name==='terminal_board'?'board':
+   name.startsWith('wrap_')?'wrap':name.startsWith('interlayer_')?'interlayer':
+   group==='leads'?(name.split('_')[1].startsWith('1')?'leadHV':'leadLV'):group;
+  if(!layers.has(layer))layers.set(layer,[]);
+  layers.get(layer).push(part);
+ }
+}
+const fadeLayer=new Map(Array.from(layers,([name,parts])=>[name,measurementLayer(...parts)]));
 function clear(group){
  group.traverse(o=>{
   if(o.isMesh||o.isSprite){
@@ -264,9 +253,9 @@ const vibration=measurementVibration(assembly,queue);
 function render(now=performance.now()){
  frame=0;
  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
- // High-resolution idle frame, bounded by the graphics device and working memory.
+ // Stejné rozlišení při otáčení i v klidu, s ohledem na limity zařízení.
  const limit=renderer.capabilities.maxTextureSize;
- const dpr=Math.min(drag?1:Math.max(2,window.devicePixelRatio||1),Math.sqrt(10000000/(w*h)),limit/w,limit/h);
+ const dpr=Math.min(Math.max(2,window.devicePixelRatio||1),Math.sqrt(10000000/(w*h)),limit/w,limit/h);
  if(renderer.getPixelRatio()!==dpr)renderer.setPixelRatio(dpr);
  if(canvas.width!==Math.floor(w*dpr)||canvas.height!==Math.floor(h*dpr))renderer.setSize(w,h,false);
  camera.aspect=w/h;
@@ -281,12 +270,19 @@ function render(now=performance.now()){
 function queue(){if(!frame)frame=requestAnimationFrame(render)}
 function applyVisibility(){
  const preview=key.startsWith('preview');
+ const fade=(a,b)=>Math.max(0,Math.min(1,(b-opening)/(b-a)));
+ // Na zapojeném pracovišti ponechat kontakty pro vodiče a můstky.
+ const board=fade(0,24),hv=fade(30,56),lv=fade(68,94);
+ const opacity={board:preview?board:.12+.88*board,terminals:preview?board:1,
+  frame:fade(0,24),wrap:fade(8,30),hv,leadHV:hv,interlayer:fade(54,68),
+  lv,leadLV:lv,insulation:fade(81,100)};
+ for(const [name,apply] of fadeLayer)apply(opacity[name]??1);
  const visible=group=>!preview||!previewLayers||previewLayers.has(group);
- for(const [group,parts] of cadLayers)for(const part of parts)part.visible=visible(group);
- rig.visible=visible('terminals');
- marks.visible=showLabels&&visible('terminals');
+ for(const [group,parts] of cadLayers)for(const part of parts)part.visible=visible(group)&&part.material.opacity>0;
+ rig.visible=visible('terminals')&&(!preview||board>0);
+ marks.visible=showLabels&&rig.visible;
  contact.visible=!preview||!previewLayers||previewLayers.size>0;
- contact.material.uniforms.showFeet.value=visible('frame')?1:0;
+ contact.material.uniforms.showFeet.value=visible('frame')?opacity.frame:0;
  renderer.shadowMap.needsUpdate=true;
  queue();
 }
@@ -318,6 +314,7 @@ return {
   }));queue();
  },
  labels(value){showLabels=value;applyVisibility()},
+ shield(value){opening=value;applyVisibility()},
  layers(visible){previewLayers=new Set(visible);applyVisibility()},
  reset,scale,vibration:vibration.set,
  dispose(){observer.disconnect();cancelAnimationFrame(frame);clear(scene);sun.shadow.dispose();reflection.dispose();renderer.dispose();renderer.forceContextLoss()}

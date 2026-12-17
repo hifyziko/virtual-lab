@@ -244,15 +244,26 @@ for(const [w,h] of sizes.filter(([width])=>!process.env.QA_WIDTH||width===+proce
   assert.match(await sel('#wireHint').innerText(),/29,32 A/);
   assert(await sel('#save').isDisabled());
   await snap('motor-rozbeh');
-  await sel('#save:enabled').waitFor();
+ }
+ // Při softwarovém vykreslení se rozběh může protáhnout. Vyčkej na ustálení měřidel.
+ await sel('#save:enabled').waitFor({timeout:90000});
+ assert.equal(await sel('#schemaMode').count(),0);
+ assert.equal(await sel('#acFaces [data-meter-kind=power]').count(),2);
+ if(w===1366){
   assert.match(await sel('#wireHint').innerText(),/29,32 A.*5,22 A/);
   await snap('motor-ustaleno');
-  await sel('#schemaMode').selectOption('aron');
-  assert.equal(await sel('#diagram [data-watt-current]').count(),2);
-  assert.equal(await sel('#diagram [data-watt-voltage]').count(),2);
-  assert.match(await sel('#diagram').textContent(),/[−-]\d+[,.]\d W/);
-  await snap('motor-aron-naprazdno');
-  await sel('#schemaMode').selectOption('base');
+  const cablesBefore=await sel('#modelCanvas').getAttribute('data-cables');
+  await sel('#sectionView').click();
+  assert.equal(await sel('#shield').inputValue(),'100');
+  await sel('#shield').fill('150');
+  assert.match(await sel('#caseLabel').innerText(),/Statorové vinutí/);
+  await sel('#shield').fill('200');
+  assert.match(await sel('#caseLabel').innerText(),/Vinutí rotoru/);
+  await sel('#sectionView').click();
+  await sel('#homeView').click();
+  assert.equal(await sel('#modelCanvas').getAttribute('data-cables'),cablesBefore);
+  await sel('#shield').fill('55');
+  assert.equal(await sel('#cut').getAttribute('aria-pressed'),'false');
   await sel('#modelExpand').click();await sel('#modelPreview[open]').waitFor();
   await sel('#cut').click();await snap('motor-prohlidka-odkryto');
   await sel('#cut').click();await sel('#modelPreview form button').click();
@@ -261,7 +272,8 @@ for(const [w,h] of sizes.filter(([width])=>!process.env.QA_WIDTH||width===+proce
  assert.equal(await sel("#copyFields input[data-key=n]").count(),0);
  for(const [k,v] of Object.entries({u1:r0.u,u2:r0.u,i1:r0.i,i2:r0.i,i3:r0.i,w1:w0[0],w2:w0[1]}))await sel('#copyFields input[data-key='+k+']').fill(String(v));
  await sel('#copyInputs button.strong').click();await sel('#voltage').fill('120');assert(await sel('#save').isDisabled());
- await sel('#power').click();await sel('#method').selectOption('auto');await sel('#voltage').fill('320');await sel('#power').click();await sel('#save').click();
+ await sel('#power').click();await sel('#method').selectOption('auto');await sel('#voltage').fill('320');await sel('#power').click();
+ await sel('#save:enabled').waitFor({timeout:90000});await sel('#save').click();
  await sel('#acGraphs').click();assert(await sel('#station').isHidden());assert.equal(await sel('#tbody tr').count(),2);assert.match(await sel('#result').innerText(),/88,0 W/);
  if(w===1366)await snap('motor-grafy');
  for(const name of ['Jouleovy','Mechanické','V železe'])assert((await sel('#charts').innerText()).includes(name));

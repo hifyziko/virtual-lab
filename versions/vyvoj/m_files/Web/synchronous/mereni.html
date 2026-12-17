@@ -32,6 +32,7 @@
    <div class="srow"><h2 id="modelTitle">Soustrojí</h2><button id="modelExpand">Zvětšit 3D</button><button id="inlineModelToggle">Skrýt 3D</button></div>
    <div id="machineViews" role="group" aria-label="Pohled na soustrojí">
     <button id="home3" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 10H19M2 6H7V14H2ZM10 4H15V16H10ZM18 7V13"/></svg>Celek</button>
+    <button id="section3" title="Podélný řez generátorem a budičem"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4H14V16H2ZM14 6H18V14H14M1 10H19M5 4L2 7M10 4L4 10M14 5L9 10"/></svg>Řez</button>
     <button id="focus3"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V18M3 6L17 14M3 14L17 6M8 2H12M8 18H12M2 8L4 4M16 16L18 12M2 12L4 16M16 4L18 8"/></svg>Rotor</button>
     <button id="front3" title="Čelní pohled na generátor"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10ZM14 10A4 4 0 1 1 6 10A4 4 0 1 1 14 10ZM10 9V11"/></svg>Čelně</button>
     <button id="showField" title="Magnetické pole v řezu generátorem" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10C2 1 18 1 18 10S2 19 2 10ZM5 10C5 5 15 5 15 10S5 15 5 10ZM8 1L11 3L8 5"/></svg>Pole</button>
@@ -42,7 +43,7 @@
    <div class="srow" id="rotorTools">
     <button id="pulseField" hidden aria-pressed="false" title="Spustit zpomalenou pulzaci pole"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10C5 0 7 0 10 10S15 20 18 10"/></svg>Pulzace</button>
     <div id="view3"><button id="closer">+</button><button id="farther">−</button>
-     <label title="Průhlednost štítu a pláště generátoru">Průhlednost<input type="range" min="0" max="100" step="1" value="0" id="shield" aria-label="Průhlednost štítu generátoru"></label>
+     <label title="Průhlednost generátoru a budiče">Průhlednost<input type="range" min="0" max="200" step="1" value="0" id="shield" data-range-stops="50 100 150 178" data-range-ticks title="Plášť · podélný řez · statorové vinutí · rotor · budicí cívky" aria-label="Průhlednost generátoru a budiče"></label>
     </div>
     <div id="fieldKey" hidden><span>Pole</span><span>Moment</span><button id="gripSection">Přidržet</button></div>
    </div>
@@ -181,6 +182,7 @@
 <script src="mereni-model.js"></script>
 <script src="machine-art.js"></script>
 <script src="../magnetic-field/contours.js"></script>
+<script src="../transformator/mereni-flux.js"></script>
 <script src="mereni-field-basis.js"></script>
 <script src="mereni-field.js"></script>
 <script src="mereni-3d.js"></script>
