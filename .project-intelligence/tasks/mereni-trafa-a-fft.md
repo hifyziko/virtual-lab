@@ -160,3 +160,5 @@ Pro případ pozdějšího návratu jsou zde odložené položky z Web/integrate
   ['Porovnej třetí harmonickou v přívodu a ve vinutí při stejném buzení.','Při zapojení YN odpoj a znovu připoj N. Sleduj, jak se změní tvar proudu.'],null,['tr02-magnetizacni','tr09-mereni']);
 ```
 Ověřeno po odpojení na PC a telefonu. TR10 chybí v katalogu, registraci, indexu i manifestu, TR09 začíná na Odporech. Prošla shoda 565 souborů telefonu, navigace 360 a 390 px, test výkladů i tools/project/check.cjs.
+
+Při přenosu projektu zachovat zdroje TR10 v Git repozitáři i v soukromé předávce. Současný publikační výběr TR10 nezahrnuje.
