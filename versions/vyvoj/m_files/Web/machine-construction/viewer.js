@@ -4,8 +4,8 @@
 const $=id=>document.getElementById('mc-'+id), canvas=$('scene'), el=$('error'), q=new URLSearchParams(location.search);
 const fromGallery=q.get('odkud')==='galerie';if(fromGallery)$('back').href='../index.html';
 const words={
-cs:{back:fromGallery?'← 3D prohlídky':'← Elektrické stroje',reset:'Výchozí pohled',explode:'Rozebrání',view:'Pohled',assembly:'Zobrazit',play:'Roztočit rotor',pause:'Zastavit rotor',parts:'Součásti stroje',detail:'Detail součásti',pick:'Vyber součást v seznamu nebo v modelu.',guide:'Tažením otáčej · Shift + tažení posouvá · kolečkem přibližuj',touch:'Jedním prstem otáčej · dvěma posouvej a přibližuj',canvas:'Interaktivní 3D model. Šipky otáčejí, plus a minus přibližují, Home obnoví pohled.',all:'Celý stroj',inside:'Bez kostry',stator:'Stator',rotor:'Rotor',iso:'Prostorový',end:'Od hřídele',side:'Z boku',top:'Shora',coil:'Jedna cívka',rotorcoil:'Rotorová cívka',roebel:'Roebelova tyč',fan:'Rozevřít čelo',strands:'Rozevřít vodiče',trace:'Sledovat vodič',section:'Poloha řezu',backMachine:'Zpět ke stroji',show:'Zobrazit',hide:'Skrýt',unavailable:'Model se nepodařilo načíst. Obnov stránku nebo ověř podporu WebGL.'},
-en:{back:fromGallery?'← 3D gallery':'← Electrical machines',reset:'Reset view',explode:'Explode',view:'View',assembly:'Show',play:'Spin rotor',pause:'Stop rotor',parts:'Machine parts',detail:'Part details',pick:'Select a part in the list or on the model.',guide:'Drag to orbit · Shift + drag to pan · scroll to zoom',touch:'One finger to orbit · two fingers to pan or zoom',canvas:'Interactive 3D model. Arrow keys orbit, plus and minus zoom, Home resets the view.',all:'Whole machine',inside:'Without housing',stator:'Stator',rotor:'Rotor',iso:'Perspective',end:'Shaft end',side:'Side',top:'Top',coil:'One coil',rotorcoil:'One rotor coil',roebel:'Roebel bar',fan:'Open end turns',strands:'Spread strands',trace:'Trace one strand',section:'Section position',backMachine:'Back to machine',show:'Show',hide:'Hide',unavailable:'Could not open the model. Reload the page or check WebGL support.'}};
+cs:{back:fromGallery?'← 3D prohlídky':'← Elektrické stroje',reset:'Výchozí pohled',explode:'Rozebrání',view:'Pohled',assembly:'Zobrazit',play:'Roztočit rotor',pause:'Zastavit rotor',parts:'Součásti stroje',detail:'Detail součásti',pick:'Vyber součást v seznamu nebo v modelu.',guide:'Tažením otáčej · Shift + tažení posouvá · kolečkem přibližuj',touch:'Jedním prstem otáčej · dvěma posouvej a přibližuj',canvas:'Interaktivní 3D model. Šipky otáčejí, plus a minus přibližují, Home obnoví pohled.',all:'Celý stroj',cutaway:'Podélný řez',inside:'Bez kostry',stator:'Stator',rotor:'Rotor',iso:'Prostorový',end:'Od hřídele',side:'Z boku',top:'Shora',coil:'Jedna cívka',rotorcoil:'Rotorová cívka',roebel:'Roebelova tyč',fan:'Rozevřít čelo',strands:'Rozevřít vodiče',trace:'Sledovat vodič',section:'Poloha řezu',backMachine:'Zpět ke stroji',show:'Zobrazit',hide:'Skrýt',unavailable:'Model se nepodařilo načíst. Obnov stránku nebo ověř podporu WebGL.'},
+en:{back:fromGallery?'← 3D gallery':'← Electrical machines',reset:'Reset view',explode:'Explode',view:'View',assembly:'Show',play:'Spin rotor',pause:'Stop rotor',parts:'Machine parts',detail:'Part details',pick:'Select a part in the list or on the model.',guide:'Drag to orbit · Shift + drag to pan · scroll to zoom',touch:'One finger to orbit · two fingers to pan or zoom',canvas:'Interactive 3D model. Arrow keys orbit, plus and minus zoom, Home resets the view.',all:'Whole machine',cutaway:'Longitudinal section',inside:'Without housing',stator:'Stator',rotor:'Rotor',iso:'Perspective',end:'Shaft end',side:'Side',top:'Top',coil:'One coil',rotorcoil:'One rotor coil',roebel:'Roebel bar',fan:'Open end turns',strands:'Spread strands',trace:'Trace one strand',section:'Section position',backMachine:'Back to machine',show:'Show',hide:'Hide',unavailable:'Could not open the model. Reload the page or check WebGL support.'}};
 let lang=q.get('lang')==='en'?'en':'cs';
 const tr=k=>words[lang][k], loc=v=>typeof v==='string'?v:(v?.[lang]??v?.cs??v?.en??'');
 function error(){el.hidden=false;el.textContent=tr('unavailable');document.querySelectorAll('.machine-controls input,.machine-controls select,.machine-controls button').forEach(x=>x.disabled=true);}
@@ -214,12 +214,13 @@ const data=window.MachineGeometry(T,q.get('machine'));
 if(!Array.isArray(data?.parts)||!data.parts.length)throw Error('Missing model geometry');
 if(new Set(data.parts.map(p=>p.id)).size!==data.parts.length)throw Error('Duplicate part ID');
 const lesson=$('lesson'),lessonOpen=$('lesson-open');
-if(data.lesson&&lesson&&lessonOpen){
+if(lesson&&lessonOpen){
  document.getElementById('viewer').setAttribute('data-has-lesson','');
  lessonOpen.hidden=false;
  lessonOpen.addEventListener('click',()=>lesson.showModal());
  lesson.addEventListener('close',()=>lessonOpen.focus());
 }
+if(data.stableMobileCanvas)document.getElementById('viewer').setAttribute('data-stable-canvas','');
 const winding=enhanceWindings(T,data);
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setClearColor(0x000000,0);
@@ -227,7 +228,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
 renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.92;
-const scene=new T.Scene(), camera=new T.PerspectiveCamera(33,1,.005,100);
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(data.fieldOfView??33,1,.005,100);
 scene.add(new T.HemisphereLight(0xffffff,0x89969e,.68));
 const rig=new T.Group();scene.add(rig);
 const v=a=>new T.Vector3().fromArray(a);
@@ -246,7 +247,7 @@ const placements=data.parts.map(p=>{
  const materials=[];
  p.object.traverse(o=>{if(!o.isMesh||!o.material)return;
   const replace=m=>{const copy=m.clone();if(data.studioFinish&&copy.isMeshStandardMaterial){const copper=/wind|coil|conductor|bars/.test(p.id);copy.roughness=copper?.26:Math.min(copy.roughness,.32);copy.envMapIntensity=copper?1.12:1.04;}materials.push({m:copy,color:copy.color?.clone(),emissive:copy.emissive?.clone(),opacity:copy.opacity,transparent:copy.transparent,depthWrite:copy.depthWrite});return copy;};
-  o.castShadow=true;o.receiveShadow=true;
+  o.castShadow=o.receiveShadow=!o.userData.cutFace;
   o.material=Array.isArray(o.material)?o.material.map(replace):replace(o.material);
  });
  return {...p,placement,spin,materials,offset:v(p.explode??[0,0,0])};
@@ -261,8 +262,14 @@ const centers=new Map(placements.map(p=>[p.id,new T.Box3().setFromObject(p.objec
 const localPoint=new T.Vector3(),camDir=new T.Vector3(),camRight=new T.Vector3(),camUp=new T.Vector3();
 const keyLight=new T.DirectionalLight(0xfff3dd,2.1),fill=new T.DirectionalLight(0xc8e1ff,.75);
 keyLight.position.set(-1.3,2.8,1.4);fill.position.set(1.1,.8,-1.7);scene.add(keyLight,keyLight.target,fill);
+if(data.fitToParts){
+ const frontLight=new T.DirectionalLight(0xfff3e7,1.15);
+ frontLight.position.set(1.7,.45,.6);
+ scene.add(frontLight);
+}
 keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.radius=3.6;keyLight.shadow.bias=-.00012;
 const shadowFloor=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShadowMaterial({color:0x030913,opacity:.42,depthWrite:false}));
+if(data.fitToParts)shadowFloor.material.opacity=.2;
 shadowFloor.rotation.x=-Math.PI/2;shadowFloor.receiveShadow=true;shadowFloor.renderOrder=-5;scene.add(shadowFloor);
 const studio=new T.Scene();studio.background=new T.Color('#374656');
 for(const [w,h,pos,power] of [[1.25,4,[-3,.6,1.6],7],[.4,4,[-2,.4,2.4],10],[1,4,[3,.3,1.5],5],[3,.65,[0,3,-2],8],[1,3,[.5,0,-3],3]]){
@@ -273,7 +280,7 @@ try {
  const pmrem=new T.PMREMGenerator(renderer), env=pmrem.fromScene(studio,.04,.1,18);
  scene.environment=env.texture;pmrem.dispose();
 } finally {studio.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}
-let active=null, mode='all', view='iso', explode=0, wanted=0, angle=0, play=false,last=0,frame=0,zoom=1, az=.52, elev=.43;
+let active=null, mode=data.cutPlane?'cutaway':'all', view='iso', explode=0, wanted=0, angle=0, play=false,last=0,frame=0,zoom=1, az=.52, elev=.43;
 const hidden=new Set(),uncoverOverride=new Set(), target=home.clone(), ptrs=new Map();
 let fitBase=global, fitExploded=explodedBox, fitRadius=radius;
 const fitCenter=home.clone(), previousCenter=home.clone();
@@ -304,10 +311,48 @@ function permitted(p){
  if(mode==='rotor')return !!p.rotor||p.group==='rotor';
  return true;
 }
-// Opt-in sequential cutaway. Other machines keep their translation-based exploded views.
-const reveal=data.reveal&&createReveal(data.reveal);
+// Stages are ordered from the outer fittings to the last visible component.
+// Omit absent stages, including on the two-part deep-bar model.
+function motorStages(){
+ const order=[
+  ['Kryty','Covers','terminal-lid fan-cover cooler coolant-ports cooling board'],
+  ['Štíty','Shields','front-shield rear-shield front-endshield rear-endshield brush_end drive_end front-holder rear-holder'],
+  ['Kostra','Frame','frame housing jacket jacket-insulation terminals base slot-wall'],
+  ['Uložení','Supports','external-fan bearing rear-bearing front-bearing front_bearing rear_bearing brush-holder brushes brush_plate brush_holders carbon_brushes leads stator-mount'],
+  ['Budič','Exciter','exciter-primary exciter-primary-winding exciter-secondary exciter-secondary-winding exciter-support rectifier-carrier diode-bridge exciter-mount'],
+  ['Stator','Stator','stator-core stator-stack stator'],
+  ['Vinutí','Windings','stator-winding winding-u winding-v winding-w stator-bars stator-copper windings coils'],
+  ['Kruhy','End rings','cage-rings'],
+  ['Kroužky','Rings','slip-rings ring-insulator rear-retaining-ring front-retaining-ring'],
+  ['Magnety','Magnets','magnet-n magnet-s magnets-0 magnets-1 magnets'],
+  ['Cívky','Coils','wound-rotor armature_winding armature-winding pole-coils pole-insulation field-winding slot-wedges slot-lining'],
+  ['Rotor','Rotor','rotor-core armature_core rotor-yoke bell forged-rotor rotor-holder rotor-carrier'],
+  ['Klec','Cage','rotor-cage'],
+  ['Komutátor','Commutator','commutator'],
+  ['Hřídel','Shaft','shaft'],
+  ['Tyč','Bar','deep-bar']
+ ];
+ const remaining=new Set(placements.filter(p=>!p.viewOnly).map(p=>p.id));
+ const groups=[];
+ for(const [cs,en,ids] of order){
+  const remove=ids.split(' ').filter(id=>remaining.delete(id));
+  if(remove.length)groups.push({cs,en,remove});
+ }
+ if(remaining.size)groups.unshift({cs:'Příslušenství',en:'Fittings',remove:[...remaining]});
+ // A stop names the layer visible after removing the preceding groups.
+ return groups.map((group,i)=>{
+  const last=i===groups.length-1;
+  let label=group;
+  if(i===0)label={cs:'Celek',en:'Complete'};
+  else if(group.remove.includes('rotor-cage')&&placements.some(p=>p.id==='cage-rings'))label={cs:'Tyče',en:'Bars'};
+  else if(group.remove.includes('front-bearing')||group.remove.includes('front_bearing'))label={cs:'Ložiska',en:'Bearings'};
+  else if(group.remove.includes('brush_plate'))label={cs:'Kartáče',en:'Brushes'};
+  return {cs:label.cs,en:label.en,remove:last?[]:group.remove};
+ });
+}
+const reveal=createReveal(data.reveal??motorStages());
 let prior;
-const section=reveal&&window.createPartSection(T,{
+const section=data.reveal&&window.createPartSection(T,{
  parts:placements.map(p=>p.placement),name:i=>loc(placements[i].name),
  selected:()=>placements.findIndex(p=>p.id===active),
  singles:[['excitation','Jedna budicí cívka','One field coil'],['poles','Jeden hlavní pól','One main pole'],['interpoles','Jeden pomocný pól','One interpole']]
@@ -330,44 +375,59 @@ const section=reveal&&window.createPartSection(T,{
  }
 });
 function createReveal(stops){
- const lastIndex=stops.length-1,slider=$('explode'),track=slider.closest('label');
- const holder=document.createElement('div'),labels=document.createElement('div');
- holder.className='mc-reveal';labels.className='mc-stops';
- track.before(holder);holder.append(slider,labels);track.hidden=true;
- slider.min='0';slider.max=String(lastIndex*100);slider.step='1';
- renderer.localClippingEnabled=true;
+ const lastIndex=stops.length-1,slider=$('peel'),holder=slider.closest('.mc-reveal');
+ const labels=holder.querySelector('.mc-stops');
+ let progress=0,goal=0;
  const cuts=new Map();
+ slider.max=String(lastIndex*100);
+ labels.style.gridTemplateColumns='repeat('+stops.length+',minmax(0,1fr))';
+ holder.style.setProperty('--inset',50/stops.length+'%');
+ renderer.localClippingEnabled=true;
  for(const [index,step] of stops.entries()){
-  const button=document.createElement('button');button.type='button';
-  button.onclick=()=>move(index,false);labels.append(button);
+  const button=document.createElement('button');
+  button.type='button';
+  button.onclick=()=>move(index,false);
+  labels.append(button);
   for(const id of step.remove){
    const part=placements.find(p=>p.id===id),box=partBounds.get(id);
-   const plane=new T.Plane(new T.Vector3(0,-1,0),box.max.y+.01);
+   const pad=Math.max(1e-6,(box.max.y-box.min.y)*.005);
+   const plane=new T.Plane(new T.Vector3(0,-1,0),box.max.y+pad);
    for(const {m} of part.materials){
-    m.clippingPlanes=[plane];m.clipShadows=true;m.side=T.DoubleSide
+    m.clippingPlanes=part.cutPlane&&!m.userData.uncut?[plane,part.cutPlane]:[plane];
+    m.clipShadows=true;
    }
-   cuts.set(id,{index,plane,lo:box.min.y-.012,hi:box.max.y+.012})
+   cuts.set(id,{index,part,plane,lo:box.min.y-pad,hi:box.max.y+pad});
   }
  }
- // Interpolate between the bounds of the remaining assemblies, accounting for the cut height.
  const limits=stops.map((_,n)=>{
-  const box=new T.Box3();
-  for(const p of placements)if((cuts.get(p.id)?.index??Infinity)>=n)box.union(partBounds.get(p.id));
-  return box
+  const base=new T.Box3(),apart=new T.Box3();
+  for(const p of placements){
+   if(p.viewOnly||(cuts.get(p.id)?.index??Infinity)<n)continue;
+   const box=partBounds.get(p.id);
+   base.union(box);apart.union(box.clone().translate(p.offset));
+  }
+  return {base,apart};
  });
- const removed=p=>explode*lastIndex>=(cuts.get(p.id)?.index??Infinity)+1;
+ function bounds(n){
+  const {base,apart}=limits[n];
+  return new T.Box3(base.min.clone().lerp(apart.min,explode),base.max.clone().lerp(apart.max,explode));
+ }
+ const removed=p=>(mode==='all'||mode==='cutaway')&&progress>=(cuts.get(p.id)?.index??Infinity)+1;
  function mark(){
-  const v=wanted*lastIndex,i=Math.floor(v),t=loc(stops[i]);
-  slider.value=String(Math.round(v*100));
-  slider.setAttribute('aria-valuetext',Number.isInteger(v)?t:t+' → '+loc(stops[i+1]));
-  [...labels.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(Math.abs(j-v)<.001)))
+  const i=Math.floor(goal),t=loc(stops[i]);
+  slider.value=String(Math.round(goal*100));
+  slider.setAttribute('aria-valuetext',Number.isInteger(goal)?t:t+' → '+loc(stops[i+1]));
+  $('peel-value').textContent=loc(stops[Math.round(goal)]);
+  [...labels.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(Math.abs(j-goal)<.001)));
  }
  function move(v,immediate){
-  const switching=mode!=='all';if(switching){mode='all';$('mode').value=mode;assemblyFrame()}
-  const dirty=switching||hidden.size||active||!immediate;hidden.clear();active=null;
-  wanted=clamp(v,0,lastIndex)/lastIndex;
-  if(immediate)explode=wanted;
-  mark();if(dirty)update();else queue()
+  const switching=mode!=='all'&&mode!=='cutaway';
+  if(switching){mode='all';$('mode').value=mode;assemblyFrame()}
+  const dirty=switching||hidden.size||active||!immediate;
+  hidden.clear();active=null;
+  goal=clamp(v,0,lastIndex);
+  if(immediate)progress=goal;
+  mark();if(dirty)update();else queue();
  }
  slider.addEventListener('input',()=>{
   const v=Number(slider.value)/100,n=Math.round(v);
@@ -375,42 +435,47 @@ function createReveal(stops){
  });
  slider.addEventListener('change',()=>{
   const v=Number(slider.value)/100,n=Math.round(v);
-  if(Math.abs(v-n)<.15)move(n,true)
+  if(Math.abs(n-v)<.15)move(n,true)
  });
  slider.addEventListener('keydown',e=>{
   const dir=['ArrowLeft','ArrowDown'].includes(e.key)?-1:['ArrowRight','ArrowUp'].includes(e.key)?1:0;
-  if(dir){e.preventDefault();const x=wanted*lastIndex;move(dir>0?Math.floor(x)+1:Math.ceil(x)-1,false)}
+  if(dir){e.preventDefault();move(dir>0?Math.floor(goal)+1:Math.ceil(goal)-1,false)}
  });
  let previous=-1;
  return {
-  removed, limits,
+  removed,bounds,lastIndex,
+  get value(){return progress},
+  get moving(){return goal!==progress},
   labels(){
-   slider.setAttribute('aria-label',lang==='cs'?'Odkrývání motoru':'Motor cutaway');
-   [...labels.children].forEach((b,i)=>b.textContent=loc(stops[i]));mark()
+   $('peel-label').textContent=lang==='cs'?'Odkrývání':'Reveal';
+   slider.setAttribute('aria-label',$('peel-label').textContent);
+   [...labels.children].forEach((b,i)=>{b.textContent=loc(stops[i]);b.title=b.textContent});mark()
   },
-  frame(){
-   const value=explode*lastIndex;
-   for(const {plane,index,hi,lo} of cuts.values()){
-    const k=clamp(value-index,0,1);
-    plane.constant=hi+(lo-hi)*k
+  frame(dt=0){
+   const speed=Math.max(.01,dt)*3.6;
+   if(reduce.matches||Math.abs(goal-progress)<=speed)progress=goal;
+   else progress+=Math.sign(goal-progress)*speed;
+   for(const {plane,index,hi,lo,part} of cuts.values()){
+    const k=clamp(progress-index,0,1);
+    plane.constant=k===0 ? radius*4+maxOffset : hi+(lo-hi)*k+part.offset.y*explode;
    }
-   if(previous!==Math.floor(value)){
-    previous=Math.floor(value);
+   if(previous!==Math.floor(progress)){
+    previous=Math.floor(progress);
     if(active&&removed({id:active}))active=null;
-    update()
+    update();
    }
   },
-  restore(p){wanted=explode=cuts.get(p.id).index/lastIndex;mark()},
-  reset(){wanted=explode=0;mark()}
- }
+  restore(p){progress=goal=cuts.get(p.id).index;mark()},
+  reset(){progress=goal=0;mark()}
+ };
 }
 
 function centerFit(){
  let lo=fitBase.min.clone().lerp(fitExploded.min,explode),hi=fitBase.max.clone().lerp(fitExploded.max,explode);
- if(reveal&&mode==='all'){
-  const value=explode*(reveal.limits.length-1),i=Math.min(Math.floor(value),reveal.limits.length-2);
-  const a=reveal.limits[i],b=reveal.limits[i+1],f=T.MathUtils.smoothstep(value-i,0,1);
-  lo=a.min.clone().lerp(b.min,f);hi=a.max.clone().lerp(b.max,f)
+ if(reveal.value>0&&(mode==='all'||mode==='cutaway')){
+  const value=reveal.value,i=Math.min(Math.floor(value),reveal.lastIndex-1);
+  const a=reveal.bounds(i),b=reveal.bounds(i+1),f=T.MathUtils.smoothstep(value-i,0,1);
+  lo=a.min.lerp(b.min,f);hi=a.max.lerp(b.max,f)
  }
  previousCenter.copy(fitCenter);fitCenter.copy(lo).add(hi).multiplyScalar(.5);
  target.add(fitCenter).sub(previousCenter);
@@ -434,7 +499,7 @@ function options(control,keys,value){
 }
 function updateLabels(){
  section?.labels(lang==='en');
- if(reveal)reveal.labels();
+ reveal.labels();
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-text]').forEach(x=>x.textContent=tr(x.dataset.text));
  $('title').textContent=loc(data.title)||$('title').textContent;
@@ -445,28 +510,31 @@ function updateLabels(){
  canvas.setAttribute('aria-label',tr('canvas'));$('guide').textContent=tr(mobile.matches?'touch':'guide');
  $('intro').textContent=loc(data.intro);
  $('intro').hidden=!$('intro').textContent;
- if(data.lesson&&lesson){
+ if(lesson){
   const label=lang==='cs'?'Ovládání a výklad':'Controls and explanation';
   lessonOpen.textContent=$('lesson-title').textContent=label;
   $('lesson-close').textContent=lang==='cs'?'Zavřít':'Close';
   const tip=section?(lang==='cs'?'V režimu Součást a řez vyberte budicí vinutí. Posuňte čelní řez do poloviny a porovnejte tvar otvorů s hlavními póly. Budicí proud v cívkách vytváří magnetické pole. Vraťte se tlačítkem Sestava a roztočte rotor. Cívky zůstávají na statoru.':'Open Part & section and choose Field winding. Move the front section halfway through and compare the openings with the main poles. Current in the coils creates the field. Return to Assembly and spin the rotor. The coils stay on the stator.')+'\n\n':'';
-  $('lesson-text').textContent=tip+loc(data.lesson);
+  const guide=lang==='cs'?'Táhlem Rozebrání odsuň součásti od sebe. Táhlem Odkrývání postupně odstraňuj vrstvy shora dolů. Obě táhla můžeš kombinovat. Kliknutím na název pod druhým táhlem přejdeš přímo k vybrané vrstvě.':'Use Explode to separate parts and Reveal to peel successive layers from the top. Combine both sliders or select a stage below the second slider.';
+  $('lesson-text').textContent=guide+'\n\n'+tip+loc(data.lesson??data.intro);
   $('reset').title=tr('reset');
  }
  options($('view'),['iso','end','side','top'],view);
- options($('mode'),['all',...(placements.some(p=>p.group==='housing')?['inside']:[]),...(placements.some(p=>p.group==='stator')?['stator']:[]),...(!data.disableSpin&&placements.some(p=>p.rotor||p.group==='rotor')?['rotor']:[]),...['coil','rotorcoil','roebel'].filter(k=>placements.some(p=>p.viewOnly===k))],mode);
+ options($('mode'),['all',...(data.cutPlane?['cutaway']:[]),...(placements.some(p=>p.group==='housing')?['inside']:[]),...(placements.some(p=>p.group==='stator')?['stator']:[]),...(!data.disableSpin&&placements.some(p=>p.rotor||p.group==='rotor')?['rotor']:[]),...['coil','rotorcoil','roebel'].filter(k=>placements.some(p=>p.viewOnly===k))],mode);
  $('view').setAttribute('aria-label',tr('view'));$('mode').setAttribute('aria-label',tr('assembly'));
  update();
 }
 function update(){
+ if(data.cutPlane)data.cutPlane.constant=mode==='cutaway'?0:radius*4;
  const surface=document.getElementById('viewer');surface.toggleAttribute('data-detail',['coil','rotorcoil','roebel'].includes(mode));surface.dataset.mode=mode;
  const list=$('parts'), restore=document.activeElement?.dataset.focusKey;
  list.replaceChildren();
  const selected=placements.find(p=>(p.id===active||p.viewOnly===mode)&&permitted(p)&&!hidden.has(p.id));
  for(const p of placements){
-  const visible=permitted(p)&&(!reveal||!reveal.removed(p))&&!hidden.has(p.id)&&!(q.get('cut')==='1'&&mode==='rotor'&&p.id.endsWith('-retaining-ring')&&!uncoverOverride.has(p.id));
+  const visible=permitted(p)&&!reveal.removed(p)&&!hidden.has(p.id)&&!(q.get('cut')==='1'&&mode==='rotor'&&p.id.endsWith('-retaining-ring')&&!uncoverOverride.has(p.id));
   p.placement.visible=visible;
-  p.object.traverse(o=>{if(o.isMesh)o.castShadow=visible&&(!selected||p.id===selected.id||p.viewOnly||p.group==='rotor');});
+  p.object.traverse(o=>{if(o.userData.cutFace)o.visible=mode==='cutaway';
+   if(o.isMesh)o.castShadow=visible&&!o.userData.cutFace&&(!selected||p.id===selected.id||p.viewOnly||p.group==='rotor');});
   if((p.viewOnly&&!visible)||(['coil','rotorcoil','roebel'].includes(mode)&&!p.viewOnly))continue;
   const li=document.createElement('li'),choose=document.createElement('button'),show=document.createElement('button');
   choose.type=show.type='button';choose.textContent=loc(p.name)||p.id;choose.dataset.focusKey='choose-'+p.id;
@@ -478,8 +546,8 @@ function update(){
   show.setAttribute('aria-label',show.title);show.setAttribute('aria-pressed',String(visible));
   show.addEventListener('click',()=>{
    if(p.viewOnly||section?.open)return;
-   if(reveal?.removed(p))reveal.restore(p);
    if(!permitted(p)){mode='all';$('mode').value=mode;assemblyFrame();}
+   if(reveal.removed(p))reveal.restore(p);
    if(visible){hidden.add(p.id);if(active===p.id)active=null;}
    else {hidden.delete(p.id);uncoverOverride.add(p.id);}
    update();
@@ -506,7 +574,9 @@ function update(){
  if(mode==='roebel')winding.setTrace?.(traceStrand);
  updateSection();
  $('rotor').hidden=!!data.disableSpin||['coil','rotorcoil','roebel'].includes(mode);
- if(!reveal)$('explode').closest('label').hidden=['coil','rotorcoil','roebel'].includes(mode);
+ const singleView=['coil','rotorcoil','roebel'].includes(mode);
+ $('explode').closest('label').hidden=singleView;
+ $('peel').closest('.mc-reveal').hidden=singleView;
  if($('fan')){$('fan').closest('label').hidden=mode!=='roebel';$('fan-label').textContent=tr(mode==='roebel'?'strands':'fan');}$('rotor').textContent=tr(play?'pause':'play');$('rotor').setAttribute('aria-pressed',String(play));
  queue();
 }
@@ -514,12 +584,12 @@ function pick(id){
  if(section?.open)return section.choose(placements.findIndex(p=>p.id===id));
  const p=placements.find(p=>p.id===id);
  active=id===active?null:id;
- if(active&&p){if(reveal?.removed(p))reveal.restore(p);if(!permitted(p)){mode='all';$('mode').value=mode;assemblyFrame();}hidden.delete(id);p.placement.visible=true;}
+ if(active&&p){if(!permitted(p)){mode='all';$('mode').value=mode;assemblyFrame();}if(reveal.removed(p))reveal.restore(p);hidden.delete(id);p.placement.visible=true;}
  update();
 }
 function reset(preset='iso'){
  view=preset;target.copy(fitCenter);zoom=1;
- [az,elev]=({iso:[.98,.31],end:[0,0],side:[Math.PI/2,0],top:[0,Math.PI/2-.008]})[view];
+ [az,elev]=({iso:data.initialView??[.98,.31],end:[0,0],side:[data.cutPlane?-Math.PI/2:Math.PI/2,0],top:[0,Math.PI/2-.008]})[view];
  $('view').value=view;queue();
 }
 function cameraDistance(){
@@ -528,18 +598,28 @@ function cameraDistance(){
  camRight.crossVectors(up,camDir).normalize();camUp.crossVectors(camDir,camRight);
  const [lo,hi]=centerFit();
  let fit=fitRadius;
+ if(data.fitToParts&&reveal.value===0){
+  for(const p of placements){
+   if(!permitted(p))continue;
+   for(const vertex of p.fitPoints){
+    localPoint.copy(vertex).addScaledVector(p.offset,explode).sub(fitCenter);
+    const extent=Math.max(Math.abs(localPoint.dot(camRight))/w,Math.abs(localPoint.dot(camUp))/h);
+    fit=Math.max(fit,localPoint.dot(camDir)+extent*1.105);
+   }
+  }
+  return fit/zoom;
+ }
  for(const x of [lo.x,hi.x])for(const y of [lo.y,hi.y])for(const z of [lo.z,hi.z]){
   localPoint.set(x,y,z).sub(fitCenter);
-  fit=Math.max(fit,localPoint.dot(camDir)+Math.max(Math.abs(localPoint.dot(camRight))/w,Math.abs(localPoint.dot(camUp))/h)*(reveal?1.05:1.13));
+  fit=Math.max(fit,localPoint.dot(camDir)+Math.max(Math.abs(localPoint.dot(camRight))/w,Math.abs(localPoint.dot(camUp))/h)*(reveal.value?1.05:1.13));
  }
  return fit/zoom;
 }
 function frameDraw(now){
  frame=0;const dt=last?Math.min(.045,(now-last)/1000):0;last=now;
  if(Math.abs(wanted-explode)<.0008||reduce.matches)explode=wanted;
- else if(reveal)explode+=clamp(wanted-explode,-Math.max(.01,dt)*.62,Math.max(.01,dt)*.62);
  else explode+=(wanted-explode)*(1-Math.exp(-Math.max(.013,dt)*20));
- if(reveal&&!section.open)reveal.frame();
+ if(!section?.open)reveal.frame(dt);
  if(play)angle=(angle+dt*1.1)%(Math.PI*2);
  for(const p of placements){p.placement.position.copy(p.offset).multiplyScalar(explode);if(p.rotor)p.spin.quaternion.setFromAxisAngle(axis,angle);}
  const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
@@ -553,7 +633,11 @@ function frameDraw(now){
  keyLight.target.position.copy(fitCenter);keyLight.position.copy(fitCenter).addScaledVector(up,span*2.7).addScaledVector(axis,-span*1.08).addScaledVector(cross,span*1.4);
  const sc=keyLight.shadow.camera;sc.left=sc.bottom=-span*1.36;sc.right=sc.top=span*1.36;sc.near=span*.06;sc.far=span*7;sc.updateProjectionMatrix();keyLight.shadow.normalBias=span*.0013;
  camera.position.copy(target).addScaledVector(axis,Math.cos(az)*cp*dist).addScaledVector(cross,Math.sin(az)*cp*dist).addScaledVector(up,Math.sin(elev)*dist);
- camera.near=Math.max(1e-10,fitRadius*.008);camera.far=Math.max(.01,dist+radius*30+maxOffset*8);
+ camera.near=Math.max(1e-10,fitRadius*.008,dist*.008);camera.far=Math.max(.01,dist+radius*30+maxOffset*8);
+ data.showRotorProfile?.(mode==='rotor' && camDir.dot(axis)>1-1e-9 &&
+   !placements.some(p=>p.id==='cage-rings' && p.placement.visible));
+ // Avoid losing depth precision on the close, parallel faces of a section.
+ if(data.cutPlane)camera.near=Math.max(camera.near,dist-radius*2-maxOffset*explode*2-target.distanceTo(fitCenter));
  camera.lookAt(target);camera.updateProjectionMatrix();renderer.render(scene,camera);
  const mark=$('mark'),pick=placements.find(p=>p.id===active&&p.placement.visible);
  if(pick&&!section?.open){
@@ -561,7 +645,7 @@ function frameDraw(now){
   mark.hidden=Math.abs(localPoint.x)>1||Math.abs(localPoint.y)>1||Math.abs(localPoint.z)>1;
   if(!mark.hidden){mark.textContent=loc(pick.name)||pick.id;mark.style.left=clamp((localPoint.x+1)*w/2,40,w-40)+'px';mark.style.top=clamp((1-localPoint.y)*h/2,30,h-25)+'px';}
  }else mark.hidden=true;
- if(play||explode!==wanted)queue();else last=0;
+ if(play||explode!==wanted||(!section?.open&&reveal.moving))queue();else last=0;
 }
 function queue(){if(!frame)frame=requestAnimationFrame(frameDraw);}
 function scale(f){zoom=clamp(zoom*f,.53,5);queue();}
@@ -617,15 +701,18 @@ canvas.addEventListener('keydown',e=>{
  else return;
  e.preventDefault();
 });
-if(!reveal)$('explode').addEventListener('input',()=>{wanted=Number($('explode').value)/100;$('amount').textContent=$('explode').value+' %';queue();});
+$('explode').addEventListener('input',()=>{wanted=Number($('explode').value)/100;$('amount').textContent=$('explode').value+' %';queue();});
 $('view').addEventListener('change',()=>reset($('view').value));
 $('roebel-shortcut')?.addEventListener('click',()=>{$('mode').value=mode==='roebel'?'all':'roebel';$('mode').dispatchEvent(new Event('change',{bubbles:true}));});
 $('trace')?.addEventListener('click',()=>{traceStrand=!traceStrand;update();});
 $('section-pos')?.addEventListener('input',()=>{cutSection=Number($('section-pos').value)/100;updateSection();queue();});
 if($('fan'))$('fan').addEventListener('input',()=>{spread=Number($('fan').value)/100;$('fan-amount').textContent=$('fan').value+' %';if(!spreadFrame)spreadFrame=requestAnimationFrame(()=>{spreadFrame=0;if(mode==='roebel')winding.spreadRoebel?.(spread);queue();});});
-$('mode').addEventListener('change',()=>{if(mode==='roebel')winding.spreadRoebel?.(0);mode=$('mode').value;if(reveal)reveal.reset();spread=0;play=false;uncoverOverride.clear();if($('fan')){$('fan').value='0';$('fan-amount').textContent='0 %';}hidden.clear();active=null;assemblyFrame();update();});
+$('mode').addEventListener('change',()=>{if(mode==='roebel')winding.spreadRoebel?.(0);mode=$('mode').value;reveal.reset();spread=0;play=false;uncoverOverride.clear();if($('fan')){$('fan').value='0';$('fan-amount').textContent='0 %';}hidden.clear();active=null;assemblyFrame();update();});
 $('rotor').addEventListener('click',()=>{play=!play;update();});
-$('reset').addEventListener('click',()=>{if(reveal){section.close();mode='all';hidden.clear();active=null;play=false;reveal.reset();assemblyFrame();update();}reset()});
+$('reset').addEventListener('click',()=>{section?.close();mode=data.cutPlane?'cutaway':'all';hidden.clear();active=null;play=false;
+ $('mode').value=mode;uncoverOverride.clear();
+ wanted=explode=0;$('explode').value='0';$('amount').textContent='0 %';
+ reveal.reset();assemblyFrame();update();reset()});
 $('zoom-in')?.addEventListener('click',()=>scale(1.22));$('zoom-out')?.addEventListener('click',()=>scale(1/1.22));
 $('language').addEventListener('click',()=>{lang=lang==='cs'?'en':'cs';updateLabels();});
 new ResizeObserver(queue).observe(canvas);
@@ -633,13 +720,19 @@ mobile.addEventListener?.('change',updateLabels);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();error();});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const askedMode=q.get('mode'), askedPart=q.get('part'), askedView=q.get('view');
-if(['all','inside','stator','rotor'].includes(askedMode)||placements.some(p=>p.viewOnly===askedMode&&p.viewOnly))mode=askedMode;
+if((data.cutPlane&&askedMode==='cutaway')||['all','inside','stator','rotor'].includes(askedMode)||placements.some(p=>p.viewOnly===askedMode&&p.viewOnly))mode=askedMode;
+if(mode==='rotor' && data.showRotorProfile && q.get('only')==='shaft'){
+ for(const p of placements)if(permitted(p)&&p.id!=='shaft')hidden.add(p.id);
+}else if(mode==='rotor' && data.showRotorProfile && q.get('cut')==='1'){
+ hidden.add('external-fan');
+ hidden.add('cage-rings');
+}
 if(askedPart&&placements.some(p=>p.id===askedPart&&permitted(p)))active=askedPart;
 if(q.has('explode')){
  const x=Number(q.get('explode'));
  if(Number.isFinite(x)){wanted=explode=clamp(x,0,100)/100;$('explode').value=String(wanted*100);$('amount').textContent=$('explode').value+' %';}
 }
-if(reveal)reveal.frame();
+reveal.frame();
 assemblyFrame();updateLabels();reset(['iso','side','end','top'].includes(askedView)?askedView:'iso');
 };
 try{boot();}catch(e){console.error(e);error();}

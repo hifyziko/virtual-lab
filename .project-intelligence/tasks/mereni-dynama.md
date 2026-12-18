@@ -77,3 +77,42 @@ Podle druhé fotografie je na bakelitové základně středový pohyblivý nůž
 Výboj je názorná animace řízená výkonem těsně před rozpojením, nikoli výpočet plazmatu. Zvuk je syntéza v measurementAudio se společným vypínáním. Ověřeno šest zapojení, 67 odečtů, nezměněný jezdec, kliknutí přímo na 3D páku oběma směry a snímky rozepnutí pod proudem. Příklad při 85 % a plném cizím buzení přechází z 92,27 V a 6,364 A na 110 V a 0 A. Web Audio v emulaci vydalo jen mechanické cvaknutí 85 ms při nulovém proudu, se zátěží 25 a 90 % celkem 236 a 386 ms. Kontrola emulovaného telefonu v Chromiu a WebKitu při 390 px bez vodorovného přesahu. Žádné externí nahrávky pro vypínač.
 
 Přepínání ve 3D, na desce a z grafů, vypnutí zvuku z hlavičky a obě osy tažení ověřeny v Edge. Tlačítka protokolu uspořádána po dvou. Zvuk ověřen z parametrů a amplitudy vytvořených bufferů, ne poslechem na školních reproduktorech.
+
+### Soustrojí podle videa stanoviště · 18. 12. 2026
+
+Autor potvrdil čtyři hlavní póly stejnosměrného stroje a vyloučil Siemens jako výrobce asynchronního pohonu. Tato informace nahrazuje starší identifikaci pohonu. Soukromá předloha IMG_0260.mov ve složce stejnosmerne_motory_podklady zachycuje plášť, přezky a svorkovnici dynama (0–14 s), šedý žebrovaný pohon, jeho mřížku a boční skříňku (17–32 s), upínky, lože a kryt spojky (41–60 s). Do webu vstupuje geometrie Three.js. Podle polohy přezek je komutátor v modelu na volném konci. Vnitřní konstrukce, počet drážek, poměry rozměrů a provedení svorek jsou aproximace. Měřicí deska a ovladače zachovávají výukové uspořádání. Červená značka zůstává podle předchozího rozhodnutí vynechaná.
+
+V Chromu ověřeny oba směry tažení, detail dynama a pohonu, kotva a čelní pohled při průhlednosti 58 % se čtyřmi hlavními a čtyřmi pomocnými póly. Zapojení, rozběh, plné cizí buzení a zátěž 85 % při 1400 ot/min daly 92,27 V a 6,364 A, po rozepnutí K 110 V a 0 A. Prošlo 67 bodů DC23, shoda 548 souborů telefonu a navigace při 360 a 390 px. V emulaci Chrome zkontrolovány snímky dynama na obou šířkách. Fyzické rozměry a výrobce pohonu zůstávají neurčené.
+
+### Poloha pólů a provedení pohonu · 18. 12. 2026
+
+Podle autora a záběrů v časech 2 a 15 s mají být vidět dvojice ocelových šroubů pouze nad hlavními póly. Hlavní póly do X a pomocné do + jsou odvozené z polohy dvojic vůči oku. Řady se opakují po 90°, rozteč uvnitř dvojice je souměrná vůči středu paketu. Uchycení pomocných pólů není doložené. Vnější tvar pohonu podle 19–29 s má rovnoběžná žebra, zaoblený kryt, svorkovou skříň vlevo při pohledu od ventilátoru a mřížku bez visačky.
+
+Provedení čel klece, čtyř lopatek, výstupků a stupňů hřídele vychází z místních předloh MODELY/AM3, electric-motor-3d-model-58af59544b.webp a electric-motor-3d-model-cbb9b8aa5d.webp. Počet 28 tyčí a zešikmení jsou předpoklady modelu. Pohon se otevře se zavřeným krytem. Při průhlednosti 88 % lze prohlédnout paket, při 100 % tyče se zkratovacími kruhy. V Chromu ověřen vzhled těchto stavů, čelní pohled při 58 %, tažení v obou osách, zapojení, rozběh a odečty při vypínání K (92,27 V a 6,364 A před rozepnutím, 110 V a 0 A po něm).
+
+### Přívod pohonu · 18. 12. 2026
+
+Na přání autora je smotaný světlý kabel z videa vynechaný. Černý přívod spojuje boční vývodku svorkové skříně s konektorem softstartéru. V pohledu Pohon se softstartér zobrazuje s přívodem až do odkrytí vinutí. V Chromu ověřen detail vývodky po otočení, celkový pohled, rozběh a odečty při sepnutí a rozepnutí K.
+
+### Živé schéma, pohon a profil b · 18. 12. 2026
+
+Schéma vychází ze skutečných propojení. Vedení doplňuje chybějící vodiče čárkovaně, pokročilý režim bez předlohy. Sériové vinutí leží ve spodní větvi kotvy, bez použití je skryté. K má dvě stálé polohy. Spuštění nevyžaduje vzorové zapojení. Sled fází mění směr, obrácené derivační buzení při původním směru ponechá zbytkové napětí. Výrazné varování patří havárii. Model rozpoznává cesty v této úloze, není obecným řešičem sítí. Pokles otáček, zvuk a vibrace při velkém zatížení jsou výuková aproximace. Černý kabel má plynulý oblouk.
+
+Na přání autora jsou drážky rotoru AM a 28 zešikmených tyčí podle obrázku b. Dva kruhové oblouky spojují společné tečny, úzké ústí zůstává volné. Poměry jsou odhadnuté z předlohy. Pohon při průhlednosti 88 % odkryje průřezy, při 100 % vrátí čelní kruh. V Chromu ověřen detail čela, celá klec, pohyb myší v obou osách, všech šest schémat, K v obou kartách, změna směru, 2 V při opačném buzení a odpojení při zkratu kotvy. Ověřen konvexní obrys tyče, test-generator-measurement a přepínač na telefonu 360 a 390 px.
+
+### Budicí reostat · 18. 12. 2026
+
+Podle autora je reostat vždy součástí stanoviště. Cizí buzení používá B+ → R1, R2 → F1, F2 → B−. Derivační zapojení vede z A1 přes reostat a vinutí do A2. Nezávislý regulátor zdroje u cizího buzení zůstává. Zelená část ve značce udává zařazený odpor od R1, při 0 % je vyřazen celý reostat. Při přemostění R1–R2 poloha jezdce buzení neovlivní. Pro cizí buzení je proud odhadnutý z poměru odporů s referencí při 5 %, přesné odpory nejsou známé. Výpočtový test prošel pro všech šest zapojení s rozepnutým i sepnutým K, pokles zařazeného odporu vede při pevných otáčkách a správné polaritě k růstu napětí.
+
+### Vedení kabelů 3D
+
+Propojky voltmetru vedou za přístroji, vodiče vypínače kolem okrajů přístrojů a zelené přívody kolem zdroje. Přístrojové svorky jsou v různých řadách. U společných svorek se pořadí zástrček řídí druhem vodiče. Na všech šesti vzorových zapojeních prošla vzorkovaná kontrola vzdálenosti os kabelů vůči průměru 0,054 v modelových jednotkách i při opačném pořadí montáže. Libovolné chybné spoje ani všechny projekce tím nejsou pokryty.
+V Chromu ověřen pokles zařazeného odporu ze 100 přes 50 a 5 na 0 % pro všech šest zapojení, při rozepnutém i sepnutém K a stálých otáčkách. Naprázdno s cizím buzením postupně 57,75 / 77 / 110 / 115,5 V, s derivačním 7,03 / 37,79 / 110 / 118,49 V.
+
+### Samostatné měřicí řady
+
+Nová řada v liště na obou kartách oddělí následující body i při stejném zapojení. Nemění zapojení, chod, polohu K ani nastavení. Tlačítko se zpřístupní po prvním vlastním bodu řady, počitadlo u Uložit patří aktuální řadě. Číslo je v protokolu, detailu i CSV, čtyři tvary značek se střídají. Ukázkové body jsou oddělené. Vymazat a Nová úloha vrátí číslování na 1. V Chromu ověřeny dvě oddělené křivky při stejném nastavení, další řada při jiném buzení, zachování sepnutého K, CSV, vrácení bodu a vymazání.
+
+### Křivky při proměnných otáčkách a lineární proložení
+
+Řadu už nedělí neustálené otáčky, poloha reostatu ani zdroj. Seskupení vychází z čísla řady a zapojení, ukázka zůstává samostatná. Křivka i spojnice sledují zatížení kvůli návratu charakteristiky. Přímka je regrese napětí na absolutní hodnotě proudu metodou nejmenších čtverců, jen mezi krajními naměřenými proudy. Při shodných proudech není určena. Test modelu i Chrome prošly s pěti body měřenými při změně otáček a druhou řadou s proměnným odporem. Ověřena jedna souvislá křivka, čtyři úsečky a samostatná přímka pro každou řadu i rovnice v detailu.

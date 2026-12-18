@@ -87,9 +87,9 @@ function mountDynamoStand(canvas,pick,loadControl){
  const presentFrame=touchWebKit?canvas.getContext('2d',{alpha:false}):null;
  const surface=presentFrame?document.createElement('canvas'):canvas;
  const {T,gl,pixelBudget,maxSide,scene,perspective,orthographic,environment,mat,add,box,cyl,bolt,tube,V,enamel,steel,black,red,rack,leads,rim,roundBox,cablePaint,tag,post,panel,cable,casing}=measurementStudio(surface);
- const PI=Math.PI,axis=1.04;
- const castIron=mat(0x727475,.62,.48);
- const green=enamel(0x645e60,.28,.52,.16),frame=enamel(0x464648,.26,.28,.54);
+ const PI=Math.PI,axis=1.21;
+ const castIron=enamel(0x2662a3,.24,.34,.39);
+ const green=enamel(0x245893,.28,.52,.16),frame=enamel(0x204d81,.26,.28,.54);
  const graphite=enamel(0x242527,.32,.24,.64),iron=mat(0x535756,.65,.32);
  const bakelite=enamel(0x542c21,.16,.29,.43),brass=mat(0xbf9756,.73,.24),cream=mat(0xe4d3b1);
  const copper=mat(0xa05322,.5,.3),slate=mat(0x13181a),blue=cablePaint[0];
@@ -109,14 +109,14 @@ function mountDynamoStand(canvas,pick,loadControl){
  function group(parent=scene,x=0,y=0,z=0){
   const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
  }
- const assembly=group(),base=group(assembly),motor=group(base,.432,axis),shaft=group(base,0,axis);
+ const assembly=group(),base=group(assembly),motor=group(base,3.04,axis),shaft=group(base,0,axis);
  // Poměry krytů a jha podle fotografie, s osou společnou s pohonem.
- motor.rotation.y=PI;motor.scale.set(1.575,1.065,1.065);
- // Střed paketu leží v x = −0,73. Komutátor i držáky jsou na straně spojky.
+ motor.scale.set(1.46,1.58,1.58);
+ // Pásy kartáčů na volném konci, ventilátor u spojky.
  const internals=group(motor,-1.46);internals.rotation.y=PI;
  const armature=group(internals),core=group(armature),field=group(internals),housing=group(motor);
  const driveRotor=group(shaft);
- const vibration=measurementVibration(assembly,queue,i=>Math.max(0,i/10-.65));
+ const vibration=measurementVibration(assembly,queue,stress=>stress);
  scene.add(rack,leads);
  const drum=(p,m,x,r,w,y=0,z=0,n=80)=>cyl(p,m,r,r,w,x,y,z,n);
  function bar(p,m,a,b,r,n=20){
@@ -146,31 +146,110 @@ function mountDynamoStand(canvas,pick,loadControl){
  function circle(count,r,fn){
   for(let j=0;j<count;j++){const a=j*2*PI/count;fn(r*Math.cos(a),r*Math.sin(a),a)}
  }
- // Společné ocelové lože s příčníky, samostatné patky obou strojů.
- for(const z of [-.61,.61]){
-  roundBox(base,slate,6.42,.09,.38,0,.05,z);
-  roundBox(base,rim,6.5,.105,.38,0,.14,z);
-  for(const x of [-2.7,-.35,.38,2.7])bolt(base,x,.21,z);
+ // Drážkovaná upínací deska a patky podle záznamu stanoviště.
+ const bed=mat(0x795b43,.57,.53),shoe=mat(0x886345,.52,.45);
+ bed.bumpMap=mapGrain;bed.bumpScale=.002;
+ roundBox(base,bed,7.14,.135,2.68,0,.074,0,.018);
+ for(let i=-5;i<=5;i++){
+  roundBox(base,bed,7.1,.055,.214,0,.165,i*.242,.005);
+  if(i<5)box(base,slate,7.08,.005,.028,0,.143,(i+.5)*.242);
  }
- for(const x of [-2.92,2.92])box(base,rim,.3,.11,1.19,x,.128,0);
  const drive=group(base,-1.55,axis),casting=group(drive),pack=group(drive),coils=group(drive);
  const driveFeet=group(drive);
- const motorPaint=enamel(0xd5cfb6,.18,.29,.48);
- measurementSiemens({box,cyl,bolt,steel,paint:motorPaint,body:casting,feet:driveFeet,rail:axis-.1925});
- // Dosedací sedla na nosnících stolice.
- for(const x of [.817,2.184]){
-  roundBox(base,frame,.191,.097,1.48,x,.244,0);
-  for(const s of [-1,1]){
-   roundBox(base,green,.167,.416,.186,x,.399,.395*s).rotation.x=-s*.456;
-   bolt(base,x,.301,s*.636);
+ const motorPaint=enamel(0x827b6e,.27,.46,.18);
+ motorPaint.bumpMap=mapGrain;motorPaint.bumpScale=.0014;
+ const rail=axis-.1925;
+ const driveSteel=mat(0x5d5b55,.63,.36);
+ drum(casting,motorPaint,0,.663,1.84);
+ for(const sign of [-1,1]){
+  const end=sign*.915;
+  drum(casting,motorPaint,end,.675,.068);
+  cyl(casting,motorPaint,.612-sign*.052,.612+sign*.052,.114,end+sign*.077,0,0);
+  drum(casting,driveSteel,end+sign*.105,.225,.106);
+  for(let j=0;j<4;j++){
+   const a=PI/4+j*PI/2;
+   const lug=group(casting,end);lug.rotation.x=a;
+   roundBox(lug,motorPaint,.196,.183,.127,0,.655,0,.02);
+   bolt(lug,.106*sign,.695,0,true);
+  }
+  roundBox(driveFeet,motorPaint,1.43,.078,.39,0,.216-rail,sign*.55);
+  roundBox(driveFeet,motorPaint,1.24,.39,.163,0,.433-rail,sign*.415);
+  for(const x of [-.54,.54]){
+   add(driveFeet,new T.CylinderGeometry(.156,.156,.18,40),bed,x,.09-rail,sign*.524);
+   const clamp=group(driveFeet,x*1.27,.289-rail,sign*.882);
+   clamp.rotation.y=sign*x*.78;
+   for(const side of [-1,1])box(clamp,shoe,.056,.068,.59,side*.074,0,0);
+   for(const end of [-1,1]){
+    const bend=add(clamp,new T.CylinderGeometry(.102,.102,.068,20,1,false,-PI/2,PI),shoe,0,0,end*.295);
+    bend.rotation.y=end>0?0:PI;
+   }
+   add(clamp,new T.CylinderGeometry(.096,.096,.256,32),bed,0,-.162,sign*.268);
+   add(clamp,new T.CylinderGeometry(.035,.035,.43,20),steel,0,-.074,0);
+   add(clamp,new T.CylinderGeometry(.086,.086,.02,32),steel,0,.044,0);
+   add(clamp,new T.CylinderGeometry(.052,.052,.054,6),driveSteel,0,.082,0);
+  }
+  roundBox(base,frame,1.68,.084,.397,1.94,.235,sign*.708);
+  for(const x of [1.32,2.54]){
+   roundBox(base,green,.14,.53,.2,x,.493,sign*.593).rotation.x=-sign*.33;
+   bolt(base,x,.292,sign*.812);
   }
  }
- // Čtyřpólový pohon. Kabel vede od svorkovnice k softstartéru.
- const feed=post(rack,-2.87,.51,2.44,black);
- const supplyCable=group(drive);
- tube(supplyCable,black,[[.25,.78,.28],[.22,.74,.72],[.06,-.06,.91],[-.28,-.85,1.29],
-  [-.91,-.76,1.78],[-1.28,-.33,2.1],[-1.32,-.28,2.39],[feed[0]-drive.position.x,feed[1]-axis,feed[2]]],.039);
- bar(supplyCable,black,[-1.32,-.51,2.44],[-1.32,-.42,2.44],.052);
+ // Čtyři sady rovnoběžných žeber. U štítu končí zkosením.
+ for(let face=0;face<4;face++){
+  const bank=group(casting);bank.rotation.x=face*PI/2;
+  for(let i=-5;i<=5;i++){
+   if((face===0&&i===0)||(face===2&&Math.abs(i)>2))continue;
+   const z=i*.101,root=Math.sqrt(.657**2-z*z);
+   const tip=.797-.102*(i/5)**4;
+   const profile=new T.Shape();
+   profile.moveTo(-.92,root);profile.lineTo(.911,root);
+   profile.lineTo(.911,tip-.075);profile.lineTo(.842,tip);
+   profile.lineTo(-.88,tip);profile.lineTo(-.92,tip-.035);profile.closePath();
+   const fin=new T.ExtrudeGeometry(profile,{depth:.021,bevelSize:.005,bevelThickness:.004,bevelSegments:2});
+   add(bank,fin,motorPaint,0,0,z-.01);
+  }
+ }
+ roundBox(casting,motorPaint,1.88,.159,.124,0,.727,0,.01);
+ add(casting,new T.CylinderGeometry(.059,.069,.056,24),driveSteel,-.04,.826,0);
+ add(casting,new T.TorusGeometry(.082,.024,12,36),driveSteel,-.04,.903,0).rotation.y=PI/2;
+ // Při pohledu od ventilátoru leží skříňka vlevo.
+ const junction=group(casting,.21,.423,-.803);
+ junction.rotation.x=-1.074;
+ roundBox(junction,motorPaint,.531,.31,.461,0,-.112,0,.03);
+ roundBox(junction,motorPaint,.794,.269,.721,0,.119,0,.022);
+ roundBox(junction,driveSteel,.799,.018,.726,0,.256,0,.004);
+ roundBox(junction,motorPaint,.811,.144,.737,0,.333,0,.018);
+ for(const z of [-.325,.325])bolt(junction,0,.41,z);
+ box(junction,driveSteel,.249,.012,.162,-.067,.411,.037);
+ for(const x of [-.17,.039])for(const z of [-.026,.10])add(junction,new T.CylinderGeometry(.009,.009,.012,12),steel,x,.421,z);
+ // Černý přívod začíná ve vývodce na straně svorkové skříně.
+ const starter=group(),supplyCable=group(drive);
+ const feed=post(starter,-2.87,.51,2.44,black);
+ drum(junction,driveSteel,-.428,.084,.073,.135,-.114,6);
+ drum(junction,black,-.509,.061,.099,.135,-.114);
+ const outlet=V(-.554,.135,-.114).applyQuaternion(junction.quaternion).add(junction.position);
+ const plug=V(...feed).sub(drive.position);
+ add(starter,new T.CylinderGeometry(.055,.067,.145,24),black,feed[0],feed[1]+.104,feed[2]);
+ // Půlkruhový ohyb nad konektorem drží poloměr větší než tloušťka kabelu.
+ const path=[outlet.toArray(),[outlet.x-.17,outlet.y,outlet.z],
+  [-.91,.236,-1.176],[-1.361,-.566,-1.147],[-1.746,-.966,-.795],
+  [-1.838,-.971,-.146],[-1.768,-.971,.867],[-1.656,-.96,1.278],
+  [-1.498,-1.006,1.61],[plug.x,-.875,1.943],[plug.x,plug.y+.12,plug.z-.36]];
+ for(let j=0;j<=12;j++){
+  const angle=PI*j/12;
+  path.push([plug.x,plug.y+.305+.18*Math.sin(angle),plug.z-.18*(1+Math.cos(angle))]);
+ }
+ path.push([plug.x,plug.y+.155,plug.z]);
+ const feedCurve=new T.CatmullRomCurve3(path.map(p=>V(...p)));
+ add(supplyCable,new T.TubeGeometry(feedCurve,196,.039,16,false),black);
+ // Plech se štěrbinou nad spojkou.
+ const coupling=group(drive,1.55);
+ for(const x of [-.316,.316])flange(coupling,motorPaint,x,.478,.459,.278,-.18,PI+.36).position.y=0;
+ for(const start of [-.18,1.96])flange(coupling,motorPaint,0,.478,.459,.35,start,1.36).position.y=0;
+ for(const z of [-.46,.46]){
+  box(coupling,motorPaint,.906,.915,.032,0,-.545,z);
+  roundBox(coupling,motorPaint,.95,.044,.154,0,-.994,z);
+ }
  // Drážky a cívkové skupiny mají společnou rozteč.
  const layout=dynamoDriveLayout(T);
  const {stack,barCount}=layout;
@@ -189,43 +268,109 @@ function mountDynamoStand(canvas,pick,loadControl){
  // Vnější kolo je na volném konci hřídele, za ložiskovým štítem.
  const fanX=-2.665,endX=fanX-.142;
  drum(driveRotor,steel,endX/2,.098,-endX);
- drum(driveRotor,iron,-1.55,.411,1.291);
- for(let j=0;j<barCount;j++){
-  const a=j*2*PI/barCount;
-  bar(driveRotor,steel,[-2.2,.405*Math.cos(a),.405*Math.sin(a)],[-.91,.405*Math.cos(a+.13),.405*Math.sin(a+.13)],.013);
+ // Klec AM3. Drážka i tyč používají stejný profil a stejné natočení v každém řezu.
+ const rotor=group(driveRotor,drive.position.x),rotorStack=group(rotor);
+ const alloy=mat(0xb1b5b7,.69,.31),rotorSheet=mat(0x697077,.65,.38);
+ const halfStack=.644,barPitch=2*PI/barCount;
+ // Profil b: dvě kružnice spojené společnými tečnami. Ústí zůstává volné.
+ const headR=.021,footR=.0115,headAt=.388,footAt=.3445,mouth=.0055;
+ const joinAngle=Math.acos((footR-headR)/(headAt-footAt));
+ const lipAngle=Math.asin(mouth/headR),mouthAngle=Math.asin(mouth/.415);
+ const arcPoints=(center,r,start,end,n)=>Array.from({length:n+1},(_,i)=>{
+  const a=start+(end-start)*i/n;
+  return [center+r*Math.cos(a),r*Math.sin(a)];
+ });
+ const flank=[...arcPoints(headAt,headR,lipAngle,joinAngle,10),
+  ...arcPoints(footAt,footR,joinAngle,PI,8)];
+ const mirror=points=>points.slice().reverse().map(([r,t])=>[r,-t]);
+ const conductor=[...flank,...mirror(flank.slice(0,-1)),
+  ...arcPoints(headAt,headR,-lipAngle,lipAngle,4).slice(1,-1)];
+ const slotWall=[...flank.slice().reverse(),[.415*Math.cos(mouthAngle),mouth]];
+ function twisted(profile){
+  const shape=new T.Shape(profile.map(([r,t])=>new T.Vector2(-t,r)));
+  shape.closePath();
+  const geometry=new T.ExtrudeGeometry(shape,{depth:2*halfStack,steps:12,bevelEnabled:false});
+  geometry.translate(0,0,-halfStack);geometry.rotateY(PI/2);
+  const pos=geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const angle=.057*pos.getX(i)/halfStack,c=Math.cos(angle),s=Math.sin(angle);
+   const y=pos.getY(i),z=pos.getZ(i);
+   pos.setY(i,y*c-z*s);pos.setZ(i,y*s+z*c);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
  }
- for(const x of [-2.23,-.869])drum(driveRotor,rim,x,.417,.056);
+ const barProfile=twisted(conductor);
+ const tooth=[[.32,0],...slotWall];
+ for(let i=1;i<6;i++){
+  const a=mouthAngle+(barPitch-2*mouthAngle)*i/6;
+  tooth.push([.415*Math.cos(a),.415*Math.sin(a)]);
+ }
+ for(const [r,t] of mirror(slotWall))tooth.push([r*Math.cos(barPitch)-t*Math.sin(barPitch),r*Math.sin(barPitch)+t*Math.cos(barPitch)]);
+ tooth.push([.32*Math.cos(barPitch),.32*Math.sin(barPitch)]);
+ const toothProfile=twisted(tooth);
+ drum(rotorStack,rotorSheet,0,.329,2*halfStack);
+ for(let i=0;i<barCount;i++){
+  add(rotor,barProfile,alloy).rotation.x=i*barPitch;
+  add(rotorStack,toothProfile,rotorSheet).rotation.x=i*barPitch;
+ }
+ const fanSide=group(rotor);
+ for(const side of [-1,1]){
+  const face=group(side<0?fanSide:rotor,side*halfStack);
+  face.rotation.y=side<0?PI:0;
+  flange(face,alloy,.043,.411,.255,.079).position.y=0;
+  drum(face,driveSteel,.085,.202,.17);
+  drum(face,steel,.211,.162,.09);
+  drum(face,driveSteel,.262,.155,.012);
+  drum(face,steel,.301,.127,.069);
+  circle(4,.33,(y,z,a)=>roundBox(face,alloy,.119,.149,.029,.141,y,z,.007).rotation.x=a);
+  for(let i=0;i<12;i++){
+   if(i%3===0)continue;
+   const a=i*PI/6;
+   drum(face,alloy,.132,.019,.101,.368*Math.cos(a),.368*Math.sin(a),20);
+  }
+ }
  const wheel=group(driveRotor,fanX);
  wheel.name='Ventilátor pohonu';wheel.rotation.y=PI;
  measurementCoolingFan(T,add,wheel,enamel(0x1d272e,.19,.23,.55),.098);
  // Průchozí mřížka a plášť krytu zůstávají pevné. Lem vede vzduch k žebrům.
  const guard=group(drive,fanX-drive.position.x);guard.rotation.y=PI;
- const shroud=[[.719,-.19],[.741,-.19],[.745,-.185],[.745,-.134],[.737,-.127],
-  [.737,.175],[.733,.194],[.722,.21],[.618,.298],[.595,.306],[.543,.306],
-  [.529,.3],[.529,.278],[.59,.278],[.708,.184],[.719,.168],[.719,-.19]];
- const shellGuard=new T.LatheGeometry(shroud.map(([r,x])=>new T.Vector2(r,x)),112);
+ // Zaoblený čtvercový kryt přechází do kruhového sání.
+ const shroud=[[.849,-.241],[.867,-.241],[.867,.165],[.858,.2],[.826,.228],
+  [.695,.284],[.646,.291],[.631,.277],[.631,.26],[.688,.258],[.839,.185],[.849,-.241]];
+ const shellGuard=new T.LatheGeometry(shroud.map(([r,x])=>new T.Vector2(r,x)),128);
+ const skinPoints=shellGuard.attributes.position;
+ for(let i=0;i<skinPoints.count;i++){
+  const x=skinPoints.getX(i),z=skinPoints.getZ(i),r=Math.hypot(x,z);
+  const power=2+1.32*Math.max(0,(r-.693)/.174);
+  const scale=r/(Math.abs(x)**power+Math.abs(z)**power)**(1/power);
+  skinPoints.setX(i,x*scale);skinPoints.setZ(i,z*scale);
+ }
+ shellGuard.computeVertexNormals();
  add(guard,shellGuard,motorPaint).rotation.z=-PI/2;
- add(guard,measurementFanGrille(T),motorPaint,.284);
- drum(guard,rim,.3,.045,.009);
+ // Soustředné prstence na vstupu vzduchu a radiální výztuhy.
+ for(let i=1;i<=5;i++){
+  const radius=i*.113;
+  flange(guard,motorPaint,.29,radius+.015,radius-.015,.019).position.y=0;
+ }
+ circle(6,.317,(y,z,a)=>box(guard,motorPaint,.024,.637,.032,.271,y,z).rotation.x=a);
+ drum(guard,motorPaint,.295,.084,.028);
  drum(guard,steel,.31,.022,.014,0,0,6);
- circle(4,.705,(y,z,t)=>{
-  box(guard,rim,.064,.035,.063,-.16,y,z).rotation.x=t;
-  bolt(guard,-.16,.745*Math.cos(t),.745*Math.sin(t)).rotation.x=t;
- });
+ const label=group(guard);label.rotation.x=-.14;
+ box(label,cream,.249,.012,.547,.008,.87,0);
+ bolt(guard,-.171,.875,0);
  for(const [x,r,w,m] of [[-.22,.196,.179,steel],[-.046,.248,.168,graphite],[.108,.196,.14,steel]])drum(driveRotor,m,x,r,w);
  circle(8,.208,(y,z,a)=>{box(driveRotor,brass,.135,.04,.055,-.046,y,z).rotation.x=a});
  // Válcové jho a odnímatelné plechové pásy podle referenční fotografie.
  const band=group(motor),brushCover=group(motor),fasteners=group(motor);
- const zinc=enamel(0x94948e,.47,.42,.18),edge=mat(0xbab9ad,.79,.29);
+ const zinc=green,edge=frame;
  const recess=mat(0x242428,.32,.6),head=mat(0x8c8981,.64,.34);
- const poleAngle=0;
+ // Z polohy dvojic šroubů na plášti odvozujeme hlavní póly v úhlopříčkách.
+ const poleAngle=PI/4,poleCenter=-.73;
  // Skutečné otvory v pásu. Hrany průduchů mají zaoblené konce.
- const satin=mat(0x8d8982,.4,.52);
- function ventSheet(parent,intake=false){
+ function ventSheet(parent){
   const p=[],normals=[];
-  const [r,x0,x1,a,b,w,spacing,count]=intake
-   ? [.582,-.395,.14,-.268,.052,.024,.079,1]
-   : [.587,-1.705,-1.119,-1.59,-1.332,.021,.092,3];
+  const r=.587,x0=-1.705,x1=-1.119,a=-1.59,b=-1.332,w=.021,spacing=.092,count=3;
   const outer=(x,t)=>[x,r*Math.sin(t),-r*Math.cos(t)];
   function strip(t,u,l0,l1,h0,h1){
    for(const [x,v] of [[l0,t],[l1,u],[h1,u],[h1,u],[h0,t],[l0,t]]){
@@ -245,7 +390,7 @@ function mountDynamoStand(canvas,pick,loadControl){
    }
   }
   for(let i=0;i<4;i++){
-   const center=poleAngle+(intake?i:i+.5)*PI/2;
+   const center=(i+.5)*PI/2;
    let t=center-PI/4;
    for(let j=-count;j<=count;j++){
     const c=center+j*spacing/r;
@@ -268,7 +413,7 @@ function mountDynamoStand(canvas,pick,loadControl){
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
   geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
-  const finish=(intake?satin:zinc).clone();finish.side=T.DoubleSide;
+  const finish=zinc.clone();finish.side=T.DoubleSide;
   add(parent,geo,finish,0,0,0);
  }
  // Duté jho nechává volné mezery mezi cívkami hlavních a pomocných pólů.
@@ -283,7 +428,8 @@ function mountDynamoStand(canvas,pick,loadControl){
  // Pevný větraný kryt na volném konci hřídele. Uvnitř se otáčí oběžné kolo.
  // Odstředivé kolo otevřené směrem ke kotvě, podle řezu EDIBON EMT4-S.
  // Záporné x je sací strana, kladné x ložiskový štít.
- const fan=group(shaft,2.685),fanPaint=mat(0x363c40,.32,.29);
+ const fan=group(shaft,.951),fanPaint=mat(0x363c40,.32,.29);
+ fan.rotation.y=PI;fan.scale.set(.93,1.48,1.48);
  drum(fan,iron,0,.165,.357);
  drum(fan,steel,-.155,.172,.028);
  const dish=new T.LatheGeometry([
@@ -324,14 +470,14 @@ function mountDynamoStand(canvas,pick,loadControl){
  flange(housing,frame,-1.307,.554,.368,.022).position.y=0;
  flange(housing,green,-1.326,.391,.366,.043).position.y=0;
  for(let i=0;i<4;i++){
-  const t=poleAngle+i*PI/2;
+  const t=i*PI/2;
   flange(band,green,-1.486,.558,.496,.4,t-.119,.238).position.y=0;
  }
  for(const x of [-1.677,-1.135])flange(band,frame,x,.577,.489,.058).position.y=0;
  flange(housing,green,-1.698,.581,.218,.048).position.y=0;
  flange(housing,frame,-1.699,.251,.18,.1).position.y=0;
  flange(housing,steel,-1.70,.181,.113,.081).position.y=0;
- drum(housing,frame,-1.759,.214,.032);
+ flange(housing,frame,-1.759,.214,.098,.032).position.y=0;
  circle(6,.465,(y,z)=>bolt(housing,-1.737,y,z,true));
  ventSheet(band);
  for(const x of [-1.699,-1.126])flange(band,edge,x,.59,.576,.01).position.y=0;
@@ -341,48 +487,62 @@ function mountDynamoStand(canvas,pick,loadControl){
   flange(housing,green,-.13,.554,.484,.527,t-.164,.328).position.y=0;
  }
  flange(housing,frame,.127,.558,.167,.039).position.y=0;
- flange(housing,iron,.158,.218,.116,.048).position.y=0;
- ventSheet(brushCover,true);
+ drum(housing,frame,.164,.158,.063);
+ circle(4,.122,(y,z)=>bolt(housing,.201,y,z,true));
+ // Okénka pod kartáči jsou děrovaná v pěti řadách.
+ const perforated=new T.Group();
+ brushCover.add(perforated);
+ function coverStrip(x,width,start,arc){
+  const geo=new T.CylinderGeometry(.582,.582,width,Math.max(2,Math.ceil(arc*24)),1,true,start,arc);
+  geo.rotateZ(-PI/2);
+  add(perforated,geo,castIron,x,0,0);
+ }
+ for(const start of [.31,PI+.31]){
+  coverStrip(-.1275,.535,start,PI-.62);
+  for(const x of [-.35,.095])coverStrip(x,.09,start-.62,.62);
+  for(let i=0;i<=5;i++)coverStrip(-.298+i*.068,.017,start-.62,.62);
+  for(let j=0;j<=8;j++)coverStrip(-.1275,.345,start-.62+j*.075,.02);
+ }
  flange(brushCover,zinc,-.349,.594,.566,.091).position.y=0;
  flange(brushCover,edge,-.301,.597,.566,.012).position.y=0;
  flange(brushCover,zinc,.136,.59,.567,.016).position.y=0;
- const latch=group(brushCover,-.117);latch.rotation.x=-PI/2+.438;
- box(latch,iron,.294,.009,.012,0,.587,0);
- for(const z of [-.125,.083]){
-  roundBox(latch,head,.091,.032,.069,0,.601,z,.005);
-  bar(latch,edge,[-.048,.63,z],[.048,.63,z],.011);
+ for(const angle of [-.39,.76]){
+  for(const x of [-.251,.015]){
+   const latch=group(brushCover,x);latch.rotation.x=angle;
+   for(const z of [-.116,.086]){
+    roundBox(latch,frame,.085,.033,.059,0,.596,z,.006);
+    bar(latch,steel,[-.048,.616,z],[.048,.616,z],.007);
+   }
+   roundBox(latch,green,.064,.023,.155,0,.625,.028,.005).rotation.x=.099;
+   for(const dx of [-.034,.034])bar(latch,frame,[dx,.614,-.118],[dx,.638,.059],.006);
+  }
  }
- roundBox(latch,head,.056,.024,.168,0,.641,.011,.006).rotation.x=.075;
- for(const x of [-.032,.032])radialBar(latch,edge,[x,.652,-.077],[x,.63,.094],.009);
- // Šrouby jsou radiální. Každá řada leží nad jádrem příslušného pólu.
- function poleFixings(angle,small){
+ // Na plášti jsou vidět jen dvojice nad hlavními póly.
+ function poleFixings(angle){
   const row=group(fasteners);row.rotation.x=angle;
-  const r=small ? .029 : .041;
-  for(const x of [-.935,-.73,-.525]){
+  const r=.036;
+  for(const side of [-1,1]){
+   const x=poleCenter+side*.094;
    radialBar(row,iron,[x,.453,0],[x,.607,0],.49*r);
    radialBar(row,recess,[x,.58,0],[x,.592,0],1.27*r,28);
    radialBar(row,head,[x,.592,0],[x,.6,0],1.15*r,28);
-   radialBar(row,iron,[x,.599,0],[x,.631,0],r,6);
-   radialBar(row,zinc,[x,.631,0],[x,.635,0],.885*r,6);
+   radialBar(row,driveSteel,[x,.599,0],[x,.631,0],r,6);
+   radialBar(row,steel,[x,.631,0],[x,.635,0],.885*r,6);
   }
  }
- const tab=group(housing,-.956,.226,-.546);tab.rotation.x=-PI/2+PI/8;tab.rotation.y=PI;
- box(tab,head,.207,.016,.185,0,0,0);
- tag(tab,0,.011,-.049,.198,.066,'DYNAMO','#bcb7ad','#292c32');
- tag(tab,0,.011,.004,.198,.038,'110 V   10 A','#bcb7ad','#292c32');
- tag(tab,0,.011,.045,.198,.041,'1400 min⁻¹','#bcb7ad','#292c32');
- for(const x of [-.094,.094])for(const z of [-.079,.079])radialBar(tab,steel,[x,.009,z],[x,.018,z],.006,8);
- const hook=group(housing,-.717);hook.rotation.x=-PI/2+PI/8;
- radialBar(hook,iron,[0,.57,0],[0,.64,0],.043,6);
- const eye=add(hook,new T.TorusGeometry(.04,.014,12,32),head,0,.667,0);
- eye.rotation.y=PI/2;
- // Osazení na straně komutátoru a čep v ložisku u spojky.
- drum(shaft,steel,.54,.084,.8);
- drum(shaft,steel,2.05,.117,2.22);
- drum(shaft,iron,.222,.106,.114);
- drum(shaft,steel,.289,.113,.024);
- drum(shaft,steel,.48,.115,.076);
- drum(shaft,iron,.522,.129,.016);
+ for(const angle of [.454,1.119]){
+  const tab=group(housing,poleCenter);tab.rotation.x=angle;
+  box(tab,cream,.28,.013,.155,0,.59,0);
+  tag(tab,0,.598,0,.258,.102,angle<1?'DYNAMO':'110 V   10 A','#e7d6ac','#443e33');
+ }
+ // Zvedací oko s plochou patkou.
+ const hook=group(housing,poleCenter);
+ roundBox(hook,green,.238,.072,.118,0,.601,0,.015);
+ flange(hook,green,0,.12,.064,.071).position.y=.706;
+ box(hook,green,.083,.061,.238,0,.627,0);
+ // Hřídel prochází spojkou a končí pod víkem na straně kartáčů.
+ drum(shaft,steel,1.663,.116,3.056);
+ drum(shaft,iron,.338,.15,.117);
  const bearing=group(motor,.122);
  flange(bearing,steel,0,.174,.098,.064).position.y=0;
  flange(bearing,iron,-.035,.151,.112,.006).position.y=0;
@@ -413,10 +573,10 @@ function mountDynamoStand(canvas,pick,loadControl){
  let transparency=0;
  function commutation(){
   // Úhel vůči kostře dynama. Od hrany kartáče odečteme půl šířky spáry.
-  const direction=-Math.sign(point?.n??0);
+  const direction=Math.sign(point?.n??0);
   const steps=(direction*(-armature.rotation.x)-edgeAngle)/pitch+.04;
   const event=Math.floor(steps),progress=steps-event;
-  const strength=point?.n?Math.min(1,point.i/10)*Math.min(1,transparency*3)*Math.max(0,Math.min(1,(.58-transparency)/.12)):0;
+  const strength=point?.n?Math.min(1,Math.abs(point.i)/10)*Math.min(1,transparency*3)*Math.max(0,Math.min(1,(.58-transparency)/.12)):0;
   for(const {root,halo,hot,side} of flashes){
    // Krátký dosvit zachová čitelnost i při více lamelách během jednoho snímku.
    const variation=.72+.28*Math.sin(event*2.39+side*1.7);
@@ -510,11 +670,11 @@ function mountDynamoStand(canvas,pick,loadControl){
   const small=j%2===1,angle=poleAngle-PI/2+j*spread;
   const pole=group(field);pole.rotation.x=angle;
   pole.name=(small?'Pomocný pól ':'Hlavní pól ')+(Math.floor(j/2)+1);
-  poleFixings(angle,small);
-  roundBox(pole,poleSteel,.66,.205,small ? .076 : .214,-.73,.468,0,.006);
+  if(!small)poleFixings(angle);
+  roundBox(pole,poleSteel,.66,.205,small ? .076 : .214,poleCenter,.468,0,.006);
   poleWindings(pole,small);
   const halfArc=small ? .098 : .49;
-  flange(pole,lamination,-.73,.371,.329,.718,PI/2-halfArc,2*halfArc).position.y=0;
+  flange(pole,lamination,poleCenter,.371,.329,.718,PI/2-halfArc,2*halfArc).position.y=0;
   if(!small)brushArm(angle,j/2);
  }
  const sockets=new Map(),targets=[];
@@ -524,36 +684,37 @@ function mountDynamoStand(canvas,pick,loadControl){
  }
  // Jediná svorkovnice. I nezapojené konce sériového vinutí zůstávají přístupné.
  const terminals=group(assembly);
- roundBox(terminals,green,.925,.284,.661,1.554,1.752,0,.069);
- roundBox(terminals,frame,1.124,.077,.746,1.554,1.893,0,.035);
- roundBox(terminals,bakelite,1.081,.04,.701,1.554,1.941,0,.015);
- for(const [x,prefix] of [[1.203,'F'],[1.554,'A'],[1.905,'D']]){
-  for(const s of [-1,1]){
-   const id=prefix+(s<0?'1':'2');
-   jack(id,x,1.968,s*.228,s<0?red:black,false,terminals);
-   tag(terminals,x,1.964,s*.073,.174,.122,id,'#f3ede0','#153539');
+ roundBox(terminals,green,.92,.36,.48,1.97,.754,.97,.058);
+ roundBox(terminals,bakelite,1.06,.104,.472,1.97,.897,1.193,.02);
+ for(const [x,prefix] of [[1.63,'F'],[1.97,'A'],[2.31,'D']]){
+  for(const side of [-1,1]){
+   const id=prefix+(side<0?'1':'2');
+   jack(id,x,.954,1.203+side*.119,side<0?red:black,false,terminals);
+   tag(terminals,x+.114,.953,1.203+side*.119,.102,.082,id,'#f3ede0','#153539');
   }
  }
- panel(-2.87,1.08,'Softstartér');
+ panel(-2.87,1.08,'Softstartér',starter);
  const lamp=mat(0x184232);
- roundBox(rack,slate,.904,.052,.737,-2.87,.519,2.89);
- const bars=Array.from({length:10},(_,i)=>roundBox(rack,lamp.clone(),.057,.008,.30,-3.22+i*.078,.549,2.89,.003));
+ roundBox(starter,slate,.904,.052,.737,-2.87,.519,2.89);
+ const bars=Array.from({length:10},(_,i)=>roundBox(starter,lamp.clone(),.057,.008,.30,-3.22+i*.078,.549,2.89,.003));
  const source=group(rack),rheostat=group(rack);
  panel(-1.64,1.19,'Buzení',source);
- panel(-1.64,1.19,'Reostat Rb',rheostat);
- rheostat.visible=false;
+ const rbX=-2.41;
+ casing(rheostat,1.35,.478,1.12,rbX,4.39);
+ tag(rheostat,rbX,.506,4.821,1.11,.16,'Reostat Rb');
  for(const s of [-1,1]){
   const id=s<0?'R1':'R2';
-  jack(id,-1.64+s*.35,.51,2.481,black,false,rheostat);
-  tag(rheostat,-1.64+s*.142,.507,2.481,.19,.132,id);
+  jack(id,rbX+s*.39,.51,3.994,black,false,rheostat);
+  tag(rheostat,rbX+s*.142,.507,3.994,.19,.132,id);
  }
  panel(2.51,1.895,'Zátěž');
  const meters=[];
  for(const [x,w,id] of [[-1.64,.35,'B'],[-.335,.33,'I'],[.915,.33,'V'],[2.51,.691,'Z']]){
   for(const s of [-1,1]){
    const parent=id==='B'?source:rack;
-   jack(id+(s<0?'+':'-'),x+s*w,.51,2.481,s<0?red:black,false,parent);
-   tag(parent,x+s*(w-.182),.507,2.481,.132,.131,s<0?'+':'−');
+   const row=id==='V'?2.405:id==='I'||id==='Z'?2.59:2.481;
+   jack(id+(s<0?'+':'-'),x+s*w,.51,row,s<0?red:black,false,parent);
+   tag(parent,x+s*(w-.182),.507,row,.132,.131,s<0?'+':'−');
   }
   if(id==='I'||id==='V'){
    const label=id==='I'?'A':'V';
@@ -569,13 +730,13 @@ function mountDynamoStand(canvas,pick,loadControl){
   box(source,slate,.013,.012,.06,-1.64+.3*Math.sin(a),.51,3-.3*Math.cos(a)).rotation.y=-a;
  }
  function slide(parent,id,x,travel,paint){
-  const z=3.128;
+  const z=id==='rb'?4.546:3.128;
   roundBox(parent,steel,travel+.27,.041,.197,x,.528,z,.009);
   roundBox(parent,slate,travel+.15,.031,.087,x,.547,z,.007);
   for(let i=0;i<=10;i++){
    const tick=x+travel*(i/10-.5);
-   box(parent,black,.014,.009,i%5?.064:.115,tick,.51,2.936);
-   if(i%5===0)tag(parent,tick,.509,2.789,.289,.144,i===5?'50 %':String(i*10));
+   box(parent,black,.014,.009,i%5?.064:.115,tick,.51,z-.192);
+   if(i%5===0)tag(parent,tick,.509,z-.339,.289,.144,i===5?'50 %':String(i*10));
   }
   const handle=group(parent,x,.562,z);
   roundBox(handle,iron,.205,.05,.255,0,.022,0,.011);
@@ -583,7 +744,7 @@ function mountDynamoStand(canvas,pick,loadControl){
   box(handle,cream,.018,.006,.224,0,.162,0);
   return {parent,id,x,travel,z,handle};
  }
- const slides=[slide(rheostat,'rb',-1.64,.8,enamel(0x008164)),slide(rack,'load',2.51,1.38,red)];
+ const slides=[slide(rheostat,'rb',rbX,.8,enamel(0x008164)),slide(rack,'load',2.51,1.38,red)];
 
  // Pákový vypínač. Živý je středový čep a pravá čelist, levá je volná.
  casing(rack,3.18,.478,1.04,0,4.39);
@@ -689,34 +850,85 @@ function mountDynamoStand(canvas,pick,loadControl){
    const [x,y,z]=sockets.get(id).pos,offset=level.get(id)||0;
    level.set(id,offset+.17);return [x,y+offset,z];
   }
-  for(const [j,edge] of edges.entries()){
+  // Měřicí odbočky patří do horní zdířky i po ručním zapojení v opačném pořadí.
+  const layer=edge=>edge.some(id=>id.startsWith('V'))?2:edge.some(id=>/^[FBR]/.test(id))?0:1;
+  const ordered=edges.slice().sort((a,b)=>layer(a)-layer(b));
+  for(const [j,edge] of ordered.entries()){
    if(!edge.every(id=>sockets.has(id)))continue;
-   let [a,b]=edge.map(end);if(a[1]<b[1])[a,b]=[b,a];
+   let [a,b]=edge.map(end);
+   if(a[1]<b[1]||(a[1]===b[1]&&a[2]>b[2]))[a,b]=[b,a];
    const color=dynamoColor(edge);
    if(!paints.has(color))paints.set(color,mat(Number('0x'+color.slice(1)),.11,.42));
    const [x,y,z]=a,[u,v,w]=b,lane=(j%5)*.084;
    let via;
-   if(z>3.9||w>3.9){
+   const key=dynamoKey(edge);
+   if(key==='I+|V+'||key==='V-|Z-'){
+    // Oblouk za řadou zdířek, vývod ze stohované zástrčky do strany.
+    const back=key==='I+|V+'?2.16:2.035;
+    via=[[x,y+.21,z-.12],[x,y+.22,back],[(x+u)/2,.716,back-.08],
+     [u,v+.25,back],[u,v+.235,w-.09]];
+   }else if(key==='I-|K1'){
+    // K pravému okraji ampérmetru a před jeho stupnicí k levému kontaktu K.
+    via=[[x,y+.225,z+.08],[.23,.8,2.788],[.28,.68,3.54],
+     [.14,.669,3.804],[-.65,.636,3.83],[-1.21,.751,3.94],[u,v+.25,w-.1]];
+   }else if(key==='K2|Z+'){
+    const gap=1.524;
+    const turn=(px,py,pz)=>pz>3.9?
+     [[px,py+.235,pz-.062],[gap,.735,3.874]]:
+     [[px,py+.22,pz+.09],[px+(gap-px)*.44,.835,pz+.168],[gap,.76,2.79]];
+    via=[...turn(x,y,z),[gap,.624,3.29],...turn(u,v,w).reverse()];
+   }else if(key==='A1|I+'){
+    via=[[x-.115,y+.225,z+.034],[1.82,1.59,1.54],[.38,1.23,1.98],
+     [u+.21,v+.24,w-.26],[u+.11,v+.15,w-.047]];
+   }else if(key==='B+|R1'){
+    via=[[x,y+.235,z+.1],[-2.39,.865,2.82],[-2.57,.82,3.42],[u,v+.23,w-.12]];
+   }else if(key==='A1|R1'){
+    via=[[x+.105,y+.184,z+.01],[2.015,1.855,1.33],[1.38,1.89,1.46],[-1.9,1.25,1.69],[-2.65,.84,2.4],[u,v+.25,w-.16]];
+   }else if(key==='A2|F2'){
+    const sign=Math.sign(u-x);
+    via=[[x+.095*sign,y+.166,z+.033],[(x+u)/2,y+.2,z+.045],[u-.095*sign,v+.166,w+.033]];
+   }else if(edge.includes('R2')&&z<1.6){
+    via=[[x,y+.29,z+.09],[x-.4,1.34,1.53],[-1.42,.998,1.68],
+     [-2.204,.834,2.03],[-2.284,.707,2.73],[-2.254,.684,3.59],[u,v+.23,w-.1]];
+   }else if(edge.includes('R1')||edge.includes('R2')){
+    via=[[x,y+.25,z],[(x+u)/2,1.21+lane,(z+w)/2],[u,v+.25,w]];
+   }else if(z>3.9||w>3.9){
     const channel=(z>3.9?x:u)<0?-.95:1.524;
     const turn=(x,y,z)=>z>3.9?[[x,y+.26,z],[channel,.77,3.88]]:[[x,y+.27,z],[channel,.81,2.52]];
     via=[...turn(x,y,z),[channel,.624,3.2],...turn(u,v,w).reverse()];
-   }else if(v>1.8)via=[[x,y+.38,z],[.5*(x+u),Math.max(y,v)+.478+lane,(z+w)/2],[u,v+.38,w]];
-   else if(y>1.8)via=[[x,y+.298,z],[x+.043*j,2.57+lane,.57],[x*.74+u*.26,1.39+lane,1.23+lane],[u,.919,2.18],[u,v+.265,w]];
+   }else if(z<1.6&&w<1.6){
+    via=[[x,y+.32,z+.05],[(x+u)/2,1.54+lane,1.65],[u,v+.32,w+.05]];
+   }else if(z<1.6&&edge.includes('Z-')){
+    via=[[x,y+.218,z+.116],[x+.42,1.23,1.623],[u+.188,.853,1.89],
+     [u+.189,v+.22,w-.205],[u+.106,v+.15,w-.047]];
+   }else if(z<1.6){
+    via=[[x,y+.215,z+.106],[x,1.16+lane,1.61],[u,.90,1.87],
+     [u,v+.20,w-.25],[u,v+.15,w-.106]];
+   }
    else via=[[x,y+.309,z],[x,.79,2.029-lane],[(x+u)/2,.34+lane,1.675-lane],[u,.79,2.029-lane],[u,v+.29,w]];
    cable(a,b,paints.get(color),via,false,false,.027);
   }
   queue();
  }
  const covers=measurementLayer(brushCover,band,guard),bolts=measurementLayer(fasteners);
- const skin=measurementLayer(housing,terminals),driveSkin=measurementLayer(casting,supplyCable),ironParts=measurementLayer(pack);
+ const skin=measurementLayer(housing,terminals),driveSkin=measurementLayer(casting,supplyCable,coupling),ironParts=measurementLayer(pack);
+ const rotorSheets=measurementLayer(rotorStack),rotorEnd=measurementLayer(fanSide,wheel);
  const copperParts=measurementLayer(coils),gear=measurementLayer(brushGear,bearing),poles=measurementLayer(field),rotorIron=measurementLayer(core);
  function shield(value){
   const fade=(a,b)=>Math.max(0,Math.min(1,(b-value)/(b-a)));
   transparency=value/100;
   // Kryt zůstává v provozní poloze i při průhledu na kartáče.
   covers(fade(0,28));bolts(fade(60,73));skin(fade(29,58));driveSkin(fade(0,58));
-  ironParts(fade(43,70));gear(fade(46,58));poles(fade(62,82));copperParts(fade(69,88));rotorIron(fade(85,100));
-  supplyCable.visible=leads.visible=rack.visible&&value<58;queue();
+  ironParts(fade(43,70));gear(fade(46,58));poles(fade(62,82));copperParts(fade(69,88));rotorIron(fade(85,100));rotorSheets(fade(89,100));
+  updateDriveVisibility();queue();
+ }
+ let driveView=false;
+ function updateDriveVisibility(){
+  // V pohledu na pohon odkryj čela tyčí, pak vrať oba kruhy celé klece.
+  rotorEnd(driveView?Math.min(1,Math.max(0,(.85-transparency)/.1,(transparency-.90)/.09)):1);
+  starter.visible=rack.visible||(driveView&&transparency<.58);
+  supplyCable.visible=starter.visible&&transparency<.58;
+  leads.visible=rack.visible&&transparency<.58;
  }
  let camera=perspective,az,el,d,radius,request=0,last=null,point=null,frontView=false;
  const center=V(),pointers=new Map();
@@ -726,7 +938,7 @@ function mountDynamoStand(canvas,pick,loadControl){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const dt=last?Math.min(.08,(now-last)/1000):0;last=now;
   animateKnife(now);
-  shaft.rotation.x+=dt*(point?.n||0)*PI/180;armature.rotation.x=shaft.rotation.x;
+  shaft.rotation.x+=dt*(point?.n||0)*PI/180;armature.rotation.x=-shaft.rotation.x;
   const pr=Math.min(3.25,Math.max(2.45,devicePixelRatio||1),Math.sqrt(pixelBudget/(w*h)),maxSide/Math.max(w,h));
   if(surface.width!==Math.floor(w*pr)||surface.height!==Math.floor(h*pr)){
    gl.setDrawingBufferSize(w,h,pr);
@@ -742,15 +954,16 @@ function mountDynamoStand(canvas,pick,loadControl){
   camera.position.copy(center).add(V(radius*Math.cos(el)*Math.sin(az),radius*Math.sin(el),radius*Math.cos(el)*Math.cos(az)));
   camera.lookAt(center);
 
-  vibration.render(now,frontView,.26);commutation();gl.render(scene,camera);
+  vibration.render(now,frontView,.95);commutation();gl.render(scene,camera);
   if(presentFrame)presentFrame.drawImage(surface,0,0);
   if(point?.n||point?.ramp)queue();
  }
  function view(id){
-  frontView=id==='front3';driveFeet.visible=drive.visible=driveRotor.visible=!frontView;rack.visible=id==='home3'||id==='switch3';supplyCable.visible=rack.visible;leads.visible=rack.visible&&transparency<.58;
+  frontView=id==='front3';driveFeet.visible=drive.visible=driveRotor.visible=!frontView;rack.visible=id==='home3'||id==='switch3';
+  driveView=id==='pm3';updateDriveVisibility();
   const [x,z,a,e,distance]=({
-   home3:[-.16,2.09,.18,.73,10.48],switch3:[0,4.35,-.24,.43,3.87],focus3:[1.693,0,.235,.22,4.92],rotor3:[1.413,0,-.31,.25,3.55],
-   front3:[1.56,0,-PI/2,0,3.84],pm3:[-1.82,0,-.88,.34,4.55]
+   home3:[0,1.93,.19,.72,10.94],switch3:[0,4.35,-.24,.43,3.87],focus3:[1.83,0,.67,.39,5.48],rotor3:[2.21,0,.35,.23,4.12],
+   front3:[1.97,0,PI/2,0,4.59],pm3:[-1.64,0,-.758,.417,4.99]
   })[id];
   center.set(x,id==='switch3' ? .846:axis,z);az=a;el=e;d=distance;queue();
  }
@@ -834,11 +1047,11 @@ function mountDynamoStand(canvas,pick,loadControl){
  },{once:true});
  return {route,zoom,view,shield,spark(q){age=0;flash=q;queue()},update(p){
   if(p.closed!==point?.closed){moveTime=0;flash=0;age=0}
-  point=p;vibration.set(point.i);
-  source.visible=p.k<3;rheostat.visible=!source.visible;
+  point=p;vibration.set(point.stress);
+  source.visible=p.k<3;
   if(source.visible)fieldMark.rotation.y=(.5-p.field/100)*1.5*PI;
   for(const rail of slides)if(rail.parent.visible)rail.handle.position.x=rail.x+rail.travel*((rail.id==='load'?p.setting:p.rb)/100-.5);
-  meters[0]({value:p.i,scale:10});meters[1]({value:p.u,scale:120});
+  meters[0]({value:p.ammeter,scale:10,signed:true});meters[1]({value:p.voltmeter,scale:120,signed:true});
   bars.forEach((b,i)=>b.material.emissive.setHex(p.ramp*10>i?0x17ed8b:0));
   queue();
  }};

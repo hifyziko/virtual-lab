@@ -13,7 +13,9 @@ window.MachineGeometry=T=>{
    const mesh=new T.InstancedMesh(g,m,list.length);
    list.forEach((v,i)=>mesh.setMatrixAt(i,v));object.add(mesh)
   }
-  parts.push({id,group,rotor:group==='rotor',name:{cs,en},description:{cs:cz,en:eng},object})
+  const shift={end1:7.6,'end-1':-5.8,shell:-3.35,box:-3.35,brushes:1.8,
+    armature:4.15,'armature-bars':4.15,commutator:4.15,shaft:4.15};
+  parts.push({id,group,explode:[shift[id]??0,id==='box'?1.25:0,0],rotor:group==='rotor',name:{cs,en},description:{cs:cz,en:eng},object})
  }
  function repeat(n,fn,offset=0){
   const base=frame;

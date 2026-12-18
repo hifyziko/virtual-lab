@@ -48,7 +48,7 @@ const Dynamo=(()=>{
  const nominalRb=5;
  function record(k,i,u,n,u0,field,load,rb=nominalRb){
   const g=gMax(k)*(load/100)**2;
-  return {k,i,u,n,u0,field:k<3?field:null,rb:k>=3?rb:null,load,r:g?1/g:Infinity,p:u*i,drop:u0-u};
+  return {k,i,u,n,u0,field:k<3?field:null,rb,load,r:g?1/g:Infinity,p:u*i,drop:u0-u};
  }
  const examples=()=>curves.flatMap((rows,k)=>rows.map(([i,u],j)=>({...record(k,i,u,1400,110,100,stops(k)[j]),demo:true})));
  // Průsečík magnetizační křivky a odporové přímky. Mimo referenční
@@ -68,7 +68,7 @@ const Dynamo=(()=>{
  }
  // Názorná intenzita oblouku podle výkonu před rozpojením.
  function openingArc(before,closed){
-  if(closed||!before?.closed||!(before.u>0&&before.i>0))return 0;
+  if(closed||!before?.closed||!(before.u*before.i>0))return 0;
   return Math.min(1,Math.sqrt(before.u*before.i/700));
  }
  function operatingPoint(k,load,field,n,rb){
@@ -79,22 +79,118 @@ const Dynamo=(()=>{
    const voltage=shuntVoltage(u,n,rb);
    return record(k,i*(voltage/u),voltage,n,shuntVoltage(110,n,rb),null,load,rb);
   }
-  const scale=n/1400*field/100;
-  return record(k,i*scale,u*scale,n,110*scale,field,load);
+  // Relativní proud při stejném napětí zdroje, jmenovitý bod při 5 % jezdce.
+  const scale=n/1400*field/100*(100+nominalRb)/(100+rb);
+  return record(k,i*scale,u*scale,n,110*scale,field,load,rb);
  }
- // Softstartér zvyšuje napětí při pevné frekvenci. Zrychlení odpovídá
- // přibližně čtverci napětí. Ustálené otáčky jsou předepsané zadáním.
+ // Ideální vodiče, ampérmetr, sepnutý K a sériové vinutí tvoří vodivé cesty.
+ // Budicí reostat zahrnujeme pouze do vyhodnocení buzení.
+ function circuit(k,wires,closed,direction){
+  const paths=new Map();
+  function connect(a,b,component){
+   if(!paths.has(a))paths.set(a,[]);
+   if(!paths.has(b))paths.set(b,[]);
+   paths.get(a).push([b,component,1]);
+   paths.get(b).push([a,component,-1]);
+  }
+  for(const [a,b] of wires)connect(a,b,'wire');
+  connect('I+','I-','meter');
+  connect('D1','D2','series');
+  if(closed)connect('K1','K2','switch');
+  connect('R1','R2','rheostat');
+  function route(from,to,field=false){
+   const queue=[[from,{}]],seen=new Set([from]);
+   for(const [id,parts] of queue){
+    if(id===to)return parts;
+    for(const [next,part,sign] of paths.get(id)||[]){
+     if(seen.has(next)||(!field&&part==='rheostat'))continue;
+     seen.add(next);
+     queue.push([next,part==='wire'?parts:{...parts,[part]:sign}]);
+    }
+   }
+   return null;
+  }
+  function polarity(pos,neg,from='A1',to='A2',field=false){
+   if(route(from,pos,field)&&route(neg,to,field))return 1;
+   if(route(from,neg,field)&&route(pos,to,field))return -1;
+   return 0;
+  }
+  const shunt=k>=3;
+  const supply=shunt?['A1','A2']:['B+','B-'];
+  const excitation=polarity('F1','F2',...supply,true);
+  const usesRb=!!excitation&&!polarity('F1','F2',...supply);
+  const load=polarity('Z+','Z-');
+  const high=load>0?'Z+':'Z-',low=load>0?'Z-':'Z+';
+  const branch=load?{...route('A1',high),...route(low,'A2')}:{};
+  const sign=shunt?direction:direction*excitation;
+  const series=(branch.series||0)*direction;
+  const curveIndex=load?(shunt?3:0)+(series===0?0:series>0?1:2):k;
+  return {curveIndex,excitation,usesRb,direction,load:!!load,polarity:sign,
+   meter:branch.meter||0,voltmeter:polarity('V+','V-'),
+   short:!!route('A1','A2'),sourceShort:!shunt&&!!route('B+','B-')};
+ }
+ function connectedPoint(net,setting,field,speed,rb,closed){
+  const k=net.curveIndex,shunt=k>=3;
+  const point=sample(k,setting,field,speed,net.usesRb?rb:0,net.load);
+  point.rb=rb;
+  // Při opačné zpětné vazbě zůstane pouze malé remanentní napětí.
+  if(shunt&&net.excitation*net.direction!==1){
+   const residual=2*speed/1400;
+   point.u0=residual;
+   point.i=residual/(point.r+2);
+   point.u=residual-2*point.i;
+  }
+  if(net.short||net.sourceShort){
+   point.u0=point.u=point.i=0;
+  }
+  point.u*=net.polarity;point.u0*=net.polarity;point.i*=net.polarity;
+  point.n*=net.direction;
+  point.p=point.i*point.u;point.drop=point.u0-point.u;
+  point.closed=closed;
+  point.ammeter=point.i*net.meter;
+  point.voltmeter=point.u*net.voltmeter;
+  const effort=Math.min(1,point.p/650);
+  const excess=Math.max(0,Math.min(1,(effort-.78)/.22));
+  point.effort=effort;
+  point.stress=excess*excess*(3-2*excess);
+  return point;
+ }
+ // Odhad poklesu otáček z výkonu při referenční rychlosti.
  function drive(){
-  let speed=0,ramp=0;
-  return (dt,running,seconds=4)=>{
+  let speed=0,ramp=0,drop=0;
+  return (dt,running,seconds=4,referencePower=0,fixed=false)=>{
+   const target=running&&!fixed ? .08*referencePower : 0;
    if(running){
     const t0=ramp;ramp=Math.min(1,ramp+dt/seconds);
     const integral=seconds*(ramp**3-t0**3)/3+Math.max(0,dt-seconds*(1-t0));
     speed=ramp===1?1:Math.min(1,speed+3*integral/seconds);
-   }else{ramp=0;speed=Math.max(0,speed-dt*.32)}
-   return {n:speed*1400,ramp,settled:running?speed===1&&ramp===1:speed===0};
+    drop+=(target-drop)*(1-Math.exp(-dt/.29));
+    if(Math.abs(target-drop)<.05)drop=target;
+   }else{
+    ramp=0;speed=Math.max(0,speed-dt*.32);
+    if(!speed)drop=0;
+   }
+   return {n:speed*(1400-drop),ramp,settled:running?ramp===1&&drop===target:speed===0};
   };
  }
- return {curves,names,series,excitation,stops,curve,examples,sample,openingArc,drive};
+ // Změna otáček nebo buzení během odečtu nezačíná novou řadu.
+ function seriesKey(row){
+  return row.k+'|'+(row.demo?'demo':row.run);
+ }
+ function linearFit(rows){
+  if(rows.length<2)return null;
+  const meanI=rows.reduce((s,r)=>s+Math.abs(r.i),0)/rows.length;
+  const meanU=rows.reduce((s,r)=>s+r.u,0)/rows.length;
+  let xx=0,xy=0,min=Infinity,max=-Infinity;
+  for(const row of rows){
+   const i=Math.abs(row.i),dx=i-meanI;
+   xx+=dx*dx;xy+=dx*(row.u-meanU);
+   min=Math.min(min,i);max=Math.max(max,i);
+  }
+  if(max-min<1e-9)return null;
+  const slope=xy/xx;
+  return {slope,intercept:meanU-slope*meanI,min,max};
+ }
+ return {seriesKey,linearFit,curves,names,series,excitation,stops,curve,examples,sample,openingArc,drive,circuit,connectedPoint};
 })();
 if(typeof module!=='undefined')module.exports=Dynamo;

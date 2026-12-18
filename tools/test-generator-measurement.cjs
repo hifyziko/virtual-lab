@@ -395,6 +395,13 @@ console.log('PASS DC22 – pole PM, nulové otáčky a brzdný moment v obou sm�
  const D=require('../versions/vyvoj/m_files/Web/direct-current/dynamo-model.js');
  const board=fs.readFileSync(require.resolve('../versions/vyvoj/m_files/Web/direct-current/dynamo-board.js'),'utf8');
  const links=vm.runInNewContext(board+';dynamoLinks');
+ const sweep=[0,1,2].map(i=>({i,u:[110,109,104][i],k:0,run:1,n:1400-12*i,rb:5+i,settled:false}));
+ assert.equal(new Set(sweep.map(D.seriesKey)).size,1);
+ for(const change of [{run:2},{k:1},{demo:true}])assert.notEqual(D.seriesKey(sweep[0]),D.seriesKey({...sweep[0],...change}));
+ const fit=D.linearFit(sweep);
+ assert.equal(fit.slope,-3);
+ assert(Math.abs(fit.intercept-110-2/3)<1e-9);
+ assert.equal(D.linearFit([sweep[0],sweep[0]]),null);
  for(let k=0;k<6;k++){
   const route=links(k).map(pair=>pair.join(':'));
   assert(route.includes('I-:K1')&&route.includes('K2:Z+')&&!route.includes('I-:Z+'));
@@ -410,6 +417,44 @@ console.log('PASS DC22 – pole PM, nulové otáčky a brzdný moment v obou sm�
   assert.equal(D.openingArc(D.sample(k,66,100,0),false),0);
  }
  assert(D.openingArc(D.sample(0,90,100,1400),false)>D.openingArc(D.sample(0,25,100,1400),false));
+ // DC23 rozlišuje sled fází pohonu, orientaci buzení a připojení měřidel.
+ const swap=(edges,a,b)=>edges.map(edge=>edge.map(id=>id===a?b:id===b?a:id));
+ const read=(k,wires,dir=1,closed=true)=>D.connectedPoint(D.circuit(k,wires,closed,dir),100,100,1400,5,closed);
+ for(let k=0;k<6;k++){
+  const wires=links(k),normal=read(k,wires);
+  assert.equal(normal.k,k);
+  assert(D.circuit(k,wires,true,1).usesRb);
+  for(const closed of [false,true]){
+   const net=D.circuit(k,wires,closed,1);
+   const voltage=rb=>D.connectedPoint(net,50,100,1400,rb,closed).u;
+   for(const rb of [1,5,50,100])assert(voltage(rb-1)>voltage(rb));
+  }
+  const bypass=D.circuit(k,[...wires,['R1','R2']],true,1);
+  assert(!bypass.usesRb);
+  assert.equal(D.connectedPoint(bypass,50,80,1400,0,true).u,D.connectedPoint(bypass,50,80,1400,100,true).u);
+  assert.equal(normal.ammeter,normal.i);
+  assert.equal(normal.voltmeter,normal.u);
+  assert.equal(read(k,swap(wires,'I+','I-')).ammeter,-normal.i);
+  assert.equal(read(k,swap(wires,'V+','V-')).voltmeter,-normal.u);
+  assert.equal(read(k,wires,1,false).i,0);
+  assert.equal(read(k,wires.filter(edge=>!edge.includes('K1'))).i,0);
+  assert.equal(read(k,wires.slice().reverse().map(edge=>edge.slice().reverse())).u,normal.u);
+  assert(D.circuit(k,[...wires,['A1','A2']],false,1).short);
+ }
+ const reversed=swap(links(3),'F1','F2');
+ assert.equal(read(3,reversed,1,false).u,2);
+ assert.equal(read(3,reversed,-1,false).u,-110);
+ assert.equal(read(0,[],1).n,1400);
+ assert.equal(read(0,[],1).u,0);
+ assert.equal(read(0,links(0),-1,false).u,-110);
+ assert.equal(read(1,swap(links(1),'D1','D2')).k,2);
+ const running=D.drive(),full=read(0,links(0));
+ assert.equal(running(4,true).n,1400);
+ const transient=running(.1,true,4,full.p);
+ const loadedSpeed=running(3,true,4,full.p);
+ assert(transient.n<1400&&transient.n>loadedSpeed.n&&loadedSpeed.settled);
+ assert.equal(running(3,true,4,full.p,true).n,1400);
+ assert(full.stress>0&&read(0,links(0),1,false).stress===0);
  const rows=D.examples();
  assert.equal(rows.length,67);
  for(const [k,series] of D.curves.entries()){
@@ -444,7 +489,7 @@ console.log('PASS DC22 – pole PM, nulové otáčky a brzdný moment v obou sm�
     if(load)assert(Math.abs(weak.i*weak.r-weak.u)<1e-8);
    }
   }else{
-   assert.deepEqual(D.sample(k,50,80,1400,0),D.sample(k,50,80,1400,100));
+   assert(D.sample(k,50,80,1400,0).u>D.sample(k,50,80,1400,100).u);
   }
  }
  for(const duration of [1,4,10]){

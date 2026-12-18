@@ -23,3 +23,1002 @@ const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Buf
 const key=finish.join(':');if(!M.has(key))M.set(key,new T.MeshStandardMaterial({color:finish[0],metalness:finish[1],roughness:.38}));
 return {...meta,object:new T.Mesh(geometry,M.get(key))};
 });return d;};
+
+/* AM1, AM2 and AM3. Relative dimensions from the side and end elevations. The shaft points
+   along +X. The assembly datum is the middle of the finned barrel. */
+if(new URLSearchParams(location.search).get('model')!=='creator'){
+  const model=new URLSearchParams(location.search).get('model')||'am1';
+  const green=model==='am2', cobalt=model==='am3', compact=green||cobalt;
+  window.MachineGeometry = function industrialMotor(T) {
+    const unit = 0.0005;
+    // Extra half-length of the active stack in the longer AM3 housing.
+    // Move the ends as units so bolt holes and bearing seats stay circular.
+    const extra=cobalt?34:0;
+    const stack=120+extra;
+    const parts = [];
+    const pi = Math.PI;
+    const point = (x, y, z) => new T.Vector3(x, y, z);
+    const polar = (x, r, a) => point(x, r * Math.cos(a), r * Math.sin(a));
+
+    function part(id, group, cs, en, description, english, dx, dy = 0) {
+      const object = new T.Group();
+      object.scale.setScalar(unit);
+      parts.push({id, group, object, rotor: group === 'rotor',
+        name: {cs, en}, description: {cs: description, en: english},
+        explode: [dx * unit, dy * unit, 0]});
+      return object;
+    }
+
+    // Cast enamel and rolled steel have different surface finishes.
+    const texture = document.createElement('canvas');
+    texture.width = texture.height = 256;
+    const context = texture.getContext('2d');
+    const pixels = context.createImageData(256, 256);
+    let seed = 41;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      seed = Math.imul(1664525, seed) + 1013904223;
+      const shade = 148 + (seed >>> 26);
+      pixels.data.set([shade, shade, shade, 255], i);
+    }
+    context.putImageData(pixels, 0, 0);
+    const grain = new T.CanvasTexture(texture);
+    grain.wrapS = grain.wrapT = T.RepeatWrapping;
+    grain.repeat.set(1, 1);
+    const material = (color, metalness, roughness, cast = false) =>
+      new T.MeshStandardMaterial({color, metalness, roughness,
+        ...(cast ? {roughnessMap: grain, bumpMap: grain, bumpScale: .00085} : {})});
+    const blue = green?material(0x658655,.28,.69,true):
+      cobalt?material(0x304f99,.54,.48):material(0x145f93,.61,.57,true);
+    const graphite = material(0x364854, .59, .66, true);
+    const shadow = material(0x101a22, .45, .44);
+    const steel = material(0xa6a6a0, .86, .25);
+    const bright = material(0xd1d4d5, .94, .17);
+    const alloy = material(0x868889, .68, .34);
+    const casting=compact?material(0x56595d,.79,.33):alloy;
+    const brass = material(0xb78a47, .83, .28);
+    const copper = material(green?0xb58a52:cobalt?0xd37453:0xbf603f, .77, .31);
+    const black = material(0x21252a, .16, .6);
+    const fiber = material(0x438281, .18, .4);
+    const white = material(0xe4e1d6, .13, .57);
+
+    function mesh(parent, geometry, finish, x = 0, y = 0, z = 0) {
+      const item = new T.Mesh(geometry, finish);
+      item.position.set(x, y, z);
+      parent.add(item);
+      return item;
+    }
+    function box(parent, finish, x, y, z, l, h, w) {
+      return mesh(parent, new T.BoxGeometry(l, h, w), finish, x, y, z);
+    }
+    function cylinder(parent, finish, x, y, z, r, length, axis = 'x', sides = 48) {
+      const item = mesh(parent, new T.CylinderGeometry(r, r, length, sides), finish, x, y, z);
+      if (axis === 'x') item.rotation.z = -pi/2;
+      if (axis === 'z') item.rotation.x = pi/2;
+      return item;
+    }
+    function lathe(parent, finish, profile, segments = 160) {
+      const curve = profile.map(([x, r]) => new T.Vector2(r, x));
+      const geometry = new T.LatheGeometry(curve, segments);
+      geometry.rotateZ(-pi/2);
+      return mesh(parent, geometry, finish);
+    }
+    function ring(parent, finish, left, right, inner, outer, bevel = 0, segments = 144) {
+      const b = bevel;
+      const path = b ? [[left,outer-b],[left+b,outer],[right-b,outer],[right,outer-b]]
+                     : [[left,outer],[right,outer]];
+      return lathe(parent, finish, [[left,inner],...path,[right,inner],[left,inner]], segments);
+    }
+    function prism(parent, finish, outline, thickness, bevel = 0) {
+      const shape = new T.Shape(outline.map(([x,y]) => new T.Vector2(x,y)));
+      const geometry = new T.ExtrudeGeometry(shape, {depth: thickness-2*bevel,
+        bevelEnabled: bevel>0, bevelSegments: 2, bevelSize: bevel, bevelThickness: bevel});
+      geometry.translate(0,0,bevel-thickness/2);
+      return mesh(parent, geometry, finish);
+    }
+    function plate(parent, finish, x, y, l, w, h, cut, bevel = 1) {
+      const a = l/2-cut, b = w/2-cut;
+      const item = prism(parent, finish, [[-a,-w/2],[a,-w/2],[l/2,-b],[l/2,b],
+        [a,w/2],[-a,w/2],[-l/2,b],[-l/2,-b]], h, bevel);
+      item.rotation.x = -pi/2;
+      item.position.set(x,y,0);
+      return item;
+    }
+    function wire(parent, finish, radius, points, steps = 18, sides = 8) {
+      const path = new T.CatmullRomCurve3(points);
+      return mesh(parent, new T.TubeGeometry(path, steps, radius, sides), finish);
+    }
+    function bolt(parent, x, y, z, r, axis = 'x', sign = 1) {
+      cylinder(parent, steel, x,y,z, r*1.14, 2, axis);
+      const offset = sign*r*.48;
+      cylinder(parent, bright, x+(axis==='x'?offset:0), y+(axis==='y'?offset:0),
+        z+(axis==='z'?offset:0), r, r*.86, axis, 6);
+    }
+    function label(parent, rows, width, height, x,y,z, angle) {
+      const surface = document.createElement('canvas');
+      surface.width = 512;
+      surface.height = 256;
+      const c = surface.getContext('2d');
+      c.fillStyle = '#c9c7bc';
+      c.fillRect(0,0,512,256);
+      c.fillStyle = c.strokeStyle = '#28333a';
+      c.lineWidth = 5;
+      c.strokeRect(9,9,494,238);
+      c.textAlign = 'center';
+      rows.forEach((row,i) => {
+        c.font = i ? 'bold 39px sans-serif' : 'bold 54px sans-serif';
+        c.fillText(row,256,69+i*70,470);
+      });
+      const decal = new T.MeshBasicMaterial({map:new T.CanvasTexture(surface),toneMapped:false});
+      const tag=mesh(parent,new T.PlaneGeometry(width,height),decal,x,y,z);
+      tag.rotation.x = angle;
+      if(angle < -pi/2)tag.rotateZ(pi);
+    }
+
+    const enamel = blue.clone();
+    enamel.metalness=.72;
+    enamel.roughness=.64;
+    enamel.vertexColors = true;
+    const frame = part('jacket','housing','Kostra s patkami','Foot-mounted frame',
+      'Žebra zvětšují plochu, kterou kostra předává teplo proudícímu vzduchu.',
+      'Fins enlarge the surface transferring heat to the cooling air.', 902);
+    function compactLesson(){
+      const cs=green?
+        'V podélném řezu nech stroj sestavený a roztoč rotor. Sleduj úzkou vzduchovou mezeru mezi rotorem a zuby statoru. Magnetické pole jí prochází i bez mechanického styku. Při skluzu se v tyčích indukuje napětí. Zkratovací kruhy uzavírají proudové dráhy a síly působící na tyče vytvářejí moment. Hřídel pohání i bílý ventilátor. Zvol Celý stroj a otoč jej k mřížce. Ventilátor nasává vzduch mřížkou a žene jej podél žeber kostry.':
+        'Posuň Rozebrání doprava. Porovnej obě ložiska a sleduj, jak na jejich vnitřní kroužky dosedají osazení hřídele. Vnější kroužky sedí ve štítech. Ložiska udržují rotor ve středu vrtání a přenášejí zatížení do kostry. Vrať stroj k sobě a posunuj Odkrývání, dokud neuvidíš měděná čela vinutí.';
+      const en=green?
+        'In Longitudinal section, spin the rotor. The field crosses the narrow air gap without mechanical contact. Slip induces a voltage in the bars. The end rings close the current paths and the forces on the bars produce torque. The shaft also drives the white fan. Select Whole machine and turn to the grille. The fan draws air through it and along the fins.':
+        'Move Explode to the right. Follow the bearing inner races on the shaft and the outer races in the shields. The bearings keep the rotor centred and transfer loads to the housing. Reassemble the motor and use Reveal to uncover the copper end turns.';
+      return {
+        cs:cs+'\n\nZvol Stator a skryj svazek a fáze V a W. Od hřídele uvidíš čtyři skupiny po třech cívkách fáze U. Sousední skupiny vytvářejí opačné póly. Obnov obě fáze. Při souměrném třífázovém napájení vzniká čtyřpólové točivé pole. Zvol Jedna cívka a sleduj její boky v drážkách 1 a 9. Krok je o jednu drážkovou rozteč kratší než pólová rozteč.\n\nZvol Rotor, pohled Od hřídele a skryj ventilátor a zkratovací kruhy. V čelním plechu sleduj otevřená ústí kapkovitých drážek. Mírně natoč rotor a prohlédni si '+(green?'zešikmení drážek.':'přímé drážky.')+'\n\nVnitřní rozměry jsou odhadnuté. Pro výuku používáme čtyřpólový návrh s 36 statorovými drážkami, dvouvrstvým vsypávaným vinutím a 28 rotorovými drážkami typu b. Počet vodičů je názorný, spoje mezi cívkami jsou vynechány.',
+        en:en+'\n\nSelect Stator and hide the core and phases V and W. Phase U has four groups of three coils with alternating poles. Restore both phases. A balanced supply produces a rotating four-pole field. Select One coil. Its sides in slots 1 and 9 are one slot pitch short of a full pole pitch.\n\nSelect Rotor and Shaft end, then hide the fan and end rings. Inspect the open slot mouths. Tilt the model to see the '+(green?'skewed':'straight')+' slots.\n\nInternal dimensions are estimates. We use a four-pole teaching design with 36 stator slots, a double-layer random winding and 28 type b rotor slots. Wire count is illustrative and inter-coil connections are omitted.'
+      };
+    }
+
+    // AM2 and AM3 have a smaller frame, side rails and removable feet.
+    // The AM2 cutting plane follows the shaft. Its machined faces are made
+    // from the same closed outlines as the revolved walls.
+    const cutMetal=material(0xb9bdbb,.47,.42);
+    const cutSteel=material(0x838991,.65,.38);
+    const cutPlane=green ? new T.Plane(point(0,0,1),0) : null;
+    cutMetal.userData.uncut=cutSteel.userData.uncut=true;
+    cutMetal.side=cutSteel.side=T.DoubleSide;
+    const cutFaces=[];
+    function cutFace(parent,profile,finish=cutMetal,depth=.06){
+      if(!green)return;
+      const shape=new T.Shape(profile.map(([x,y])=>new T.Vector2(x,y)));
+      const face=new T.Mesh(new T.ShapeGeometry(shape),finish);
+      face.position.z=-depth;
+      face.userData.cutFace=true;
+      cutFaces.push({parent,face});
+    }
+    function shell(parent,finish,profile,cap=cutMetal){
+      lathe(parent,finish,profile.concat([profile[0]]));
+      for(const sign of [-1,1])cutFace(parent,profile.map(([x,r])=>[x,r*sign]),cap);
+    }
+    function drilledPlate(parent,finish,w,h,depth,holes,corner=0){
+      const a=w/2,b=h/2,c=corner;
+      const outline=new T.Shape([[-a+c,-b],[a-c,-b],[a,-b+c],[a,b-c],
+        [a-c,b],[-a+c,b],[-a,b-c],[-a,-b+c]].map(([x,y])=>new T.Vector2(x,y)));
+      for(const [x,y,r] of holes){
+        const hole=new T.Path();
+        hole.absarc(x,y,r,0,2*pi,true);
+        outline.holes.push(hole);
+      }
+      const g=new T.ExtrudeGeometry(outline,{depth,bevelEnabled:false,curveSegments:24});
+      g.translate(0,0,-depth/2);
+      return mesh(parent,g,finish);
+    }
+    function compactFrame(){
+      const outer=green?179:172,tip=green?203:197;
+      shell(frame,blue,[[-184-extra,163],[-184-extra,outer-2],[-182-extra,outer],
+        [180+extra,outer],[182+extra,outer-2],[182+extra,163]]);
+      // Fins on the sides are parallel to one another. Top and bottom
+      // banks leave clearance for the terminal pedestal and foot bosses.
+      for(let side=0;side<4;side++){
+        const bank=new T.Group();
+        frame.add(bank);
+        bank.rotation.x=side*pi/2;
+        const count=green?5:6;
+        for(let i=-count;i<=count;i++){
+          const z=i*(green?23:20);
+          if(side===2 && Math.abs(z)<80)continue;
+          const root=Math.sqrt(outer**2-z*z)-3;
+          const top=Math.sqrt(tip**2-z*z);
+          const x=extra+(side===0&&Math.abs(z)<95?-22:side%2&&i===0?142:180);
+          const fin=prism(bank,blue,[[-181-extra,root],[-181-extra,top-5],[-176-extra,top],
+            [x-7,top],[x,top-6],[x,root]],green?5.5:4,.65);
+          fin.position.z=z;
+          if(green&&side===0&&i===0)cutFace(frame,[[-181,outer],[-181,top-5],
+            [-176,top],[x-7,top],[x,top-6],[x,outer]]);
+        }
+        if(!green&&side%2)for(const z of [-71,71])for(const x of [-84,72]){
+          const block=drilledPlate(bank,blue,28,21,24,[[0,0,4]],1);
+          block.rotation.x=-pi/2;
+          block.position.set(x,169,z);
+        }
+      }
+      // Mounting holes pass through the sole. The foot on the observer's
+      // side stays intact in the longitudinal cut.
+      const footPaint=blue.clone();
+      footPaint.userData.uncut=true;
+      for(const sign of [-1,1]){
+        const foot=new T.Group();
+        frame.add(foot);
+        const length=green?328:319,spread=green?123:131;
+        const sole=drilledPlate(foot,footPaint,length,80,16,[[-spread,0,10],[spread,0,10]],green?2:6);
+        sole.rotation.x=-pi/2;
+        sole.position.set(0,-222,143);
+        if(green){
+          const strut=prism(foot,footPaint,[[45,-159],[99,-143],[172,-214],[100,-214]],142,2);
+          strut.rotation.y=-pi/2;
+          for(const x of [-48,48]){
+            const lug=drilledPlate(foot,footPaint,48,48,60,[[0,0,12]],2);
+            lug.position.set(x,-161,113);
+          }
+        }else{
+          for(const x of [-86,86]){
+            const rib=prism(foot,footPaint,[[38,-154],[97,-139],[180,-214],[105,-214]],9,1);
+            rib.rotation.y=-pi/2;
+            rib.position.x=x;
+          }
+          const brace=prism(foot,footPaint,[[69,-157],[96,-146],[175,-214],[150,-214]],174,1);
+          brace.rotation.y=-pi/2;
+          for(const x of [-spread,spread]){
+            cylinder(foot,steel,x,-212,143,14,4,'y');
+            cylinder(foot,footPaint,x,-204,143,11,12,'y',6);
+          }
+        }
+        if(sign<0)foot.rotation.y=pi;
+      }
+      for(const sign of [-1,1]){
+        const front=sign>0;
+        const bell=part(front?'front-shield':'rear-shield','housing',
+          front?'Přední ložiskový štít':'Zadní ložiskový štít',
+          front?'Drive-end shield':'Fan-end shield',
+          'Štít drží vnější kroužek ložiska a udržuje hřídel v ose statoru.',
+          'The shield supports the bearing outer race and centres the shaft.',front?1110:-720);
+        if(!front){bell.rotation.z=pi;bell.position.x=6*unit;}
+        bell.position.x+=sign*extra*unit;
+        const contour=green?
+          [[182,161],[182,179],[205,179],[209,176],[210,163],[223,162],[229,159],[232,154],
+           [232,57],[239,54],[239,28],[235,28],[235,48],[201,48],[201,56],[221,56],[221,151],[200,152],[199,161]]:
+          [[182,161],[182,172],[215,172],[217,170],[217,165],[225,165],[227,163],[227,84],
+           [223,80],[223,68],[230,63],[239,63],[243,59],[243,29],[235,29],[235,48],[201,48],
+           [201,58],[215,61],[215,152],[209,161]];
+        shell(bell,blue,contour);
+        shell(bell,steel,[[235,25],[235,30],[245,30],[245,25]]);
+        if(green)for(const dir of [-1,1]){
+          cutFace(bell,[[150,171],[150,202],[210,202],[210,179],[182,179],[182,171]]
+            .map(([x,y])=>[x,dir*y]),cutSteel,.14);
+        }
+        for(let i=0;i<4;i++){
+          const ear=new T.Group();
+          bell.add(ear);
+          ear.rotation.x=i*pi/2;
+          const y=green?186:180;
+          const lug=drilledPlate(ear,blue,31,32,28,[[0,0,5]],4);
+          lug.rotation.y=pi/2;
+          lug.position.set(196,y,0);
+          box(ear,blue,166,y,0,32,31,29);
+          bolt(ear,211,y,0,8);
+        }
+      }
+    }
+    if(compact)compactFrame();
+    else {
+      ring(frame,blue,-171,177,163,187,1);
+      ring(frame,blue,-176,-171,163,191,1);
+      ring(frame,blue,177,182,163,191,1);
+      // Four banks of parallel fins with clipped corners and a recess for the terminal box.
+      for (let side=0; side<4; side++) {
+        const bank = new T.Group();
+        bank.rotation.x = side*pi/2;
+        frame.add(bank);
+        for (let i=-7; i<=7; i++) {
+          const offset = i*18;
+          const root = Math.sqrt(186**2-offset**2)-2;
+          const tip = Math.sqrt(212**2-offset**2);
+          const end = side===0 && Math.abs(i)<6 ? -18 : 181;
+          const start = -175;
+          const notch = side===0 && Math.abs(i)<=1;
+          const edge = notch ? [[-79,tip],[-67,191],[end,191]] : [[end-20,tip],[end,tip-16]];
+          const fin = prism(bank,enamel,[[start,root],[start,tip-16],[start+17,tip],
+            ...edge,[end,root+3],[end,root]],4,.65);
+          fin.position.z = offset;
+          const vertices=fin.geometry.attributes.position;
+          const tones=new Float32Array(vertices.count*3);
+          for(let j=0;j<vertices.count;j++){
+            const amount=T.MathUtils.clamp((vertices.getY(j)-root)/(tip-root),0,1);
+            tones.fill(.14+.86*amount**2,3*j,3*j+3);
+          }
+          fin.geometry.setAttribute('color',new T.BufferAttribute(tones,3));
+        }
+      }
+      for (const sign of [-1,1]) {
+        const foot = new T.Group();
+        frame.add(foot);
+
+        box(foot,blue,-4,-223,175,372,31,96);
+        box(foot,blue,-4,-239,141,372,4,27);
+        box(foot,blue,-4,-239,211,372,4,24);
+        const web = prism(foot,blue,[[68,-168],[101,-135],[168,-211],[131,-221]],336,2);
+        web.rotation.y = -pi/2;
+        for (const x of [-84,72]) {
+          const gusset = prism(foot,blue,[[103,-146],[143,-122],[201,-209],[145,-209]],13,1.5);
+          gusset.rotation.y = -pi/2;
+          gusset.position.x = x;
+        }
+        for (const x of [-140,135]) bolt(foot,x,-207,180,13,'y');
+        if(sign<0)foot.rotation.y=pi;
+      }
+      for (const signY of [-1,1]) for (const signZ of [-1,1]) {
+        const y=143*signY, z=143*signZ;
+        for(const sign of [-1,1]) {
+          box(frame,blue,sign*168,y,z,30,31,29).rotation.x=signY*signZ*pi/4;
+          cylinder(frame,steel,sign*149,y,z,5,39);
+          cylinder(frame,steel,sign*149,y,z,10,9,'x',6);
+        }
+      }
+      cylinder(frame,blue,-49,194,0,23,22,'y');
+      cylinder(frame,steel,-49,207,0,18,6,'y');
+      mesh(frame,new T.TorusGeometry(20,5,12,56),bright,-49,230,0);
+      // Drive and fan end bells, including the register and bearing cap.
+      for (const sign of [1,-1]) {
+        const front = sign===1;
+        const bell = part(front?'front-shield':'rear-shield','housing',
+          front?'Přední ložiskový štít':'Zadní ložiskový štít',
+          front?'Drive-end shield':'Fan-end shield',
+          'Štít přenáší síly z vnějšího kroužku ložiska do kostry.',
+          'The shield transfers bearing loads into the frame.',front?1110:-720);
+        if (!front) { bell.rotation.y=pi; bell.position.x=6*unit; }
+        lathe(bell,blue,[[182,175],[182,188],[183,189],[214,189],[224,187],[232,182],[238,173],
+          [241,161],[241,156],[241,98],[241,94],[244,88],[244,86],[244,32],[240,32],[238,48],
+          [201,48],[201,58],[224,61],[224,62],[224,159],[224,160],[220,169],[214,175],[183,175],[182,175]]);
+
+        ring(bell,blue,244,249,32,89,1);
+        ring(bell,blue,249,253,32,59,1);
+        ring(bell,shadow,253,254.5,25,34,.5);
+        for (let i=0;i<4;i++) {
+          const section = new T.Group();
+          section.rotation.x = i*pi/2;
+          bell.add(section);
+          for (let j=-5;j<=5;j++) {
+            const z=j*17;
+            const begin=Math.max(Math.sqrt(Math.max(0,89**2-z*z)),Math.abs(z)+5);
+            const end=Math.sqrt(150**2-z*z);
+            const rib=prism(section,blue,[[239,begin],[258,begin],[254,end-18],[241,end],[239,end]],4,.55);
+            rib.position.z=z;
+          }
+          const diagonal=box(section,blue,246,74,74,12,42,5);
+          diagonal.rotation.x=pi/4;
+          bolt(section,249,58,58,9);
+          box(section,blue,192,143,143,21,31,29).rotation.x=pi/4;
+          bolt(section,203,143,143,10);
+          cylinder(section,steel,168,143,143,5,69);
+        }
+      }
+
+    }
+    const terminals = part('terminals','housing','Svorkovnice','Terminal box',
+      'Dvě vodivé spojky propojují konce tří fází do společného uzlu hvězdy.',
+      'Two links join the three winding ends at the star point.',902);
+    const lid = part('terminal-lid','housing','Víko svorkovnice','Terminal cover',
+      'Po sejmutí víka uvidíš propojky na svorkách vinutí.',
+      'Lift the cover to inspect the winding links.',902,162);
+    function compactTerminals(){
+      terminals.position.x=lid.position.x=extra*unit;
+      const height=green?62:87;
+      const top=216+height;
+      const w=green?173:187;
+      const half=w/2;
+      plate(terminals,blue,77,190,154,139,49,9,2);
+      plate(terminals,graphite,77,214,w,w,4,8);
+      plate(terminals,blue,77,219,w,w,6,8);
+      cutFace(terminals,[[0,179],[154,179],[154,214],[0,214]]);
+      cutFace(terminals,[[77-half,214],[77+half,214],[77+half,222],[77-half,222]]);
+      for(const sign of [-1,1]){
+        const x=77+sign*(half-4);
+        box(terminals,blue,x,(top+222)/2,0,8,top-222,w-15);
+        box(terminals,blue,77,(top+222)/2,sign*(half-4),w-16,top-222,8);
+        cutFace(terminals,[[x-4,222],[x+4,222],[x+4,top],[x-4,top]]);
+        for(const z of [-1,1]){
+          cylinder(terminals,blue,77+sign*(half-10),(top+222)/2,z*(half-10),10,top-222,'y');
+          bolt(lid,77+sign*(half-10),top+9,z*(half-10),6,'y');
+        }
+      }
+      const y=green?249:261;
+      cylinder(terminals,graphite,92,y,half+8,19,17,'z',6);
+      cylinder(terminals,black,92,y,half+21,15,12,'z');
+      cylinder(terminals,shadow,92,y,half+27,10,2,'z');
+      plate(lid,graphite,77,top+1,w+3,w+3,2,8);
+      plate(lid,blue,77,top+5,w+5,w+5,7,9,1);
+      plate(lid,blue,77,top+10,w-24,w-24,6,14,2);
+      cutFace(lid,[[75-half,top],[79+half,top],[79+half,top+9],[75-half,top+9]]);
+      // Two rows of insulated studs. The links are on the far row.
+      const block=green?material(0x78828a,.27,.54):black;
+      block.userData.uncut=true;
+      plate(terminals,block,77,232,121,87,19,7,2);
+      for(const x of [58,96])box(terminals,brass,x,251,23,38,3,13);
+      for(let i=0;i<3;i++)for(const row of [-1,1]){
+        const x=39+i*38,z=row*23;
+        cylinder(terminals,brass,x,252,z,5,28,'y');
+        cylinder(terminals,steel,x,248,z,13,4,'y');
+        cylinder(terminals,bright,x,257,z,9,9,'y',6);
+        if(green){
+          const tab=drilledPlate(terminals,brass,15,25,2,[[0,5,3.8]],1);
+          tab.position.set(x,258,z+row*11);
+          tab.rotation.x=row*.64;
+        }
+        wire(terminals,green?graphite:white,2.4,[point(x,246,z),point(x,246,row*41),
+          point(x-8,238,row*54),point(x-8,220,row*53)]);
+      }
+    }
+    if(compact)compactTerminals();
+    else {
+      plate(terminals,blue,77,204,167,166,55,18,3);
+      plate(terminals,shadow,77,230,179,174,4,15);
+      plate(terminals,blue,77,235,184,179,9,16);
+      for(const sign of [-1,1]){
+        box(terminals,blue,77,256,sign*86,149,43,9);
+        box(terminals,blue,77+sign*88,256,0,9,43,144);
+        for(const other of [-1,1]){
+          const x=77+sign*79,z=other*77;
+          cylinder(terminals,blue,x,262,z,17,30,'y');
+          cylinder(terminals,shadow,x,277,z,5,2,'y');
+          bolt(terminals,77+sign*64,240,other*60,6,'y');
+        }
+      }
+      for(const x of [47,107]){
+        cylinder(terminals,graphite,x,251,98,13,22,'z',6);
+        cylinder(terminals,steel,x,251,110,11,8,'z',6);
+        cylinder(terminals,shadow,x,251,114,8,2,'z');
+      }
+      plate(terminals,fiber,77,244,105,73,11,6);
+      for(const x of [60.5,93.5]) box(terminals,brass,x,253,20,34,3,10);
+      const leads = [black,material(0x4654ac,.12,.43),material(0xb6261c,.17,.42)];
+      for(let i=0;i<3;i++){
+        const x=44+i*33;
+        for(const sign of [-1,1]){
+          const z=sign*20;
+          cylinder(terminals,brass,x,258,z,4.4,26,'y');
+          cylinder(terminals,steel,x,255,z,10,3,'y');
+          cylinder(terminals,bright,x,261,z,8,7,'y',6);
+          const phase=sign===1?(i+2)%3:i;
+          box(terminals,steel,x,254,z+sign*7,10,2,16);
+          wire(terminals,leads[phase],2.65,[point(x,254,z),point(x,254,sign*40),
+            point(x-5,249,sign*54),point(x-5,238,sign*59)]);
+          cylinder(terminals,white,x,254,sign*37,3.8,12,'z');
+          const sleeve=document.createElement('canvas');
+          sleeve.width=96;
+          sleeve.height=64;
+          const ink=sleeve.getContext('2d');
+          ink.fillStyle='#efeada';
+          ink.fillRect(0,0,96,64);
+          ink.fillStyle='#111111';
+          ink.font='bold 54px sans-serif';
+          ink.fillText('UVW'[phase]+(sign===1?'2':'1'),6,53);
+          const marking=new T.MeshBasicMaterial({map:new T.CanvasTexture(sleeve)});
+          const tag=mesh(terminals,new T.PlaneGeometry(10,6),marking,x,258,sign*37);
+          tag.rotation.set(-pi/2,0,pi/2);
+        }
+      }
+      plate(lid,graphite,77,278,193,188,3,12);
+      plate(lid,blue,77,282,194,189,6,12);
+      plate(lid,blue,77,287,145,132,13,14,5);
+      label(lid,['3~','U1     V1     W1','W2  ━  U2  ━  V2'],102,54,77,294,0,-pi/2);
+      for(const x of [-2,156])for(const z of [-77,77]){
+        cylinder(lid,bright,x,286,z,7,5,'y');
+        box(lid,black,x,288.6,z,11,.6,1.5).rotation.y=.65;
+      }
+
+    }
+    const stator = part('stator-core','stator','Statorový svazek','Stator core',
+      'V drážkách mezi zuby leží vodiče třífázového vinutí. Izolované plechy omezují vířivé proudy.',
+      'Slots between teeth carry the three phases. Insulated laminations limit eddy currents.',380);
+    // Mipmaps filter the lamination seams at a distance. Drawing concentric
+    // overlays here would put nearly coincident faces in the depth buffer.
+    function laminated(finish){
+      const strip=document.createElement('canvas');
+      strip.width=32;
+      strip.height=4;
+      const paint=strip.getContext('2d');
+      paint.fillStyle='#eeeeee';
+      paint.fillRect(0,0,32,4);
+      paint.fillStyle='#898989';
+      paint.fillRect(0,0,4,4);
+      paint.fillStyle='#ffffff';
+      paint.fillRect(4,0,2,4);
+      const surface=finish.clone();
+      surface.map=new T.CanvasTexture(strip);
+      surface.map.wrapS=T.RepeatWrapping;
+      surface.map.anisotropy=4;
+      return surface;
+    }
+    if(green){
+      shell(stator,laminated(alloy),[[-120,139],[-120,163],[120,163],[120,139]],cutSteel);
+      for(const sign of [-1,1])cutFace(stator,[[-120,99],[-120,139],[120,139],[120,99]]
+        .map(([x,y])=>[x,sign*y]),cutMetal);
+    }else ring(stator,laminated(alloy),-stack,stack,139,163,1.5);
+    const slots=36, pitch=2*pi/slots;
+    for(let i=0;i<slots;i++){
+      const tooth = prism(stator,alloy,[[99,-7.4],[103,-7.4],[106,-5],[141,-6.8],
+        [141,6.8],[106,5],[103,7.4],[99,7.4]],2*stack);
+      tooth.rotation.set(i*pitch,pi/2,0,'XYZ');
+      // Orient the radial tooth along local Y, with its extrusion along X.
+      tooth.geometry.rotateZ(pi/2);
+    }
+
+    // The slot opening is between two adjacent tooth axes. A thin insulating
+    // liner extends beyond each end of the iron stack, as seen in the AM3 views.
+    const paper=material(0xd8c8a9,.09,.63);
+    for(let i=0;i<slots;i++){
+      const slot=new T.Group();
+      slot.rotation.x=(i+.5)*pitch;
+      stator.add(slot);
+      box(slot,paper,0,104.7,0,2*stack+8,1.2,6.7);
+      box(slot,paper,0,138.3,0,2*stack+8,1.2,9.3);
+      for(const sign of [-1,1]){
+        box(slot,paper,0,121.5,sign*4.05,2*stack+8,34,.55).rotation.x=sign*.025;
+      }
+    }
+
+    // Four-pole, three-phase double-layer distributed winding. Each upper
+    // coil side has exactly one return in the lower layer, eight slots ahead.
+    const poles=4, phases=3;
+    const polePitch=slots/poles;
+    const q=polePitch/phases;
+    const coilPitch=polePitch-1;
+    const belts=['U+','W−','V+','U−','W+','V−'];
+    const coils=Array.from({length:slots},(_,start)=>{
+      const belt=belts[Math.floor(start/q)%belts.length];
+      return {start,finish:(start+coilPitch)%slots,phase:belt[0],polarity:belt[1]};
+    });
+
+    // Sweep each visible round conductor through the two straight slot sides
+    // and both end turns. The bundle turns onto its edge at the crown, so the
+    // next coil can pass beside it. Reuse the indexed mesh in all 36 slots.
+    const wirePaths=[];
+    function makeCoil(){
+      const vertices=[], normals=[], colors=[], indices=[];
+      const rings=38, sides=8;
+      const halfSpan=coilPitch*pitch/2;
+      const frames=[];
+      for(let j=0;j<=rings;j++){
+        const u=pi*j/rings, s=Math.sin(u), c=Math.cos(u);
+        const angle=pitch/2+halfSpan*(1-c);
+        const radius=122.5-c*(8.5+21*s*s);
+        const dx=56*c, dr=s*(8.5+21*s*s-42*c*c);
+        const tangent=point(dx,dr,radius*halfSpan*s).normalize();
+        const across=point(-dr,dx,0).normalize();
+        const narrow=new T.Vector3().crossVectors(tangent,across).normalize();
+        frames.push({angle,radius,axial:stack+5+56*s,across,narrow});
+      }
+      for(let row=0;row<8;row++)for(let column=0;column<4;column++){
+        const wide=(row-3.5)*1.74, thin=(column-1.5)*1.64;
+        const path=[];
+        const tone=.78+.21*Math.sin(13*row+5*column);
+        for(const sign of [1,-1]){
+          for(let j=0;j<=rings;j++){
+            const f=frames[sign===1?j:rings-j];
+            const local=point(f.axial,f.radius,0)
+              .addScaledVector(f.across,wide).addScaledVector(f.narrow,thin);
+            local.x*=sign;
+            path.push(local.applyAxisAngle(point(1,0,0),f.angle));
+          }
+        }
+        if(green)wirePaths.push(path);
+        const start=vertices.length/3;
+        for(let i=0;i<path.length;i++){
+          const current=path[i], next=(i+1)%path.length, last=(i+path.length-1)%path.length;
+          const tangent=path[next].clone().sub(path[last]).normalize();
+          const radial=point(0,current.y,current.z).normalize();
+          const binormal=new T.Vector3().crossVectors(tangent,radial).normalize();
+          const normal=new T.Vector3().crossVectors(binormal,tangent);
+          for(let j=0;j<sides;j++){
+            const phi=2*pi*j/sides;
+            const n=normal.clone().multiplyScalar(Math.cos(phi)).addScaledVector(binormal,Math.sin(phi));
+            vertices.push(...current.clone().addScaledVector(n,.77).toArray());
+            normals.push(n.x,n.y,n.z);
+            colors.push(tone,tone*.94,tone*.9);
+            const a=start+i*sides, b=start+next*sides, k=(j+1)%sides;
+            indices.push(a+j,a+k,b+j, b+j,a+k,b+k);
+          }
+        }
+      }
+      const geometry=new T.BufferGeometry();
+      geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+      geometry.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+      geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+      geometry.setIndex(indices);
+      return geometry;
+    }
+
+    const rotorShift=-306;
+    const shaft=part('shaft','rotor','Hřídel s drážkou pro pero','Keyed shaft',
+      'Pero přenáší moment mezi hřídelí a nábojem spojky.',
+      'The key transmits torque between shaft and coupling.',rotorShift);
+    // Turned shaft with a real milled keyway and a recessed centre hole.
+    // Split the turned profile at every crease. A single LatheGeometry
+    // averages radial and axial normals across the entire bearing seats.
+    const machined=material(0xc2c8ce,.86,.27);
+    const shaftProfile=[[-316,0],[-316,18],[-313,21],
+      [-244,21],[-244,24.2],[-243.2,25],
+      [-195,25],[-195,29.2],[-194.2,30],
+      [-132,30],[-132,34.2],[-131.2,35],
+      [131.2,35],[132,34.2],[132,30],
+      [198.2,30],[199,29.2],[199,25],
+      [257.2,25],[258,24.2],[258,22],[271,22],[271,0]].map(([x,r])=>[x+Math.sign(x)*extra,r]);
+    for(let i=1;i<shaftProfile.length;i++){
+      lathe(shaft,machined,[shaftProfile[i-1],shaftProfile[i]]);
+    }
+    const keyway=new T.Shape();
+    const cutAngle=Math.asin(5/22);
+    keyway.absarc(0,0,22,pi/2+cutAngle,pi/2-cutAngle,false);
+    keyway.lineTo(5,16);
+    keyway.lineTo(-5,16);
+    keyway.closePath();
+    const centre=new T.Path();
+    centre.absarc(0,0,5,0,2*pi,true);
+    keyway.holes.push(centre);
+    const end=new T.ExtrudeGeometry(keyway,{depth:78,curveSegments:56,
+      bevelEnabled:true,bevelSegments:3,bevelSize:.45,bevelThickness:.5});
+    end.rotateY(pi/2);
+    mesh(shaft,end,machined,271.5+extra);
+    cylinder(shaft,shadow,340+extra,0,0,4.84,1);
+    const core=part('rotor-core','rotor','Rotorový svazek','Rotor core',
+      cobalt?'Přímé drážky vedou tyče klece rovnoběžně s osou hřídele.':'Šikmé drážky rozkládají účinek zubů podél délky rotoru a zmírňují kolísání momentu.',
+      cobalt?'Straight slots run parallel to the shaft.':'Skew spreads slot alignment along the rotor to reduce torque ripple.',rotorShift);
+    const cage=part('rotor-cage','rotor','Tyče klece','Cage bars',
+      'Každá tyč vyplňuje kapkovitou část drážky. U vzduchové mezery je širší, směrem k hřídeli se zužuje.',
+      'Each bar fills a tapered slot. Its broad, rounded head faces the air gap and its narrower end faces the shaft.',rotorShift);
+    const rings=part('cage-rings','rotor','Zkratovací kruhy','End rings',
+      'Na obou čelech rotoru spojují tyče do klece. Skrytím kruhů odkryješ průřezy tyčí v plechu.',
+      'The rings connect the bars at both ends of the rotor. Hide the rings to inspect the bar profiles.',rotorShift);
+
+    const rotorBars=28, rotorRadius=97.6, rotorPitch=2*pi/rotorBars;
+    const iron=laminated(material(green?0xb39259:cobalt?0x9ca1a5:0x706353,.77,.39));
+    // Profile b in the supplied diagram, in radial/tangential coordinates.
+    // The straight sides are the common external tangents of the two arcs.
+    const head=90.2, foot=78.9, headRadius=4.9, footRadius=2.6, halfMouth=1.28;
+    const tangent=Math.acos((footRadius-headRadius)/(head-foot));
+    const lip=Math.asin(halfMouth/headRadius);
+    const mouth=Math.asin(halfMouth/rotorRadius);
+    function arcPoints(center,radius,start,end,count){
+      return Array.from({length:count+1},(_,i)=>{
+        const angle=start+(end-start)*i/count;
+        return new T.Vector2(center+radius*Math.cos(angle),radius*Math.sin(angle));
+      });
+    }
+    const cavity=[
+      ...arcPoints(head,headRadius,-lip,-tangent,12),
+      ...arcPoints(foot,footRadius,-tangent,tangent-2*pi,18),
+      ...arcPoints(head,headRadius,tangent,lip,12)
+    ];
+    // Only the steel outline goes to the rotor surface. The top of the bar is an
+    // uninterrupted circular arc below the open slot mouth.
+    const barProfile=cavity.concat(arcPoints(head,headRadius,lip,-lip,6).slice(1,-1));
+    const edge=[],origin=new T.Vector2();
+    for(let i=0;i<rotorBars;i++){
+      const angle=i*rotorPitch;
+      for(const v of cavity)edge.push(v.clone().rotateAround(origin,angle));
+      edge.push(...arcPoints(0,rotorRadius,angle+mouth,angle+rotorPitch-mouth,12));
+    }
+    const section=new T.Shape(edge);
+    const bore=new T.Path();
+    bore.absarc(0,0,35,0,2*pi,true);
+    section.holes.push(bore);
+
+    // Every section is twisted by the same angle in both solids.
+    function skewed(profile){
+      const geometry=new T.ExtrudeGeometry(profile,{depth:2*stack,steps:cobalt?1:14,curveSegments:56,bevelEnabled:false});
+      geometry.translate(0,0,-stack);
+      geometry.rotateZ(pi/2);
+      geometry.rotateY(pi/2);
+      const vertices=geometry.attributes.position;
+      for(let j=0;j<vertices.count;j++){
+        const x=vertices.getX(j),y=vertices.getY(j),z=vertices.getZ(j);
+        const angle=cobalt?0:x*pitch/(2*stack);
+        vertices.setXYZ(j,x,y*Math.cos(angle)-z*Math.sin(angle),z*Math.cos(angle)+y*Math.sin(angle));
+      }
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+    mesh(core,skewed(section),iron);
+    const bar=skewed(new T.Shape(barProfile));
+    for(let i=0;i<rotorBars;i++){
+      mesh(cage,i===0?bar:bar.clone(),casting).rotation.x=i*rotorPitch;
+    }
+
+    for(const sign of [-1,1]){
+      const x=sign*(stack+6);
+      ring(rings,casting,x-6,x+6,63,97.3,1.3);
+      const vanes=compact?8:6;
+      for(let i=0;i<vanes;i++){
+        const a=i*2*pi/vanes;
+        const rib=polar(sign*(stack+22),69,a);
+        box(rings,casting,rib.x,rib.y,rib.z,22,45,5).rotation.x=a;
+        const pin=polar(sign*(stack+22),73,a+pi/vanes);
+        cylinder(rings,steel,pin.x,pin.y,pin.z,6,22);
+      }
+    }
+    for(const sign of [1,-1]){
+      const bearing=part(sign>0?'front-bearing':'rear-bearing','hardware',
+        sign>0?'Přední ložisko':'Zadní ložisko', sign>0?'Drive-end bearing':'Fan-end bearing',
+        'Kuličky mezi vnitřním a vnějším kroužkem přenášejí zatížení rotoru do štítu.',
+        'Balls transfer rotor loads between the inner race and the shield.',sign>0?-124:-504);
+      const x=sign>0?219+extra:-213-extra;
+      ring(bearing,bright,x-16,x+16,25,31,1);
+      ring(bearing,steel,x-16,x+16,42,48,1);
+      if(!compact)ring(bearing,graphite,x-4,x+4,32,41);
+      else{
+        ring(bearing,brass,x-2,x+2,31.2,32.1);
+        ring(bearing,brass,x-2,x+2,41,41.9);
+      }
+      for(let j=0;j<12;j++){
+        const p=polar(x,36.5,j*pi/6);
+        mesh(bearing,new T.SphereGeometry(6.6,24,16),bright,x,p.y,p.z);
+      }
+    }
+
+    const fan=part('external-fan','rotor','Ventilátor','Cooling fan',
+      'Při otáčení ventilátor nasává vzduch mřížkou a vytlačuje jej k obvodu krytu.',
+      'The spinning fan draws air through the grille and drives it outwards.',-937);
+    const cover=part('fan-cover','housing','Kryt ventilátoru','Fan shroud',
+      'Mřížka chrání vstup vzduchu. Kryt obrací proud vzduchu podél žeber kostry.',
+      'The grille protects the intake. The shroud redirects air along the frame fins.',-1250);
+    function compactCooling(){
+      fan.position.x=cover.position.x=-extra*unit;
+      const resin=green?material(0xf4f5ef,.09,.43):blue;
+      const count=green?12:10;
+      lathe(fan,resin,[[-318,21],[-318,37],[-310,40],[-276,42],[-272,92],[-266,139],
+        [-262,151],[-258,151],[-260,90],[-255,40],[-255,21],[-318,21]]);
+      ring(fan,steel,-319,-316,15,27,.6);
+      for(let i=0;i<count;i++){
+        const blade=prism(fan,resin,[[-273,38],[-312,38],[-322,52],[-337,118],
+          [-336,135],[-330,146],[-320,151],[-263,151],[-267,110]],green?5:4,1.9);
+        const geometry=blade.geometry,v=geometry.attributes.position;
+        const normals=geometry.attributes.normal,n=new T.Vector3();
+        // The swept leading edge of each moulded blade leans away from its root.
+        for(let j=0;j<v.count;j++){
+          const r=v.getY(j),a=(r-40)/112;
+          const k=(green?23:12)/74,x=v.getX(j)+263;
+          v.setZ(j,v.getZ(j)+k*a*a*x);
+          n.fromBufferAttribute(normals,j);
+          n.set(n.x-n.z*k*a*a,n.y-n.z*k*2*a*x/112,n.z).normalize();
+          normals.setXYZ(j,n.x,n.y,n.z);
+        }
+        blade.rotation.x=i*2*pi/count;
+      }
+      const casing=green?
+        [[-168,204],[-168,211],[-294,211],[-307,210],[-323,207],[-337,201],[-350,192],
+         [-359,180],[-365,166],[-366,151],[-366,133],[-358,133],[-358,158],[-354,173],
+         [-344,186],[-332,195],[-316,201],[-300,204]]:
+        [[-172,199],[-172,203],[-182,204],[-205,204],[-205,202],[-341,202],[-346,201],
+         [-351,198],[-374,183],[-378,178],[-378,145],[-372,145],[-372,175],[-345,195],[-341,196],[-172,196]];
+      shell(cover,blue,casing);
+      if(green){
+        for(let i=0;i<8;i++){
+          const r=21+i*15;
+          shell(cover,blue,[[-366,r],[-366,r+8],[-358,r+8],[-358,r]]);
+        }
+        for(let i=0;i<12;i++){
+          const p=polar(-361,76,i*pi/6);
+          box(cover,blue,p.x,p.y,p.z,6,117,6).rotation.x=i*pi/6;
+        }
+        cylinder(cover,blue,-362,0,0,22,8);
+      }else{
+        const grille=new T.Shape();
+        grille.absarc(0,0,145,0,2*pi,false);
+        for(let i=-7;i<=7;i++)for(let j=-7;j<=7;j++){
+          const x=i*18,y=j*18,r=Math.hypot(x,y);
+          if(r<37||r>133)continue;
+          const hole=new T.Path();
+          hole.moveTo(x-7,y-7);hole.lineTo(x-7,y+7);
+          hole.lineTo(x+7,y+7);hole.lineTo(x+7,y-7);hole.closePath();
+          grille.holes.push(hole);
+        }
+        const grid=new T.ExtrudeGeometry(grille,{depth:6,curveSegments:84,bevelEnabled:false});
+        grid.rotateZ(pi/4);grid.rotateY(pi/2);
+        mesh(cover,grid,blue,-378);
+        for(const z of [-20,20])cylinder(cover,steel,-379,0,z,3.7,3);
+      }
+      for(let i=0;i<4;i++){
+        const mount=new T.Group();
+        mount.rotation.x=i*pi/2;
+        cover.add(mount);
+        bolt(mount,-191,green?211:204,0,green?9:5,'y');
+      }
+    }
+    if(compact)compactCooling();
+    else {
+      ring(fan,alloy,-269,-263,21,153,1);
+      ring(fan,steel,-313,-263,21,33,1.5);
+      for(let i=0;i<10;i++){
+        const blade=prism(fan,alloy,[[-269,32],[-289,33],[-311,144],[-310,158],
+          [-305,168],[-294,174],[-269,173]],5,1.4);
+        blade.rotation.x=i*pi/5;
+      }
+      lathe(cover,graphite,[[-168,214],[-168,219],[-303,219],[-316,217],[-389,195],
+        [-396,191],[-400,184],[-402,170],[-404,165],[-404,148],[-400,141],[-393,141],
+        [-393,163],[-391,183],[-387,188],[-310,212],[-168,214]]);
+      ring(cover,alloy,-182,-169,219.1,220,.4);
+      for(let i=0;i<80;i++){
+        const a=i*pi/40;
+        const pos=polar(-175,220.1,a);
+        box(cover,graphite,pos.x,pos.y,pos.z,6,.45,8).rotation.x=a;
+      }
+      ring(cover,graphite,-406,-404.2,140,147,.55);
+      ring(cover,graphite,-405,-403,166,170,.4);
+      for(let i=-9;i<=9;i++){
+        const h=i*14;
+        const span=2*Math.sqrt(143**2-h**2);
+        box(cover,graphite,-395,h,0,6,4.6,span);
+        box(cover,graphite,-398,0,h,6,span,4.6);
+      }
+      cylinder(cover,graphite,-400,0,0,32,8);
+      cylinder(cover,steel,-405,0,0,21,3);
+      bolt(cover,-407,0,0,10,'x',-1);
+      for(let j=0;j<4;j++) {
+        const mount=new T.Group();
+        mount.rotation.x=pi/4+j*pi/2;
+        cover.add(mount);
+        bolt(mount,-175,220,0,6,'y');
+      }
+      label(cover,['3~','ASYNCHRONOUS','INDUCTION MOTOR'],95,48,-244,156,-156,-3*pi/4);
+
+    }
+    // Batch the repeated solids per selectable part and finish for mobile WebGL.
+    for(const {object} of parts) {
+      object.updateMatrixWorld(true);
+      const inverse=object.matrixWorld.clone().invert();
+      const batches=new Map();
+      object.traverse(item=>{
+        if(!item.isMesh)return;
+        const g=item.geometry.index?item.geometry.toNonIndexed():item.geometry;
+        g.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,item.matrixWorld));
+        // Project the paint grain at a constant scale, including the bevels.
+        if (item.material.bumpMap) {
+          const {position,normal,uv}=g.attributes;
+          for(let i=0;i<position.count;i++){
+            const x=position.getX(i), y=position.getY(i), z=position.getZ(i);
+            const nx=Math.abs(normal.getX(i)), ny=Math.abs(normal.getY(i));
+            const nz=Math.abs(normal.getZ(i));
+            const u=nx>ny && nx>nz ? z : x;
+            const v=ny>nx && ny>nz ? z : y;
+            uv.setXY(i,u/200,v/200);
+          }
+        }
+        if(item.material.map?.wrapS===T.RepeatWrapping){
+          const {position,uv}=g.attributes;
+          for(let i=0;i<position.count;i++)uv.setXY(i,position.getX(i)/3.2+.49,.5);
+        }
+        if(!batches.has(item.material)) batches.set(item.material,[]);
+        batches.get(item.material).push(g);
+      });
+      object.clear();
+      for(const [finish,geometries] of batches){
+        const merged=new T.BufferGeometry();
+        const attributes=['position','normal','uv'];
+        if(finish.vertexColors)attributes.push('color');
+        for(const name of attributes){
+          const size=name==='uv'?2:3;
+          const values=new Float32Array(geometries.reduce((n,g)=>n+g.attributes[name].array.length,0));
+          let cursor=0;
+          for(const g of geometries) {
+            values.set(g.attributes[name].array,cursor);
+            cursor+=g.attributes[name].array.length;
+          }
+          merged.setAttribute(name,new T.BufferAttribute(values,size));
+        }
+        mesh(object,merged,finish);
+      }
+    }
+    // Looking straight down a skewed slot projects its side wall across
+    // the opening. Use the actual drive-end faces for the lamination view.
+    const endProfiles=[core,cage].map(group=>{
+      const geometry=group.children[0].geometry;
+      const pos=geometry.attributes.position;
+      const indices=new Uint32Array(pos.count);
+      let front=0, back=pos.count;
+      for(let i=0;i<pos.count;i+=3){
+        const atEnd=pos.getX(i)===stack && pos.getX(i+1)===stack && pos.getX(i+2)===stack;
+        const offset=atEnd?front:(back-=3);
+        if(atEnd)front+=3;
+        indices[offset]=i;
+        indices[offset+1]=i+1;
+        indices[offset+2]=i+2;
+      }
+      geometry.setIndex(new T.BufferAttribute(indices,1));
+      return {geometry,count:front};
+    });
+    const coilGeometry=makeCoil();
+    // Intersect each swept wire centreline with the AM2 section plane.
+    // In oblique cuts the round wire ends project to ellipses.
+    function windingSections(winding,group){
+      const dots=[];
+      for(const {start} of group){
+        const angle=start*pitch;
+        const c=Math.cos(angle),s=Math.sin(angle);
+        for(const path of wirePaths){
+          for(let i=0;i<path.length;i++){
+            const a=path[i],b=path[(i+1)%path.length];
+            const za=a.y*s+a.z*c,zb=b.y*s+b.z*c;
+            if((za<0)===(zb<0))continue;
+            const p=a.clone().lerp(b,za/(za-zb)).applyAxisAngle(point(1,0,0),angle);
+            const v=b.clone().sub(a).applyAxisAngle(point(1,0,0),angle).normalize();
+            const t=new T.Matrix4().makeRotationZ(Math.atan2(v.y,v.x));
+            t.scale(point(1/Math.abs(v.z),1,1));
+            t.setPosition(p.x,p.y,-.025);
+            dots.push(t);
+          }
+        }
+      }
+      const ends=material(0xd0a76e,.59,.42);
+      ends.side=T.DoubleSide;
+      ends.userData.uncut=true;
+      const mesh=new T.InstancedMesh(new T.CircleGeometry(.77,10),ends,dots.length);
+      dots.forEach((t,i)=>mesh.setMatrixAt(i,t));
+      mesh.userData.cutFace=true;
+      winding.add(mesh);
+    }
+    copper.vertexColors=true;
+    for(const phase of ['U','V','W']){
+      const group=coils.filter(c=>c.phase===phase);
+      const id=phase==='U'?'stator-winding':'winding-'+phase.toLowerCase();
+      const winding=part(id,'stator','Vsypávané vinutí '+phase,'Random winding '+phase,
+        'Fáze '+phase+' má čtyři skupiny po třech cívkách. V sousedních pólových skupinách téže fáze je směr proudu opačný.',
+        'Phase '+phase+' has four groups of three coils. Adjacent pole groups of this phase carry current in opposite directions.',380);
+      const set=new T.InstancedMesh(coilGeometry,copper,group.length);
+      group.forEach((coil,i)=>set.setMatrixAt(i,new T.Matrix4().makeRotationX(coil.start*pitch)));
+      set.userData.coils=group;
+      winding.add(set);
+      if(green)windingSections(winding,group);
+    }
+    const single=part('coil-isolated','detail','Jedna cívka','One coil',
+      'Boky první cívky leží v drážkách 1 a 9. Krok cívky je osm drážkových roztečí.',
+      'The first coil spans eight slot pitches, from slot 1 to slot 9.',0);
+    parts[parts.length-1].viewOnly='coil';
+    mesh(single,coilGeometry,copper).rotation.x=-pi/2;
+
+    for(const {parent,face} of cutFaces)parent.add(face);
+    if(green)for(const p of parts){
+      if(p.rotor||p.viewOnly||p.group==='hardware')continue;
+      p.cutPlane=cutPlane;
+    }
+    // Support points for the camera, so the round end bells don't reserve the
+    // empty corners of a box. Keep the feet and the terminal box rectangular.
+    for(const p of parts){
+      const bounds=new T.Box3().setFromObject(p.object);
+      p.fitPoints=[];
+      const corners=(x,y,z)=>p.fitPoints.push(point(x,y,z));
+      for(const x of [bounds.min.x,bounds.max.x]){
+        if(p.viewOnly||p.id==='terminals'||p.id==='terminal-lid'||(compact&&p.id==='jacket')){
+          for(const y of [bounds.min.y,bounds.max.y])
+            for(const z of [bounds.min.z,bounds.max.z]) corners(x,y,z);
+        } else {
+          const r=p.id==='jacket'?213*unit:Math.max(bounds.max.y,bounds.max.z);
+          for(let i=0;i<32;i++)p.fitPoints.push(polar(x,r,i*pi/16));
+          if(p.id==='jacket'){
+            for(const z of [bounds.min.z,bounds.max.z])corners(x,bounds.min.y,z);
+            corners(-49*unit,255*unit,0);
+          }
+        }
+      }
+    }
+    return {
+      parts, axis:[1,0,0], center:[0,0,0], studioFinish:true, initialView:green?[-1.11,.29]:cobalt?[-1.045,.30]:[-1.08,.72], fieldOfView:11, fitToParts:true, stableMobileCanvas:true,
+      showRotorProfile(enabled){
+        for(const {geometry,count} of endProfiles)geometry.setDrawRange(0,enabled?count:Infinity);
+      },
+      cutPlane,
+      title:green?{cs:'Motor v podélném řezu',en:'Induction motor in longitudinal section'}:
+        cobalt?{cs:'Motor s přímými drážkami rotoru',en:'Motor with straight rotor slots'}:
+        {cs:'Průmyslový motor s kotvou nakrátko',en:'Industrial squirrel-cage motor'},
+      intro:{cs:'',en:''},
+      lesson:compact?compactLesson():{
+        cs:'Zvol Stator a skryj statorový svazek. Nech viditelnou jen fázi U a natoč pohled od hřídele. Najdi čtyři skupiny po třech cívkách. Vždy dvě sousední skupiny této fáze mají opačný směr proudu a vytvářejí póly opačné polarity. Obnov fáze V a W. Jejich osy jsou posunuté o šest drážek, tedy o 120 elektrických stupňů. Při souměrném třífázovém napájení vzniká čtyřpólové točivé magnetické pole.\n\nVe volbě Jedna cívka sleduj oba boky a zakřivená čela. Na jeden pól připadá devět z celkem 36 drážek. První cívka vede z horní vrstvy drážky 1 do spodní vrstvy drážky 9. Její krok je osm drážkových roztečí. Zkrácení o jednu rozteč zkracuje čela. Kulaté izolované vodiče se do drážek vkládají přes úzkou štěrbinu u vzduchové mezery.\n\nNatoč motor ke krytu ventilátoru a posuň Rozebrání doprava. Zapni otáčení rotoru. Ventilátor sedí na téže hřídeli jako rotor. Vzduch vstupuje mřížkou, lopatky jej ženou k obvodu a kryt jej vede podél žeber. Při pomalejším otáčení proto vlastní chlazení slábne.\n\nPřepni na pohled Z boku a rozlož stroj úplně. Sleduj, jak hřídel prochází oběma ložisky. Zvol Rotor, pohled Od hřídele a skryj ventilátor i zkratovací kruhy. V řezu čelním plechem uvidíš 28 kapkovitých tyčí. Mezi širší zaoblenou hlavou tyče a vzduchovou mezerou je otevřená štěrbina s rovnoběžnými stěnami. Směrem k hřídeli se tyč zužuje. Skryj tyče a mírně natoč rotor. Uvidíš, jak se drážky po délce svazku stáčejí. Vrať tyče do drážek. Skryj svazek a znovu zobraz kruhy. Tyče jsou na obou koncích spojené nakrátko. V točivém magnetickém poli statoru se při skluzu v kleci indukuje napětí. Proud v tyčích působením pole vytváří moment.\n\nDvouvrstvé vinutí, jeho krok a rozměry rotorové drážky typu b jsou návrhem pro tento model. Počet zobrazených vodičů je názorný. Spoje mezi cívkami jsou vynechány. Rozebrání ukazuje vzájemnou polohu součástí. Otáčení je názorné.',
+        en:'Select Stator and hide the core and phases V and W. Phase U has four groups of three coils. Current reverses between adjacent groups to form alternating poles. The other phase axes are six slots apart, or 120 electrical degrees. A balanced three-phase supply produces a rotating four-pole field.\n\nSelect One coil. The 36 slots give nine slots per pole. The first coil runs from the upper layer of slot 1 to the lower layer of slot 9. Its span is shortened by one slot pitch to reduce end-turn length. Insulated round wires enter the slots through narrow openings at the bore.\n\nTurn the fan cover towards you, move the Explode slider and start the rotor. The fan shares the shaft with the rotor. Air enters the grille and the shroud directs it along the fins. Cooling weakens at low speed.\n\nSelect Side and separate the parts. Follow the shaft through the bearings. Select Rotor and Shaft end, then hide the fan and end rings. The end lamination shows 28 bars. Each has a broad head below an open, parallel-sided slot mouth and tapers towards the shaft. Hide the bars and tilt the rotor slightly to see the skew along the stack. Restore the bars. Hide the rotor core and show the rings to see the short-circuited cage. Slip relative to the rotating stator field induces a voltage in the cage. Bar currents interact with the field to produce torque.\n\nThe double-layer layout, coil span and dimensions of slot profile b are model choices. The wire count is illustrative and inter-coil connections are omitted. Rotation and separation are for demonstration.'
+      }
+    };
+  };
+}

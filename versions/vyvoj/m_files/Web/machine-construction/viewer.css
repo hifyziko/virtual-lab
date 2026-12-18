@@ -111,7 +111,7 @@ body.machine-studio{
  .machine-studio [data-has-lesson] #mc-reset{width:32px;padding:0;font-size:0}
  .machine-studio [data-has-lesson] #mc-reset::before{content:"↻";font-size:1.15rem}
  .machine-studio .machine-stage{height:clamp(305px,54dvh,510px)}
- .machine-studio [data-detail] .machine-stage{height:clamp(330px,66dvh,580px)}
+ .machine-studio [data-detail]:not([data-stable-canvas]) .machine-stage{height:clamp(330px,66dvh,580px)}
  .machine-studio [data-detail] .machine-panel{max-width:min(75%,250px)}
  .machine-studio .machine-guide{max-width:calc(100% - 93px);line-height:1.17}
  .machine-studio .mc-zoom button{width:37px;min-height:37px}
@@ -133,10 +133,24 @@ body.machine-studio{
 @media(max-width:540px){.machine-studio [data-mode=roebel] .machine-controls .mc-fan{flex:1 0 100%}.machine-studio [data-mode=roebel] .machine-controls .mc-fan output{margin-left:3px}.machine-studio .mc-section-ui{grid-template-columns:55px minmax(0,1fr)}.machine-studio .mc-section-ui svg{width:53px;height:53px}}
 
 /* Named stops for models with a sequential cutaway. */
-.mc-reveal{flex:1 1 660px;min-width:0;display:grid;grid-template-columns:100%;row-gap:5px}
-.mc-reveal input{margin:0 calc(100% / 14 - 8px);width:calc(600% / 7 + 16px);touch-action:pan-y;accent-color:var(--accent)}
+.mc-reveal{flex:2 1 480px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 8px}
+.mc-reveal[hidden],.mc-reveal output{display:none}
+.mc-reveal .mc-stops{grid-column:2}
+.machine-controls:has(.mc-reveal) .mc-explode{flex:1 1 230px}
+.machine-controls:has(.mc-reveal) .mc-explode input{flex:1}
+@media(max-width:1110px){
+ .machine-controls:has(.mc-reveal) .mc-explode{flex-basis:100%}
+ .mc-reveal{flex-basis:100%}
+}
+@media(max-width:720px){
+ .machine-studio .mc-reveal{grid-template-columns:auto minmax(0,1fr) 5.7em}
+ .machine-studio .mc-reveal output{display:block;text-align:right;font-size:.78rem;overflow-wrap:anywhere}
+ .machine-studio .mc-reveal .mc-stops{display:none}
+ .machine-studio .mc-reveal input{margin:0;width:100%}
+}
+.mc-reveal input{margin:0 calc(var(--inset) - 8px);width:calc(100% - 2 * var(--inset) + 16px);touch-action:pan-y;accent-color:var(--accent)}
 .mc-stops{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.machine-studio .mc-stops button{border-color:transparent;background:transparent;white-space:normal;font-size:.81rem;line-height:1.13;padding:2px;color:#c3d6e0}
+.machine-studio .mc-stops button{border-color:transparent;background:transparent;white-space:normal;overflow-wrap:anywhere;min-width:0;font-size:.81rem;line-height:1.13;padding:2px;color:#c3d6e0}
 .machine-studio .mc-stops button:hover{background:#274451}
 .machine-studio .mc-stops button[aria-pressed=true]{color:#ccffec;border-color:#76c2a8;background:#20483c}
 @media(max-width:720px){

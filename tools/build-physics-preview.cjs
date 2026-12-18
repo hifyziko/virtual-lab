@@ -63,7 +63,7 @@ if(visual){
  fs.copyFileSync(path.join(dir,'galerie.css'),path.join(catalog,'galerie.css'));
  fs.mkdirSync(path.join(catalog,'obrazy'),{recursive:true});
  for(const image of [
-  'dc-megawatt.webp', 'transformator.webp', 'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'hladky-rotor.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
+  'dc-megawatt.webp', 'transformator.webp', 'am1.webp', 'am2.webp', 'am3.webp', 'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'hladky-rotor.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
  ])fs.copyFileSync(path.join(dir,'obrazy',image),path.join(catalog,'obrazy',image));
  const links=fs.readFileSync(path.join(__dirname,'machine-construction-links.js'),'utf8');
  new vm.Script(links);

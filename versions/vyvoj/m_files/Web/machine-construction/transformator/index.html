@@ -2,7 +2,10 @@
 <title>Výkonový transformátor | Hi! Fyziko</title>
 <link rel="stylesheet" href="../viewer.css">
 <style>
-#track{flex:1 1 660px;min-width:0;display:grid;row-gap:5px;grid-template-columns:100%}
+#track{flex:2 1 560px;min-width:0;display:grid;gap:4px;grid-template-columns:auto minmax(0,1fr);align-items:center}
+#stops{grid-column:2}
+#expand{flex:1}
+@media(max-width:720px){#track{grid-template-columns:auto minmax(0,1fr)}#stops{grid-column:1/-1}#track #reveal{margin:0;width:100%}}
 #reveal{margin:0 calc(100% / 14 - 8px);width:calc(600% / 7 + 16px);touch-action:pan-y;accent-color:var(--accent)}
 #stops{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 #stops button{border-color:transparent;background:transparent;white-space:normal;font-size:.81rem;line-height:1.13;padding:2px;color:#c3d6e0}
@@ -21,7 +24,8 @@
 <header class="machine-header"><a href="../index.html#transformer">← 3D prohlídky</a><h1>Výkonový transformátor</h1>
 <button id="info">Ovládání a výklad</button><button id="full" aria-label="Celá obrazovka" title="Celá obrazovka">⛶</button>
 <button id="mc-language">EN</button><button id="mc-reset" aria-label="Výchozí pohled">Výchozí pohled</button></header>
-<div class="machine-controls"><div id="track"><input id="reveal" type="range" min="0" max="6" step=".001" value="0" aria-label="Odkrývání transformátoru"><div id="stops"></div></div>
+<div class="machine-controls"><label class="mc-explode"><span id="expand-label">Rozebrání</span><input id="expand" type="range" min="0" max="100" step="1" value="0"><output id="expand-value" for="expand">0 %</output></label>
+<div id="track"><label id="reveal-label" for="reveal">Odkrývání</label><input id="reveal" type="range" min="0" max="6" step=".001" value="0" aria-label="Odkrývání transformátoru"><div id="stops"></div></div>
 <label class="mc-view"><span>Pohled</span><select aria-label="Detail modelu" id="detail"><option>Detail součásti…</option><option>Ventilátory</option><option>Průchodky</option><option>Konzervátor</option><option>Přepínač odboček</option><option>Vývody vinutí</option><option>Příruby průchodek</option></select></label><button id="fan"></button></div>
 <div class="machine-content">
 <section class="machine-stage"><div class="mc-zoom"><button id="minus" aria-label="Oddálit">−</button><button id="plus" aria-label="Přiblížit">+</button></div>
@@ -31,10 +35,10 @@
 <p>V režimu <strong>Součást a řez</strong> vyberte vinutí strany nižšího napětí. Posuňte čelní řez do poloviny a přepněte na vinutí strany vyššího napětí. Porovnejte otvory pro sloupky. Větší otvor pojme i druhé vinutí. Tlačítkem Sestava se vrátíte k původnímu pohledu.</p>
 <p>Vyberte součást v seznamu nebo přímo na modelu. Kolečkem vedle názvu ji skryjete nebo zobrazíte.</p><p>Táhnutím model otočte, kolečkem nebo roztažením prstů přibližte. Pro posun držte Shift při tažení nebo použijte dva prsty. Dvojím klepnutím zaměříte konkrétní místo.</p>
 <p>Začněte u ventilátorů. Zastavte jejich otáčení a porovnejte lopatky s pevnou ochrannou mřížkou. Rychlost otáčení je pro názornost snížená. Ztráty ve vinutí a v jádře zahřívají olej. V chladičích olej předává teplo okolnímu vzduchu. Ventilátory zvyšují průtok vzduchu mezi deskami. Přepněte na nádobu a najděte horní a dolní příruby chladičů. Válcový konzervátor nahoře poskytuje prostor pro změny objemu oleje.</p>
-<p>Táhněte jezdcem od celku k jádru. U značek se jezdec přichytí, mezi nimi ho můžete zastavit v libovolném řezu. Na další polohu přejdete také kliknutím na její název nebo šipkami na klávesnici. Mezi polohami Nádoba a Bez nádoby sledujte prostor pod víkem. Odkryjte aktivní část a sledujte vodiče od průchodek k vinutím. Odbočky vedou k přepínači, který změnou počtu zapojených závitů upravuje převod.</p><p>Zastavte jezdec mezi oběma vinutími. Při odkrývání <strong>vinutí strany vyššího napětí</strong> uvidíte uvnitř, blíže ke sloupku jádra, <strong>vinutí strany nižšího napětí</strong>. Na každém sloupku jsou obě vinutí soustředná, takže je váže společný proměnný magnetický tok. Horní a dolní spojky uzavírají magnetický obvod přes další sloupky.</p>
+<p>Táhlem Rozebrání odsuňte nádobu a chladiče od jádra. Sledujte pořadí obou vinutí. Táhlo Odkrývání funguje i v rozložené sestavě.</p><p>Táhněte jezdcem od celku k jádru. U značek se jezdec přichytí, mezi nimi ho můžete zastavit v libovolném řezu. Na další polohu přejdete také kliknutím na její název nebo šipkami na klávesnici. Mezi polohami Nádoba a Bez nádoby sledujte prostor pod víkem. Odkryjte aktivní část a sledujte vodiče od průchodek k vinutím. Odbočky vedou k přepínači, který změnou počtu zapojených závitů upravuje převod.</p><p>Zastavte jezdec mezi oběma vinutími. Při odkrývání <strong>vinutí strany vyššího napětí</strong> uvidíte uvnitř, blíže ke sloupku jádra, <strong>vinutí strany nižšího napětí</strong>. Na každém sloupku jsou obě vinutí soustředná, takže je váže společný proměnný magnetický tok. Horní a dolní spojky uzavírají magnetický obvod přes další sloupky.</p>
 <p>Podklad pro rekonstrukci — Tracing Science, <i>How Power Transformers work</i>, zejména 11:05–20:55. Rozměry, skryté spoje a členění vinutí jsou přibližné. Model znázorňuje konstrukci, přesné elektrické zapojení z něj nelze odečíst.</p>
 </div>
-<div lang="en" hidden><h2>From the bushings to the core</h2><p>Drag to rotate, use the wheel or pinch to zoom. Pan with Shift and drag or two fingers. Double-click to focus. Select parts in the model or list. Toggle visibility with the circles.</p>
+<div lang="en" hidden><p>Use Explode to move the tank and radiators away from the core. Inspect the winding order. Reveal also works with separated parts.</p><h2>From the bushings to the core</h2><p>Drag to rotate, use the wheel or pinch to zoom. Pan with Shift and drag or two fingers. Double-click to focus. Select parts in the model or list. Toggle visibility with the circles.</p>
 <p>Open Part &amp; section and select the lower-voltage winding. Move the front section halfway through it, then switch to the higher-voltage winding. Its wider opening accommodates the other winding on the same core limb. Assembly restores your previous view.</p>
 <p>Stop the fans to distinguish the blades from their guards. The fans run slowly for clarity. They move air across the radiators, which remove heat from the oil. The conservator accommodates oil expansion.</p>
 <p>Move the slider from the complete transformer towards the core. Follow the tap leads to the tap changer. Switching taps changes the number of active turns and the voltage ratio. Stop between the two windings to see the lower-voltage winding next to the core. Both windings share the changing flux in the same limb.</p><p>Based on Tracing Science, <i>How Power Transformers work</i>, 11:05–20:55. Dimensions, winding sections and hidden connections are approximate.</p></div>

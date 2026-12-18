@@ -70,8 +70,47 @@ function paint(){
   renderer.render(scene,camera)
  })
 }
+// Move whole assemblies, retaining the local fan and winding transforms.
+const expansion=$('#expand');
+const shifts={
+ 'Chladiče':[-5,0,-10], 'Nádoba':[-2.8,0,-5.1], 'Výzbroj':[-2.8,0,-5.1],
+ 'Dno':[-2.8,-.4,-5.1], 'Víko':[-2.8,1.1,-5.1], 'Konzervátor':[-2.8,1.8,-5.1],
+ 'Průchodky':[-2.8,1.6,-5.1], 'Přepínač odboček':[0,0,-.8],
+ 'Pohon přepínače':[0,0,-.8], 'Vývody':[0,1.3,0], 'Stahovací konstrukce':[0,.4,0],
+ 'Vinutí strany nižšího napětí':[2.9,0,4], 'Vinutí strany vyššího napětí':[5.8,0,8]
+};
+const assemblies=model.children.map(group=>({
+ group,origin:group.position.clone(),delta:new V(...(shifts[group.name]??[0,0,0])),
+ bounds:new T.Box3().setFromObject(group)
+}));
+let spread=0;
+function separate(amount){
+ spread=amount;
+ expansion.value=Math.round(amount*100);
+ $('#expand-value').textContent=expansion.value+' %';
+ for(const {group,origin,delta} of assemblies)group.position.copy(origin).addScaledVector(delta,amount);
+}
+expansion.oninput=()=>{
+ stop();
+ if($('#detail').selectedIndex)show(mode);
+ separate(Number(expansion.value)/100);
+ layers(position);draw();
+};
 function draw(){
  let d=Math.max(span,width/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
+ if(spread>0){
+  const bounds=new T.Box3();
+  for(const item of assemblies)if(item.group.visible){
+   bounds.union(item.bounds.clone().translate(item.delta.clone().multiplyScalar(spread)));
+  }
+  if(!bounds.isEmpty()){
+   const size=bounds.getSize(new V());
+   const padding=Math.hypot(size.x,size.z);
+   const fit=Math.max(size.y+padding*Math.abs(Math.sin(el)),padding/camera.aspect);
+   const standardView=standard(position);
+   d=Math.max(d,fit*1.20*span/standardView[5]/(2*Math.tan(camera.fov*Math.PI/360)));
+  }
+ }
  camera.position.setFromSphericalCoords(d,Math.PI/2-el,az).add(target);camera.lookAt(target);camera.updateMatrixWorld();paint()
 }
 
@@ -104,14 +143,14 @@ function layers(value){
   // Remove the flat cover after the bushings. Sweep horizontally across plates.
   if(g.name==='Víko')t=T.MathUtils.clamp((t-.72)/.28,0,1);
   if(g.name==='Průchodky')t=Math.min(1,t/.72);
-  g.visible=t<1;plane.constant=T.MathUtils.lerp(start+.003,end-.003,t)
+  g.visible=t<1;plane.constant=T.MathUtils.lerp(start+.003,end-.003,t)-plane.normal.dot(g.position)
  }
  for(let name of ['Jádro','Vinutí strany vyššího napětí','Vinutí strany nižšího napětí','Stahovací konstrukce','Vývody']){
-  if(value<=1&&!hidden.has(model.getObjectByName("Nádoba")))model.getObjectByName(name).visible=false
+  if(!spread&&value<=1&&!hidden.has(model.getObjectByName("Nádoba")))model.getObjectByName(name).visible=false
  }
- model.getObjectByName('Jádro').visible=value>1||hidden.has(model.getObjectByName('Nádoba'));
+ model.getObjectByName('Jádro').visible=spread>0||value>1||hidden.has(model.getObjectByName('Nádoba'));
  updateParts();
- let fade=T.MathUtils.clamp(3-value,0,1);
+ let fade=T.MathUtils.clamp(3-value,0,1)*(1-spread);
  ao.visible=floor.visible=fade>0;ao.material.opacity=fade;floor.material.opacity=.16*fade;
  renderer.shadowMap.needsUpdate=true
 }
@@ -162,10 +201,10 @@ slider.onkeydown=e=>{
  let d=['ArrowRight','ArrowUp'].includes(e.key)?1:['ArrowLeft','ArrowDown'].includes(e.key)?-1:0;
  if(d){e.preventDefault();stop();scrub(T.MathUtils.clamp(d>0?Math.floor(position)+1:Math.ceil(position)-1,0,6))}
 };
-$('#detail').onchange=e=>show(e.target.selectedIndex?6+e.target.selectedIndex:mode,true);
+$('#detail').onchange=e=>{separate(0);show(e.target.selectedIndex?6+e.target.selectedIndex:mode,true)};
 $('#info').onclick=()=>$('dialog').showModal();$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
 document.onfullscreenchange=()=>$('#full').setAttribute('aria-pressed',String(!!document.fullscreenElement));
-$('#mc-reset').onclick=()=>{section.close();hidden.clear();selectPart(null);show(0,true)};
+$('#mc-reset').onclick=()=>{section.close();separate(0);hidden.clear();selectPart(null);show(0,true)};
 function zoom(f){stop();f=Math.max(.24/span,Math.min(16/span,f));span*=f;width*=f;draw()}
 $('#plus').onclick=()=>zoom(.78);$('#minus').onclick=()=>zoom(1.28);
 canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0011))};
@@ -233,7 +272,7 @@ for(const item of meta){
  rows.push({g,item,pick,toggle});
  function reveal(){
   hidden.delete(g);stop();layers(position);
-  if(!g.visible||position>item[1]||item[1]>=3&&position<item[1])show(item[1])
+  if(!g.visible||(!spread&&(position>item[1]||item[1]>=3&&position<item[1])))show(item[1])
  }
  pick.onclick=()=>{if(section.open)return section.choose(meta.indexOf(item));reveal();selectPart(active===g?null:g)};
  toggle.onclick=()=>{if(g.visible){hidden.add(g);layers(position);paint()}else{reveal();paint()}}
@@ -253,7 +292,7 @@ const section=window.createPartSection(T,{
  selected:()=>rows.findIndex(r=>r.g===active),
  singles:[[meta.findIndex(r=>r[0]===cs[5]),3,'Jedna cívka nižšího napětí','One lower-voltage coil'],
           [meta.findIndex(r=>r[0]===cs[4]),3,'Jedna cívka vyššího napětí','One higher-voltage coil']],
- enter(){stop();prior={pose:pose(),active};fanButton.disabled=true;ao.visible=floor.visible=false},
+ enter(){stop();prior={pose:pose(),active,spread};separate(0);fanButton.disabled=true;ao.visible=floor.visible=false},
  display(i,box){
   for(const g of model.children)g.visible=g===rows[i].g;
   selectPart(rows[i].g);
@@ -264,7 +303,7 @@ const section=window.createPartSection(T,{
   az=-.46;el=.27;draw()
  },
  redraw(){renderer.shadowMap.needsUpdate=true;paint()},
- leave(){selectPart(prior.active);layers(position);applyPose(prior.pose);lastTime=0}
+ leave(){separate(prior.spread);selectPart(prior.active);layers(position);applyPose(prior.pose);lastTime=0}
 });
 const options=[...$('#detail').options].map(o=>o.textContent);
 function language(){
@@ -274,6 +313,7 @@ function language(){
   for(const [id,cz,en] of [['#full','Celá obrazovka','Fullscreen'],['#mc-reset','Výchozí pohled','Reset view'],['#minus','Oddálit','Zoom out'],['#plus','Přiblížit','Zoom in'],['#detail','Detail modelu','Model detail'],['#reveal','Odkrývání transformátoru','Reveal transformer']]){
   $(id).setAttribute('aria-label',english?en:cz);$(id).title=english?en:cz
  }
+ txt('#expand-label','Rozebrání','Explode');txt('#reveal-label','Odkrývání','Reveal');
  txt('#mc-language','EN','CS');txt('h1','Výkonový transformátor','Power transformer');txt('header a','← 3D prohlídky','← 3D gallery');
  txt('#info','Ovládání a výklad','Controls and theory');txt('#mc-reset','Výchozí pohled','Reset view');txt('.mc-view span','Pohled','View');
  txt('aside h2','Součásti stroje','Machine parts');txt('dialog button','Zavřít','Close');

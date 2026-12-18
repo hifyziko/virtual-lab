@@ -20,6 +20,12 @@
   </header>
   <div class="machine-controls" aria-label="Ovládání modelu">
     <label class="mc-explode"><span data-text="explode">Rozebrání</span><input id="mc-explode" type="range" min="0" max="100" value="0" step="1"><output id="mc-amount" for="mc-explode">0 %</output></label>
+    <div class="mc-reveal">
+      <label for="mc-peel" id="mc-peel-label">Odkrývání</label>
+      <input id="mc-peel" type="range" min="0" step="1" value="0">
+      <output for="mc-peel" id="mc-peel-value"></output>
+      <div class="mc-stops"></div>
+    </div>
     <label class="mc-explode mc-fan" hidden><span id="mc-fan-label">Rozevřít čelo</span><input id="mc-fan" type="range" min="0" max="100" value="0" step="1"><output id="mc-fan-amount" for="mc-fan">0 %</output></label>
     <label class="mc-view"><span data-text="view">Pohled</span><select id="mc-view"></select></label>
     <label class="mc-view"><span data-text="assembly">Zobrazit</span><select id="mc-mode"></select></label>

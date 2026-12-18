@@ -2,7 +2,7 @@
 const dynamoKey=edge=>edge.slice().sort().join('|');
 function dynamoLinks(k){
  const common=[['A1','I+'],['I-','K1'],['K2','Z+'],['V+','I+'],['V-','Z-']];
- const field=k<3?[['B+','F1'],['B-','F2']]:[['A1','R1'],['R2','F1'],['F2','A2']];
+ const field=k<3?[['B+','R1'],['R2','F1'],['B-','F2']]:[['A1','R1'],['R2','F1'],['F2','A2']];
  const series=k%3===0?[['Z-','A2']]:k%3===1?[['Z-','D1'],['D2','A2']]:[['Z-','D2'],['D1','A2']];
  return [...field,...common,...series];
 }
@@ -10,6 +10,24 @@ function dynamoColor(edge){
  if(edge.some(id=>id.startsWith('V')))return '#2457ad';
  if(edge.some(id=>/^[FBR]/.test(id)))return '#007964';
  return edge.some(id=>/^(Z-|A2|D[12])$/.test(id))?'#3c4755':'#bd431e';
+}
+// Od R1 po jezdec je zařazená část odporu, zbytek vinutí je volný.
+function setDynamoRb(root,rb){
+ const part=root.querySelector('[data-rb]');
+ const body=part.querySelector('rect');
+ let active=part.querySelector('[data-active-rb]');
+ if(!active){
+  active=body.cloneNode(false);
+  active.setAttribute('data-active-rb','');
+  active.setAttribute('fill','#69c7b1');
+  active.setAttribute('stroke','none');
+  active.setAttribute('x','-11');active.setAttribute('width','22');
+  body.after(active);
+ }
+ active.setAttribute('height',80*rb/100);
+ // Souřadnice jezdce odpovídá celé délce značky odporu (12 až 92).
+ const y=12+80*rb/100;
+ part.querySelector('[data-wiper]').setAttribute('d','M0 108H36V'+(y+2)+'H26V'+(y+7)+'L13 '+y+'L26 '+(y-7)+'V'+(y-2)+'H40V112H0Z');
 }
 function mountDynamoBoard(svg,notify,toggleKnife){
  const posts={},ink='#254650',text=measurementCaption,trace=measurementTrace;
@@ -22,6 +40,12 @@ function mountDynamoBoard(svg,notify,toggleKnife){
  function routeCable(p,q,index){
   if(p.loose||q.loose)return;
   const [a,b]=p.y<q.y?[p,q]:[q,p];
+  // Vývody zdroje obcházejí zdířky reostatu po vnější straně.
+  if(a.y===116&&b.y>=200){
+   const lane=a.x<106?16:196;
+   return 'M'+a.x+' 116C'+a.x+' 132 '+lane+' 117 '+lane+' 145V'+(b.y-30)+
+    'C'+lane+' '+b.y+' '+b.x+' '+(b.y-32)+' '+b.x+' '+b.y;
+  }
   if(a.y===200&&b.y===200){
    return 'M'+a.x+' 200C'+a.x+' 245 '+b.x+' 245 '+b.x+' 200';
   }
@@ -32,25 +56,30 @@ function mountDynamoBoard(svg,notify,toggleKnife){
   const top=a.y===302?247:282;
   return 'M'+a.x+' '+a.y+' C'+a.x+' '+top+' '+lane+' '+top+' '+lane+' 331 V466 C'+lane+' 529 '+b.x+' 509 '+b.x+' 568';
  }
- const state=()=>({posts,wires,powered,selected,colors:wires.map(dynamoColor),previewColor:dynamoColor,
-  routeCable,compactJacks:true,name:id=>freeMeasurementPlug(id)?'Volný konec':id,wrong:wrong(),
+ const state=()=>({posts,wires,powered:false,selected,colors:wires.map(dynamoColor),previewColor:dynamoColor,
+  routeCable,compactJacks:true,name:id=>freeMeasurementPlug(id)?'Volný konec':id,
   guide:method==='guided'&&!powered?missing():null});
  function render(){
   for(const key of Object.keys(posts))delete posts[key];
   let art='';
-  for(const [x,id,title] of [[10,mode<3?'B':'R',mode<3?'Zdroj buzení':'Budicí reostat'],[213,'I','Ampérmetr'],[416,'V','Voltmetr']]){
+  for(const [x,id,title] of [[10,mode<3?'B':'R',mode<3?'Zdroj a reostat':'Budicí reostat'],[213,'I','Ampérmetr'],[416,'V','Voltmetr']]){
    const mid=x+96;
    art+='<rect x="'+x+'" y="12" width="192" height="186" rx="12" fill="white" stroke="#90aaa7" stroke-width="2"/>'+text(mid,44,title,ink,20);
    if(id==='B'||id==='R'){
-    if(mode<3)art+='<rect x="34" y="65" width="144" height="60" rx="5" fill="#15373d"/><text id="fieldValue" x="106" y="104" fill="#c6ffdc" text-anchor="middle" font-size="26"></text>';
+    if(mode<3){
+     posts['B+']={x:46,y:82,label:''};posts['B-']={x:166,y:82,label:''};
+     art+=text(46,65,'+',ink,17)+text(166,65,'−',ink,17)+
+      '<rect x="68" y="65" width="76" height="32" rx="4" fill="#15373d"/><text id="fieldValue" x="106" y="88" fill="#c6ffdc" text-anchor="middle" font-size="17"></text>'+
+      trace('M46 166V140H76M150 140H166V166')+'<g data-rb>'+dcRheostat('translate(67 140) rotate(-90) scale(.8 .75)',ink)+'</g>';
+    }
     else art+=trace('M46 166V104H76M150 104H166V166')+'<g data-rb>'+dcRheostat('translate(67 104) rotate(-90) scale(.8 .75)',ink)+'</g>'+
      '<text id="rbValue" x="106" y="146" text-anchor="middle" fill="#007462" font-size="18"></text>';
    }else art+='<svg id="'+id+'Face" x="'+(mid-77)+'" y="58" width="154" height="76" viewBox="0 0 154 76"></svg>';
    for(const s of [-1,1]){
     const a=mid+s*60;
-    const key=id==='R'?(s<0?'R1':'R2'):id+(s<0?'+':'-');
+    const key=id==='R'||id==='B'?(s<0?'R1':'R2'):id+(s<0?'+':'-');
     posts[key]={x:a,y:166,label:''};
-    art+=text(a-s*30,173,id==='R'?key:s<0?'+':'−',id!=='R'&&s<0?'#bd431e':ink,19);
+    art+=text(a-s*30,173,(id==='R'||id==='B')?key:s<0?'+':'−',(id==='I'||id==='V')&&s<0?'#bd431e':ink,19);
    }
   }
   for(const [x,id,title] of [[10,'F','Hlavní buzení'],[213,'A','Kotva dynama'],[416,'D','Sériové buzení']]){
@@ -84,34 +113,37 @@ function mountDynamoBoard(svg,notify,toggleKnife){
  }
  function readings(p){
   sample=p;
-  for(const [id,value,scale,unit] of [['IFace',p?.i||0,10,'A'],['VFace',p?.u||0,120,'V']]){
-   svg.querySelector('#'+id).innerHTML=measurementPanel.dial('',{value,scale,unit,faceOnly:true});
+  for(const [id,value,scale,unit] of [['IFace',p?.ammeter||0,10,'A'],['VFace',p?.voltmeter||0,120,'V']]){
+   svg.querySelector('#'+id).innerHTML=measurementPanel.dial('',{value,scale,unit,signed:true,faceOnly:true});
   }
   const b=svg.querySelector('#fieldValue');if(b)b.textContent=(p?.field??0)+' %';
   svg.querySelector('#loadValue').textContent=p?.load?p.r.toFixed(2).replace('.',',')+' Ω':'Rozpojeno';
   svg.querySelector('[data-lever]').setAttribute('transform',p?.closed?'':'rotate(-42 106 666)');
   svg.querySelector('[data-knife]').setAttribute('aria-pressed',String(!!p?.closed));
   setDcWipers(svg,p?.setting??0);
-  if(mode>=3){
-   const rb=p?.rb??50;
-   svg.querySelector('#rbValue').textContent=String(rb).replace('.',',')+' %';
-   setDcWipers(svg.querySelector('[data-rb]'),100-rb);
+  {
+   const rb=p?.rb??5;
+   const label=svg.querySelector('#rbValue');if(label)label.textContent=String(rb).replace('.',',')+' %';
+   setDynamoRb(svg,rb);
   }
  }
  function configure(k){
-  if(powered)return;
+  const previous=mode;
   mode=k;history=[];selected=null;
-  wires=method==='auto'?required():wires.filter(w=>required().some(e=>same(e,w)));
+  const absent=k<3?[]:['B+','B-'];
+  if(method==='auto')wires=required();
+  else if(previous%3!==k%3&&method==='guided'){
+   wires=wires.filter(edge=>required().some(target=>same(edge,target)));
+  }else wires=wires.filter(edge=>!edge.some(id=>absent.includes(id)));
  }
  function edit(callback){
-  if(powered)return;
   history.push(wires.map(edge=>edge.slice()));callback();selected=null;notify();
  }
  function pick(id){
-  if(!id||powered)return;
+  if(!id)return;
   if(selected&&selected!==id){
    if(!wires.some(w=>w.includes(selected)&&w.includes(id)))edit(()=>wires.push([selected,id]));
-  }else{selected=selected===id?null:id;render()}
+  }else{selected=selected===id?null:id;notify()}
  }
  svg.onclick=e=>{
   if(e.target.closest('[data-knife]'))return toggleKnife();
@@ -126,12 +158,18 @@ function mountDynamoBoard(svg,notify,toggleKnife){
  return {render,readings,pick,configure,
   spark(q){svg.querySelector('[data-spark]').animate?.([{opacity:1},{opacity:.6},{opacity:1},{opacity:0}],160+240*q)},
   links:()=>wires,canUndo:()=>history.length>0,valid:()=>!wrong()&&!missing(),
-  status:()=>wrong()?'Oprav označený vodič.':missing()?(method==='guided'?'Propoj '+missing().join(' a ')+'.':'Dokonči zapojení.'):'Spusť pohon.',
-  power(on){powered=on;if(on)selected=null},
+  selection:()=>selected,
+  swap(prefix){
+   const a=prefix+'1',b=prefix+'2';
+   edit(()=>wires=wires.map(edge=>edge.map(id=>id===a?b:id===b?a:id)));
+  },
+  remove(i){edit(()=>wires.splice(i,1))},
+  status:()=>method==='guided'&&missing()?'Propoj '+missing().join(' a ')+'.':'',
+  power(on){if(on!==powered)selected=null;powered=on},
   mode(v){method=v;if(v==='auto')this.fill();else notify()},
   fill(){edit(()=>wires=required())},clear(){edit(()=>wires=[])},
   next(){const err=wrong(),target=missing();if(err)edit(()=>wires.splice(wires.indexOf(err),1));else if(target)edit(()=>wires.push(target))},
-  undo(){if(!powered&&history.length){wires=history.pop();selected=null;notify()}}
+  undo(){if(history.length){wires=history.pop();selected=null;notify()}}
  };
 }
 function armatureSymbol(x,y,size){
@@ -140,41 +178,81 @@ function armatureSymbol(x,y,size){
  <path fill="#435860" d="M-75 -14H-64Q-61 0-64 14H-75ZM75 -14H64Q61 0 64 14H75Z"/>
  </g>`+measurementCaption(x,y+15*size,'D','#254650',44*size);
 }
-// Vnější síť je na svorkách zátěže. Derivační vinutí je připojeno přímo ke kotvě.
-function dynamoCircuit(k){
- const text=measurementCaption,ink='#2b515b',blue='#225bb4',red='#bc471f',green='#087e68',cu='#ac501f';
- const line=(d,c=ink,w=4)=>measurementTrace(d,c,w);
- const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="7" fill="'+ink+'"/>';
- const circle=(x,y,r,s,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="'+c+'" stroke-width="4" fill="white"/>'+text(x,y+14,s,c,41);
- const terminal=(x,y,s,dy)=>'<circle cx="'+x+'" cy="'+y+'" r="6" stroke="'+cu+'" stroke-width="3" fill="white"/>'+text(x,y+dy,s,ink,26);
- const series=k%3,shunt=k>=3;
- let a='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 705" role="img" aria-label="Pohon a zapojení dynama · '+Dynamo.names[k]+'">';
- a+=text(129,54,'Síť 3~',ink,29)+line('M129 72V105M129 182V253')+
-  '<rect x="28" y="105" width="202" height="77" rx="4" fill="white" stroke="'+ink+'" stroke-width="3"/>'+text(129,153,'Softstartér',ink,27);
- a+='<path d="M198 316H333M198 329H333" fill="none" stroke="#71878b" stroke-width="4"/>'+circle(129,322,70,'AM',ink);
- // Svislé kartáče a náběžná hrana v kontaktu s komutátorem.
- a+=line('M402 237V103H805M402 407V590H437M583 590H912V494M912 259V103H888');
- a+='<g transform="translate(402 322)" stroke="'+ink+'" stroke-width="4"><circle r="70" fill="white"/><path fill="#42575d" d="M-16 -84H16V-69Q0 -72-16 -69ZM-16 84H16V69Q0 72-16 69Z"/></g>'+text(402,337,'D',ink,45);
- a+=text(360,226,'A1',ink,28)+text(360,449,'A2',ink,28)+text(431,221,'+',red,30)+text(431,450,'−',ink,30);
- a+=line('M625 103V590',blue,3.8)+dot(625,103)+dot(625,590)+circle(625,323,48,'V',blue)+text(694,333,'U',blue,31);
- a+=circle(741,103,47,'A',red)+text(741,39,'I',red,30);
- a+='<path fill="'+red+'" d="M541 68H580V61L601 70L580 79V72H541Z"/>';
- a+='<g stroke="'+ink+'" stroke-width="4" fill="white"><path data-contact="" d="M805 103L883 61"/><circle cx="805" cy="103" r="6"/><circle cx="888" cy="103" r="6"/></g>'+text(834,48,'K',ink,26);
- a+=dcRheostat('translate(912 230) scale(1.45 2.4)',ink)+text(853,355,'Rz',ink,30);
+// Jeden seznam vodičů pro desku, 3D i obě velikosti schématu.
+function dynamoCircuit(k,wires,method,selected,direction){
+ const text=measurementCaption,ink='#2b515b',green='#087e68',cu='#ac501f';
+ const line=d=>measurementTrace(d,ink,4);
+ const circle=(x,y,r,s)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="white" stroke="'+ink+'" stroke-width="4"/>'+text(x,y+12,s,ink,37);
+ const shunt=k>=3;
+ const series=k%3!==0||wires.some(edge=>edge.some(id=>id==='D1'||id==='D2'));
+ const reversed=k%3===2;
+ const leftD=reversed?'D1':'D2',rightD=reversed?'D2':'D1';
+ const ports={A1:[395,105],A2:[395,580],'I+':[624,105],'I-':[754,105],K1:[831,105],K2:[933,105],
+  'V+':[560,244],'V-':[560,426],'Z+':[933,238],'Z-':[933,493],
+  F1:[219,401],F2:[219,580]};
  if(series){
-  a+=line('M437 590H457M563 590H583')+windingEdge(457,590,563,590,cu,5);
-  a+=terminal(437,590,series===1?'D2':'D1',-27)+terminal(583,590,series===1?'D1':'D2',-27);
-  a+=text(510,659,series===1?'Kompaundní':'Protikompaundní',cu,29);
- }else a+=line('M437 590H583');
- if(shunt){
-  a+=line('M402 103H263V169M263 279V310M263 335V425H212M212 550V590H402',green)+dot(402,103)+dot(402,590);
-  a+='<g data-rb>'+line('M263 169V181',green)+line('M263 310V335','white',12)+line('M263 310V335',green)+dcRheostat('translate(263 169)',green)+text(220,218,'Rb',green,27)+'</g>';
- }else{
-  a+=line('M212 425H78V454M78 519V550H212',green)+
-   '<rect x="23" y="454" width="110" height="65" rx="5" stroke="'+green+'" stroke-width="3" fill="white"/>'+
-   text(78,497,'⎓',green,36)+text(52,439,'+',red,24)+text(53,548,'−',ink,25);
+  ports[leftD]=[474,580];
+  ports[rightD]=[627,580];
  }
- a+=windingEdge(212,425,212,550,cu,7)+terminal(212,425,'F1',-18)+terminal(212,550,'',0)+text(174,586,'F2',ink,26);
- a+=text(166,657,shunt?'Derivační buzení':'Cizí buzení',green,29);
- return a+'</svg>';
+ Object.assign(ports,shunt?{R1:[219,105],R2:[219,253]}:{'B+':[58,409],'B-':[58,580],R1:[119,409],R2:[234,409],F1:[295,409],F2:[295,580]});
+ let art='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 705" role="group" aria-label="Zapojení dynama">';
+ art+=text(98,43,direction>0?'L1 L2 L3':'L1 L3 L2',ink,26)+line('M98 53V81M98 139V245M154 296H329M154 305H329')+
+  '<rect x="10" y="81" width="176" height="58" rx="8" fill="white" stroke="'+ink+'" stroke-width="3"/>'+text(98,119,'Softstartér',ink,26)+circle(98,301,56,'AM');
+ art+=line('M395 105V224M395 378V580')+circle(395,301,68,'D')+
+  '<path d="M383 223h24v10h-24ZM383 369h24v10h-24Z" fill="'+ink+'"/>';
+ art+=line('M624 105H643M735 105H754M560 244V289M560 381V426')+circle(689,105,46,'A')+circle(560,335,46,'V');
+ art+='<g data-contact-toggle="" style="cursor:pointer"><rect x="815" y="22" width="133" height="114" fill="transparent"/>'+
+  text(883,41,'K',ink,28)+'<path data-contact="" stroke="'+ink+'" stroke-width="6" fill="none"/></g>';
+ art+=line('M933 238V292M933 464V493')+dcRheostat('translate(933 270) scale(1.25 1.78)',ink);
+ const fx=shunt?219:295;
+ art+=line('M'+fx+' '+ports.F1[1]+'V432M'+fx+' 535V580')+windingEdge(fx,432,fx,535,cu,7);
+ if(shunt)art+='<g data-rb>'+line('M219 105V137M219 241V253')+dcRheostat('translate(219 123) scale(1 1.09)',ink)+'</g>';
+ else art+='<g data-rb>'+line('M119 409H137M225 409H234')+dcRheostat('translate(126 409) rotate(-90) scale(-.84 .9)',ink)+'</g>'+
+  line('M58 409V451M58 519V580')+'<rect x="4" y="451" width="108" height="68" rx="5" fill="white" stroke="'+green+'" stroke-width="3"/>'+text(58,495,'⎓',green,35);
+ if(series)art+=windingEdge(474,580,627,580,cu,5);
+ art+=text(165,672,shunt?'Derivační buzení':'Cizí buzení',green,29);
+ if(series)art+=text(559,672,'Sériové buzení',cu,29);
+ function drawWire(edge,index){
+  const [a,b]=edge;
+  if(!ports[a]||!ports[b])return '';
+  const [x,y]=ports[a],[u,v]=ports[b];
+  const color=edge.some(id=>id.startsWith('V'))?'#225bb4':edge.some(id=>/^[FBR]/.test(id))?green:ink;
+  let d='M'+x+' '+y;
+  if(edge.includes('V-')&&edge.includes('Z-'))d='M560 426V493H933';
+  else if(edge.includes('V+')&&edge.includes('I+'))d='M560 244V105H624';
+  else if(edge.includes('R2')&&edge.includes('F2'))d=shunt?'M219 253L293 282V561L219 580':'M234 409L185 476L295 580';
+  else if(edge.includes('F1')&&edge.includes('A2'))d='M'+fx+' '+ports.F1[1]+'V375H336V552L395 580';
+  else if(edge.includes('A1')&&edge.includes('A2'))d='M395 105H479V580H395';
+  else if(edge.includes(rightD)&&edge.includes('A2'))d='M395 580V635H627V580';
+  else if(edge.includes('Z-')&&edge.includes(leftD))d='M933 493V538H474V580';
+  else if(edge.includes('Z-')&&edge.includes('A2'))d=series?'M933 493V635H395V580':'M933 493V580H395';
+  else if(edge.includes('Z-')&&edge.includes(rightD))d='M933 493V580H627';
+  else if(edge.includes('F1')&&edge.includes('B-'))d='M58 580L295 409';
+  else if(edge.includes('F2')&&edge.includes('B+'))d='M58 409L295 580';
+  else if(x===u&&Math.abs(y-v)>155)d+='C'+(x+112)+' '+y+' '+(x+112)+' '+v+' '+u+' '+v;
+  else if(x===u||y===v)d+='L'+u+' '+v;
+  else d+='C'+x+' '+((y+v)/2)+' '+u+' '+((y+v)/2)+' '+u+' '+v;
+  const attrs=index<0?'stroke-dasharray="12 10" opacity=".42" pointer-events="none"':'data-link="'+index+'" style="cursor:pointer"';
+  const bridge=shunt&&edge.includes('R2')?'<path d="'+d+'" stroke="#f8fbfb" stroke-width="14"/>':'';
+  return '<g '+attrs+' fill="none">'+bridge+'<path d="'+d+'" stroke="'+color+'" stroke-width="'+(index<0?4:5)+'"/>'+
+   (index<0?'':'<path d="'+d+'" stroke="transparent" stroke-width="19"/>')+'</g>';
+ }
+ const targets=dynamoLinks(k);
+ if(method==='guided')for(const edge of targets){
+  if(!wires.some(w=>dynamoKey(w)===dynamoKey(edge)))art+=drawWire(edge,-1);
+ }
+ art+=wires.map(drawWire).join('');
+ if(wires.some(e=>e.includes('V+')&&e.includes('I+'))&&wires.some(e=>e.includes('I+')&&e.includes('A1'))){
+  art+='<circle cx="560" cy="105" r="7" fill="'+ink+'"/>';
+ }
+ for(const [id,[x,y]] of Object.entries(ports)){
+  const side=id==='Z+'||id==='Z-'||id.startsWith('V');
+  const beside=side||(shunt&&(id==='R2'||id==='F1'))||id==='K2';
+  const dx=id==='K2'||(shunt&&id==='F1')?39:beside?-41:id==='A2'?-25:0;
+  const dy=id==='Z-'?-18:beside?9:y===580?36:-21;
+  art+='<g data-terminal="'+id+'" tabindex="0" role="button" aria-label="'+id+'" style="cursor:pointer">'+
+   '<circle cx="'+x+'" cy="'+y+'" r="26" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="10" stroke="'+ink+'" stroke-width="3" fill="'+(selected===id?'#ffbf52':'white')+'"/>'+
+   text(x+dx,y+dy,id,ink,27)+'</g>';
+ }
+ return art+'</svg>';
 }

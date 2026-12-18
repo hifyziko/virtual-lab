@@ -5,7 +5,7 @@
  #lab[data-transformer-lesson="dc23-mereni"] .setting-bar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
  #lab[data-transformer-lesson="dc23-mereni"] .setting-bar #viewSwitch{grid-column:1/-1}
  #lab[data-transformer-lesson="dc23-mereni"] .setting-bar select{width:100%;margin:0}
- #lab[data-transformer-lesson="dc23-mereni"] .setting-bar #method{grid-column:1/-1}
+ #lab[data-transformer-lesson="dc23-mereni"] .setting-bar #runTools{justify-content:space-between;font-size:12px;gap:3px}
 }
 /* Rozložení stanoviště a přístroje určuje společný styl SM13. */
 #lab #station #protocol #controls{height:auto;min-height:0;grid-auto-rows:auto}
@@ -45,3 +45,38 @@
 #lab .machine-plate #supplySettings{margin-right:auto;white-space:nowrap}
 #lab .above-rating,#lab .above-rating td,#lab .above-rating th{color:#b34a19}
 #lab .machine-plate button{white-space:nowrap;padding:1px 5px}
+
+#lab[data-transformer-lesson="dc23-mereni"] #stationOverview svg{display:block;width:100%;height:100%}
+#lab[data-transformer-lesson="dc23-mereni"] :is([data-terminal],[data-link]):hover{filter:brightness(.7)}
+#lab[data-transformer-lesson="dc23-mereni"] .wire-toolbar [hidden]{display:none!important}
+#lab[data-transformer-lesson="dc23-mereni"] #instruments label{white-space:nowrap;cursor:pointer}
+
+#lab[data-transformer-lesson="dc23-mereni"] #knife{
+ display:inline-flex;align-items:center;gap:2px;max-width:100%;padding:2px;
+ border:1px solid #96afad;border-radius:7px;background:#e8f0ef;
+}
+#lab #knife strong{padding:0 .32em}
+#lab[data-transformer-lesson="dc23-mereni"] #knife button{
+ border:0;border-radius:5px;padding:2px .5em;white-space:nowrap;line-height:1.15;
+ color:#365658;background:transparent;box-shadow:none;
+}
+#lab[data-transformer-lesson="dc23-mereni"] #knife button[aria-pressed=true]{
+ color:white;background:#405d68;font-weight:700;box-shadow:0 1px 3px #15373d55;
+}
+#lab[data-transformer-lesson="dc23-mereni"] #knife #knifeClosed[aria-pressed=true]{background:#007968}
+#lab[data-transformer-lesson="dc23-mereni"] #knife button[aria-pressed=false]:hover{background:white}
+#lab[data-transformer-lesson="dc23-mereni"] #meters #knife{align-self:center;justify-content:center}
+#lab[data-transformer-lesson="dc23-mereni"] #actions #power{grid-column:1/-1}
+#lab[data-transformer-lesson="dc23-mereni"] #instruments .display>.srow{display:flex;align-items:center;justify-content:space-between}
+@media(max-width:480px){
+ #lab[data-transformer-lesson="dc23-mereni"] #station #knife button{padding-inline:3px!important;font-size:12px!important}
+ #lab[data-transformer-lesson="dc23-mereni"] #station #supply #power{min-width:0;width:auto}
+}
+
+#lab[data-transformer-lesson="dc23-mereni"] .setting-bar>#runTools{display:flex!important;align-items:center;gap:.55em;white-space:nowrap}
+#lab #runLabel{color:#235a68;font-variant-numeric:tabular-nums}
+#lab #runTools #newRun{padding-inline:.48em}
+#lab[data-transformer-lesson="dc23-mereni"] #entries td:first-child{white-space:nowrap}
+
+#lab[data-transformer-lesson="dc23-mereni"].practice .setting-bar #curveMode{display:none!important}
+#lab[data-transformer-lesson="dc23-mereni"]:not(.practice) .setting-bar #curveMode{display:block!important;min-width:0}

@@ -2,7 +2,7 @@
 (()=>{
  const families={induction:'induction',sync:'sync',dc:'dc'};
  const detail={
- 'am01-princip':['Hluboké drážky rotoru ve 3D','konstrukce/asynchronni/index.html?mode=rotor&part=rotor-core&explode=100'],
+ 'am01-princip':['Drážky rotoru ve 3D','konstrukce/asynchronni/index.html?model=am2&mode=rotor&view=end&cut=1'],
  'am02-momentova-charakteristika':['Hluboká rotorová tyč ve 3D','konstrukce/hluboka-tyc/index.html?part=deep-bar&explode=100'],
  'am05-odpor-rotoru':['Sběrací kroužky ve 3D','konstrukce/vinuty-rotor/index.html?part=slip-rings&explode=100'],
  'sm09-pmsm-phasor':['Vnořené magnety ve 3D','konstrukce/ipmsm-prius/index.html?mode=rotor&part=magnets-0'],
