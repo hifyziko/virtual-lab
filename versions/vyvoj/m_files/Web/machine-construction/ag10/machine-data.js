@@ -27,9 +27,13 @@ function box(c,x,y,z,l,h,w,a=0){add(new T.BoxGeometry(l,h,w),c,x,y,z,a)}
 function pin(c,x,y,z,r,l,a=0,n=12){add(new T.CylinderGeometry(r,r,l,n).rotateZ(-pi/2),c,x,y,z,a)}
 function vertical(c,x,y,z,r,l,n=12){add(new T.CylinderGeometry(r,r,l,n),c,x,y,z)}
 function ring(c,x,l,r,R,start=0,arc=tau,n=96){
- const pts=[[r,-l/2],[R,-l/2],[R,l/2],[r,l/2],[r,-l/2]].map(p=>new T.Vector2(...p));
- const g=new T.LatheGeometry(pts,n,start,arc).rotateZ(-pi/2);
- add(g,c,x);
+ // Split the radial and axial faces so highlights stop at the shoulders.
+ const b=Math.min(.85,l*.18,(R-r)*.18),h=l/2;
+ const section=[[r,-h+b],[r+b,-h],[R-b,-h],[R,-h+b],[R,h-b],[R-b,h],[r+b,h],[r,h-b],[r,-h+b]];
+ for(let i=1;i<section.length;i++){
+  const g=new T.LatheGeometry(section.slice(i-1,i+1).map(p=>new T.Vector2(...p)),n,start,arc);
+  add(g.rotateZ(-pi/2),c,x);
+ }
 }
 function path(c,points,r,n=7){
  const curve=new T.CatmullRomCurve3(points.map(p=>V(...p)));
@@ -47,9 +51,9 @@ part('terminal-lid','Víko svorkovnice','Pod víkem jsou výkonové svorky a reg
 box(iron,-228,521,0,375,7,590);box(black,-228,516,0,368,3,584);
 for(const z of [-277,277])for(let i=0;i<5;i++)vertical(steel,-395+i*84,527,z,7,6,6);
 part('cover','Kryt budiče','Mřížka chrání rotující části a propouští vzduch.','housing',-1.42);
-ring(iron,-568,20,211,235);
-for(let y=-204;y<=204;y+=12)box(edge,-574,y,0,7,4,2*Math.sqrt(212**2-y*y));
-for(let z=-150;z<=150;z+=75)box(iron,-566,0,z,9,2*Math.sqrt(212**2-z*z),6);
+ring(iron,-581,46,211,235);
+for(let y=-204;y<=204;y+=12)box(edge,-603,y,0,7,4,2*Math.sqrt(212**2-y*y));
+for(let z=-150;z<=150;z+=75)box(iron,-597,0,z,9,2*Math.sqrt(212**2-z*z),6);
 stage('Skříň','Box');
 part('terminals','Skříň svorkovnice','Boční odnímatelné desky umožňují přístup ke svorkám.','housing',0,.53);
 for(const s of [-1,1]){
@@ -131,9 +135,9 @@ box(black,105,6,248,112,68,4);box(steel,105,6,251,105,62,2);
 for(let i=0;i<6;i++)box(iron,105,23-i*7,253,91,2,1);
 for(const x of [58,151])for(const y of [-20,32])add(new T.CylinderGeometry(2,2,3,8).rotateX(pi/2),lam,x,y,254);
 part('rear-shield','Zadní štít s loukotěmi','Střed štítu nese jediné ložisko. Otvory kolem náboje přivádějí vzduch k budiči.','housing',-1.11);
-ring(iron,-399,24,221,270);ring(iron,-485,146,224,233);ring(edge,-549,18,216,239);
+ring(iron,-399,24,221,270);ring(iron,-476,128,224,233);ring(edge,-549,18,216,239);
 ring(iron,-412,52,75,97);
-repeat(10,a=>{box(iron,-419,158,0,26,135,22,a);box(edge,-475,231,0,126,17,7,a)});
+repeat(10,a=>{box(iron,-419,158,0,26,135,22,a);box(edge,-476,236,0,124,7,7,a)});
 repeat(12,a=>pin(steel,-417,256,0,9,13,a,6));
 vertical(lam,-492,240,0,22,18);add(new T.TorusGeometry(24,7,10,40),steel,-492,269,0);
 stage('Uložení','Bearing');
@@ -147,24 +151,126 @@ part('fan','Radiální ventilátor','Otáčí se s hřídelí a vyhání vzduch 
 ring(lam,366,11,45,218);ring(steel,321,7,199,217);ring(lam,364,42,45,79);
 repeat(16,a=>{box(lam,340,143,0,42,145,6,a);pin(steel,374,143,0,6,6,a,6)});
 stage('Budič','Exciter');
-part('exciter-primary','Pevná část budiče','Proud z regulátoru vytváří v pólech budiče magnetické pole.','hardware',-.76);
-ring(lam,-499,81,172,198);
-repeat(8,a=>{
- box(lam,-499,152,0,80,48,31,a);box(lam,-499,132,0,81,9,68,a);
- for(let i=0;i<6;i++)box(cu,-499,140+i*5,0,99,4.6,51,a);
- box(black,-499,154,0,102,24,16,a);
- box(iron,-449,183,0,20,23,24,a);
+part('exciter-primary','Pevná část budiče','Proud z regulátoru prochází cívkami na pólech. Magnetický tok se uzavírá přes jho, sousední póly, vzduchovou mezeru a kotvu.','hardware',-.76);
+// A single lamination profile joins all pole roots to the yoke.
+const poles=8,exciterX=-494;
+const exciterCore=new T.Shape();
+exciterCore.absarc(0,0,198,0,tau);
+const gap=new T.Path();
+repeat(poles,(a,i)=>{
+ const point=(r,t)=>[-r*Math.sin(a+t),r*Math.cos(a+t)];
+ const root=Math.asin(16/174),neck=Math.asin(16/139);
+ gap[i?'lineTo':'moveTo'](...point(174,-root));
+ gap.lineTo(...point(139,-neck));
+ gap.lineTo(...point(134,-.276));
+ gap.lineTo(...point(126,-.292));
+ for(let k=1;k<=20;k++)gap.lineTo(...point(126,-.292+.584*k/20));
+ gap.lineTo(...point(134,.276));
+ gap.lineTo(...point(139,neck));
+ for(let k=0;k<=20;k++)gap.lineTo(...point(174,root+(tau/poles-2*root)*k/20));
 });
-part('exciter-secondary','Kotva budiče','V rotujícím vinutí budiče se indukuje třífázové napětí.','rotor',-.55);
-ring(lam,-499,73,35,113);
-repeat(36,a=>box(cu,-499,113,0,92,8,9,a));
-for(const x of [-541,-457])ring(gold,x,10,97,121);
-part('diode-bridge','Rotační usměrňovač','Šest diod převádí střídavý proud kotvy budiče na stejnosměrný proud pro hlavní póly.','rotor',-.35);
-ring(black,-553,9,35,102);
-repeat(6,a=>{
- box(steel,-563,73,0,11,52,43,a);pin(ivory,-571,78,0,11,5,a);
- pin(gold,-575,78,0,6,3,a,6);box(cu,-568,55,0,4,36,8,a);
+gap.closePath();exciterCore.holes.push(gap);
+repeat(poles,a=>{
+ const hole=new T.Path();hole.absarc(-186*Math.sin(a),186*Math.cos(a),4.6,0,tau,true);
+ exciterCore.holes.push(hole);
+ pin(steel,-531,186,0,7,2,a,24);pin(edge,-535,186,0,5.6,6,a,6);
+ box(iron,-447,185,0,23,20,24,a);
 });
+const yoke=new T.ExtrudeGeometry(exciterCore,{depth:72,bevelEnabled:false,curveSegments:84}).rotateY(pi/2);
+const {position,normal}=yoke.attributes;
+for(let i=0;i<position.count;i++){
+ if(Math.abs(normal.getX(i))>.5)continue;
+ const y=position.getY(i),z=position.getZ(i),r=Math.hypot(y,z);
+ if(Math.abs(r-198)<.01)normal.setXYZ(i,0,y/r,z/r);
+}
+add(yoke,lam,exciterX-36);
+// Rounded coil heads wrap around the pole, leaving the iron faces exposed.
+copies(poles,sweep=>{
+ for(let layer=0;layer<4;layer++)for(let turn=0;turn<10;turn++){
+  const rows=[];
+  for(const [x,z,start] of [[31,11,0],[-31,11,pi/2],[-31,-11,pi],[31,-11,1.5*pi]]){
+   for(let j=0;j<=8;j++){
+    const a=start+j*pi/16;
+    rows.push(Array.from({length:10},(_,k)=>{
+     const r=10.4+3.1*layer+1.49*Math.cos(k*tau/10);
+     return [exciterX+x+r*Math.cos(a),140.4+turn*3.1+1.49*Math.sin(k*tau/10),z+r*Math.sin(a)];
+    }));
+   }
+  }
+  sweep(rows);
+ }
+});
+repeat(poles,a=>{
+ for(const x of [-541,-447])box(0x75412b,x,154.5,0,11.8,31.7,7,a);
+});
+part('exciter-secondary','Kotva budiče','V drážkách rotující kotvy je třífázové vinutí. Jeho čela propojují boky cívek a tři fázové vývody vedou k diodám.','rotor',-.55);
+const teeth=36,pitch=tau/teeth,armature=new T.Shape();
+repeat(teeth,(a,i)=>{
+ const point=(r,t)=>[-r*Math.sin(a+t),r*Math.cos(a+t)];
+ armature[i?'lineTo':'moveTo'](...point(97,-.047));
+ for(const [r,t] of [[97,.047],[117,.047],[120,.019],[123,.019]])armature.lineTo(...point(r,t));
+ for(let j=1;j<=6;j++)armature.lineTo(...point(123,.019+(pitch-.038)*j/6));
+ armature.lineTo(...point(120,pitch-.019));
+ armature.lineTo(...point(117,pitch-.047));
+});
+armature.closePath();
+const hub=new T.Path();hub.absarc(0,0,35,0,tau,true);armature.holes.push(hub);
+repeat(12,a=>{
+ const vent=new T.Path();vent.absarc(-71*Math.sin(a),71*Math.cos(a),11,0,tau,true);
+ armature.holes.push(vent);
+});
+plate(armature,lam,exciterX,61);
+ring(edge,exciterX,82,35,48);
+repeat(teeth,a=>box(0xa0824b,exciterX,118,0,62,1.3,6,a));
+woundArmature(teeth,4,exciterX,34,31,102,112,2,0);
+for(const x of [-532,-456])ring(0xaa7941,x,5,116.8,118.4);
+part('diode-bridge','Rotační usměrňovač','Dvě izolované poloviny kotouče nesou po třech diodách s opačnou polaritou pouzdra. Můstek usměrňuje proud pro hlavní budicí vinutí. Varistor mezi oběma polovinami omezuje přepětí.','rotor',-.97);
+// The two insulated halves carry opposite case polarities (WEG AG10, §6.6).
+ring(black,-549,6,35,94);
+const positive=0xab392b,negative=0x28436a;
+const leadPoint=(x,r,a)=>[x,r*Math.cos(a),r*Math.sin(a)];
+for(const sign of [-1,1]){
+ const half=new T.Shape();
+ const arc=(r,a)=>[-r*Math.sin(a),r*Math.cos(a)];
+ const outer=Math.asin(4/94),inner=Math.asin(4/43);
+ half.moveTo(...arc(94,outer));
+ for(let k=1;k<=64;k++)half.lineTo(...arc(94,outer+(pi-2*outer)*k/64));
+ for(let k=0;k<=64;k++)half.lineTo(...arc(43,pi-inner-(pi-2*inner)*k/64));
+ half.closePath();
+ const plateGeometry=new T.ExtrudeGeometry(half,{depth:7,bevelSize:.65,bevelThickness:.65,bevelSegments:2}).rotateY(pi/2);
+ add(plateGeometry,steel,-560,0,0,sign===1?0:pi);
+ const polarity=sign===1?positive:negative;
+ for(let j=0;j<3;j++){
+  const a=(j+.5)*pi/3+(sign===1?0:pi);
+  // M8 stud, hex base, ceramic seal, metal cap and flexible terminal.
+  pin(edge,-561.5,72,0,11,1.5,a,32);
+  pin(0xb59a67,-565,72,0,9.81,6,a,6);
+  pin(steel,-569,72,0,7.8,2,a,32);
+  pin(ivory,-574,72,0,6.45,8,a,32);
+  pin(polarity,-577,72,0,6.7,2,a,32);
+  pin(steel,-580,72,0,5.9,4,a,32);
+  pin(gold,-584,72,0,3.8,5,a,16);
+  const end=a+.235;
+  path(polarity,[leadPoint(-586,72,a),leadPoint(-591,78,a+.06),leadPoint(-586,94,end-.07),leadPoint(-567,102,end)],2.55,10);
+  pin(black,-554,103,0,8,15,end,20);
+  pin(cu,-563,103,0,6.7,3,end,24);
+  pin(steel,-567,103,0,5,5,end,6);
+  path(0x865132,[leadPoint(-549,103,end),leadPoint(-545,108,end),leadPoint(-538,110,end-.07)],2.2);
+  const bolt=a-.245;
+  pin(edge,-562,54,0,5.6,2,bolt,24);
+  pin(steel,-565,54,0,4.35,5,bolt,6);
+ }
+ const terminal=sign*.23;
+ pin(gold,-563,67,0,5.8,5,terminal,6);
+ pin(black,-560.5,23,0,4.7,3.8,terminal,24);
+ pin(polarity,-563,23,0,3.2,2,terminal,16);
+ path(polarity,[leadPoint(-565,67,terminal),leadPoint(-569,56,terminal),leadPoint(-566,36,terminal),leadPoint(-563,23,terminal)],2.6);
+}
+pin(0x274884,-569,-68,0,12,6,0,36);
+for(const s of [-1,1]){
+ pin(gold,-563,-68,20*s,4,5,0,6);
+ path(steel,[[-570,-68,10*s],[-569,-68,17*s],[-565,-68,20*s]],1.15);
+}
 stage('Svazek','Core');
 part('stator-stack','Plechy hlavního statoru','Drážky na vnitřním obvodu nesou obě vrstvy vinutí. Počet drážek je výuková volba.','stator',-.32,0,-.62);
 // Recessed seams in the stack instead of superimposed rings.
@@ -219,32 +325,36 @@ repeat(slots,a=>{
 });
 stage('Vinutí','Winding');
 part('stator-winding','Třífázové vinutí statoru','Vlož do řezu jednu statorovou cívku. Její boky jsou ve dvou různých vrstvách a leží deset drážkových roztečí od sebe.','stator',0,.67);
-copies(slots,sweep=>{
- const spine=[];
- for(const side of [1,-1]){
-  for(let j=0;j<=48;j++){
-   const t=side===1?j/48:1-j/48;
-   const d=Math.min(t,1-t), bend=.09;
-   const q=10*(d<bend?d*d/(2*bend):d-bend/2)/(1-bend);
-   const u=Math.max(0,Math.min(1,.5+(t-.5)*10));
-   const a=step*(.5+(t<.5?q:10-q));
-   const r=178+14*u*u*(3-2*u)+7*Math.sin(pi*t)**2;
-   const nose=Math.hypot(.5-t,.032);
-   spine.push(V(-60+side*(214+172*(.501-nose)),r*Math.cos(a),r*Math.sin(a)));
+woundArmature(slots,10,-60,214,172,178,192,2.48);
+function woundArmature(count,span,center,halfLength,overhang,innerRadius,outerRadius,spacing,slotOffset=.5){
+ const slotPitch=tau/count;
+ copies(count,sweep=>{
+  const spine=[];
+  for(const side of [1,-1]){
+   for(let j=0;j<=48;j++){
+    const t=side===1?j/48:1-j/48;
+    const d=Math.min(t,1-t), bend=.09;
+    const q=span*(d<bend?d*d/(2*bend):d-bend/2)/(1-bend);
+    const u=Math.max(0,Math.min(1,.5+(t-.5)*10));
+    const a=slotPitch*(slotOffset+(t<.5?q:span-q));
+    const r=innerRadius+(outerRadius-innerRadius)*u*u*(3-2*u)+.5*(outerRadius-innerRadius)*Math.sin(pi*t)**2;
+    const nose=Math.hypot(.5-t,.032);
+    spine.push(V(center+side*(halfLength+overhang*(.501-nose)),r*Math.cos(a),r*Math.sin(a)));
+   }
   }
- }
- const frames=spine.map((p,i)=>{
-  const t=spine[(i+1)%spine.length].clone().sub(spine[(i+spine.length-1)%spine.length]).normalize();
-  const b=V().crossVectors(t,V(0,p.y,p.z)).normalize();
-  return [p,V().crossVectors(b,t),b];
+  const frames=spine.map((p,i)=>{
+   const t=spine[(i+1)%spine.length].clone().sub(spine[(i+spine.length-1)%spine.length]).normalize();
+   const b=V().crossVectors(t,V(0,p.y,p.z)).normalize();
+   return [p,V().crossVectors(b,t),b];
+  });
+  for(let i=-1;i<=1;i++)for(let j=-1.5;j<=1.5;j++){
+   sweep(frames.map(([p,r,b])=>Array.from({length:8},(_,k)=>{
+    const a=tau*k/8;
+    return p.clone().addScaledVector(r,j*spacing+.455*spacing*Math.cos(a)).addScaledVector(b,i*spacing+.455*spacing*Math.sin(a)).toArray();
+   })));
+  }
  });
- for(let i=-1;i<=1;i++)for(let j=-1.5;j<=1.5;j++){
-  sweep(frames.map(([p,r,b])=>Array.from({length:8},(_,k)=>{
-   const a=tau*k/8;
-   return p.clone().addScaledVector(r,j*2.48+1.13*Math.cos(a)).addScaledVector(b,i*2.48+1.13*Math.sin(a)).toArray();
-  })));
- }
-});
+}
 stage('Póly','Poles');
 part('poles','Pólové nástavce a tlumicí tyče','Čtyři nástavce rozvádějí tok do vzduchové mezery. Vodivé tyče tlumí kývání rotoru.','rotor',.33,0,.47);
 repeat(4,a=>{
@@ -338,6 +448,6 @@ for(const p of parts){
  }
  delete p.batches;
 }
-return {title:{cs:'WEG AG10 · 250M B15T'},intro:{cs:'Čtyřpólový alternátor · SAE 1 / 14'},transparentStage:true,parts,reveal,axis:[1,0,0],initialView:[1.02,.29],
- lesson:{cs:'V nabídce Součást a řez zvol Jedna statorová cívka a Bez řezu. Sleduj, jak čelo propojuje boky v různých drážkách. Pak přepni na boční řez a porovnej průřez svazku s jednou budicí cívkou. Kruhové vodiče statoru vedou ve dvou vrstvách, ploché vodiče rotoru obepínají jeden pól. Model ukazuje dráhy vodičů bez přechodů mezi závity. Počty 12 vodičů ve svazku statoru a 70 průřezů na pól jsou zvolené pro názornost.\n\nSejmi víko a najdi regulátor nad svorkami. Odkryj kostru a roztoč rotor. Příruba zůstává pevná, zatímco kotouč na straně motoru přenáší otáčení na hřídel. Na opačném konci sleduj pevné póly budiče a jeho rotující kotvu. Šest diod na hřídeli napájí čtyři budicí cívky hlavního stroje. Při jedné otáčce projdou kolem zubu statoru dva páry pólů. Napětí proto vykoná dvě periody. Otáčení je zpomalené.\n\nWEG, Synchronous Alternators, 50042606, s. 30 a 49. Vnější kóty a připojení vycházejí z katalogu. Vnitřní rozměry, drážky, cívky, uložení a elektronika jsou názorná rekonstrukce. Model nezobrazuje úplné zapojení ani montážní postup.'}};
+return {barLink:'../hladky-rotor/roebel.html?stroj=ag10',title:{cs:'WEG AG10 · 250M B15T'},intro:{cs:'Čtyřpólový alternátor · SAE 1 / 14'},transparentStage:true,parts,reveal,axis:[1,0,0],initialView:[1.02,.29],
+ lesson:{cs:'V nabídce Součást a řez zvol Jedna statorová cívka a Bez řezu. Sleduj, jak čelo propojuje boky v různých drážkách. Pak přepni na boční řez a porovnej průřez svazku s jednou budicí cívkou. Kruhové vodiče statoru vedou ve dvou vrstvách, ploché vodiče rotoru obepínají jeden pól. Model ukazuje dráhy vodičů bez přechodů mezi závity. Počty 12 vodičů ve svazku statoru a 70 průřezů na pól jsou zvolené pro názornost.\n\nSejmi víko a najdi regulátor nad svorkami. Odkryj kostru a roztoč rotor. Příruba zůstává pevná, zatímco kotouč na straně motoru přenáší otáčení na hřídel. Na opačném konci sleduj pevné póly budiče a jeho rotující kotvu. Zastav rotor a zvol Budič. Skryj rotační usměrňovač a sleduj čela třífázového vinutí kotvy. Po jeho zobrazení najdi dvě poloviny kotouče. Na každé jsou tři diody se stejnou polaritou pouzdra. Můstek napájí stejnosměrným proudem čtyři budicí cívky hlavního stroje. Modrý varistor mezi polovinami omezuje přepětí. Odkaz Roebelova tyč umožňuje porovnat kruhové vodiče tohoto modelu s tyčovým vinutím turbogenerátoru. Při jedné otáčce projdou kolem zubu statoru dva páry pólů. Napětí proto vykoná dvě periody. Otáčení je zpomalené.\n\nWEG, Synchronous Alternators, 50042606, s. 30 a 49. Vnější kóty a připojení vycházejí z katalogu. Vnitřní rozměry, drážky, cívky, uložení a elektronika jsou názorná rekonstrukce. Model nezobrazuje úplné zapojení ani montážní postup.'}};
 };

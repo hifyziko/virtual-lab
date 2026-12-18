@@ -5,6 +5,12 @@ if(back){
  if(route.get('stroj')==='tvv-200'){
   back.href='../tvv-200/index.html';
   back.textContent='← TVV‑200‑2';
+ }else if(route.get('stroj')==='stavba-statoru'){
+  back.href='../stavba-statoru/index.html';
+  back.textContent='← Stavba statoru';
+ }else if(route.get('stroj')==='ag10'){
+  back.href='../ag10/index.html';
+  back.textContent='← WEG AG10';
  }
  if(route.get('odkud')==='galerie')back.href+='?odkud=galerie';
 }

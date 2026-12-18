@@ -1,5 +1,19 @@
 # Konstrukce elektrických strojů ve 3D
 
+## AG10 – budič a odkaz na Roebelovu tyč
+
+WEG Synchronous Alternators, AG10 Line 12638144, oddíl 6.6 a tabulka 6.2 popisují dvě poloviny usměrňovače, dvě trojice diod DS6 M8 s opačnou polaritou pouzdra a ochranný varistor. Osm pevných pólů, 36 drážek kotvy, krok čtyři a vedení přívodů jsou výukové volby. Na zadním štítu odstraněno překrytí prstenců, soustružené plochy mají oddělené normály na hranách. AG10 i Stavba statoru používají barLink jako TVV. U AG10 je Roebelova tyč srovnávací ukázkou.
+
+V sestavení ověřen proklik z hlavičky všech tří strojů a návrat přes roebel.js, u AG10 i přes Zobrazit. V Chromu na PC a dotykové emulaci 390 px ověřena společná rotace kotvy a můstku, stojící póly, skrytí usměrňovače a tažení v obou osách. Zkontrolovány snímky. Sestavení, postupné načítání, shoda 583 souborů a navigace 360/390 px prošly.
+
+## Stavba statoru – kostra a ventilátory, 18. 12. 2026
+
+Navazující úprava rotoru podle TVV‑200‑2. Dvě skupiny po 18 drážkách, devět vnořených cívek na pól, šest názorných vrstev pásů, samostatné drážkové klíny. Obě bandáže se stahují od středu o 0,81 m a ventilátory o 0,86 m vůči hřídeli. Posuny jsou výukové. Všech 101 hodnot rozebrání ověřeno proti geometrickým mezím dílů, čela při plném vysunutí volná. Sestavení, postupné načítání a shoda telefonu 583 souborů prošly. V Chromu na PC i v dotykové emulaci 390 px prošly krajní a čtvrtinové polohy, skrytí klínů, společná rotace, tažení v obou osách a návrat. Kontrola navigace při 360 a 390 px prošla. Otevření detailu přes stavba-statoru/index.html?mode=rotor&explode=100.
+
+Podle záběrů generator stator winding od Toàn Nguyễn Ngọc (0:02–0:05, 0:14, 1:39–1:57) je ve stavba-statoru/machine-data.js plášť dělený na horní kryt a spodní nosnou část s patkami. V kroku Odkryto zůstanou čtyři trubkové chladiče, rotor s oběžnými koly a samostatná pevná hrdla s lopatkami. V kroku Stator se ukáže měděné vinutí. Rozdělení na pohyblivou a pevnou část je výuková interpretace záběrů. Počet a profil lopatek jsou odhady. Proudění se nepočítá.
+
+Sestavení a kontrola postupného načítání prošly. V Chromu 1250 × 770 a dotykové emulaci 390 × 844 ověřeno 19 poloh odkrývání, projekce přivráceného bodu při tažení v obou osách a pohled od hřídele. Na PC prošlo zastavení, roztočení i opětovné zastavení oběžných kol s hřídelí při stojícím vnějším věnci. Telefonní kopie souhlasila v 583 souborech, navigace prošla při 360 a 390 px.
+
 Schváleno 15. 12. 2026: samostatná karta **3D prohlídky** v hlavním rozcestníku. Galerie obsahuje sedm strojů, filtry, zkratky Roebelova tyč a Čela rotoru a vlastní snímky vytvořené z vykreslených modelů. Odkazy z již napojených pokusů míří přímo na součást v nové kartě, v AM Momentové charakteristice podle právě zvoleného rotoru. Galerie, obrázky, prohlížeč a modely se kopírují z Web/machine-construction při standardním sestavení. Při přípravě pro GitHub Pages ověřeno 52 souborů galerie včetně licencí.
 
 ## Čela vinutí
