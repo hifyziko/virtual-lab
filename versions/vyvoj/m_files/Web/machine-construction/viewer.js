@@ -443,7 +443,7 @@ function createReveal(stops){
   [...labels.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(Math.abs(j-goal)<.001)));
  }
  function move(v,immediate){
-  const switching=mode!=='all'&&mode!=='cutaway';
+  const switching=mode!=='all'&&(data.revealFromWhole||mode!=='cutaway');
   if(switching){mode='all';$('mode').value=mode;assemblyFrame()}
   const dirty=switching||hidden.size||active||!immediate;
   hidden.clear();active=null;

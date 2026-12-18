@@ -26,6 +26,7 @@ V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 6.1, s. 94–96
 
 ## Místa s odkazem na ID
 
+- tools/machine-construction-links.js
 - tools/module-guide-data.js
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/direct-current/dynamo.html
