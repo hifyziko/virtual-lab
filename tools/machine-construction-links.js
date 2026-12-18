@@ -2,6 +2,8 @@
 (()=>{
  const families={induction:'induction',sync:'sync',dc:'dc'};
  const detail={
+ 'dc22-mereni':['Dynamometr ve 3D','konstrukce/dynamometr/index.html'],
+ 'dc23-mereni':['Dynamo ve 3D','konstrukce/dynamo/index.html'],
  'am01-princip':['Drážky rotoru ve 3D','konstrukce/asynchronni/index.html?model=am2&mode=rotor&view=end&cut=1'],
  'am02-momentova-charakteristika':['Hluboká rotorová tyč ve 3D','konstrukce/hluboka-tyc/index.html?part=deep-bar&explode=100'],
  'am05-odpor-rotoru':['Sběrací kroužky ve 3D','konstrukce/vinuty-rotor/index.html?part=slip-rings&explode=100'],

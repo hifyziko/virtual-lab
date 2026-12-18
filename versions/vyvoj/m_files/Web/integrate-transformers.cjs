@@ -89,7 +89,7 @@ function cleanLegacyBanner(source){
 }
 const payload=modules.map(m=>{
  let source=cleanLegacyBanner(fs.readFileSync(path.join(dir,m.file),'utf8'));
- if(['tr09-mereni','am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(m.id)){
+ if(['tr09-mereni','tr10-naprazdno','am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(m.id)){
   // The lazy iframe has no standalone file base. Keep shared.css before the
   // lesson rules. The common frame inlines module-ui.css for every lesson.
   const vendor=path.join(dir,'../../fusion/particles/vendor');
@@ -101,7 +101,7 @@ const payload=modules.map(m=>{
       .replace('<script src="../../fusion/particles/vendor/three.js"></script>',()=>'<script>/*'+fs.readFileSync(path.join(vendor,'THREE-LICENSE.txt'),'utf8')+'*/\n'+fs.readFileSync(path.join(vendor,'three.js'),'utf8')+'\n</script>');
   const local=path.dirname(path.join(dir,m.file));
   source=source.replace(/<script src="(?:\.\.\/transformator\/)?mereni-rig\.js"><\/script>/,()=>'<script>'+fs.readFileSync(path.join(dir,'mereni-rig.js'),'utf8')+'\n</script>');
-  const embeds=m.id==='dc23-mereni'?['dynamo-model.js','dynamo-3d.js','dynamo-board.js','dynamo-ui.js']:m.id==='tr09-mereni'?['mereni-data.js','mereni-cad.js','mereni-3d.js']:['mereni-model.js','mereni-3d.js','mereni-board.js','mereni-ui.js'];
+  const embeds=m.id==='dc23-mereni'?['dynamo-model.js','dynamo-3d.js','dynamo-board.js','dynamo-ui.js']:m.id==='tr09-mereni'?['mereni-data.js','mereni-cad.js','mereni-3d.js']:m.id==='tr10-naprazdno'?['mereni-cad.js','mereni-3d.js','naprazdno-data.js','naprazdno.js']:['mereni-model.js','mereni-3d.js','mereni-board.js','mereni-ui.js'];
   if(m.id==='sm13-mereni'||m.id==='dc22-mereni'){
    embeds.push(m.id==='sm13-mereni'?'machine-art.js':'../synchronous/machine-art.js',
     '../magnetic-field/contours.js','../transformator/mereni-flux.js','mereni-field-basis.js','mereni-field.js');
@@ -110,7 +110,7 @@ const payload=modules.map(m=>{
    source=require('./synchronous/mereni-reaktance.cjs')(source);
   }
   if(['dc22-mereni','dc23-mereni'].includes(m.id))source=source.replace('<link rel="stylesheet" href="../synchronous/mereni.css">',()=>'<style>'+fs.readFileSync(path.join(local,'../synchronous/mereni.css'),'utf8')+'</style>');
-  if(m.id!=='tr09-mereni'){
+  if(!['tr09-mereni','tr10-naprazdno'].includes(m.id)){
    if(['am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(m.id))source=source.replace('id="motorFanRecording"></script>',()=>`id="motorFanRecording">${fs.readFileSync(path.join(dir,'../induction/mereni-ventilator.wav')).toString('base64')}</script>`);
    const transformer=fs.readFileSync(path.join(dir,'mereni.html'),'utf8');
    const start=transformer.indexOf('<style>'),end=transformer.indexOf('</style>',start)+8;if(start<0||end<8)throw Error('Missing transformer measurement layout');

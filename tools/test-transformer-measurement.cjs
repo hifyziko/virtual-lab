@@ -554,6 +554,7 @@ async function exercise(page, url) {
   await setting.waitFor();
   assert.equal(await field('machine').inputValue(), 'mf');
   assert.equal(await lesson.locator('[data-mode="open"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await field('jaStart').count(),0);
   await checkSeries();
   await mode('open');
   await field('sourceStep').click();
@@ -882,6 +883,30 @@ async function checkStationSwitch(page) {
   }
 }
 
+async function checkNoLoad(page) {
+  const url=pathToFileURL(path.resolve(__dirname,'../versions/vyvoj/m_files/Web/transformator/naprazdno.html'));
+  await page.goto(url.href);
+  const lesson=lessonFor(page);
+  const field=id=>lesson.locator('#'+id);
+  await field('jaWave').waitFor();
+  assert.equal(await field('dcTab').count(),0);
+  assert.match(await field('jaLegend').innerText(), /N 12,66 mA/);
+  await field('jaRecord').click();
+  await field('jaNeutral').uncheck();
+  const floating = await field('jaLegend').innerText();
+  assert.match(floating, /Přívod 13,16 mA/);
+  await field('jaPrimary').selectOption('Y');
+  assert.equal(await field('jaLegend').innerText(), floating);
+  await field('jaSecondary').selectOption('d');
+  assert.match(await field('jaLegend').innerText(), /Sekundár d 166,33 mA/);
+  await field('jaPrimary').selectOption('D');
+  assert.match(await field('jaThird').innerText(), /přívod 0,00 mA · vinutí 4,20 mA/);
+  await field('jaRecord').click();
+  await field('jaLog').click();
+  assert.equal(await lesson.locator('#jaRows tr').count(), 2);
+  await field('jaDone').click();
+}
+
 async function main() {
   const browser = await chromium.launch({channel: process.env.LAB_BROWSER || 'chrome', headless: true});
   try {
@@ -901,6 +926,7 @@ async function main() {
       return;
     }
     await exercise(page, url.href);
+    if(direct && process.argv.includes('--tr10')) await checkNoLoad(page);
     assert.deepEqual(errors, []);
     console.log('PASS tr09-mereni: MF, ABB, TNC-10, Končar, převod, rozdělení ztrát, grafy, protokoly, CSV, čistý start a geometrie.');
   } finally {

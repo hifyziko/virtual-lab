@@ -3,6 +3,7 @@
 function mountGenerator(canvas){
  const {T,gl,pixelBudget,maxSide,scene,perspective,orthographic,environment,mat,add,box,cyl,bolt,tube,V,enamel,steel,black,red,rack,leads,housing,face,rim,roundBox,casing,cablePaint,tag,post,panel,cable}=measurementStudio(canvas);
  let camera=perspective;
+// @gallery smSetup
  const cast=enamel(0x858277,.34,.26,.6),cream=enamel(0xd5cfb6,.18,.29,.48),shaft=new T.Group();
  const assembly=new T.Group();
  assembly.name="Soustrojí";scene.add(assembly);assembly.add(shaft);
@@ -13,7 +14,9 @@ function mountGenerator(canvas){
  const shell=cast.clone(),covers=[],core=new T.Group();
  core.position.x=.77;shaft.add(core);core.visible=false;
  const copper=mat(0xc6672e,.55,.3),insulation=mat(0x482d20,.2,.55),iron=mat(0x64737e,.56,.27);
+// @endgallery
  const {geometry, N, R}=window.GeneratorFields,scale=.86/211;
+// @gallery smPoles
  const rotorPack=group(core);
  cyl(rotorPack,iron,geometry.hub*scale,geometry.hub*scale,1.66,0,0,0);
  const outline=new T.Shape(SixPoleSection.profile.map(([x,y])=>new T.Vector2(x*scale,y*scale)));
@@ -53,6 +56,7 @@ function mountGenerator(canvas){
   part.rotation.x=steelPart.rotation.x=j*Math.PI/3;
   core.add(part);rotorPack.add(steelPart);
  }
+// @endgallery
  // Ve 3D leží siločáry v příčné rovině u bližšího čela. Souřadnice
  // z řešiče (u,v) odpovídají bodům (x,v,-u) vůči ose hřídele.
  const flux=new T.Group(),values=new Float32Array(N*N);
@@ -69,6 +73,7 @@ function mountGenerator(canvas){
   ribbons.update(loops,frontView||focused);
   canvas.dataset.fluxLoops=String(loops.length);
  }
+// @gallery smStator
  // Podélný řez. Osa x směřuje od pohonu přes alternátor k budiči.
  const fixed=new T.Group(),moving=new T.Group();
  assembly.add(fixed);fixed.position.y=1;shaft.add(moving);
@@ -122,6 +127,8 @@ function mountGenerator(canvas){
  // Přední část koše doplníme po odkrytí plechů, aby v řezu zůstal vidět rotor.
  const frontCoils=add(fixed,measurementWinding(T,{...coilParams,cut:[6.42-2*PI,2.8]}),turnMat,.77);
  frontCoils.visible=false;
+// @endgallery
+// @gallery smFan
  // Na hnací straně je radiální ventilátor a ložisko.
  band(moving,iron,-.271,.55,.027);band(moving,steel,-.216,.178,.134);
  const vane=new T.Shape();
@@ -129,6 +136,8 @@ function mountGenerator(canvas){
  vane.quadraticCurveTo(-.247,.567,-.171,.568);vane.closePath();
  const fanBlade=new T.ExtrudeGeometry(vane,{depth:.014,bevelSegments:2,bevelSize:.003,bevelThickness:.003});
  for(let j=0;j<12;j++)add(moving,fanBlade,cutSteel).rotation.x=j*PI/6;
+// @endgallery
+// @gallery smBearings
  const bearingTracks=[];
  function bearing(x,r){
   band(moving,steel,x,r+.016,.092);
@@ -151,6 +160,8 @@ function mountGenerator(canvas){
    o.rotation.z=PI/2;
   }
  }
+// @endgallery
+// @gallery smExcitation
  band(moving,insulation,1.841,.19,.348);
  function brush(x,r,sign,w,deck){
   const holder=new T.Group();brushGear.add(holder);holder.position.x=x;
@@ -173,6 +184,8 @@ function mountGenerator(canvas){
 
  }
  roundBox(brushGear,iron,.41,.035,.075,1.84,.5,-.083,.006);
+// @endgallery
+// @gallery smExciter
  // Stejnosměrný budič. Dvě pevné cívky, drážkovaná kotva a lamely.
  const armature=new T.Group();moving.add(armature);armature.position.x=2.066;
  armature.scale.set(-.614,.86,.86);
@@ -203,6 +216,7 @@ function mountGenerator(canvas){
   lead(brushGear,sign>0?red:black,route,.012,54);
  }
  const trim=[],surface=new Map(),terminalCases=[],feet=[];
+// @endgallery
  let sectionView=false,opening=0,isolatedRotor=false;
  const rear=measurementLayer(rearCase),statorIron=measurementLayer(statorPack);
  const backCopper=measurementLayer(backCoils),frontCopper=measurementLayer(frontCoils);
@@ -242,6 +256,7 @@ function mountGenerator(canvas){
   if(!flux.visible){fluxKey=null;canvas.dataset.fluxLoops='0'}
   queue();
  }
+// @gallery smFrame
  const drive=group(assembly);drive.position.set(-2,1,0);
  measurementSiemens({box,cyl,bolt,steel,paint:cream,body:drive,feet:drive});
  for(const [x,r,w,paint] of [[.77,.86,2.1,cast],[2.45,.56,1.18,cast]]){
@@ -291,12 +306,15 @@ function mountGenerator(canvas){
    trim.push(obj);
   }
  }
+// @endgallery
  const base=measurementLayer(...feet);
  cyl(shaft,steel,.135,.135,4.355,-.1775,0,0);
+// @gallery smCoupling
  for(const [x,w,m] of [[-.82,.13,steel],[-.65,.21,black],[-.51,.1,steel]]){
   cyl(shaft,m,.244,.244,w,x,0,0);
  }
  box(shaft,red,.42,.045,.066,-.66,.237,0);
+// @endgallery
  // Přístrojová deska před stroji. Pevná část napájí měnič, přepojované
  // kabely odpovídají párům skutečně propojených zdířek na desce.
  scene.add(rack,leads);

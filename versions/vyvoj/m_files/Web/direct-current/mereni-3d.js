@@ -1,6 +1,7 @@
 'use strict';
 function mountDcStand(canvas,pick,loadControl){
  const {T,gl,pixelBudget,maxSide,scene,perspective,orthographic,environment,mat,add,box,cyl,bolt,tube,V,enamel,steel,black,red,rack,leads,rim,roundBox,cablePaint,tag,post,panel,cable,casing}=measurementStudio(canvas);
+// @gallery pmSetup
  const PI=Math.PI,axis=1.27,scaleX=-1.38;
  const green=enamel(0x69835e,.22,.33,.41),frame=enamel(0x466440,.26,.28,.54);
  const graphite=enamel(0x242527,.32,.24,.64),iron=mat(0x535756,.65,.32);
@@ -23,12 +24,14 @@ function mountDcStand(canvas,pick,loadControl){
   const g=new T.Group();g.position.set(x,y,z);parent.add(g);return g;
  }
  const assembly=group(),base=group(assembly),motor=group(base,0,axis),shaft=group(base,0,axis),generator=group(assembly),casework=group(generator);
+// @endgallery
  // Na skutečném stojanu je chvění patrné už kolem 2,5 A, před proudovým přetížením.
  const vibration=measurementVibration(assembly,queue,current=>{
   const load=Math.max(0,Math.min(1,(current-2.4)/.6));
   return 1-(1-load)**3;
  });
  scene.add(rack,leads);
+// @gallery pmHelpers
  const drum=(p,m,x,r,w,y=axis,z=0,n=80)=>cyl(p,m,r,r,w,x,y,z,n);
  function bar(p,m,a,b,r,n=20){
   const end=V(...b),start=V(...a),d=end.clone().sub(start),mid=start.lerp(end,.5);
@@ -55,6 +58,8 @@ function mountDcStand(canvas,pick,loadControl){
   bar(p,steel,[x,y+.018,z],[x,y+.079,z],.061,6);
   bar(p,iron,[x,y+.079,z],[x,y+.102,z],.032);
  }
+// @endgallery
+// @gallery balanceBase
  // Lože má volný prostor pro protizávaží. Pevné jsou stojiny a kruhy ložisek.
  for(const s of [-1,1]){
   roundBox(base,frame,2.94,.18,.46,-.91,.145,s*.75);
@@ -103,6 +108,7 @@ function mountDcStand(canvas,pick,loadControl){
  const {pitch,lamination}=measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V});
  // Odběžná hrana je v místních souřadnicích obou držáků na straně +y.
  const brushHalf=.0215,commRadius=.179,edgeAngle=Math.asin(brushHalf/commRadius);
+// @endgallery
  const flashes=[];
  const lightSpot=document.createElement('canvas');lightSpot.width=lightSpot.height=96;
  const lightCtx=lightSpot.getContext('2d'),glow=lightCtx.createRadialGradient(48,48,0,48,48,48);
@@ -142,6 +148,7 @@ function mountDcStand(canvas,pick,loadControl){
    hot.opacity=Math.min(1,3.15*intensity);
   }
  }
+// @gallery balanceField
  for(const s of [-1,1]){
   const pole=group(field);
   if(s<0)pole.rotation.x=PI;
@@ -156,7 +163,9 @@ function mountDcStand(canvas,pick,loadControl){
   const brush=group(pole);
   brush.rotation.x=-PI/2;
   box(brush,graphite,.132,2*brushHalf,.144,-1.398,0,.249);
+// @endgallery
   brushFlash(brush,s);
+// @gallery balanceBrushes
   roundBox(brush,brass,.163,.102,.069,-1.398,0,.262,.008);
   bar(brush,iron,[-1.56,0,.264],[-1.47,0,.264],.038);
   bar(brush,steel,[-1.398,0,.31],[-1.398,0,.333],.028,6);
@@ -164,7 +173,9 @@ function mountDcStand(canvas,pick,loadControl){
   bar(brush,iron,[-1.56,0,.264],[-1.525,.223,.258],.023);
   tube(brush,copper,[[-1.398,0,.329],[-1.42,.067,.381],[-1.49,.157,.353],[-1.525,.202,.258]],.012);
  }
+// @endgallery
  armature.visible=field.visible=false;
+// @gallery tacho
  // Upevnění tachodynama a vývodů.
  drum(base,steel,-2.047,.113,.52);
  roundBox(base,frame,.07,.63,.6,-2.29,axis,0);
@@ -172,12 +183,16 @@ function mountDcStand(canvas,pick,loadControl){
  for(const x of [-2.35,-2.92,-3.15])drum(base,iron,x,.284,.029);
  drum(base,black,-3.185,.202,.084);
  for(const s of [-1,1])for(const t of [-1,1])bolt(base,-2.33,axis+s*.249,.246*t,true);
+// @endgallery
+// @gallery pmCoupling
  // Spojka a osmihranná skříň generátoru.
  drum(shaft,steel,.69,.113,1.15,0);
  for(const [x,w,r,m] of [[.391,.34,.17,steel],[.581,.052,.15,iron],[.792,.357,.191,steel],[.965,.04,.205,iron]]){
   drum(shaft,m,x,r,w,0);
  }
  for(const x of [.36,.75])bar(shaft,black,[x,.145,0],[x,.193,0],.037,6);
+// @endgallery
+// @gallery pmFrame
  for(const y of [.062,.394])roundBox(generator,bakelite,2.34,.116,1.94,1.975,y,0);
  for(const z of [-.812,.812]){
   for(const x of [.99,2.96]){
@@ -222,11 +237,14 @@ function mountDcStand(canvas,pick,loadControl){
  const generatorRotor=group(shaft),generatorStator=group(generator);
  const pm=PmsmSection.geometry,pmScale=.351/pm.outer;
  drum(generatorRotor,lamination,1.876,pm.inner*pmScale,1.42,0);
+// @endgallery
+// @gallery pmMagnets
  for(const {a,color} of PmsmSection.magnets){
   const magnet=flange(generatorRotor,mat(parseInt(color.slice(1),16),.32,.37),1.876,
    pm.outer*pmScale-.003,pm.inner*pmScale,1.394,(a-pm.halfArc)*PI/180,pm.halfArc*PI/90);
   magnet.position.y=0;
  }
+// @endgallery
  const flux=group(generatorRotor),ribbons=MeasurementFlux.ribbons(T,flux,pmScale);
  flux.visible=false;
  let lastReaction;
@@ -243,6 +261,7 @@ function mountDcStand(canvas,pick,loadControl){
   }
   canvas.dataset.fluxLoops=String(flux.userData.count);
  }
+// @gallery pmCaps
  const indexPaint=enamel(0xf3da9c,.12,.43,.12);
  // Kontrolní proužek přes plášť a čela umožňuje sledovat otáčení i v řezu.
  box(generatorRotor,indexPaint,1.424,.005,.033,1.876,.351,0);
@@ -256,6 +275,8 @@ function mountDcStand(canvas,pick,loadControl){
   });
   box(generatorRotor,indexPaint,.005,.185,.035,face+side*.015,.259,0);
  }
+// @endgallery
+// @gallery pmEnd
  // Pastorek na volném konci hřídele je vidět v závěru záznamu stojanu.
  drum(generatorRotor,iron,2.857,.119,.052,0,0,6);
  drum(generatorRotor,steel,2.897,.084,.037,0);
@@ -264,6 +285,8 @@ function mountDcStand(canvas,pick,loadControl){
  drum(shaft,steel,2.62,.092,.492,0);
  drum(shaft,iron,2.786,.105,.032,0);
  drum(shaft,steel,2.894,.034,.21,0);
+// @endgallery
+// @gallery pmStator
  // Profil jednoho zubu s půldrážkami po stranách. Natočení odpovídá řezu Pole.
  const statorBack=group(generator,1.876,axis),statorCut=group(generator,1.876,axis);
  const cutBands=[],backBands=[];
@@ -355,6 +378,8 @@ function mountDcStand(canvas,pick,loadControl){
   }
   bar(casework,steel,[2.15,axis+.758,z],[2.15,axis+.801,z],.032,6);
  }
+// @endgallery
+// @gallery balanceDial
  // Stejná čelní strana stupnice jako na stojanu, čitelná od spojky.
  // Oboustranná stupnice v N·m, dílek 0,02 a číslování po 0,2.
  // Z rovnováhy momentu tíhy M = m g l sin(φ) určíme rozteč a polohu ručky.
@@ -424,10 +449,14 @@ function mountDcStand(canvas,pick,loadControl){
   ctx.restore();
  }
  ctx.font='bold .064px Arial';for(const a of [-1.122,1.122]){ctx.save();ctx.rotate(a);ctx.fillText('N·m',0,-1.27);ctx.restore()}
+// @endgallery
  const map=new T.CanvasTexture(bitmap);map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,gl.capabilities.getMaxAnisotropy());
+// @gallery balanceScale
  const dial=new T.RingGeometry(1.127,1.45,180,1,centerAngle-span-.023,2*span+.046);
  add(base,dial,new T.MeshStandardMaterial({map,roughness:.58}),scaleX+.055,axis,0).rotation.y=PI/2;
  for(const a of [-1.15,-.67,0,.67,1.15])drum(base,brass,scaleX+.066,.018,.017,axis+1.431*Math.cos(a),1.431*Math.sin(a));
+// @endgallery
+// @gallery balancePointer
  // Reakční moment natáčí kostru, s ní radiální rameno, příčné táhlo a ručku.
  bar(motor,steel,[-.976,.535,0],[-.976,.65,0],.074);
  bar(motor,brass,[-.976,.61,0],[-.976,1.046,0],.027);
@@ -439,6 +468,7 @@ function mountDcStand(canvas,pick,loadControl){
  drum(motor,steel,-1.267,.034,.023,1.033,0,32);
  box(motor,iron,.004,.005,.051,-1.254,1.033,0).rotation.x=.75;
  for(const z of [-.04,.04])bar(motor,steel,[-.975,.621,z],[-.975,.642,z],.014,6);
+// @endgallery
 
  // Horní šestice je společná pro kotvu, buzení a tachodynamo.
  const sockets=new Map(),targets=[];

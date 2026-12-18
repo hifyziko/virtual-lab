@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proud transformátoru naprázdno</title>
+<link rel="stylesheet" href="../../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="../module-ui.css">
+<script src="../../fusion/particles/vendor/katex.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+main#lab{--module-flexible-height:1;height:var(--module-host-height,100dvh);width:100%;margin:auto;padding:0}
+#lab #jaLab{border:none;overflow:visible}
+#jaLab .jaControls small{margin-left:auto;color:#405f77}
+@media(max-width:760px){#lab #jaLab .jaControls small{display:none}main#lab{height:auto}}
+#lab #jaLab,#jaLab dialog{background:#edf4fa;color:#163750;border:1px solid #8daec6;border-radius:10px;padding:8px;box-sizing:border-box;font:14px/1.35 system-ui;max-width:98vw;max-height:97vh;margin:auto}
+#lab #jaLab{width:100%;height:100%;max-width:none;max-height:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
+#jaLab dialog::backdrop{background:#0b283c91}
+#jaLab .jaBar,#jaLegend,#jaLab label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#jaLab .jaBar{flex:none}
+#jaLab h2,#jaLab h3{margin:0 auto 0 0;font-size:16px;line-height:1.35;color:#154872}
+#jaLab h2{font-size:19px}
+#lab #jaLab :is(button,select){width:auto;height:auto;min-height:28px;padding:3px 7px;font:600 13px system-ui;border:1px solid #b2cbdf;background:white;color:#184d79;border-radius:5px;cursor:pointer}
+#lab #jaLab button:hover,#lab #jaLab #jaRecord{background:#205b87;color:white}
+#jaLab input[type=checkbox]{width:16px;height:16px}
+#jaLab input[type=range]{width:100px}
+#jaLab .jaControls{gap:6px 12px}
+#jaLab .jaGrid{display:grid;grid-template-columns:37% minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;flex:1;min-height:480px}
+#jaLab .jaGrid section{display:flex;flex-direction:column;min-width:0;min-height:0;padding:6px;border:1px solid #c6d9e8;border-radius:7px;background:white;gap:3px}
+#jaLab .jaStage,#jaLab .jaGrid canvas{position:relative;display:block;flex:1;width:100%;height:0;min-height:0}
+#jaLab #jaAvatar{height:100%;touch-action:none}
+#jaLoad:not([hidden]){position:absolute;inset:0;display:grid;place-items:center}
+#jaLoad progress{width:80%;height:24px}
+#lab #jaLegend button{font-size:12px;padding:2px 6px;border-left:5px solid var(--ink)}
+#jaLegend [aria-pressed=false]{opacity:.64;text-decoration:line-through}
+#jaLab #jaRecords{width:min(980px,94vw)}
+#jaLab #jaRecords table{width:100%;white-space:nowrap;margin-top:8px;background:white}
+#jaLab #jaRecords :is(th,td){padding:6px;text-align:right;font-size:13px}
+@media(max-width:760px),(max-height:560px){
+ #lab #jaLab{padding:4px;font-size:12px}
+  #lab #jaLab{height:auto;overflow:visible}
+ #jaLab .jaGrid{grid-template-columns:minmax(0,1fr);grid-template-rows:290px 345px 270px 270px;flex:none;min-height:auto}
+ #jaLab .jaControls{gap:4px 8px}
+
+}
+@media(min-width:761px){
+ main#lab.uniform-module-layout[data-transformer-lesson="tr10-naprazdno"]{
+  --module-compact-fill-width:1!important;display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  height:var(--module-host-height,1000px)!important;min-height:0!important;padding:0!important;overflow:hidden!important;
+ }
+ #lab #jaLab{min-width:0;min-height:0;overflow:hidden;contain:size}
+}
+</style>
+</head>
+<body>
+<main id="lab" class="uniform-module-layout" data-transformer-lesson="tr10-naprazdno" data-plain-text>
+<div id="jaLab">
+ <div class="jaBar jaControls">
+  <label>Primár <select id="jaPrimary"><option value="Y">Y · hvězda</option><option value="YN" selected>YN · vyvedený střed</option><option value="D">D · trojúhelník</option></select></label>
+  <label><input id="jaNeutral" type="checkbox" checked> Připojit N</label>
+  <label>Sekundár <select id="jaSecondary"><option value="y">y · hvězda</option><option value="d">d · trojúhelník</option></select></label>
+  <label>Buzení <select id="jaLevel" aria-label="Napětí na vinutí vůči referenci"><option>60 %</option><option>80 %</option><option>90 %</option><option selected>100 %</option><option>105 %</option><option>110 %</option></select></label>
+  <button id="jaRecord">+ Zapsat</button><button id="jaLog">Protokol (0)</button><small>Ansys Twin Builder · Jiles–Atherton · 50 Hz</small>
+ </div>
+ <div class="jaGrid">
+  <section class="jaModel"><div class="jaBar"><h3 id="jaGroup"></h3><button id="jaTop">Svorky</button><button id="jaAll">Celek</button></div>
+   <div class="jaStage"><canvas id="jaAvatar" aria-label="Výukové zobrazení zapojení vinutí"></canvas><div id="jaLoad" hidden><progress aria-label="Příprava modelu"></progress></div></div>
+   <div class="jaBar"><span id="jaVoltage"></span><label>Průhlednost <input type="range" id="jaFade" min="0" max="100" value="0"></label></div>
+  </section>
+  <section><div class="jaBar"><h3>Okamžité proudy</h3><label>Fáze <select id="jaPhase"><option>U</option><option>V</option><option>W</option></select></label></div>
+   <div id="jaLegend"></div><canvas id="jaWave"></canvas>
+  </section>
+  <section><div class="jaBar"><h3>Hysterezní smyčka</h3><span id="jaPeak"></span></div><canvas id="jaLoop"></canvas></section>
+  <section><div class="jaBar"><h3>Harmonické proudu</h3><span id="jaThird"></span></div><canvas id="jaFFT"></canvas></section>
+ </div>
+ <dialog id="jaRecords"><div class="jaBar"><h2>Protokol měření</h2><button id="jaCSV">CSV ↓</button><button id="jaClear">Vymazat</button><button id="jaDone">Zavřít</button></div><div style="overflow:auto"><table><thead id="jaHead"></thead><tbody id="jaRows"></tbody></table></div></dialog>
+</div>
+<template id="lesson-guide-content">
+<section id="jaGuide">
+<h3>Proud naprázdno a zapojení vinutí</h3>
+<p>Začni s primárem YN, připojeným N a sekundárem y. V legendě kliknutím skryj nebo vrať jednotlivé proudy. Zapisuj body pro stejné buzení a porovnej efektivní hodnoty v protokolu. Ve volbě Svorky sleduj propojky.</p>
+<p>Nejprve sniž napětí a pak ho po krocích zvyšuj. Sleduj rozšíření hysterezní smyčky a špičky proudu. Vodorovná osa smyčky udává intenzitu magnetického pole H, svislá magnetickou indukci B. Plocha smyčky odpovídá energii ztracené v jednotce objemu za periodu.</p>
+<p>Odpoj N. Samotné vyvedení středu nic nemění. Bez zpětné cesty je součet přívodních proudů nulový. Po připojení N se třetí harmonické všech fází sčítají, protože trojnásobek jejich fázového posunu je celá perioda. Ve spektru označuje μ časový řád harmonické. Porovnej složku o frekvenci <span data-tex="150\,\mathrm{Hz}"></span>.</p>
+<p>Zapoj primár do trojúhelníku. Každý přívod vede rozdíl proudů sousedních vinutí. Společná třetí harmonická obíhá uvnitř trojúhelníku a v přívodu se odečte. Vrať se k Y bez N a přepni sekundár na d. I bez vnější zátěže může uzavřeným sekundárem protékat vyrovnávací proud.</p>
+<h3>Výukový model</h3>
+<p>Průběhy pocházejí z obvodového výpočtu Ansys Twin Builder 2026 R1, příklad Magnetic Core Model / three_phase_system. Model má tři shodné magnetické větve JACore s hysterezí Jiles–Atherton a šest vinutí ELTOMAG. Magnetické větve mají samostatnou zpětnou cestu. Prostorová podoba slouží k orientaci na svorkách. Výpočet nepopisuje nesymetrii třísloupkového jádra ani konkrétní štítkový transformátor z ostatních zkoušek.</p>
+<p>Srovnávej při stejném referenčním napětí na vinutí. Pro hvězdu je nastavené sdružené napětí zdroje <span data-tex="\sqrt{3}"></span>krát větší než pro trojúhelník. U plovoucí hvězdy se skutečné fázové napětí může zkreslit. Grafy ukazují poslední periodu simulace. Údaje v legendě a spektru jsou efektivní hodnoty. Středním vodičem je kladný směr zpět ke zdroji.</p>
+</section>
+</template>
+</main>
+<script src="../../fusion/particles/vendor/three.js"></script>
+<script src="mereni-cad.js"></script>
+<script src="mereni-rig.js"></script><script src="mereni-3d.js"></script>
+<script src="naprazdno-data.js"></script>
+<script src="naprazdno.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ function mountMotor(canvas){
  const gl=new T.WebGLRenderer({canvas:surface,antialias:true});gl.setPixelRatio(Math.min(2.5,Math.max(1.75,window.devicePixelRatio||1)));
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.05,60);
  const {environment,key}=measurementLighting(gl,scene,1,[[8,.42,[0,-1.7,4.6],3.7],[.52,4,[-4,.7,1.8],4.7]]);
+// @gallery amSetup
  const mat=(color,metalness=.1,roughness=.45)=>new T.MeshStandardMaterial({color,metalness,roughness});
  const enamel=(color,metalness,roughness,clearcoat)=>new T.MeshPhysicalMaterial({
   color,metalness,roughness,clearcoat,clearcoatRoughness:.16
@@ -22,7 +23,9 @@ function mountMotor(canvas){
  function cyl(p,m,r1,r2,d,x,y,z,n=64){const o=add(p,new T.CylinderGeometry(r1,r2,d,n),m,x,y,z);o.rotation.z=-Math.PI/2;return o}
  function bolt(p,x,y,z,a=false){const o=add(p,new T.CylinderGeometry(.038,.038,.03,6),steel,x,y,z);if(a)o.rotation.z=Math.PI/2;return o}
  function tube(p,m,points,r=.021){return add(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(q=>new T.Vector3(...q))),44,r,8,false),m)}
+// @endgallery
  const floor=new T.Mesh(new T.PlaneGeometry(90,90),new T.ShadowMaterial({opacity:.23,color:0x293f47}));floor.rotation.x=-Math.PI/2;floor.position.y=-.008;floor.receiveShadow=true;scene.add(floor);
+// @gallery amBody
  function rounded(p,m,w,h,d,x,y,z,r=.035){
   r=Math.min(r,w*.23,h*.23,d*.23);
   const a=w/2-r,b=h/2-r,s=new T.Shape();
@@ -263,6 +266,8 @@ function mountMotor(canvas){
  // držák kartáče, ohebný přívod a samostatný vývod na K, L nebo M.
  const ringBoxX=-.664,ringBoxY=1.741,ringBoxZ=.038;
  const rings=-.858,brush=mat(0x282829,.08,.56),braid=mat(0xb77842,.55,.3);
+// @endgallery
+// @gallery amRings
  cyl(axle,rubber,.164,.164,.423,rings,0,0);
  rounded(brushes,rim,.43,.042,.087,rings,y+.377,-.071,.009);
  for(const dx of [-.192,.192])rounded(brushes,rim, .03,.213,.05,rings+dx,y+.5,-.071,.006);
@@ -286,6 +291,8 @@ function mountMotor(canvas){
   const lead=(u,r)=>[centerX-u,r*Math.cos(a),r*Math.sin(a)];
   tube(axle,insulator,[lead(.782,.326),lead(.81,.228),lead(.824,.144),lead(.913,.14)],.015);
  }
+// @endgallery
+// @gallery amEnd
  // Poloha kroužků mezi vinutím a předním ložiskem podle řezu vinutého AM.
  // Vnitřní kroužek ložiska patří na hřídel, vnější do štítu.
  const cages=[];
@@ -381,14 +388,17 @@ function mountMotor(canvas){
  const eye=add(base,new T.TorusGeometry(.098,.021,12,56),steel,.754,1.715,0);
  eye.rotation.y=.07;
  add(base,new T.CylinderGeometry(.062,.066,.059,6),steel,.754,1.594,0);
+// @endgallery
  // Independent fixed restraint; the fork captures the reaction arm of the shaft collar.
  box(stand,dark,.56,.05,.49,-1.51,.193,0);for(const z of [-.18,.18])bolt(stand,-1.53,.237,z);
  box(lock,orange,.20,.25,.14,-1.55,.705,.092);box(lock,orange,.20,.25,.115,-1.55,.705,-.151);box(lock,orange,.22,.055,.38,-1.55,.58,-.026);
  box(lock,ivory,.144,.012,.037,-1.55,.83,.089);box(lock,ivory,.144,.012,.037,-1.55,.83,-.146);
  box(lock,orange,.22,.45,.135,-1.56,.405,0);box(stand,plate,.32,.125,.11,-1.64,.225,.29);
+// @gallery amCenter
  // Středicí důlek na výstupní hřídeli.
  cyl(axle,dark,.034,.034,.003,-2.016,0,0,32);
  turned(axle,steel,[[.031,0],[.04,0],[.041,.004],[.031,.004],[.031,0]],-2.02,0,0);
+// @endgallery
  const bench=new T.Group(),marks=new T.Group(),tableRail=new T.Group(),posts={};scene.add(bench,marks,tableRail);
  const paintByColor=new Map(),connectionKeys=['U','V','W','K','L','M'];
  const get=c=>{if(!paintByColor.has(c))paintByColor.set(c,mat(c,.24,.46));return paintByColor.get(c)};

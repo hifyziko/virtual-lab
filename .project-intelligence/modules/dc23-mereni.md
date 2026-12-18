@@ -70,9 +70,13 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 - $0\,\%$
 - $110\,\mathrm V$
 - $1\,400\,\mathrm{min}^{-1}$
+- $U_i$
+- $\Phi_\mathrm{r}$
+- $\Phi_\mathrm{b}$
 - $58\,\%$
 - $88\,\%$
 - $100\,\%$
+- $\Phi_\mathrm{s}$
 - $\Delta U=U_0-U,\qquad P=UI,\qquad R_z=U/I\quad (I&gt;0)$
 
 ## Statická nastavení vstupů
@@ -99,7 +103,7 @@ Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/Web/direct-current/dynamo-model.js — curve, slope, solve, record, shuntVoltage, sample, openingArc, operatingPoint, circuit, connect, route, polarity, connectedPoint, drive, seriesKey, linearFit
+- versions/vyvoj/m_files/Web/direct-current/dynamo-model.js — curve, slope, solve, record, shuntVoltage, sample, openingArc, operatingPoint, circuit, connect, route, polarity, indications, connectedPoint, drive, seriesKey, linearFit
 
 ## Registrace a integrace nativního pokusu
 

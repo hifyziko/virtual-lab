@@ -214,6 +214,15 @@ const data=window.MachineGeometry(T,q.get('machine'));
 if(!Array.isArray(data?.parts)||!data.parts.length)throw Error('Missing model geometry');
 if(new Set(data.parts.map(p=>p.id)).size!==data.parts.length)throw Error('Duplicate part ID');
 const lesson=$('lesson'),lessonOpen=$('lesson-open');
+const studies=data.studies||{};
+const detailModes=['coil','rotorcoil','roebel',...Object.keys(studies)];
+const flowButton=$('flow'),barLink=$('bar');
+if(data.barLink&&barLink){
+ const url=new URL(data.barLink,location.href);
+ if(fromGallery)url.searchParams.set('odkud','galerie');
+ barLink.href=url.href;
+ barLink.hidden=false;
+}
 if(lesson&&lessonOpen){
  document.getElementById('viewer').setAttribute('data-has-lesson','');
  lessonOpen.hidden=false;
@@ -221,10 +230,11 @@ if(lesson&&lessonOpen){
  lesson.addEventListener('close',()=>lessonOpen.focus());
 }
 if(data.stableMobileCanvas)document.getElementById('viewer').setAttribute('data-stable-canvas','');
+const hasSection=data.cutPlane||data.hasSection;
 const winding=enhanceWindings(T,data);
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setClearColor(0x000000,0);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
+renderer.shadowMap.enabled=!data.transparentStage;renderer.shadowMap.type=T.PCFShadowMap;
 renderer.outputColorSpace=T.SRGBColorSpace;
 renderer.toneMapping=T.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.92;
@@ -246,7 +256,13 @@ const placements=data.parts.map(p=>{
  spin.position.copy(center);anchor.position.copy(center).negate();
  const materials=[];
  p.object.traverse(o=>{if(!o.isMesh||!o.material)return;
-  const replace=m=>{const copy=m.clone();if(data.studioFinish&&copy.isMeshStandardMaterial){const copper=/wind|coil|conductor|bars/.test(p.id);copy.roughness=copper?.26:Math.min(copy.roughness,.32);copy.envMapIntensity=copper?1.12:1.04;}materials.push({m:copy,color:copy.color?.clone(),emissive:copy.emissive?.clone(),opacity:copy.opacity,transparent:copy.transparent,depthWrite:copy.depthWrite});return copy;};
+  const replace=m=>{
+   const copy=m.clone();
+   if(data.hasSection){
+    copy.onBeforeCompile=m.onBeforeCompile;copy.customProgramCacheKey=m.customProgramCacheKey;
+    if(p.cutPlane)copy.side=T.DoubleSide;
+   }
+   if(data.studioFinish&&copy.isMeshStandardMaterial){const copper=/wind|coil|conductor|bars/.test(p.id);copy.roughness=copper?.26:Math.min(copy.roughness,.32);copy.envMapIntensity=copper?1.12:1.04;}materials.push({m:copy,color:copy.color?.clone(),emissive:copy.emissive?.clone(),opacity:copy.opacity,transparent:copy.transparent,depthWrite:copy.depthWrite});return copy;};
   o.castShadow=o.receiveShadow=!o.userData.cutFace;
   o.material=Array.isArray(o.material)?o.material.map(replace):replace(o.material);
  });
@@ -280,12 +296,15 @@ try {
  const pmrem=new T.PMREMGenerator(renderer), env=pmrem.fromScene(studio,.04,.1,18);
  scene.environment=env.texture;pmrem.dispose();
 } finally {studio.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}
-let active=null, mode=data.cutPlane?'cutaway':'all', view='iso', explode=0, wanted=0, angle=0, play=false,last=0,frame=0,zoom=1, az=.52, elev=.43;
+let bearingAngle=0;
+let active=null, mode=hasSection?'cutaway':'all', view='iso', explode=0, wanted=0, angle=0, play=false,last=0,frame=0,zoom=1, az=.52, elev=.43;
 const hidden=new Set(),uncoverOverride=new Set(), target=home.clone(), ptrs=new Map();
 let fitBase=global, fitExploded=explodedBox, fitRadius=radius;
 const fitCenter=home.clone(), previousCenter=home.clone();
 let width=0,height=0, gesture=false;
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+let spinRequested=!reduce.matches;
+let runFlow=!reduce.matches,flowTime=0;
 const mobile=window.matchMedia('(pointer:coarse)');
 let spread=0, spreadFrame=0;
 let traceStrand=true,cutSection=.34;
@@ -302,10 +321,12 @@ function updateSection(){
 const dim=new T.Color('#90a1a0'), hot=new T.Color('#66d0ad');
 const ray=new T.Raycaster(), coord=new T.Vector2();
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+function hasHiddenParent(o){for(;o;o=o.parent)if(!o.visible)return true;return false;}
 function permitted(p){
  if(mode==='part')return p.id===active;
- if(['coil','rotorcoil','roebel'].includes(mode))return p.viewOnly===mode;
+ if(detailModes.includes(mode))return p.viewOnly===mode;
  if(p.viewOnly)return false;
+ if(p.wholeOnly&&mode!=='all')return false;
  if(mode==='inside')return p.group!=='housing';
  if(mode==='stator')return p.group==='stator'&&p.id!=='leads';
  if(mode==='rotor')return !!p.rotor||p.group==='rotor';
@@ -314,7 +335,7 @@ function permitted(p){
 // Stages are ordered from the outer fittings to the last visible component.
 // Omit absent stages, including on the two-part deep-bar model.
 function motorStages(){
- const order=[
+ const order=data.revealOrder||[
   ['Kryty','Covers','terminal-lid fan-cover cooler coolant-ports cooling board'],
   ['Štíty','Shields','front-shield rear-shield front-endshield rear-endshield brush_end drive_end front-holder rear-holder'],
   ['Kostra','Frame','frame housing jacket jacket-insulation terminals base slot-wall'],
@@ -431,11 +452,11 @@ function createReveal(stops){
  }
  slider.addEventListener('input',()=>{
   const v=Number(slider.value)/100,n=Math.round(v);
-  move(Math.abs(v-n)<.06?n:v,true)
+  move(!data.stableReveal&&Math.abs(v-n)<.06?n:v,true)
  });
  slider.addEventListener('change',()=>{
   const v=Number(slider.value)/100,n=Math.round(v);
-  if(Math.abs(n-v)<.15)move(n,true)
+  if(!data.stableReveal&&Math.abs(n-v)<.15)move(n,true)
  });
  slider.addEventListener('keydown',e=>{
   const dir=['ArrowLeft','ArrowDown'].includes(e.key)?-1:['ArrowRight','ArrowUp'].includes(e.key)?1:0;
@@ -472,7 +493,7 @@ function createReveal(stops){
 
 function centerFit(){
  let lo=fitBase.min.clone().lerp(fitExploded.min,explode),hi=fitBase.max.clone().lerp(fitExploded.max,explode);
- if(reveal.value>0&&(mode==='all'||mode==='cutaway')){
+ if(!data.stableReveal&&reveal.value>0&&(mode==='all'||mode==='cutaway')){
   const value=reveal.value,i=Math.min(Math.floor(value),reveal.lastIndex-1);
   const a=reveal.bounds(i),b=reveal.bounds(i+1),f=T.MathUtils.smoothstep(value-i,0,1);
   lo=a.min.lerp(b.min,f);hi=a.max.lerp(b.max,f)
@@ -497,6 +518,24 @@ function options(control,keys,value){
  control.replaceChildren(...keys.map(k=>{const o=document.createElement('option');o.value=k;o.textContent=tr(k);return o;}));
  if(keys.includes(value))control.value=value;
 }
+let torqueControl;
+if(data.torque){
+ const {limit,step}=data.torque;
+ const panel=document.createElement('label'),caption=document.createElement('span');
+ const input=document.createElement('input'),readout=document.createElement('output');
+ panel.className='mc-torque';
+ Object.assign(input,{id:'mc-torque',type:'range',min:-limit,max:limit,step,value:0});
+ readout.setAttribute('for',input.id);
+ panel.append(caption,readout,input);$('intro').after(panel);
+ function refresh(){
+  panel.hidden=!['cutaway','all'].includes(mode);
+  caption.textContent=lang==='cs'?'Moment':'Torque';
+  readout.textContent=input.valueAsNumber.toLocaleString(lang==='cs'?'cs-CZ':'en',{minimumFractionDigits:2,maximumFractionDigits:2})+' N·m';
+  input.setAttribute('aria-valuetext',readout.textContent);
+ }
+ input.addEventListener('input',()=>{refresh();queue()});
+ torqueControl={input,refresh};
+}
 function updateLabels(){
  section?.labels(lang==='en');
  reveal.labels();
@@ -520,13 +559,27 @@ function updateLabels(){
   $('reset').title=tr('reset');
  }
  options($('view'),['iso','end','side','top'],view);
- options($('mode'),['all',...(data.cutPlane?['cutaway']:[]),...(placements.some(p=>p.group==='housing')?['inside']:[]),...(placements.some(p=>p.group==='stator')?['stator']:[]),...(!data.disableSpin&&placements.some(p=>p.rotor||p.group==='rotor')?['rotor']:[]),...['coil','rotorcoil','roebel'].filter(k=>placements.some(p=>p.viewOnly===k))],mode);
+ options($('mode'),['all',...(hasSection?['cutaway']:[]),...(placements.some(p=>p.group==='housing')?['inside']:[]),...(placements.some(p=>p.group==='stator')?['stator']:[]),...(!data.disableSpin&&placements.some(p=>p.rotor||p.group==='rotor')?['rotor']:[]),...detailModes.filter(k=>placements.some(p=>p.viewOnly===k))],mode);
+ for(const option of $('mode').options){
+  const label=data.modeLabels?.[option.value]||studies[option.value];
+  if(label)option.textContent=loc(label);
+ }
+ if(data.barLink&&barLink){
+  barLink.textContent=tr('roebel')+' ↗';
+  $('mode').querySelector('[value="stator"]').after(new Option(barLink.textContent,'roebel-tvv'));
+ }
+ if(data.roebel){
+  const principle=$('mode').querySelector('[value="roebel"]');
+  principle.textContent=lang==='cs'?'Roebelova tyč · princip':'Roebel bar · principle';
+  principle.before(new Option(tr('roebel')+' · TVV ↗','roebel-tvv'));
+ }
  $('view').setAttribute('aria-label',tr('view'));$('mode').setAttribute('aria-label',tr('assembly'));
  update();
 }
 function update(){
- if(data.cutPlane)data.cutPlane.constant=mode==='cutaway'?0:radius*4;
- const surface=document.getElementById('viewer');surface.toggleAttribute('data-detail',['coil','rotorcoil','roebel'].includes(mode));surface.dataset.mode=mode;
+ if(data.cutPlane)data.cutPlane.constant=mode==='cutaway'?(data.cutDepth??0):radius*4;
+ const singleView=detailModes.includes(mode);
+ const surface=document.getElementById('viewer');surface.toggleAttribute('data-detail',singleView);surface.dataset.mode=mode;
  const list=$('parts'), restore=document.activeElement?.dataset.focusKey;
  list.replaceChildren();
  const selected=placements.find(p=>(p.id===active||p.viewOnly===mode)&&permitted(p)&&!hidden.has(p.id));
@@ -534,8 +587,10 @@ function update(){
   const visible=permitted(p)&&!reveal.removed(p)&&!hidden.has(p.id)&&!(q.get('cut')==='1'&&mode==='rotor'&&p.id.endsWith('-retaining-ring')&&!uncoverOverride.has(p.id));
   p.placement.visible=visible;
   p.object.traverse(o=>{if(o.userData.cutFace)o.visible=mode==='cutaway';
+   if(o.userData.section)o.visible=(o.userData.section==='open')===(mode==='cutaway');
+
    if(o.isMesh)o.castShadow=visible&&!o.userData.cutFace&&(!selected||p.id===selected.id||p.viewOnly||p.group==='rotor');});
-  if((p.viewOnly&&!visible)||(['coil','rotorcoil','roebel'].includes(mode)&&!p.viewOnly))continue;
+  if((p.viewOnly&&!visible)||(singleView&&!p.viewOnly)||(p.wholeOnly&&mode!=='all'))continue;
   const li=document.createElement('li'),choose=document.createElement('button'),show=document.createElement('button');
   choose.type=show.type='button';choose.textContent=loc(p.name)||p.id;choose.dataset.focusKey='choose-'+p.id;
   choose.dataset.partId=p.id;choose.setAttribute('aria-pressed',String(active===p.id));
@@ -573,10 +628,18 @@ function update(){
  if($('trace')){$('trace').hidden=mode!=='roebel';$('trace').textContent=tr('trace');$('trace').setAttribute('aria-pressed',String(traceStrand));}
  if(mode==='roebel')winding.setTrace?.(traceStrand);
  updateSection();
- $('rotor').hidden=!!data.disableSpin||['coil','rotorcoil','roebel'].includes(mode);
- const singleView=['coil','rotorcoil','roebel'].includes(mode);
+ const canSpin=!data.disableSpin&&mode!=='part'&&placements.some(p=>p.rotor&&!p.viewOnly&&p.placement.visible);
+ play=spinRequested&&canSpin;
+ $('rotor').hidden=!canSpin&&!data.stableReveal;
+ if(data.stableReveal)$('rotor').disabled=!canSpin;
+ if(flowButton){
+  flowButton.hidden=!studies[mode]?.flow;
+  flowButton.textContent=lang==='cs'?(runFlow?'Zastavit tok':'Spustit tok'):(runFlow?'Pause flow':'Show flow');
+  flowButton.setAttribute('aria-pressed',String(runFlow));
+ }
  $('explode').closest('label').hidden=singleView;
  $('peel').closest('.mc-reveal').hidden=singleView;
+ torqueControl?.refresh();
  if($('fan')){$('fan').closest('label').hidden=mode!=='roebel';$('fan-label').textContent=tr(mode==='roebel'?'strands':'fan');}$('rotor').textContent=tr(play?'pause':'play');$('rotor').setAttribute('aria-pressed',String(play));
  queue();
 }
@@ -589,7 +652,7 @@ function pick(id){
 }
 function reset(preset='iso'){
  view=preset;target.copy(fitCenter);zoom=1;
- [az,elev]=({iso:data.initialView??[.98,.31],end:[0,0],side:[data.cutPlane?-Math.PI/2:Math.PI/2,0],top:[0,Math.PI/2-.008]})[view];
+ [az,elev]=({iso:mode==='coil'&&data.detailView?data.detailView:(data.initialView??[.98,.31]),end:[0,0],side:[data.cutPlane&&!data.hasSection?-Math.PI/2:Math.PI/2,0],top:[0,Math.PI/2-.008]})[view];
  $('view').value=view;queue();
 }
 function cameraDistance(){
@@ -620,24 +683,39 @@ function frameDraw(now){
  if(Math.abs(wanted-explode)<.0008||reduce.matches)explode=wanted;
  else explode+=(wanted-explode)*(1-Math.exp(-Math.max(.013,dt)*20));
  if(!section?.open)reveal.frame(dt);
- if(play)angle=(angle+dt*1.1)%(Math.PI*2);
- for(const p of placements){p.placement.position.copy(p.offset).multiplyScalar(explode);if(p.rotor)p.spin.quaternion.setFromAxisAngle(axis,angle);}
+ const flowing=studies[mode]?.flow&&runFlow;
+ if(studies[mode]?.flow){
+  if(flowing)flowTime+=dt;
+  data.animateFlow(mode,flowTime);
+ }
+ if(play){bearingAngle+=dt*1.1;angle=bearingAngle%(Math.PI*2);}
+ const tilt=torqueControl&&['all','cutaway'].includes(mode)?data.torque.angle(torqueControl.input.valueAsNumber):0;
+ for(const p of placements){
+  p.placement.position.copy(p.offset).multiplyScalar(explode);
+  if(p.rotor||p.speed)p.spin.quaternion.setFromAxisAngle(axis,p.speed?bearingAngle*p.speed:angle);
+  if(p.reaction)p.spin.quaternion.setFromAxisAngle(axis,tilt);
+ }
  const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
  if(w!==width||h!==height){
-  width=w;height=h;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2,Math.sqrt(4e6/(w*h))));
+  width=w;height=h;renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio||1,data.transparentStage?1.6:1),2,Math.sqrt(4e6/(w*h))));
   renderer.setSize(w,h,false);camera.aspect=w/h;
  }
  const dist=cameraDistance(), cp=Math.cos(elev);
  const span=Math.max(1e-7,fitRadius*1.35+explode*maxOffset*.62);
- shadowFloor.visible=elev>.045;shadowFloor.position.set(fitCenter.x,fitBase.min.y+(fitExploded.min.y-fitBase.min.y)*explode-span*.037,fitCenter.z);shadowFloor.scale.setScalar(span*6);
+ shadowFloor.visible=!data.transparentStage&&elev>.045;shadowFloor.position.set(fitCenter.x,fitBase.min.y+(fitExploded.min.y-fitBase.min.y)*explode-span*.037,fitCenter.z);shadowFloor.scale.setScalar(span*6);
  keyLight.target.position.copy(fitCenter);keyLight.position.copy(fitCenter).addScaledVector(up,span*2.7).addScaledVector(axis,-span*1.08).addScaledVector(cross,span*1.4);
  const sc=keyLight.shadow.camera;sc.left=sc.bottom=-span*1.36;sc.right=sc.top=span*1.36;sc.near=span*.06;sc.far=span*7;sc.updateProjectionMatrix();keyLight.shadow.normalBias=span*.0013;
  camera.position.copy(target).addScaledVector(axis,Math.cos(az)*cp*dist).addScaledVector(cross,Math.sin(az)*cp*dist).addScaledVector(up,Math.sin(elev)*dist);
  camera.near=Math.max(1e-10,fitRadius*.008,dist*.008);camera.far=Math.max(.01,dist+radius*30+maxOffset*8);
+ if(data.transparentStage){
+  const reach=radius*1.25+maxOffset*explode+target.distanceTo(home);
+  camera.near=Math.max(camera.near,dist-reach);
+  camera.far=dist+reach;
+ }
  data.showRotorProfile?.(mode==='rotor' && camDir.dot(axis)>1-1e-9 &&
    !placements.some(p=>p.id==='cage-rings' && p.placement.visible));
  // Avoid losing depth precision on the close, parallel faces of a section.
- if(data.cutPlane)camera.near=Math.max(camera.near,dist-radius*2-maxOffset*explode*2-target.distanceTo(fitCenter));
+ if(hasSection)camera.near=Math.max(camera.near,dist-radius*2-maxOffset*explode*2-target.distanceTo(fitCenter));
  camera.lookAt(target);camera.updateProjectionMatrix();renderer.render(scene,camera);
  const mark=$('mark'),pick=placements.find(p=>p.id===active&&p.placement.visible);
  if(pick&&!section?.open){
@@ -645,7 +723,7 @@ function frameDraw(now){
   mark.hidden=Math.abs(localPoint.x)>1||Math.abs(localPoint.y)>1||Math.abs(localPoint.z)>1;
   if(!mark.hidden){mark.textContent=loc(pick.name)||pick.id;mark.style.left=clamp((localPoint.x+1)*w/2,40,w-40)+'px';mark.style.top=clamp((1-localPoint.y)*h/2,30,h-25)+'px';}
  }else mark.hidden=true;
- if(play||explode!==wanted||(!section?.open&&reveal.moving))queue();else last=0;
+ if(flowing||play||explode!==wanted||(!section?.open&&reveal.moving))queue();else last=0;
 }
 function queue(){if(!frame)frame=requestAnimationFrame(frameDraw);}
 function scale(f){zoom=clamp(zoom*f,.53,5);queue();}
@@ -661,6 +739,7 @@ function hit(x,y){
  coord.set((x-b.left)/b.width*2-1,-((y-b.top)/b.height)*2+1);
  ray.setFromCamera(coord,camera);
  for(const hit of ray.intersectObjects(placements.filter(p=>p.placement.visible).map(p=>p.placement),true)){
+  if(hasHiddenParent(hit.object))continue;
   if(hit.object.material.clippingPlanes?.some(plane=>plane.distanceToPoint(hit.point)<0))continue;
   let item=hit.object;
   while(item&&item!==rig){if(!item.visible)break;const id=item.userData.partId;if(id){pick(id);return;}item=item.parent;}
@@ -703,13 +782,29 @@ canvas.addEventListener('keydown',e=>{
 });
 $('explode').addEventListener('input',()=>{wanted=Number($('explode').value)/100;$('amount').textContent=$('explode').value+' %';queue();});
 $('view').addEventListener('change',()=>reset($('view').value));
-$('roebel-shortcut')?.addEventListener('click',()=>{$('mode').value=mode==='roebel'?'all':'roebel';$('mode').dispatchEvent(new Event('change',{bubbles:true}));});
+$('roebel-shortcut')?.addEventListener('click',()=>{$('mode').value=mode==='roebel'?'all':'roebel-tvv';$('mode').dispatchEvent(new Event('change',{bubbles:true}));});
 $('trace')?.addEventListener('click',()=>{traceStrand=!traceStrand;update();});
 $('section-pos')?.addEventListener('input',()=>{cutSection=Number($('section-pos').value)/100;updateSection();queue();});
 if($('fan'))$('fan').addEventListener('input',()=>{spread=Number($('fan').value)/100;$('fan-amount').textContent=$('fan').value+' %';if(!spreadFrame)spreadFrame=requestAnimationFrame(()=>{spreadFrame=0;if(mode==='roebel')winding.spreadRoebel?.(spread);queue();});});
-$('mode').addEventListener('change',()=>{if(mode==='roebel')winding.spreadRoebel?.(0);mode=$('mode').value;reveal.reset();spread=0;play=false;uncoverOverride.clear();if($('fan')){$('fan').value='0';$('fan-amount').textContent='0 %';}hidden.clear();active=null;assemblyFrame();update();});
-$('rotor').addEventListener('click',()=>{play=!play;update();});
-$('reset').addEventListener('click',()=>{section?.close();mode=data.cutPlane?'cutaway':'all';hidden.clear();active=null;play=false;
+$('mode').addEventListener('change',()=>{
+ if((data.roebel||data.barLink)&&$('mode').value==='roebel-tvv'){
+  $('mode').value=mode;
+  location.href=data.barLink?barLink.href:'roebel.html'+(fromGallery?'?odkud=galerie':'');
+  return;
+ }
+ if(mode==='roebel')winding.spreadRoebel?.(0);
+ mode=$('mode').value;reveal.reset();spread=0;uncoverOverride.clear();
+ if(studies[mode]){
+  wanted=explode=0;$('explode').value='0';$('amount').textContent='0 %';
+ }
+ if($('fan')){$('fan').value='0';$('fan-amount').textContent='0 %';}
+ hidden.clear();active=null;assemblyFrame();update();
+ if(studies[mode])reset('side');
+ else if(data.detailView)reset('iso');
+});
+flowButton?.addEventListener('click',()=>{runFlow=!runFlow;update();});
+$('rotor').addEventListener('click',()=>{spinRequested=!spinRequested;update();});
+$('reset').addEventListener('click',()=>{section?.close();if(torqueControl)torqueControl.input.value=0;mode=hasSection?'cutaway':'all';hidden.clear();active=null;
  $('mode').value=mode;uncoverOverride.clear();
  wanted=explode=0;$('explode').value='0';$('amount').textContent='0 %';
  reveal.reset();assemblyFrame();update();reset()});
@@ -720,7 +815,7 @@ mobile.addEventListener?.('change',updateLabels);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();error();});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
 const askedMode=q.get('mode'), askedPart=q.get('part'), askedView=q.get('view');
-if((data.cutPlane&&askedMode==='cutaway')||['all','inside','stator','rotor'].includes(askedMode)||placements.some(p=>p.viewOnly===askedMode&&p.viewOnly))mode=askedMode;
+if((hasSection&&askedMode==='cutaway')||['all','inside','stator','rotor'].includes(askedMode)||placements.some(p=>p.viewOnly===askedMode&&p.viewOnly))mode=askedMode;
 if(mode==='rotor' && data.showRotorProfile && q.get('only')==='shaft'){
  for(const p of placements)if(permitted(p)&&p.id!=='shaft')hidden.add(p.id);
 }else if(mode==='rotor' && data.showRotorProfile && q.get('cut')==='1'){
@@ -732,8 +827,11 @@ if(q.has('explode')){
  const x=Number(q.get('explode'));
  if(Number.isFinite(x)){wanted=explode=clamp(x,0,100)/100;$('explode').value=String(wanted*100);$('amount').textContent=$('explode').value+' %';}
 }
+if(q.has('peel')&&mode==='all'&&Number.isFinite(Number(q.get('peel')))){
+ $('peel').value=q.get('peel');$('peel').dispatchEvent(new Event('input'));
+}
 reveal.frame();
-assemblyFrame();updateLabels();reset(['iso','side','end','top'].includes(askedView)?askedView:'iso');
+assemblyFrame();updateLabels();reset(['iso','side','end','top'].includes(askedView)?askedView:studies[mode]?'side':'iso');
 };
 try{boot();}catch(e){console.error(e);error();}
 })();

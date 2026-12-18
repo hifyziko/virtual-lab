@@ -1,5 +1,6 @@
 'use strict';
 // Model dvouvrstvého vinutí s plným krokem. Šířka pásu je q drážek.
+// @gallery driveProfile
 function dynamoDriveLayout(T){
  const slots=36,poles=4,barCount=28,pitch=2*Math.PI/slots,q=slots/(3*poles);
  const coilParams={slots,poles,half:.646,reach:.197,inner:.453,outer:.499,size:.0084};
@@ -80,6 +81,7 @@ function dynamoDriveWinding(T,layout){
  g.setIndex(new T.BufferAttribute(indices,1));
  return g;
 }
+// @endgallery
 function mountDynamoStand(canvas,pick,loadControl){
  // Stejný přenos snímku jako v AM06 při přesunu scény na dotykovém WebKitu.
  const touchWebKit=(navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)&&
@@ -87,6 +89,7 @@ function mountDynamoStand(canvas,pick,loadControl){
  const presentFrame=touchWebKit?canvas.getContext('2d',{alpha:false}):null;
  const surface=presentFrame?document.createElement('canvas'):canvas;
  const {T,gl,pixelBudget,maxSide,scene,perspective,orthographic,environment,mat,add,box,cyl,bolt,tube,V,enamel,steel,black,red,rack,leads,rim,roundBox,cablePaint,tag,post,panel,cable,casing}=measurementStudio(surface);
+// @gallery dynamoSetup
  const PI=Math.PI,axis=1.21;
  const castIron=enamel(0x2662a3,.24,.34,.39);
  const green=enamel(0x245893,.28,.52,.16),frame=enamel(0x204d81,.26,.28,.54);
@@ -116,8 +119,10 @@ function mountDynamoStand(canvas,pick,loadControl){
  const internals=group(motor,-1.46);internals.rotation.y=PI;
  const armature=group(internals),core=group(armature),field=group(internals),housing=group(motor);
  const driveRotor=group(shaft);
+// @endgallery
  const vibration=measurementVibration(assembly,queue,stress=>stress);
  scene.add(rack,leads);
+// @gallery dynamoHelpers
  const drum=(p,m,x,r,w,y=0,z=0,n=80)=>cyl(p,m,r,r,w,x,y,z,n);
  function bar(p,m,a,b,r,n=20){
   const end=V(...b),start=V(...a),d=end.clone().sub(start),mid=start.lerp(end,.5);
@@ -146,6 +151,8 @@ function mountDynamoStand(canvas,pick,loadControl){
  function circle(count,r,fn){
   for(let j=0;j<count;j++){const a=j*2*PI/count;fn(r*Math.cos(a),r*Math.sin(a),a)}
  }
+// @endgallery
+// @gallery dynamoBed
  // Drážkovaná upínací deska a patky podle záznamu stanoviště.
  const bed=mat(0x795b43,.57,.53),shoe=mat(0x886345,.52,.45);
  bed.bumpMap=mapGrain;bed.bumpScale=.002;
@@ -154,6 +161,8 @@ function mountDynamoStand(canvas,pick,loadControl){
   roundBox(base,bed,7.1,.055,.214,0,.165,i*.242,.005);
   if(i<5)box(base,slate,7.08,.005,.028,0,.143,(i+.5)*.242);
  }
+// @endgallery
+// @gallery dynamoCasting
  const drive=group(base,-1.55,axis),casting=group(drive),pack=group(drive),coils=group(drive);
  const driveFeet=group(drive);
  const motorPaint=enamel(0x827b6e,.27,.46,.18);
@@ -222,6 +231,7 @@ function mountDynamoStand(canvas,pick,loadControl){
  for(const z of [-.325,.325])bolt(junction,0,.41,z);
  box(junction,driveSteel,.249,.012,.162,-.067,.411,.037);
  for(const x of [-.17,.039])for(const z of [-.026,.10])add(junction,new T.CylinderGeometry(.009,.009,.012,12),steel,x,.421,z);
+// @endgallery
  // Černý přívod začíná ve vývodce na straně svorkové skříně.
  const starter=group(),supplyCable=group(drive);
  const feed=post(starter,-2.87,.51,2.44,black);
@@ -242,6 +252,7 @@ function mountDynamoStand(canvas,pick,loadControl){
  path.push([plug.x,plug.y+.155,plug.z]);
  const feedCurve=new T.CatmullRomCurve3(path.map(p=>V(...p)));
  add(supplyCable,new T.TubeGeometry(feedCurve,196,.039,16,false),black);
+// @gallery dynamoDrive
  // Plech se štěrbinou nad spojkou.
  const coupling=group(drive,1.55);
  for(const x of [-.316,.316])flange(coupling,motorPaint,x,.478,.459,.278,-.18,PI+.36).position.y=0;
@@ -361,6 +372,8 @@ function mountDynamoStand(canvas,pick,loadControl){
  bolt(guard,-.171,.875,0);
  for(const [x,r,w,m] of [[-.22,.196,.179,steel],[-.046,.248,.168,graphite],[.108,.196,.14,steel]])drum(driveRotor,m,x,r,w);
  circle(8,.208,(y,z,a)=>{box(driveRotor,brass,.135,.04,.055,-.046,y,z).rotation.x=a});
+// @endgallery
+// @gallery dynamoFrame
  // Válcové jho a odnímatelné plechové pásy podle referenční fotografie.
  const band=group(motor),brushCover=group(motor),fasteners=group(motor);
  const zinc=green,edge=frame;
@@ -540,6 +553,8 @@ function mountDynamoStand(canvas,pick,loadControl){
  roundBox(hook,green,.238,.072,.118,0,.601,0,.015);
  flange(hook,green,0,.12,.064,.071).position.y=.706;
  box(hook,green,.083,.061,.238,0,.627,0);
+// @endgallery
+// @gallery dynamoRotor
  // Hřídel prochází spojkou a končí pod víkem na straně kartáčů.
  drum(shaft,steel,1.663,.116,3.056);
  drum(shaft,iron,.338,.15,.117);
@@ -550,6 +565,7 @@ function mountDynamoStand(canvas,pick,loadControl){
  const {pitch,commX,commRadius,lamination}=measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V,poles:poleCount,slots:48});
  // Odběžná hrana je v místních souřadnicích držáku na straně +y.
  const brushHalf=.008,brushWidth=.057,edgeAngle=Math.asin(brushHalf/commRadius);
+// @endgallery
  const flashes=[];
  const lightSpot=document.createElement('canvas');lightSpot.width=lightSpot.height=96;
  const lightCtx=lightSpot.getContext('2d'),glow=lightCtx.createRadialGradient(48,48,0,48,48,48);
@@ -591,6 +607,7 @@ function mountDynamoStand(canvas,pick,loadControl){
    hot.opacity=Math.min(1,3.15*intensity);
   }
  }
+// @gallery dynamoPoles
  // Vinutí na jádře má zaoblené rohy a ploché hrany izolovaných pásů.
  const coilPaint=enamel(0xb7552a,.51,.28,.31),varnish=mat(0x632717,.29,.45);
  const insulation=mat(0x355d39,.12,.48),poleSteel=mat(0x383e41,.63,.36);
@@ -663,7 +680,9 @@ function mountDynamoStand(canvas,pick,loadControl){
   radialBar(holder,brass,[.021,.029,.095],[.021,.044,.095],.011,6);
   const lead=[V(.019,0,.072),V(.022,-.016,.098),V(.023,.007,.108),V(.021,.036,.095)];
   add(holder,new T.TubeGeometry(new T.CatmullRomCurve3(lead),22,.004,7,false),copper);
+// @endgallery
   brushFlash(brush,index);
+// @gallery dynamoBrushes
  }
  // Po devadesáti stupních se opakuje hlavní pól, pomocný pól a rameno kartáčů.
  for(let j=0;j<poleCount*2;j++){
@@ -693,6 +712,7 @@ function mountDynamoStand(canvas,pick,loadControl){
    tag(terminals,x+.114,.953,1.203+side*.119,.102,.082,id,'#f3ede0','#153539');
   }
  }
+// @endgallery
  panel(-2.87,1.08,'Softstartér',starter);
  const lamp=mat(0x184232);
  roundBox(starter,slate,.904,.052,.737,-2.87,.519,2.89);

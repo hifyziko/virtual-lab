@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roebelova tyč | TVV-200-2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1923;color:#eaf3f8;font:14px/1.45 system-ui,sans-serif}
+main{width:min(100%,1800px);margin:auto;height:100dvh;padding:12px;display:grid;grid-template-rows:auto auto 1fr;gap:8px}
+header,.controls,aside,section,dialog{background:#142532;border:1px solid #345162;border-radius:10px;padding:10px 13px}
+header,.controls,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:20px;margin-right:auto}h2{font-size:16px}
+button,a,select{font:inherit;color:inherit;cursor:pointer;background:#1e3443;border:1px solid #416073;border-radius:6px;padding:6px 10px;text-decoration:none}
+button:hover,a:hover,button[aria-pressed=true]{background:#20524b;border-color:#76dfbb}
+label{flex:1;display:flex;align-items:center;gap:8px;white-space:nowrap}input{width:100%;accent-color:#70ddb8;min-width:40px}
+output{color:#8fe7ce;font-variant-numeric:tabular-nums;min-width:56px}
+article{min-height:0;display:grid;grid-template-columns:1fr clamp(245px,23vw,330px);gap:8px}
+section{padding:0;min-width:0;min-height:0;position:relative;overflow:hidden;background:radial-gradient(ellipse at 42% 34%,#445968,#263a49 62%,#122534)}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.tag{position:absolute;left:12px;top:10px;color:#dfedea;font-weight:600;pointer-events:none}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 20px}
+.actions{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+#trace{border-color:#68cbb5;color:#a6f6e5;font-weight:600}#trace[aria-pressed=true]{color:#102c32;background:#96e9d1}
+#full{margin-left:10px}
+aside{display:flex;flex-direction:column;gap:10px;min-height:0}
+svg{display:block;width:100%;min-height:110px;flex:1;max-height:430px;overflow:visible}
+aside small{color:#a7bfcc;font-size:13px}#value{font-weight:600;color:#93e5cc}aside .row{justify-content:space-between}
+#section rect[data-id]{cursor:pointer}#section rect[data-id]:hover{stroke:white;stroke-width:.7}
+dialog{color:inherit;max-width:min(640px,95vw);padding:22px}dialog::backdrop{background:#07131dcc}dialog p{margin:12px 0}dialog a{display:inline;padding:0;border:none;background:none;text-decoration:underline;color:#9be2d2}
+@media(max-width:850px){main{padding:6px}header,.controls{gap:6px;padding:7px}body{font-size:12px}h1{font-size:15px}label{flex:1 1 43%}button,a,select{padding:5px 7px}article{grid-template-columns:1fr 195px}}
+@media(max-width:630px){article{grid-template-columns:1fr;grid-template-rows:minmax(245px,1fr) 230px}aside{display:grid;grid-template-columns:45% 1fr;gap:5px;align-content:center}svg{grid-column:1;grid-row:1/7;height:208px}aside h2{font-size:14px}aside small{font-size:11px}aside .row{gap:4px}label{flex-basis:100%}.legend{left:6px;bottom:6px;gap:4px}.tag{font-size:11px;top:6px}main{min-height:680px}}
+@media(max-width:960px){.controls{grid-template-columns:1fr;gap:4px}label{display:grid;grid-template-columns:98px 1fr 58px}output{text-align:right}.actions{gap:4px}#full{margin-left:0}}
+@media(max-width:630px){.actions{display:grid;grid-template-columns:repeat(4,1fr)}.actions button{padding:5px 1px}#trace,#play{grid-column:span 2}aside{grid-template-columns:34% 1fr;grid-template-rows:repeat(5,auto)}svg{grid-row:1/6;height:184px}article{grid-template-rows:minmax(230px,1fr) 205px}main{height:max(100dvh,710px)}}
+@media(max-width:480px){header{display:grid;grid-template-columns:1fr auto}header h1{grid-area:1/1}header a{grid-area:1/2;text-align:center}#info{justify-self:start}}
+</style></head>
+<body><main><header><a id="back" href="../index.html">← 3D prohlídky</a><h1>Roebelova tyč</h1><button id="info">Ovládání a výklad</button><button id="reset">Obnovit</button></header>
+<div class="controls">
+<label>Odkrýt izolaci <input type="range" id="wrap" min="0" max="100" value="81"><output id="wo"></output></label>
+<label>Rozpletení <input type="range" id="fan" min="0" max="100" value="0"><output id="fo"></output></label>
+<label>Poloha řezu <input type="range" id="cut" min="0" max="4300" value="3320"><output id="co"></output></label>
+<div class="actions"><button id="trace" aria-pressed="false">Trasa jednoho vodiče</button><button id="play">Posouvat řez</button>
+<button id="full">Celá tyč</button><button id="close">Detail řezu</button><button id="end">Čelně</button><button id="real">Měřítko 1∶1</button></div></div>
+<article><section><canvas id="view" aria-label="Tyč s přeloženými vodiči"></canvas>
+<div class="tag" id="caption">Přeložení 540° · podélně zkráceno</div>
+</section>
+<aside><h2>Příčný řez tyčí</h2><svg id="section" viewBox="-12 -32 24 64" aria-label="Výběr dílčího vodiče"></svg>
+<strong id="value"></strong>
+<div id="dims"></div><small>10 dutých · 20 plných</small><small>Vodič vybereš v řezu nebo na tyči.</small></aside></article></main>
+<dialog id="guide"><h2>Roebelova tyč s vodním chlazením</h2>
+<p>Odkryj izolaci a zvětši rozpletení. Zapni „Trasa jednoho vodiče“ nebo vyber vodič přímo v řezu. Spusť „Posouvat řez“ a sleduj, jak zvýrazněný vodič v jednom sloupci stoupá, nahoře přechází do druhého a klesá. Řez ukazuje polohu ve složené tyči i při rozpletení.</p>
+<p>Rozptylové pole drážky se mění s výškou. Přeložení pomáhá vyrovnat indukovaná napětí v jednotlivých cestách, a tím omezuje vyrovnávací proudy a dodatečné ztráty. Dutými vodiči protéká demineralizovaná voda.</p>
+<p>Pro názornost je zobrazena jediná dvousloupcová tyč s 30 vodiči. Je to polovina počtu vodičů uvedeného pro TVV‑200‑2. Rozměry mědi vycházejí z tabulky 2.4. Na délce 4 300 mm připadá po 180° na první čtvrtinu, prostřední polovinu a poslední čtvrtinu. Průběh ohybů a rozpletení jsou názorné. Volba 1∶1 při nulovém rozpletení zachová poměr délky a průřezu.</p>
+<p>Abramov a kol. (1990), <a href="https://pdf.lib.vntu.edu.ua/books/2016/Abramov_1990_336.pdf#page=62">obr. 2.19</a> a <a href="https://pdf.lib.vntu.edu.ua/books/2016/Abramov_1990_336.pdf#page=68">tabulka 2.4</a>. <a href="https://libarch.nmu.org.ua/bitstream/handle/GenofondUA/42149/43df83d6c7f33402a7605532cc099c70.pdf?isAllowed=y&amp;sequence=1#page=176">Rozdělení délky při přeložení 540°</a>.</p>
+<form method="dialog"><button>Zavřít</button></form></dialog>
+<script src="../../../fusion/particles/vendor/three.js"></script><script src="roebel.js"></script></body></html>

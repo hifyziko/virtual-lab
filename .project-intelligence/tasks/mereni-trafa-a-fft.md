@@ -127,3 +127,36 @@ K místnímu vyzkoušení. Při převzetí otevři tr09-mereni a začni na kart�
 - Na PC ověřen přímý odkaz, otevření z nové skupiny, návrat Zpět a vyřazení z karet Transformátory. V telefonní kopii ověřeno otevření z Elektrických strojů v Chromiu a WebKitu a shoda všech 467 souborů. Sytost kabelů ověřena na svorkovnici a v předávaných barvách 3D modelu ve všech čtyřech zkouškách.
 - Modul se při každém otevření nebo obnovení spouští na kartě Odpory, s výchozím transformátorem a prázdným protokolem. Odečty jsou v paměti pouze po dobu otevření modulu. Export CSV zůstává k dispozici.
 - 14. 12. 2026 prošel úplný test zkoušek a CSV i kontrola čistého startu po obnovení stránky a po návratu z rozcestníku. Ověřeno v Chromu na PC a v Chromiu a WebKitu při 360 px, shoda všech 467 souborů telefonní kopie.
+
+## 18. 12. 2026 · TR09 · Naprázdno → Průběhy
+
+- Podle zadání slouží původní 3D transformátor pouze jako avatar. Přepínání propojek používá mereni-3d.js v režimu preview. S výběrem štítkového stroje, protokolem ani parametry původního měření není nový pokus svázán.
+- Výpočet proběhl v Ansys Twin Builder 2026 R1 na kopiích příkladu Applications/Magnetic Core Model/three_phase_system.aedt. Tři shodné magnetické větve JACore (Jiles–Atherton, LEVEL 3), délka 1,2 m, průřez 0,031415 m², samostatné zpětné cesty, šest ELTOMAG, 3947/100 závitů. Jde o výukovou soustavu, která nepostihuje společnou cestu nulové složky v třísloupkovém jádře. Sekundární zátěž aproximuje rozpojení odporem 100 MΩ.
+- 50 Hz, referenční amplituda na vinutí 12 247 V. Y, YN s připojeným N a D, každé s y nebo d, 60/80/90/100/105/110 %. YN s odpojeným N odpovídá Y. Pro D je sdružené napětí zdroje √3krát menší. V každém bodě je 240 rovnoměrných vzorků z intervalu 140 až 160 ms, 3 fáze, přívody a obě vinutí v mA, H v A/m a B v T. N je součet přívodů, spektrum ukazuje efektivní hodnoty vybraných lichých časových harmonických μ.
+- Web/transformator/naprazdno-data.js obsahuje pouze výstup 36 výpočtů. Napojení přes integrate-transformers.cjs, grafy a samostatný protokol v naprazdno.js. Soukromé reprodukční skripty v místní složce reference/transformator/twin-builder vyžadují licencovanou instalaci. Pro sekundár y použít sady Q*y, pro d výhradně X*d s opravenými spoji na stránce obvodu. Ověřena shoda opakovaného exportu pack.py po bajtech.
+- Ve všech 36 sadách maximální rozdíl posledních period do 0,04 % RMS, po zaokrouhlení chyba součtu bez N a rozdílu větví D do 0,00011 mA, rozdíl proudů uzavřeného sekundáru pod 0,006 mA. Při 100 % vychází YNy 15,34 mA a N 12,66 mA, Yy 13,16 mA, Yd oběh 166,33 mA, Dd třetí harmonická ve vinutí 4,20 mA a v přívodu 0,00 mA.
+- Ověřen místní odkaz, výklad, změna fáze, protokol, stažení CSV, ovládání kamery v obou osách a shoda 551 souborů telefonu. Regresní případy jsou v tools/test-transformer-measurement.cjs.
+- Prošel test původních čtyř transformátorů včetně geometrie při přepínání zkoušek, protokolů a CSV a nové kontroly přívodu, N a oběhu v d. Prošly také tools/project/check.cjs a kontrola postupného načítání. Při překreslení canvasu je potřeba volat clearRect i po nastavení rozměrů kvůli nulování vrstvy popisků powerlab-math.js. Po přepnutí z YNy na Dd zůstává u každého grafu jediná sada popisků.
+- Telefonní styl pro dialogy TR09 v tools/telefon/telefon-import.js obnovuje svislý posun. Na 360 px ověřen posun ke smyčce a spektru, přepínání zapojení a export CSV.
+
+## 18. 12. 2026 · Oddělení TR10 od TR09 a pořadí rozcestníku
+
+Rozhodnutí uživatele nahrazuje výše popsané vložení pod tlačítko Průběhy. TR09 (#tr09-mereni) zůstává původní zkouškou se startem na kartě Odpory. Jeho soubor mereni.html odpovídá původnímu zdroji. TR10 (#tr10-naprazdno) má vlastní kartu 06 v Elektrická měření → Elektrické stroje, vlastní stránku naprazdno.html, samostatný protokol a společný dialog Ovládání a výklad. Sdílí zobrazení CAD, osvětlení a vykreslení propojek. Výpočet i nadále používá výhradně sady Twin Builderu popsané výše. Na rozcestníku tools/physics-visual.js jsou první Elektrická měření, Cvičení a 3D prohlídky, za oddělovačem výukové oblasti. Odkazy zachovány.
+
+Ověřeno otevření z rozcestníku i přímou adresou, TR09 bez jaLab a TR10 bez dcTab, výklad v hlavičce TR10, protokol, CSV a přepínání YN, Y, D, y, d. Na PC v rozměrech 1280 × 720, 1440 × 900 a 1920 × 1080 jsou zobrazeny všechny grafy. V telefonní kopii ověřena shoda 572 souborů, navigace v šířkách 360 a 390 px a snímky samotného měření při 360 px. Prošla kontrola společných výkladů i postupného načítání. Změny výšky hlavního okna TR10 musí vycházet z --module-host-height, jinak může při přepočtu rozměrů pláten postupně růst rám stránky.
+
+Po souběžných sestaveních znovu ověřeny oba odkazy, pořadí rozcestníku a shoda všech 566 souborů aktuální telefonní kopie. Prošly tools/test-transformer-measurement.cjs i tools/project/check.cjs.
+
+## 18. 12. 2026 · TR10 odpojeno na žádost uživatele
+
+Pokus zatím nevyhovuje. Ponechat jeho stránku, obvodová data, skripty, styly a zdrojové testy v projektu. Bez nové žádosti nevracet do nabídky nebo do TR09. Zdrojová zkouška je dostupná přes node tools/test-transformer-measurement.cjs --source --tr10. Původní TR09 i pořadí rozcestníku zůstávají beze změny.
+
+Pro případ pozdějšího návratu jsou zde odložené položky z Web/integrate-transformers.cjs a tools/module-guide-data.js.
+
+```js
+ {id:'tr10-naprazdno',group:'measurement-machines',num:'06',title:'Proud transformátoru naprázdno',file:'naprazdno.html',draft:false,description:'Porovnej průběh proudu, hysterezní smyčku a harmonické při zapojení Y, YN a D. Sleduj vliv připojení středu a uzavření sekundáru do trojúhelníku.'},
+ add('tr10-naprazdno','transformer',
+  ['Vyber zapojení obou vinutí, buzení a fázi.','V legendě můžeš skrýt jednotlivé proudy. Tlačítkem Zapsat ulož odečet do protokolu.'],
+  ['Porovnej třetí harmonickou v přívodu a ve vinutí při stejném buzení.','Při zapojení YN odpoj a znovu připoj N. Sleduj, jak se změní tvar proudu.'],null,['tr02-magnetizacni','tr09-mereni']);
+```
+Ověřeno po odpojení na PC a telefonu. TR10 chybí v katalogu, registraci, indexu i manifestu, TR09 začíná na Odporech. Prošla shoda 565 souborů telefonu, navigace 360 a 390 px, test výkladů i tools/project/check.cjs.

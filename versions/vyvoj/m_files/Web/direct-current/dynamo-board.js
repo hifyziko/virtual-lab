@@ -254,5 +254,31 @@ function dynamoCircuit(k,wires,method,selected,direction){
    '<circle cx="'+x+'" cy="'+y+'" r="26" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="10" stroke="'+ink+'" stroke-width="3" fill="'+(selected===id?'#ffbf52':'white')+'"/>'+
    text(x+dx,y+dy,id,ink,27)+'</g>';
  }
- return art+'</svg>';
+ return art+'<g data-indications="'+(series?'series':'basic')+'" pointer-events="none"></g></svg>';
+}
+function setDynamoIndications(root,state){
+ const g=root.querySelector('[data-indications]');
+ const hasSeries=g.dataset.indications==='series';
+ const {emf,field,series,emfLive,fieldLive,seriesLive}=state;
+ const key=[emf,field,series,emfLive,fieldLive,seriesLive].join('|');
+ if(g.dataset.state===key)return;
+ g.dataset.state=key;
+ const ink='#294d57',blue='#285ab4',green='#007960',cu='#ac501f',text=measurementCaption;
+ const phi=id=>'Φ<tspan baseline-shift="sub" font-size="21">'+id+'</tspan>';
+ function arrow(x,y,sign,color,live,label){
+  const shape=live?'M0 -52L16 -23H5V52H-5V-23H-16Z':
+   'M0 -52L16 -23H-16Z M-4 -23H4V-10H-4Z M-4 -1H4V12H-4Z M-4 21H4V34H-4Z M-4 43H4V52H-4Z';
+  return '<g transform="translate('+x+' '+y+')"><title>'+label+'</title>'+
+   (sign?'<path transform="scale(1 '+sign+')" d="'+shape+'" fill="'+color+'" opacity="'+(live?1:.49)+'"/>':text(0,9,'–','#819594',34))+'</g>';
+ }
+ let art=text(485,190,'U<tspan baseline-shift="sub" font-size="22">i</tspan>',blue,34);
+ art+=arrow(485,301,emf,blue,emfLive,'Indukované napětí od záporného ke kladnému kartáči');
+ if(emf)art+=text(485,235,emf>0?'+':'−',blue,34)+text(485,393,emf>0?'−':'+',blue,34);
+ const items=[['r',1,ink,true,'Remanentní tok'],['b',field,green,fieldLive,'Hlavní budicí tok']];
+ if(hasSeries)items.push(['s',series,cu,seriesLive,'Tok sériového vinutí']);
+ items.forEach(([id,sign,color,live,label],i)=>{
+  const x=760+(i-(items.length-1)/2)*93;
+  art+=text(x,249,phi(id),color,35)+arrow(x,327,sign,color,live,label);
+ });
+ g.innerHTML=art;
 }

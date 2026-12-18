@@ -2,12 +2,14 @@
 // SM13. Společný profil pro pohled na stroj z čela i pro tělesa na hřídeli.
 const SixPoleSection=(()=>{
  const {N,R,geometry:g,fields}=window.GeneratorFields,rad=Math.PI/180;
+// @gallery poleProfile
  const edge=Math.asin(g.shoe/g.radius),root=Math.sqrt(g.hub*g.hub-g.stem*g.stem);
  const shoe=Array.from({length:25},(_,j)=>{
   const a=edge*(j/12-1);
   return [g.radius*Math.cos(a),g.radius*Math.sin(a)];
  });
  const profile=[[root,-g.stem],[g.shoulder,-g.stem],[g.shoulder,-g.shoe],...shoe,[g.shoulder,g.shoe],[g.shoulder,g.stem],[root,g.stem]];
+// @endgallery
  // Příčný řez a soustrojí používají stejné pole v souřadnicích rotoru.
  function fieldAt(angle,values){
   const t=-3*angle,c=Math.cos(t),v=Math.sin(t);

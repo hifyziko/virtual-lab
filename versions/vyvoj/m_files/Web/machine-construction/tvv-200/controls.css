@@ -1,0 +1,16 @@
+
+#mc-bar{background:#96e9d1;border-color:#96e9d1;color:#102c32;font-weight:650;font-size:13px}
+#mc-bar:hover{background:#c9fff1}
+.mc-stops button{white-space:nowrap!important;padding:1px!important;font-size:11px!important;letter-spacing:-.35px;min-height:20px!important}
+.mc-stops{gap:0!important}
+@media(min-width:861px) and (max-width:1240px){
+ .machine-controls .mc-stops button:nth-child(even){transform:translateY(12px)}
+ .machine-controls .mc-stops{padding-bottom:12px}
+}
+@media(max-width:1020px){.machine-header{flex-wrap:wrap}}
+@media(max-width:680px){#mc-bar{font-size:11px!important}}
+@media(max-width:450px){
+ .machine-header #mc-title{flex:1 1 50%;order:1;font-size:15px}
+ #mc-bar{order:2;text-align:center}
+ #mc-lesson-open{margin-left:auto}
+}

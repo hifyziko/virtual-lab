@@ -174,6 +174,9 @@ main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-m
   white-space:nowrap!important;padding-inline:5px!important;font-size:12px!important;
 }
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice #viewSwitch{grid-column:3;grid-row:2}
+main#lab[data-transformer-lesson="tr10-naprazdno"] #jaLab{height:auto!important;overflow:visible!important}
+main#lab[data-transformer-lesson="tr10-naprazdno"] #jaRecords[open]{overflow:auto!important;max-height:90dvh!important}
+main#lab[data-transformer-lesson="tr10-naprazdno"] #jaRecords :is(th,td){white-space:nowrap!important}
 main#lab[data-transformer-lesson="tr09-mereni"] #station #acFaces{flex:none;grid-auto-rows:auto}
 main#lab[data-transformer-lesson="tr09-mereni"]:not(.practice) .graph-controls{
   grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;

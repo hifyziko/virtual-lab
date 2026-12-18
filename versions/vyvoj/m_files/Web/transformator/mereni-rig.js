@@ -941,6 +941,7 @@ function measurementLayer(...groups){
 
 // Obě čela a oba boky tvoří jedinou cívku. V řezu skončí každý vodič
 // v rovině řezu, včetně těch, jejichž druhý bok leží v odkryté části.
+// @gallery winding
 function measurementWinding(T,{slots,poles,half,reach,inner,outer,size,offset=0,cut}){
  const tau=2*Math.PI,pitch=tau/slots,span=tau/poles;
  const positions=[],colors=[],indices=[];
@@ -1030,6 +1031,7 @@ function measurementWinding(T,{slots,poles,half,reach,inner,outer,size,offset=0,
  g.setIndex(indices);g.computeVertexNormals();
  return g;
 }
+// @endgallery
 
 // Společná 3D měřicí deska, studiové osvětlení, přístroje a vodiče SM13 a DC22.
 function measurementStudio(canvas){
@@ -1041,13 +1043,16 @@ function measurementStudio(canvas){
  const scene=new T.Scene(),perspective=new T.PerspectiveCamera(33,1,.05,60);
  const orthographic=new T.OrthographicCamera(-1,1,1,-1,.05,60);
  const {environment}=measurementLighting(gl,scene);
+// @gallery mesh
  const mat=(color,metalness=.1,roughness=.45)=>new T.MeshStandardMaterial({color,metalness,roughness});
  function add(parent,g,m,x=0,y=0,z=0){const mesh=new T.Mesh(g,m);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
  const box=(p,m,w,h,d,x,y,z)=>add(p,new T.BoxGeometry(w,h,d),m,x,y,z);
  function cyl(p,m,r1,r2,d,x,y,z,n=112){const o=add(p,new T.CylinderGeometry(r1,r2,d,n),m,x,y,z);o.rotation.z=-Math.PI/2;return o}
  function bolt(p,x,y,z,a=false){const o=add(p,new T.CylinderGeometry(.038,.038,.03,6),steel,x,y,z);if(a)o.rotation.z=Math.PI/2;return o}
  function tube(p,m,points,r=.021){return add(p,new T.TubeGeometry(new T.CatmullRomCurve3(points.map(q=>new T.Vector3(...q))),72,r,14,false),m)}
+// @endgallery
  const floor=new T.Mesh(new T.PlaneGeometry(90,90),new T.ShadowMaterial({opacity:.23,color:0x293f47}));floor.rotation.x=-Math.PI/2;floor.position.y=-.008;floor.receiveShadow=true;scene.add(floor);
+// @gallery materials
  const V=(...args)=>new T.Vector3(...args);
  const enamel=(color,metalness,roughness,clearcoat)=>new T.MeshPhysicalMaterial({
   color,metalness,roughness,clearcoat,clearcoatRoughness:.16
@@ -1065,6 +1070,7 @@ function measurementStudio(canvas){
   const g=new T.ExtrudeGeometry(s,{depth:d-2*r,bevelSize:r,bevelThickness:r,bevelSegments:3,curveSegments:5});
   g.translate(0,0,-d/2+r);return add(p,g,m,x,y,z);
  }
+// @endgallery
  function casing(parent,w,top,d,x,z){
   const body=roundBox(parent,housing,w,d,top,x,top/2,z,.035);
   const lid=roundBox(parent,face,w-.02,d-.02,.046,x,top,z,.01);
@@ -1081,7 +1087,9 @@ function measurementStudio(canvas){
    new T.MeshBasicMaterial({map,transparent:true,opacity:.38,depthWrite:false,toneMapped:false}),x+.023,-.003,z+.03);
   shadow.rotation.x=-Math.PI/2;shadow.castShadow=shadow.receiveShadow=false;
  }
+// @gallery cables
  const cablePaint=[0x1654c0,0xcd421e,0x008763].map(color=>mat(color,.1,.28));
+// @endgallery
  function tag(parent,x,y,z,w,h,caption,bg='#e1e6e2',ink='#294650'){
   const image=document.createElement('canvas');
   image.width=Math.max(256,Math.round(680*w));image.height=Math.round(image.width*h/w);
@@ -1092,6 +1100,7 @@ function measurementStudio(canvas){
   const o=add(parent,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false}),x,y,z);
   o.rotation.x=-Math.PI/2;o.castShadow=false;return draw;
  }
+// @gallery posts
  function post(parent,x,y,z,color,front=false){
   function ring(radius,height,offset,material){
    const part=add(parent,new T.CylinderGeometry(radius,radius,height,32),material,x,y+(front?0:offset),z+(front?offset:0));
@@ -1103,6 +1112,7 @@ function measurementStudio(canvas){
   ring(.034,.009,.046,socketHole);
   return [x,y,z];
  }
+// @endgallery
  function panel(x,w,caption,parent=rack){
   casing(parent,w,.478,1.52,x,3.04);
   tag(parent,x,.506,3.54,w-.12,.33,caption);
@@ -1124,6 +1134,7 @@ function measurementStudio(canvas){
 }
 
 // Vnější ventilátor AM06 a pohonu DC23. Osa +x míří ke vstupní mřížce.
+// @gallery fans
 function measurementCoolingFan(T,add,wheel,finish,bore){
  const hub=bore+.036,path=new T.Shape(),height=.177,radius=.575,count=8;
  function turn(profile){
@@ -1165,9 +1176,11 @@ function measurementFanGrille(T){
  meshGuard.rotateY(Math.PI/2);
  return meshGuard;
 }
+// @endgallery
 
 // Stejný plášť, svorkovnice a patky pohonu Siemens v SM13 i DC23.
 // Souřadnice jsou vztažené k ose hřídele, výšku nosníků určuje stolice.
+// @gallery drive
 function measurementSiemens({box,cyl,bolt,steel,paint,body,feet,rail=.9}){
  const r=.67,w=1.9;
  cyl(body,paint,r,r,w,0,0,0);
@@ -1191,8 +1204,10 @@ function measurementSiemens({box,cyl,bolt,steel,paint,body,feet,rail=.9}){
  box(body,paint,.72,.35,.58,.25,.8,0);
  box(body,paint,.77,.04,.62,.25,.99,0);
 }
+// @endgallery
 
 // Dvouvrstvé smyčkové vinutí kotvy. DC23 má dělený paket a tvarované vodiče.
+// @gallery armature
 function measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V,poles=2,slots=24}){
  const PI=Math.PI;
  const drum=(p,m,x,r,w,y=0,z=0,n=80)=>cyl(p,m,r,r,w,x,y,z,n);
@@ -1336,3 +1351,4 @@ function measurementArmature({T,armature,core,slate,brass,iron,mat,add,cyl,V,pol
  }
  return {pitch,commX,commRadius,lamination};
 }
+// @endgallery

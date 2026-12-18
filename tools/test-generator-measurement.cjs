@@ -441,6 +441,21 @@ console.log('PASS DC22 – pole PM, nulové otáčky a brzdný moment v obou sm�
   assert.equal(read(k,wires.slice().reverse().map(edge=>edge.slice().reverse())).u,normal.u);
   assert(D.circuit(k,[...wires,['A1','A2']],false,1).short);
  }
+ for(let k=0;k<6;k++){
+  const signals=(wires,dir=1,closed=true)=>D.indications(k,D.circuit(k,wires,closed,dir),read(k,wires,dir,closed),D.circuit(k,wires,true,dir));
+  const wires=links(k),normal=signals(wires),opposite=signals(swap(wires,'F1','F2'));
+  assert.equal(normal.field,1);assert.equal(normal.emf,1);
+  assert.equal(normal.series,[0,1,-1][k%3]);
+  assert.equal(opposite.field,-1);assert.equal(opposite.emf,k>=3?1:-1);
+  assert.equal(signals(wires,-1).emf,-1);
+  assert.equal(signals(wires,-1).field,k>=3?-1:1);
+  assert.equal(signals(wires,1,false).seriesLive,false);
+  if(k%3){
+   assert(normal.seriesLive);
+   assert.equal(signals(wires,1,false).series,normal.series);
+   assert.equal(signals(swap(wires,'D1','D2')).series,-normal.series);
+  }
+ }
  const reversed=swap(links(3),'F1','F2');
  assert.equal(read(3,reversed,1,false).u,2);
  assert.equal(read(3,reversed,-1,false).u,-110);

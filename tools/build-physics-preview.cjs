@@ -63,7 +63,11 @@ if(visual){
  fs.copyFileSync(path.join(dir,'galerie.css'),path.join(catalog,'galerie.css'));
  fs.mkdirSync(path.join(catalog,'obrazy'),{recursive:true});
  for(const image of [
-  'dc-megawatt.webp', 'transformator.webp', 'am1.webp', 'am2.webp', 'am3.webp', 'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'hladky-rotor.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
+  'ag10.webp',
+  'stavba-statoru.webp',
+  'tvv-200.webp',
+  'prius-iv.webp',
+  'dynamometr.webp', 'dynamo.webp', 'dc-megawatt.webp', 'transformator.webp', 'am1.webp', 'am2.webp', 'am3.webp', 'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
  ])fs.copyFileSync(path.join(dir,'obrazy',image),path.join(catalog,'obrazy',image));
  const links=fs.readFileSync(path.join(__dirname,'machine-construction-links.js'),'utf8');
  new vm.Script(links);
@@ -79,25 +83,39 @@ if(visual){
   .replace('../../../fusion/particles/vendor/three.js','../../shared/particles/vendor/three.js')
   .replace('<link rel="stylesheet" href="../viewer.css">',()=>'<style>'+fs.readFileSync(path.join(dir,'viewer.css'),'utf8')+'</style>');
  fs.writeFileSync(path.join(tr,'index.html'),transformerPage);
+ // Standalone Roebel bar retains its existing public URL.
+ const barDir=path.join(catalog,'hladky-rotor');
+ fs.mkdirSync(barDir,{recursive:true});
+ fs.writeFileSync(path.join(barDir,'roebel.html'),fs.readFileSync(path.join(dir,'hladky-rotor/roebel.html'),'utf8')
+  .replace('../../../fusion/particles/vendor/three.js','../../shared/particles/vendor/three.js'));
+ fs.copyFileSync(path.join(dir,'hladky-rotor/roebel.js'),path.join(barDir,'roebel.js'));
  const machineModels=[
+  {"slug":"dynamometr","folder":"dynamometr/","group":"dc"},
+  {"slug":"dynamo","folder":"dynamo/","group":"dc"},
   {"slug":"dc-megawatt","folder":"dc-megawatt/","group":"dc"},
   {"slug":"hluboka-tyc","folder":"hluboka-tyc/","group":"induction"},
   {"slug":"asynchronni","folder":"","group":"induction"},
   {"slug":"vinuty-rotor","folder":"vinuty-rotor/","group":"induction"},
   {"slug":"vynikle-poly","folder":"vynikle-poly/","group":"sync"},
-  {"slug":"hladky-rotor","folder":"hladky-rotor/","group":"sync"},
+  {"slug":"ag10","folder":"ag10/","group":"sync"},
+  {"slug":"stavba-statoru","folder":"stavba-statoru/","group":"sync"},
+  {"slug":"tvv-200","folder":"tvv-200/","group":"sync"},
   {"slug":"ipmsm-prius","folder":"ipmsm-prius/","group":"sync","licenses":["Apache-2.0.txt"]},
+  {"slug":"prius-iv","folder":"prius-iv/","group":"sync"},
   {"slug":"spmsm","folder":"spmsm/","group":"sync","licenses":["LICENSE"]},
   {"slug":"bldc-1404","folder":"bldc-1404/","group":"dc"},
   {"slug":"bldc-ciag","folder":"bldc-ciag/","group":"dc","licenses":["CERN-OHL-W-2.0.txt"]},
   {"slug":"my1016","folder":"my1016/","group":"dc","licenses":["GPL-3.0.txt","MIT.txt"]}
  ];
  for(const {slug,folder,group,licenses=[]} of machineModels){
+  const lab=require('./build-lab-machines.cjs')(dir,slug);
   const place=path.join(dest,'web/konstrukce',slug);
   fs.mkdirSync(place,{recursive:true});
   for(const name of ['index.html','viewer.css','viewer.js','machine-data.js','ZDROJE.html',...licenses]){
-   let data=fs.readFileSync(path.join(dir,['index.html','viewer.css','viewer.js'].includes(name)?'':folder,name));
+   let data=lab&&name==='machine-data.js'?lab:fs.readFileSync(path.join(dir,['index.html','viewer.css','viewer.js'].includes(name)?'':folder,name));
    if(name==='viewer.js'&&slug==='dc-megawatt')data=Buffer.from(section+data.toString('utf8'));
+   if(['ag10','stavba-statoru'].includes(slug)&&name==='machine-data.js')data=Buffer.from(section+data.toString('utf8'));
+   if(['ag10','tvv-200','stavba-statoru'].includes(slug)&&name==='viewer.css')data=Buffer.concat([data,fs.readFileSync(path.join(dir,folder,'controls.css'))]);
    if(name==='index.html')data=Buffer.from(data.toString('utf8').replace('<script defer src="part-section.js"></script>',''));
    if(name==='index.html')data=Buffer.from(data.toString('utf8')
     .replace('</head>',slug==='dc-megawatt'?'<style>@media(min-width:721px) and (max-height:430px){.machine-studio .machine-workspace{min-height:0;padding:4px;gap:4px}.machine-studio .machine-header,.machine-studio .machine-controls{padding:3px 5px}.machine-guide{display:none}}</style></head>':'</head>')

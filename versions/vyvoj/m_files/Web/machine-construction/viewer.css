@@ -90,7 +90,7 @@ body.machine-studio{
 .machine-studio .mc-visible[aria-pressed=true]{color:#87e8c1;background:#234139}
 .machine-studio .mc-source{margin-top:7px}
 .machine-studio .mc-source a{color:#a7dfca}
-.machine-header #mc-lesson-open[hidden]{display:none}
+.machine-header #mc-lesson-open[hidden],.machine-header #mc-bar[hidden]{display:none}
 .mc-lesson{width:min(590px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:18px;border:1px solid var(--line);border-radius:11px;color:var(--ink);background:var(--paper)}
 .mc-lesson::backdrop{background:#090f17b3}
 .mc-lesson h2{margin:0 0 10px;font-size:1.16rem}
@@ -163,3 +163,7 @@ body.machine-studio{
 @media(max-width:720px){
  .machine-studio .machine-workspace:has(.mc-reveal) .machine-header :is(button:not(#mc-reset),a){font-size:.8rem;padding:3px 5px}
 }
+
+.machine-studio .mc-torque:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;margin:5px 0;gap:3px;font-size:.86rem}
+.mc-torque input{grid-column:1/-1;width:100%;margin:0;accent-color:#76d4b0;touch-action:pan-y}
+.mc-torque output{font-variant-numeric:tabular-nums;color:#a8f4dc}

@@ -80,3 +80,5 @@
 
 #lab[data-transformer-lesson="dc23-mereni"].practice .setting-bar #curveMode{display:none!important}
 #lab[data-transformer-lesson="dc23-mereni"]:not(.practice) .setting-bar #curveMode{display:block!important;min-width:0}
+#lab #schemeDialog .fluxKey{display:flex;flex-wrap:wrap;justify-content:center;gap:.2em 1.1em;font-size:.92em;line-height:1.2}
+#lab #schemeDialog:not(:has([data-indications="series"])) [data-series-key]{display:none}

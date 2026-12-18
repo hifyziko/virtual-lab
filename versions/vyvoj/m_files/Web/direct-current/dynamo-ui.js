@@ -130,7 +130,8 @@
   $('stationOverview').innerHTML=markup;
   if($('schemeDialog').open)$('stationDiagram').innerHTML=markup;
  }
- function updateCircuit(root){
+ function updateCircuit(root,signals){
+  setDynamoIndications(root,signals);
   setDcWipers(root,point.setting);
   setDynamoRb(root,point.rb);
   root.querySelector('[data-contact]').setAttribute('d',closed?'M831 105H933':'M831 105L923 58');
@@ -160,8 +161,9 @@
   }
   for(const id of setpoints)if(document.activeElement!==$(id+'Number'))$(id+'Number').value=$(id).value;
   stand?.update(point);board.readings(point);
-  updateCircuit($('stationOverview'));
-  if($('schemeDialog').open)updateCircuit($('stationDiagram'));
+  const signals=M.indications(k,net,point,closed?net:M.circuit(k,board.links(),true,direction));
+  updateCircuit($('stationOverview'),signals);
+  if($('schemeDialog').open)updateCircuit($('stationDiagram'),signals);
   const values=[
    ['Otáčky','n',point.n,0,'min⁻¹'],['Naprázdno','U_0',point.u0,1,'V'],
    ['Napětí','U',point.u,2,'V'],['Proud','I',point.i,3,'A'],['Výkon','P',point.p,1,'W']

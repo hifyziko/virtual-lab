@@ -116,3 +116,9 @@ Nová řada v liště na obou kartách oddělí následující body i při stejn
 ### Křivky při proměnných otáčkách a lineární proložení
 
 Řadu už nedělí neustálené otáčky, poloha reostatu ani zdroj. Seskupení vychází z čísla řady a zapojení, ukázka zůstává samostatná. Křivka i spojnice sledují zatížení kvůli návratu charakteristiky. Přímka je regrese napětí na absolutní hodnotě proudu metodou nejmenších čtverců, jen mezi krajními naměřenými proudy. Při shodných proudech není určena. Test modelu i Chrome prošly s pěti body měřenými při změně otáček a druhou řadou s proměnným odporem. Ověřena jedna souvislá křivka, čtyři úsečky a samostatná přímka pro každou řadu i rovnice v detailu.
+
+### Směry napětí a toků
+
+Všech šest zapojení v malém i velkém schématu ukazuje směr indukovaného napětí od záporného ke kladnému kartáči a směry toků vůči remanenci. Tok hlavního vinutí u derivačního buzení závisí na směru otáčení i zapojení F1 a F2. Tok sériového vinutí závisí na skutečné cestě proudu přes D1 a D2. Šipky ukazují pouze směr. Při nulovém proudu či napětí se zobrazí čárkovaná předpověď, při chybějícím propojení pomlčka. V Chromu ověřeno všech šest schémat. Při opačném F1/F2 s rozepnutým K zůstaly při 1400 ot/min 2 V. Po zastavení a obrácení sledu fází při −1400 ot/min se buzení obnovilo na −110 V. Prošel test-generator-measurement včetně směrů po záměně svorek a změně sledu fází.
+
+U šipek jsou pouze značky veličin. Odstraněny slovní vztahy „proti“ a „ve směru“, skupina šipek vycentrovaná mezi vodiči. Výklad vzájemného působení toků zůstává v návodu.

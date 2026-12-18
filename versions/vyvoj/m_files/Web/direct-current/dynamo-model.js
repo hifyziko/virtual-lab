@@ -125,9 +125,19 @@ const Dynamo=(()=>{
   const sign=shunt?direction:direction*excitation;
   const series=(branch.series||0)*direction;
   const curveIndex=load?(shunt?3:0)+(series===0?0:series>0?1:2):k;
-  return {curveIndex,excitation,usesRb,direction,load:!!load,polarity:sign,
+  return {curveIndex,excitation,usesRb,direction,seriesPath:branch.series||0,load:!!load,polarity:sign,
    meter:branch.meter||0,voltmeter:polarity('V+','V-'),
    short:!!route('A1','A2'),sourceShort:!shunt&&!!route('B+','B-')};
+ }
+ // Kladný směr toku určuje remanence. Elektromotorické napětí míří od − k +.
+ // Pro náhled před sepnutím bereme stejnou síť s uzavřeným K.
+ function indications(k,net,point,preview=net){
+  const emf=net.polarity;
+  const field=k>=3?net.excitation*emf:net.excitation;
+  const series=preview.seriesPath*emf;
+  return {emf,field,series,emfLive:!!point.u0,
+   fieldLive:!!field&&(k>=3?!!point.u:!!point.field&&!net.sourceShort),
+   seriesLive:!!series&&!!point.i};
  }
  function connectedPoint(net,setting,field,speed,rb,closed){
   const k=net.curveIndex,shunt=k>=3;
@@ -191,6 +201,6 @@ const Dynamo=(()=>{
   const slope=xy/xx;
   return {slope,intercept:meanU-slope*meanI,min,max};
  }
- return {seriesKey,linearFit,curves,names,series,excitation,stops,curve,examples,sample,openingArc,drive,circuit,connectedPoint};
+ return {indications,seriesKey,linearFit,curves,names,series,excitation,stops,curve,examples,sample,openingArc,drive,circuit,connectedPoint};
 })();
 if(typeof module!=='undefined')module.exports=Dynamo;
