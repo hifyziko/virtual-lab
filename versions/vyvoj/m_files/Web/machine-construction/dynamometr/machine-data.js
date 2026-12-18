@@ -44,7 +44,7 @@ window.MachineGeometry=function(T){
  part('commutator','rotor','Lamely komutátoru','Commutator bars',[-1.21,0,0],armature.children.filter(o=>o.name==='Lamela komutátoru'));
  part('armature-winding','rotor','Vinutí kotvy','Armature winding',[-.64,0,0],armature);
  part('base','housing','Lože s výřezem pro závaží','Bed with counterweight clearance',[0,-.82,0],base);
- const model=machine(axis,.82,localize('Stejnosměrný dynamometr','DC dynamometer'),
+ const model=machine(axis,.82,localize('Dynamometr','DC dynamometer'),
   localize('Nastav pohled Od hřídele a pohni táhlem Moment na obě strany od nuly. Sleduj ručičku, závaží a zelenou kostru. Reakční moment vychyluje kostru i s kartáči. Moment tíhy závaží ji vrací do rovnováhy. Rameno tíhy je úměrné sinu úhlu výchylky, proto se dílky stupnice u krajů rozestupují. V podélném řezu porovnej pohyb kartáčů s otáčením lamel komutátoru. Táhlo nastavuje rovnovážnou polohu podle stupnice DC22. Rychlost animace je na momentu nezávislá.',
   'Choose Shaft end. Move Torque to either side of zero. Reaction torque tilts the frame, brush holders and pointer. The counterweight restores equilibrium. Its lever arm follows the sine of the tilt, so scale marks spread near the ends. In section, compare the brushes with the rotating commutator. This is a static DC22 balance model. Rotor animation speed is independent of torque.'),
   [['Celek','All','scale pointer weight base supports tachometer'],['Kostra','Frame','frame'],['Kartáče','Brushes','brushes'],['Póly','Poles','field coupling'],['Lamely','Bars','commutator'],['Vinutí','Winding','armature-winding'],['Kotva','Core','rotor-core'],['Hřídel','Shaft','shaft']]);

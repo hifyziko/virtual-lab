@@ -136,7 +136,7 @@ window.MachineGeometry=T=>{
   else{p.fitPoints=[];for(const x of [b.min.x,b.max.x])for(let i=0;i<64;i++){const a=i*pi/32,r=Math.max(b.max.y,b.max.z);p.fitPoints.push(V(x,r*Math.cos(a),r*Math.sin(a)))}}
  }
  return {parts,fitToParts:true,axis:[1,0,0],center:[0,0,0],studioFinish:true,initialView:[.79,.32],fieldOfView:20,stableMobileCanvas:true,
- title:{cs:'Toyota Prius IV · trakční motor s vinutím hairpin',en:'Toyota Prius IV · IPM traction motor'},
+ title:{cs:'Trakční synchronní motor Prius IV (iPMSM)',en:'Toyota Prius IV · IPM traction motor'},
  modeLabels:{coil:{cs:'Jeden segment',en:'One hairpin'}},
  revealOrder:[['Svary','Welds','welds'],['Svazek','Core','stator-core'],['Izolace','Insulation','slot-wall'],['Vinutí','Windings','windings'],['Rotor','Rotor','rotor-core'],['Magnety','Magnets','magnet-n magnet-s'],['Hřídel','Shaft','shaft']],
  detailView:[1.23,.35],

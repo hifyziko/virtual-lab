@@ -51,7 +51,7 @@ window.MachineGeometry=function(T){
  part('commutator','rotor','Lamely komutátoru','Commutator bars',[2.62,0,0],armature.children.filter(o=>o.name==='Lamela komutátoru'));
  part('armature-winding','rotor','Vinutí kotvy a praporky','Armature winding and risers',[2.68,0,0],armature);
  part('base','housing','Patky dynama','Generator feet',[0,-.65,0],base.children.filter(o=>o.isMesh));
- const model=machine(axis,1.04,localize('Stejnosměrné dynamo','DC generator'),
+ const model=machine(axis,1.04,localize('Dynamo s hnacím asynchronním motorem','DC generator'),
   localize('Zvol Celé soustrojí a najdi spojku mezi asynchronním motorem a dynamem. V podélném řezu zastav rotor. Odklop kryty táhlem Odkrývání a vyber kartáče. Sleduj, jak pružina přitlačuje každý uhlík k lamelám. Při otáčení kartáč krátce spojí dvě sousední lamely a proud v připojené cívce má změnit směr. V pohledu Stator vyhledej mezi širokými hlavními póly úzké pomocné póly. Jejich pole při komutaci pomáhá obrátit proud v cívce. Jde o výukovou rekonstrukci z měření DC23.',
   'Choose Whole set and find the coupling. Pause in section, reveal the brushes and locate the springs. As a brush bridges adjacent bars, the coil current must reverse. In Stator view, find the narrow interpoles between the main poles. Their field assists current reversal during commutation. Educational reconstruction from DC23.'),
   [['Celek','All','bed coupling drive drive-stator drive-rotor fan-cover brush-cover terminals'],['Jho','Yoke','frame base external-fan'],['Kartáče','Brushes','brushes'],['Póly','Poles','field auxiliary'],['Lamely','Bars','commutator'],['Vinutí','Winding','armature-winding'],['Kotva','Core','rotor-core'],['Hřídel','Shaft','shaft']]);

@@ -41,7 +41,7 @@ window.MachineGeometry=function(T){
  part('pinion','rotor','Pastorek','Pinion',[2,0,0],pinion);
  part('rotor-core','rotor','Jho rotoru a čelní desky','Rotor yoke and end plates',[-2.15,0,0],generatorRotor);
  part('shaft','rotor','Hřídel generátoru','Generator shaft',[-3.04,0,0],shaft);
- const model=machine(axis,2.12,localize('Generátor PMSM s vnitřním rotorem','Internal-rotor PMSM generator'),
+ const model=machine(axis,2.12,localize('Synchronní generátor s permanentními magnety','Internal-rotor PMSM generator'),
   localize('V podélném řezu zastav rotor. Najdi úzkou vzduchovou mezeru mezi magnety a zuby statoru. Odkrýváním odstraň svazek plechů a sleduj čela cívek. V modelu DC22 je krok cívky zkrácen na pět drážkových roztečí. Přepni na Rotor a roztoč jej. Střídání barev ukazuje severní a jižní póly. Dvě dvojice pólů vyvolají za otáčku dvě periody napětí ve statorovém vinutí. Rozložení magnetů a počet drážek jsou výukové předpoklady.',
   'Pause the section view and locate the air gap. Reveal the end turns of the five-slot-pitch winding. In Rotor view, follow the alternating north and south surface magnets. Two pole pairs induce two voltage cycles per revolution. The magnet layout and slot count are teaching assumptions from DC22.'),
   [['Skříň','Frame','frame base rear-shield'],['Stator','Stator','stator-core'],['Vinutí','Winding','stator-winding'],['Magnety','Magnets','magnets pinion coupling'],['Jho','Yoke','rotor-core'],['Hřídel','Shaft','shaft']]);

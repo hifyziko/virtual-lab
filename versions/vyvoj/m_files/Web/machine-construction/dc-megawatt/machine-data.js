@@ -201,7 +201,7 @@ window.MachineGeometry=T=>{
    }
   },tau/16)
  });
- return {title:{cs:'Megawattový stejnosměrný motor',en:'One-megawatt DC motor'},intro:{cs:'Osmipólový stroj s vinutým statorem.',en:'Eight-pole motor with wound field.'},axis:[1,0,0],up:[0,1,0],parts,
+ return {title:{cs:'Trakční stejnosměrný motor',en:'One-megawatt DC motor'},intro:{cs:'Osmipólový stroj s vinutým statorem.',en:'Eight-pole motor with wound field.'},axis:[1,0,0],up:[0,1,0],parts,
  reveal:[
   {cs:'Celek',en:'Complete',remove:['end1','end-1']},
   {cs:'Bez štítů',en:'Shields off',remove:['shell','box']},
