@@ -231,6 +231,7 @@ if(lesson&&lessonOpen){
 }
 if(data.stableMobileCanvas)document.getElementById('viewer').setAttribute('data-stable-canvas','');
 const hasSection=data.cutPlane||data.hasSection;
+const initialMode=data.initialMode??(data.cutPlane?'cutaway':'all');
 const winding=enhanceWindings(T,data);
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setClearColor(0x000000,0);
@@ -297,7 +298,7 @@ try {
  scene.environment=env.texture;pmrem.dispose();
 } finally {studio.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});}
 let bearingAngle=0;
-let active=null, mode=hasSection?'cutaway':'all', view='iso', explode=0, wanted=0, angle=0, play=false,last=0,frame=0,zoom=1, az=.52, elev=.43;
+let active=null, mode=initialMode, view='iso', explode=0, wanted=0, angle=0, play=false,last=0,frame=0,zoom=1, az=.52, elev=.43;
 const hidden=new Set(),uncoverOverride=new Set(), target=home.clone(), ptrs=new Map();
 let fitBase=global, fitExploded=explodedBox, fitRadius=radius;
 const fitCenter=home.clone(), previousCenter=home.clone();
@@ -804,7 +805,7 @@ $('mode').addEventListener('change',()=>{
 });
 flowButton?.addEventListener('click',()=>{runFlow=!runFlow;update();});
 $('rotor').addEventListener('click',()=>{spinRequested=!spinRequested;update();});
-$('reset').addEventListener('click',()=>{section?.close();if(torqueControl)torqueControl.input.value=0;mode=hasSection?'cutaway':'all';hidden.clear();active=null;
+$('reset').addEventListener('click',()=>{section?.close();if(torqueControl)torqueControl.input.value=0;mode=initialMode;hidden.clear();active=null;
  $('mode').value=mode;uncoverOverride.clear();
  wanted=explode=0;$('explode').value='0';$('amount').textContent='0 %';
  reveal.reset();assemblyFrame();update();reset()});

@@ -2,7 +2,7 @@
 const C=require('./common.cjs'),ZIP=require('./zip.cjs'),{fs,path,root}=C;
 if(C.git(['status','--porcelain']).length)throw Error('Commit the selected public changes before handoff. Never discard pending work.');
 const commit=C.git(['rev-parse','HEAD']),branch=C.git(['branch','--show-current']);if(!branch)throw Error('Switch to a named branch before handoff.');
-for(const f of JSON.parse(C.git(['lfs','ls-files','--json'])).files){const b=fs.readFileSync(C.inside(root,f.name));if(b.length!==f.size||C.sha(b)!==f.oid)throw Error('LFS content is not fully available; run git lfs pull before handoff: '+f.name);}
+for(const f of JSON.parse(C.git(['lfs','ls-files','--json'])).files ?? []){const b=fs.readFileSync(C.inside(root,f.name));if(b.length!==f.size||C.sha(b)!==f.oid)throw Error('LFS content is not fully available; run git lfs pull before handoff: '+f.name);}
 const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
 const folder=path.join(root,'handoffs','virtual-lab-'+stamp+'-'+commit.slice(0,8));
 if(fs.existsSync(folder))throw Error('Handoff already exists');fs.mkdirSync(folder,{recursive:true});

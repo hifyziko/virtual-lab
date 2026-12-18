@@ -24,6 +24,6 @@
  }
  function machine(y,az,title,lesson,revealOrder){
   return {parts,center:[0,y,0],axis:[1,0,0],initialView:[az,.27],fieldOfView:28,
-   hasSection:true,stableMobileCanvas:true,title,lesson,intro:localize('',''),revealOrder};
+   hasSection:true,initialMode:'all',stableMobileCanvas:true,title,lesson,intro:localize('',''),revealOrder};
  }
 // @endgallery
