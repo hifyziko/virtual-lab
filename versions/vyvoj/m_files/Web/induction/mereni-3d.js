@@ -45,7 +45,7 @@ function mountMotor(canvas){
  // Souvislé patky s výztuhami a zapuštěnými šrouby.
  for(const side of [-1,1]){
   const z=side*.51;
-  rounded(base,paint,1.71,.105,.411,.015,.19,z,.022);
+  rounded(base,paint,1.71,.105,.411,.015,.19,z,.022).userData.hudPart='base';
   const gusset=new T.Shape();
   gusset.moveTo(-.68,.244);gusset.lineTo(.71,.244);gusset.lineTo(.56,.505);
   gusset.lineTo(-.53,.505);gusset.closePath();
@@ -71,6 +71,7 @@ function mountMotor(canvas){
  ctx.strokeRect(7,55,498,60);ctx.strokeRect(174,55,160,60);
  const info=new T.CanvasTexture(label);info.colorSpace=T.SRGBColorSpace;info.anisotropy=4;
  const tag=add(base,new T.PlaneGeometry(.48,.173),new T.MeshStandardMaterial({map:info,metalness:.27,roughness:.36}),.042,.361,.572);
+ tag.userData.hudPart='nameplate';
  for(const x of [-.18,.264])for(const h of [.292,.43])add(base,new T.SphereGeometry(.0085,12,8),steel,x,h,.573);
  const rearCase=new T.Group();inside.add(rearCase);
  // Společný odlitek od předního ložiskového štítu až po zadní štít.

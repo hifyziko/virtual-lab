@@ -47,8 +47,9 @@ function mountGenerator(canvas){
   return new T.ExtrudeGeometry(path,{depth:height,curveSegments:5,bevelEnabled:bevel>0,
    bevelSegments:2,bevelSize:bevel,bevelThickness:bevel});
  }
- const former=loop(-.006,coil.width*scale+.003,depth+.005,0);
- add(shoeParts,former,insulation,0,0,-coil.outer*scale-.0025);
+ // Izolační vložka leží jen mezi jádrem pólu a vnitřní hranou závitů.
+ const former=loop(-.0065,.004,depth-.002,0);
+ add(pole,former,insulation,0,0,-coil.outer*scale+.001);
  const winding=loop(0,coil.width*scale,pitch-.005,.002);
  for(let j=0;j<9;j++)add(pole,winding,copper,0,0,-coil.outer*scale+j*pitch+.0025);
  for(let j=0;j<6;j++){
@@ -310,8 +311,9 @@ function mountGenerator(canvas){
  const base=measurementLayer(...feet);
  cyl(shaft,steel,.135,.135,4.355,-.1775,0,0);
 // @gallery smCoupling
- for(const [x,w,m] of [[-.82,.13,steel],[-.65,.21,black],[-.51,.1,steel]]){
-  cyl(shaft,m,.244,.244,w,x,0,0);
+ // Adjacent coupling faces share one axial boundary. No overlapping outer walls.
+ for(const [a,b,m] of [[-.885,-.755,steel],[-.755,-.56,black],[-.56,-.46,steel]]){
+  cyl(shaft,m,.244,.244,b-a,(a+b)/2,0,0);
  }
  box(shaft,red,.42,.045,.066,-.66,.237,0);
 // @endgallery

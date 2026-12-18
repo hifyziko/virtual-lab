@@ -534,19 +534,35 @@ if(new URLSearchParams(location.search).get('model')!=='creator'){
       surface.map.anisotropy=4;
       return surface;
     }
-    if(green){
-      shell(stator,laminated(alloy),[[-120,139],[-120,163],[120,163],[120,139]],cutSteel);
-      for(const sign of [-1,1])cutFace(stator,[[-120,99],[-120,139],[120,139],[120,99]]
-        .map(([x,y])=>[x,sign*y]),cutMetal);
-    }else ring(stator,laminated(alloy),-stack,stack,139,163,1.5);
+    // One punched sheet profile. The teeth and yoke share one flat end face.
     const slots=36, pitch=2*pi/slots;
+    const sheet=new T.Shape(), statorBore=new T.Path();
+    sheet.absarc(0,0,163,0,2*pi,false);
     for(let i=0;i<slots;i++){
-      const tooth = prism(stator,alloy,[[99,-7.4],[103,-7.4],[106,-5],[141,-6.8],
-        [141,6.8],[106,5],[103,7.4],[99,7.4]],2*stack);
-      tooth.rotation.set(i*pitch,pi/2,0,'XYZ');
-      // Orient the radial tooth along local Y, with its extrusion along X.
-      tooth.geometry.rotateZ(pi/2);
+      const a=i*pitch,c=Math.cos(a),s=Math.sin(a);
+      // Local radial and tangential coordinates. The gap between consecutive
+      // roots is the bottom of the insulated slot.
+      for(const [r,t] of [[139,-6.7],[106,-5],[103,-7.4],[99,-7.4],
+                          [99,7.4],[103,7.4],[106,5],[139,6.7]]){
+        const x=-r*s-t*c,y=r*c-t*s;
+        if(!i&&t===-6.7)statorBore.moveTo(x,y);
+        else statorBore.lineTo(x,y);
+      }
     }
+    statorBore.closePath();sheet.holes.push(statorBore);
+    const stackGeometry=new T.ExtrudeGeometry(sheet,{depth:2*stack,bevelEnabled:false,curveSegments:90});
+    stackGeometry.translate(0,0,-stack);
+    stackGeometry.rotateY(pi/2);
+    // Smooth only the outer cylinder, keeping both punched faces planar.
+    const {position:sp,normal:sn}=stackGeometry.attributes;
+    for(let j=0;j<sp.count;j++){
+      if(Math.abs(sn.getX(j))>.01)continue;
+      const y=sp.getY(j),z=sp.getZ(j),r=Math.hypot(y,z);
+      if(r>162)sn.setXYZ(j,0,y/r,z/r);
+    }
+    mesh(stator,stackGeometry,laminated(alloy));
+    for(const sign of [-1,1])cutFace(stator,[[-stack,99],[-stack,163],[stack,163],[stack,99]]
+      .map(([x,y])=>[x,sign*y]),cutSteel);
 
     // The slot opening is between two adjacent tooth axes. A thin insulating
     // liner extends beyond each end of the iron stack, as seen in the AM3 views.

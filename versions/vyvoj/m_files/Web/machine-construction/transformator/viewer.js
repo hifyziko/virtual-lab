@@ -67,7 +67,7 @@ function paint(){
    });
    blades.instanceMatrix.needsUpdate=true;paint()
   }else lastTime=0;
-  renderer.render(scene,camera)
+  renderer.render(scene,camera);hud.update(!english&&!section.open,rows.find(r=>r.g===active)?.item[2])
  })
 }
 // Move whole assemblies, retaining the local fan and winding transforms.
@@ -230,7 +230,7 @@ const meta=[
  ['Nádoba',1,'Tank','Uzavírá aktivní část a izolační olej.','Contains the active assembly and insulating oil.'],
  ['Víko',1,'Cover','Nese průchodky a podpěry konzervátoru.','Supports the bushings and conservator.'],
  ['Dno',1,'Base','Přenáší hmotnost stroje na podklad.','Transfers the weight to the foundation.'],
- ['Průchodky',1,'Bushings','Izolují vývody vinutí od kovového víka.','Insulate the leads from the metal cover.'],
+ ['Průchodky',1,'Bushings','Vodič průchodky spojuje vývod vinutí s vnější svorkou. Izolační těleso odděluje vodič od kovového víka.','The bushing conductor connects a winding lead to the external terminal. Its insulation separates the conductor from the metal cover.'],
  ['Konzervátor',1,'Conservator','Vyrovnává změny objemu oleje při ohřevu.','Accommodates expansion of the oil.'],
  ['Výzbroj',1,'Accessories','Skříně, kabely a vypouštěcí ventil na čele nádoby.','Cabinets, cables and drain valve on the tank.'],
  ['Pohon přepínače',3,'Tap changer drive','Přenáší pohyb na přepínač odboček.','Operates the tap changer.'],
@@ -266,6 +266,7 @@ function updateParts(){
  if(active&&!active.visible)selectPart(null);
  fanButton.disabled=position>=.06||hidden.has(model.getObjectByName('Chladiče'))
 }
+const hud=window.attachMachineHUD(renderer,scene,camera,model.children.map(g=>[meta.find(m=>m[0]===g.name)?.[2],g]),'transformator');
 for(const item of meta){
  const g=model.getObjectByName(item[0]),li=document.createElement('li'),pick=document.createElement('button'),toggle=document.createElement('button');
  toggle.className='mc-visible';li.append(pick,toggle);$('.mc-parts').append(li);

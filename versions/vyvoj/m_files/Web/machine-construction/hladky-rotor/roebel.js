@@ -68,6 +68,7 @@ const copper=i=>wet(i)?'#d38447':i%3===0?'#c86b36':'#b95429';
 const material=(color,met=.55)=>new T.MeshStandardMaterial({color,metalness:met,roughness:.31,side:T.DoubleSide});
 const wire=bundles.map((_,i)=>{const m=new T.Mesh(new T.BufferGeometry(),material(copper(i)));m.userData.i=i;rig.add(m);return m});
 const jacket=new T.Mesh(new T.BufferGeometry(),material('#d2b88a',.07));rig.add(jacket);
+const hud=window.attachMachineHUD(render,scene,camera,[['jacket',jacket],...wire.map((m,i)=>[wet(i)?'hollow':'solid',m])],'roebel');
 const marker=new T.LineLoop(new T.BufferGeometry().setFromPoints([[0,-34,-14],[0,34,-14],[0,34,14],[0,-34,14]].map(p=>vec(...p))),
  new T.LineBasicMaterial({color:'#84f8de',depthTest:false,transparent:true,opacity:.94}));
 marker.renderOrder=10;rig.add(marker);
@@ -168,7 +169,7 @@ function paint(){
  px=(full?Math.max(size(right)/w,size(up)/h)*1.09:Math.max((real?610:278)/w,(158+84*spread)/h))/zoom;
  camera.left=-w*px/2;camera.right=-camera.left;camera.top=h*px/2;camera.bottom=-camera.top;
  const target=vec(full?extra/2:marker.position.x,0,0).addScaledVector(right,panX*px).addScaledVector(up,panY*px);
- camera.position.copy(target).addScaledVector(dir,6500);camera.lookAt(target);camera.updateProjectionMatrix();render.render(scene,camera);
+ camera.position.copy(target).addScaledVector(dir,6500);camera.lookAt(target);camera.updateProjectionMatrix();render.render(scene,camera);hud.update();
 }
 function setMode(m){
  full=m!=='close';zoom=1;panX=panY=0;

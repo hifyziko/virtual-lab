@@ -56,9 +56,11 @@ window.MachineGeometry=T=>{
  }
  const sides=[-1,1];
  part('shell','housing','Kostra a patky','Frame and feet','Ocelová kostra nese póly a uzavírá magnetický obvod.','The steel frame supports the poles and provides a flux return path.',()=>{
-  sleeve(grey,0,1.345,1.49,3.14,tau,192);
+  // Embed the barrel ends inside the flanges. Only the rim owns each exposed face.
+  const flangeCenter=1.52,flangeWidth=.1;
+  sleeve(grey,0,1.345,1.49,2*(flangeCenter-flangeWidth/2+.02),tau,192);
   for(const s of sides){
-   sleeve(rim,s*1.52,1.34,1.51,.1);
+   sleeve(rim,s*flangeCenter,1.34,1.51,flangeWidth,tau,192);
    repeat(16,()=>cyl(black,s*1.573,1.421,0,.026,.008,'x',12));
    box(grey,0,-1.56,s*.969,3.18,.093,.55);
    box(shade,0,-1.607,s*.969,3.18,.012,.55);

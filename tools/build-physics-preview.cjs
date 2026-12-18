@@ -69,6 +69,7 @@ if(visual){
   'prius-iv.webp',
   'dynamometr.webp', 'dynamo.webp', 'dc-megawatt.webp', 'transformator.webp', 'am1.webp', 'am2.webp', 'am3.webp', 'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
  ])fs.copyFileSync(path.join(dir,'obrazy',image),path.join(catalog,'obrazy',image));
+ for(const asset of ['hud.js','hud.css','callouts.js'])fs.copyFileSync(path.join(dir,asset),path.join(catalog,asset));
  const links=fs.readFileSync(path.join(__dirname,'machine-construction-links.js'),'utf8');
  new vm.Script(links);
  html=html.replace('</body>',()=>'<script id="machine-construction-links">'+links+'</script></body>');

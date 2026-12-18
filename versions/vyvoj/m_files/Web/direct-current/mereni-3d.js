@@ -193,14 +193,14 @@ function mountDcStand(canvas,pick,loadControl){
  for(const x of [.36,.75])bar(shaft,black,[x,.145,0],[x,.193,0],.037,6);
 // @endgallery
 // @gallery pmFrame
- for(const y of [.062,.394])roundBox(generator,bakelite,2.34,.116,1.94,1.975,y,0);
+ for(const y of [.062,.394])roundBox(generator,bakelite,2.34,.116,1.94,1.975,y,0).userData.hudPart='bed';
  for(const z of [-.812,.812]){
   for(const x of [.99,2.96]){
    box(generator,iron,.27,.25,.027,x,.25,z);
    nut(generator,x,.451,z);
    bar(generator,steel,[x,.078,z],[x,.46,z],.032);
   }
-  roundBox(generator,iron,1.21,.171,.29,2.01,.537,.72*z);
+  roundBox(generator,iron,1.21,.171,.29,2.01,.537,.72*z).userData.hudPart='base';
   roundBox(generator,steel,.9,.085,.38,2.02,.654,.71*z);
   for(const x of [1.73,2.32])nut(generator,x,.696,.79*z);
  }

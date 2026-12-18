@@ -417,6 +417,7 @@
 !/versions/vyvoj/m_files/Web/machine-construction/bldc-ciag/CERN-OHL-W-2.0.txt
 !/versions/vyvoj/m_files/Web/machine-construction/bldc-ciag/ZDROJE.html
 !/versions/vyvoj/m_files/Web/machine-construction/bldc-ciag/machine-data.js
+!/versions/vyvoj/m_files/Web/machine-construction/callouts.js
 !/versions/vyvoj/m_files/Web/machine-construction/catalog.html
 !/versions/vyvoj/m_files/Web/machine-construction/dc-megawatt/ZDROJE.html
 !/versions/vyvoj/m_files/Web/machine-construction/dc-megawatt/machine-data.js
@@ -429,6 +430,8 @@
 !/versions/vyvoj/m_files/Web/machine-construction/hladky-rotor/roebel.js
 !/versions/vyvoj/m_files/Web/machine-construction/hluboka-tyc/ZDROJE.html
 !/versions/vyvoj/m_files/Web/machine-construction/hluboka-tyc/machine-data.js
+!/versions/vyvoj/m_files/Web/machine-construction/hud.css
+!/versions/vyvoj/m_files/Web/machine-construction/hud.js
 !/versions/vyvoj/m_files/Web/machine-construction/index.html
 !/versions/vyvoj/m_files/Web/machine-construction/ipmsm-prius/Apache-2.0.txt
 !/versions/vyvoj/m_files/Web/machine-construction/ipmsm-prius/ZDROJE.html

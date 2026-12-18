@@ -29,7 +29,8 @@ dialog{color:inherit;max-width:min(640px,95vw);padding:22px}dialog::backdrop{bac
 @media(max-width:960px){.controls{grid-template-columns:1fr;gap:4px}label{display:grid;grid-template-columns:98px 1fr 58px}output{text-align:right}.actions{gap:4px}#full{margin-left:0}}
 @media(max-width:630px){.actions{display:grid;grid-template-columns:repeat(4,1fr)}.actions button{padding:5px 1px}#trace,#play{grid-column:span 2}aside{grid-template-columns:34% 1fr;grid-template-rows:repeat(5,auto)}svg{grid-row:1/6;height:184px}article{grid-template-rows:minmax(230px,1fr) 205px}main{height:max(100dvh,710px)}}
 @media(max-width:480px){header{display:grid;grid-template-columns:1fr auto}header h1{grid-area:1/1}header a{grid-area:1/2;text-align:center}#info{justify-self:start}}
-</style></head>
+</style><link rel="stylesheet" href="../hud.css"><script src="../callouts.js"></script><script src="../hud.js"></script>
+</head>
 <body><main><header><a id="back" href="../index.html">← 3D prohlídky</a><h1>Roebelova tyč</h1><button id="info">Ovládání a výklad</button><button id="reset">Obnovit</button></header>
 <div class="controls">
 <label>Odkrýt izolaci <input type="range" id="wrap" min="0" max="100" value="81"><output id="wo"></output></label>

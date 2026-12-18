@@ -275,6 +275,8 @@ const home=global.getCenter(new T.Vector3()), size=global.getSize(new T.Vector3(
 const maxOffset=placements.reduce((m,p)=>Math.max(m,p.offset.length()),0);
 const explodedBox=placements.filter(p=>!p.viewOnly).reduce((b,p)=>b.union(new T.Box3().setFromObject(p.placement).translate(p.offset)),new T.Box3());
 const partBounds=new Map(placements.map(p=>[p.id,(p.extraBounds||new T.Box3().setFromObject(p.placement))]));
+const folder=location.pathname.split('/').filter(Boolean).filter(s=>!s.endsWith('.html')).pop();
+const hud=window.attachMachineHUD(renderer,scene,camera,placements.map(p=>[p.id,p.placement]),folder==='asynchronni'?q.get('model')||'am1':folder);
 const centers=new Map(placements.map(p=>[p.id,new T.Box3().setFromObject(p.object).getCenter(new T.Vector3())]));
 const localPoint=new T.Vector3(),camDir=new T.Vector3(),camRight=new T.Vector3(),camUp=new T.Vector3();
 const keyLight=new T.DirectionalLight(0xfff3dd,2.1),fill=new T.DirectionalLight(0xc8e1ff,.75);
@@ -719,7 +721,8 @@ function frameDraw(now){
  if(hasSection)camera.near=Math.max(camera.near,dist-radius*2-maxOffset*explode*2-target.distanceTo(fitCenter));
  camera.lookAt(target);camera.updateProjectionMatrix();renderer.render(scene,camera);
  const mark=$('mark'),pick=placements.find(p=>p.id===active&&p.placement.visible);
- if(pick&&!section?.open){
+ hud?.update(lang==='cs'&&!section?.open,active);
+ if(pick&&!section?.open&&!hud?.visible){
   localPoint.copy(centers.get(pick.id)).sub(center).applyQuaternion(pick.spin.quaternion).add(center).add(pick.placement.position).project(camera);
   mark.hidden=Math.abs(localPoint.x)>1||Math.abs(localPoint.y)>1||Math.abs(localPoint.z)>1;
   if(!mark.hidden){mark.textContent=loc(pick.name)||pick.id;mark.style.left=clamp((localPoint.x+1)*w/2,40,w-40)+'px';mark.style.top=clamp((1-localPoint.y)*h/2,30,h-25)+'px';}

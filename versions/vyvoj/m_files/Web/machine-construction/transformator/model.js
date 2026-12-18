@@ -84,7 +84,7 @@ function powerTransformer(T){
  const body=new T.CylinderGeometry(r,r,h,48,1,true).translate(0,h/2,0);
  const pos=body.attributes.position;
  for(let j=0;j<pos.count;j++)if(pos.getY(j)<h/2)pos.setY(j,-pos.getX(j)*Math.tan(angle));
- put(body,enamel,0,0,0);
+ put(body,enamel,0,0,0).userData.hudPart='Bushings';
  cyl(edge,0,h,0,r*1.06,.044);bolts(0,h+.029,0,r*.94,10,'y',.012);
  cyl(steel,0,h*.64,Math.sign(z)*r,r*.34,.175,'z');cyl(iron,0,h*.64,Math.sign(z)*(r+.09),r*.28,.025,'z');
  cyl(light,0,h+.064,0,r*.72,.101);
@@ -94,7 +94,10 @@ function powerTransformer(T){
  put(geo('porcelain'+n,()=>new T.LatheGeometry(profile.map(([u,v])=>new T.Vector2(u*r,v*p)),48)),brown,0,h+.1,0);
  let top=h+.1+t;
  cyl(steel,0,top,0,r*.65,.063);if(large){cyl(green,0,top+.137,0,.154,.26);cyl(edge,0,top+.269,0,.131,.017);cyl(black,0,top+.143,.15,.036,.024,'z');top+=.26}
- cyl(copper,0,top+.071,0,.049,.142);box(copper,0,top+.216,0,.036,.174,.098);
+ // Insulated feedthrough from the winding lead at the lid to the external terminal.
+ const bottom=-.036;
+ cyl(paper,0,(bottom+top)/2,0,.067,top-bottom);
+ cyl(copper,0,(bottom+top+.142)/2,0,.049,top+.142-bottom);box(copper,0,top+.216,0,.036,.174,.098);
  for(let dy of [.18,.253])for(let dz of [-.023,.023])cyl(iron,0,top+dy,dz,.011,.038,'x',12)
 
  });
@@ -211,10 +214,11 @@ function powerTransformer(T){
  // Batch repeated parts within each removable assembly.
  for(let g of root.children){
  g.updateMatrixWorld(true);let batches=new Map();
- g.traverse(o=>{if(o.isMesh){let key=o.geometry.id+'-'+o.material.id;if(!batches.has(key))batches.set(key,[]);batches.get(key).push(o)}});
+ g.traverse(o=>{if(o.isMesh){let key=o.geometry.id+'-'+o.material.id+'-'+(o.userData.hudPart||'');if(!batches.has(key))batches.set(key,[]);batches.get(key).push(o)}});
  g.clear();
  for(let list of batches.values()){
  let first=list[0],mesh=new T.InstancedMesh(first.geometry,first.material,list.length);
+ if(first.userData.hudPart)mesh.userData.hudPart=first.userData.hudPart;
  list.forEach((o,i)=>mesh.setMatrixAt(i,o.matrixWorld));
  if(first.material===rotor){
   mesh.userData.hubs=list.map(o=>o.userData.hub);
