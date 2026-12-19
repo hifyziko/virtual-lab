@@ -174,9 +174,9 @@ main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-m
   white-space:nowrap!important;padding-inline:5px!important;font-size:12px!important;
 }
 main:is([data-transformer-lesson="tr09-mereni"],[data-transformer-lesson="am06-mereni"]).practice #viewSwitch{grid-column:3;grid-row:2}
-main#lab[data-transformer-lesson="tr10-naprazdno"] #jaLab{height:auto!important;overflow:visible!important}
-main#lab[data-transformer-lesson="tr10-naprazdno"] #jaRecords[open]{overflow:auto!important;max-height:90dvh!important}
-main#lab[data-transformer-lesson="tr10-naprazdno"] #jaRecords :is(th,td){white-space:nowrap!important}
+html[data-telefon] main#lab[data-transformer-lesson="tr10-naprazdno"] #station #trDesk #plot{height:390px!important;min-height:390px!important;flex:none!important;width:100%!important}
+html[data-telefon] main#lab[data-transformer-lesson="tr10-naprazdno"] #station #trControls{display:grid!important;grid-template-columns:100%!important;gap:4px!important;width:100%!important;height:auto!important}
+html[data-telefon] main#lab[data-transformer-lesson="tr10-naprazdno"] #station #trControls label.scopeDrive{display:grid!important;grid-template-columns:auto minmax(0,1fr) 4em!important;width:100%!important;min-width:0!important}
 main#lab[data-transformer-lesson="tr09-mereni"] #station #acFaces{flex:none;grid-auto-rows:auto}
 main#lab[data-transformer-lesson="tr09-mereni"]:not(.practice) .graph-controls{
   grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;

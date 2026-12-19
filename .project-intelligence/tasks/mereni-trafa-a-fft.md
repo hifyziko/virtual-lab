@@ -162,3 +162,61 @@ Pro případ pozdějšího návratu jsou zde odložené položky z Web/integrate
 Ověřeno po odpojení na PC a telefonu. TR10 chybí v katalogu, registraci, indexu i manifestu, TR09 začíná na Odporech. Prošla shoda 565 souborů telefonu, navigace 360 a 390 px, test výkladů i tools/project/check.cjs.
 
 Při přenosu projektu zachovat zdroje TR10 v Git repozitáři i v soukromé předávce. Současný publikační výběr TR10 nezahrnuje.
+
+### TR10 · společné jádro, sepnutí a netočivá složka v ustáleném stavu
+
+- Nahrazen živý výpočet tří oddělených cest redukovaným polem podle transformer-fem/TR10.md. Výpočet FEM s 18 režimy a 144 body, vektorová hystereze, 240 kroků za periodu a rozdělení kroku při sepnutí. Generátor tr10_projection.cjs po train reprodukoval vloženou projekci. Původní JA pouze pro regresi. Paměť jádra místo přímého předpisu toku, 4 s s prodloužením na 8 a 12 s. Při 100 %, 0° bez zpoždění a paměti se všech 6 skupin ustálilo do 4 s.
+- Vedle FFT tlačítko Sepnutí s 5 ms předstihem zdroje, okamžiky sepnutí a přiloženými kleštěmi. FFT měří sondu a tabulka současně počítá netočivou složku ze všech tří fází. Výklad dle TES1 kap. 2.7, 2.12 a Fitzgerald s. 62 a 85–86. Číselné výsledky v TR10.md. Maximální odchylka normy přívodních proudů od plného řešení při 80 krocích 0,531 % pro 960 případů, kontrola kroku 240 proti 960 na osmi procesech pro všech 960 vstupů do 1,702 %.
+- Obrázek tmp/TR10-netociva.png, analýza tmp/zero.cjs, tmp/fit.cjs a tmp/report.cjs. Webové parametry ponechány podle plného FEM. Změřené Yyn0 z Grazu má jiný obsah netočivých harmonických než školní stroj na sinusové síti. Zvlášť zkoušena citlivost na materiál, odpor a harmonické napětí Grazu. Chybí nezávislá data pro validaci kalibrace a ustálené Yy bez N.
+- Prošly testy test-tnc-scope.cjs, test-transformer-measurement.cjs --tr10, test-module-guide.cjs, build-release, files audit a shoda telefonu 587 souborů. Zkontrolováno v Chromium 1366 a 390 a WebKit 393.
+
+### TR10 · odporová zátěž a živý náhled sepnutí
+
+- Před zapnutím jsou na místě grafů sinusovky s pohyblivými body jednotlivých pólů. Za chodu zůstávají v záznamu značky sepnutí, detail zachovává společnou časovou osu s proudem.
+- Tři stejné odpory 470 Ω, 1 kΩ nebo 10 kΩ na sekundáru, hvězda s izolovaným středem. Výchozí stav naprázdno. Kleště rozlišují zelený přívod odporu, svorku cívky a propojku. Výpočet řeší každý proud vinutí zvlášť.
+- Plný FEM tr10_load.py a porovnání tr10_load_check.cjs v transformer-fem, devět ustálených stavů, podrobnosti a reprodukce v TR10.md. Největší relativní odchylka normy průběhu proudů sekundárních vinutí 0,826 %. Pro Yd s 1 kΩ činí netočivá třetí harmonická v d 10,509 mA v plném FEM a 10,471 mA ve webu. Ověřeny i fáze otevřeného d, rozdíly napětí na odporech, výkonová bilance, test-tnc-scope, --tr10 a sestavení.
+
+### TR10 – zapojení zátěže na panelu
+
+- Odstraněna kvadratura. Pro dvě fáze zůstává odběr z běžné třífázové sítě s posunem 120°.
+- V režimu s vedením se po výběru odporu objeví samostatný přístroj RU, RV, RW. Připojení kabely k začátkům sekundáru, případně tlačítkem Zapojit. Jeden vodič nechává obvod otevřený, dva uzavírají dvojici odporů v sérii, tři tvoří zátěž Y bez N.
+- Ověřeno 27 kombinací vodičů pro y, d a otevřené d kontrolou součtu proudů a rozdílů napětí. Test --tr10 prošel, stejně jako ruční zapojení a nasazení sondy v emulaci Chromium 390 px a WebKit 393 px. Shoda telefonní kopie potvrzena.
+
+### TR10 – odečty a kleště
+
+- Na zátěži jsou větší značky odporů a popisky vedle nich. 3D kleště se posunují po zvoleném vodiči podle odstupu čelistí i rukojeti od sousedních vodičů. Jde o geometrický výběr z konečného počtu poloh. V kontrolním zapojení Yd s odpory 1 kΩ vyšel odhad volného místa 59,64 mm na přívodu zdroje a 14,59 mm u RU.
+- V TR10 je tmavý pouze displej osciloskopu. Osm časových dílků, čtyři nebo osm svislých dílků podle výšky pásma, číslované kanály s citlivostí a okamžitou hodnotou. Téměř symetrický rozsah se vystředí. Numerické vzorky ani FFT se nemění. Ověřen snímek 1366 px, hotové sestavení a shoda telefonní kopie.
+
+### TR10 – osciloskop na pracovišti
+
+- Schéma i 3D panel sdílejí displej odvozený z měřených kanálů I a U. Každý se normalizuje samostatně pro náhled. Při zhuštění se zachová časové pořadí obou extrémů v každém sloupci. Kliknutí na displej otevře velký přístroj, knoflíky jsou pouze součást vzhledu.
+- Ověřeno zapnutí, přecvaknutí na RU a otevření z displeje včetně 3D na PC. Mobilní náhled ověřen v Chromium a WebKit, shoda po obnovení 597 souborů. Sestavení dokončeno, test-tnc-scope včetně dvou sousedních extrémů ve 48 000 vzorcích prošel.
+
+### TR10 – napájení, brum a paměť osciloskopu
+
+- Nad displejem je samostatný název, vedle něj kontrolka. Vstupy mají řádek pod displejem. Zmenšená stopa zachovává oba extrémy sloupce.
+- Napětí 25 až 124 % lze měnit i za chodu. Obálka přes dvě periody má spojitý průběh, mění se amplituda vstupu do stejného FEM jádra. Původní vzorky i okamžik sepnutí zůstávají v záznamu. Numericky ověřena návaznost toku, integrál napětí při změně amplitudy, návrat k dřívějším hodnotám a změna zadání uvnitř rampy. Zvuk je syntéza podle maxima toku a budicích ampérzávitů, nikoli akustické měření.
+- Ustálený výpočet Yy naprázdno při 90°, po 4 s. Pro 50 / 75 / 100 / 124 % byl efektivní proud L1 v mA 213,85 / 310,10 / 432,59 / 829,68 a indukované napětí 2U ve V 18,00 / 27,01 / 36,02 / 44,70. Pátá harmonická proudu proti základní 1,22 / 1,02 / 2,60 / 15,18 %.
+- Po vypnutí zůstává jedna dokončená část měření v paměti až do nového zapnutí. Při přepojení se nemění dřívější kanály. CSV obsahuje průběh nastavení zdroje, RMS u kurzoru používá stejné okno jako FFT.
+
+### TR10 – Remanence
+
+- Posuvník Remanence dočasně zobrazí smyčku toku sloupku U v závislosti na proudu a detail okolí nuly. Jde o nezávislou kvazistatickou úlohu stejného redukovaného pole při opačných proudech ve vinutích U a V, sekundár otevřený. Referenční cyklus ±1,2 A, k němu vzestupná větev ze zvoleného počátečního stavu. Procenta nastavují počáteční stav hysterezních proměnných. Výsledný tok pro ±100 % je ±93,51 µWb ve sloupku U.
+- Zkontrolovány snímky při změně znaménka na PC a v mobilních emulacích Chromium 390 px a WebKit 393 px. Ověřen návrat na náhled sepnutí i zapnutí přímo z grafu. Telefonní kopie souhlasí. Při zkoušce zvuku měl Chromium při 124 % vyšší efektivní hodnotu zvukového signálu než při 50 %, po vypnutí ticho. Emulátor WebKit nemá AudioContext, tam ověřen provoz bez zvuku.
+
+### TR10 – první cyklus při dvou amplitudách a označení 3D přístrojů
+
+- Nahrazuje pevnou referenci. Dvě samostatné kopie jádra startují z téhož předepsaného zmagnetování. V obou proběhne první cyklus 0, kladné maximum, záporné maximum, 0. Při ±60 mA a ±1,2 A se sleduje tok sloupku U. Neuzavírat křivky uměle. Remanence je zde počáteční podmínka zvolené historie. Sama obecně neurčuje celou magnetickou historii. Viz Review of Hysteresis Models for Magnetic Materials, Energies 16 (2023), 3908, https://doi.org/10.3390/en16093908.
+- Při nastavení −100 % a +100 % vyšly první kladné vrcholy toku 126 a 202 µWb při 60 mA a 1888 a 1880 µWb při 1,2 A. Test modelu ověřil spojitost větví, rozdíl sestupných větví a výchozí tok pro pět poloh.
+- TR10 má vlastní čelní panely s popisy nad displejem, držák nekříží název přístroje. Ověřen pohled shora a celek při Yd s odpory i bez nich, obě krajní polohy v mobilním náhledu, klikání na displeje, test --tr10 a test-tnc-scope.
+
+### TR10 – Zapínací a magnetizační proud transformátoru
+
+- Název změněn v katalogu i dokumentu, tr10-naprazdno zachováno. Ve výkladu je osm návazných pokusů včetně 11-transformator, tr02-magnetizacni, mag02-hystereze a tr09-mereni. Ověřen přímý přechod na mag02-hystereze.
+- Dva nezávislé vstupy před zapnutím. Počáteční zmagnetování určuje podepsaný stav vnitřních proměnných. Materiál Br nastavuje průsečík sestupné větve s osou B v mT. Hysterezní příspěvky 22 a 16 A/m jsou společně násobeny Hrev(Br)/38, Hrev(B)=B/(μ0·2000)+180·B·(B/1,5)^12. Zároveň se mění Hc. Výchozí model zachován, Br cca 95,5 mT. Není identifikace konkrétní oceli.
+- Plný model tr10_fem.py Field(hyst=Hrev(Br)/38).run(Yy,angle=90,steps=240,cycles=1,steady=True) proti poslední periodě webu po 4 s při 100 % napětí, všech pólech současně, bez počátečního zmagnetování. Pro Br 30 / 95,50 / 180 mT efektivní L1 plný model 420,99 / 432,52 / 448,95 mA, web 421,06 / 432,59 / 449,03 mA. Největší relativní odchylka v normě celé periody přes všechny tři fáze 0,06004 %.
+- Prošly test-tnc-scope včetně obou průsečíků Br a test-module-guide. Ověřen náhled na PC a v mobilních emulacích Chromium 390 px a WebKit 393 px, telefonní kopie souhlasí.
+
+### TR10 · propojení odporové zátěže
+
+Společný uzel zátěže Y má jedinou souvislou cestu se zaoblenými rohy a středovou odbočkou. Ověřeno zapojení Yd se zátěží 1 kΩ na PC a v emulaci Chromium 390 px a WebKit 393 px. Prošel test měření TR10 pro 1f, 2f a 3f i kontrola shody telefonní kopie.

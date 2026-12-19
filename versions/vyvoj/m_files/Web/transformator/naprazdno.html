@@ -3,97 +3,246 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Proud transformátoru naprázdno</title>
+<title>Zapínací a magnetizační proud transformátoru</title>
 <link rel="stylesheet" href="../../fusion/particles/vendor/katex.css">
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="../module-ui.css">
 <script src="../../fusion/particles/vendor/katex.js"></script>
+<!-- shared-measurement-styles -->
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-main#lab{--module-flexible-height:1;height:var(--module-host-height,100dvh);width:100%;margin:auto;padding:0}
-#lab #jaLab{border:none;overflow:visible}
-#jaLab .jaControls small{margin-left:auto;color:#405f77}
-@media(max-width:760px){#lab #jaLab .jaControls small{display:none}main#lab{height:auto}}
-#lab #jaLab,#jaLab dialog{background:#edf4fa;color:#163750;border:1px solid #8daec6;border-radius:10px;padding:8px;box-sizing:border-box;font:14px/1.35 system-ui;max-width:98vw;max-height:97vh;margin:auto}
-#lab #jaLab{width:100%;height:100%;max-width:none;max-height:none;display:flex;flex-direction:column;gap:6px;overflow:auto}
-#jaLab dialog::backdrop{background:#0b283c91}
-#jaLab .jaBar,#jaLegend,#jaLab label{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-#jaLab .jaBar{flex:none}
-#jaLab h2,#jaLab h3{margin:0 auto 0 0;font-size:16px;line-height:1.35;color:#154872}
-#jaLab h2{font-size:19px}
-#lab #jaLab :is(button,select){width:auto;height:auto;min-height:28px;padding:3px 7px;font:600 13px system-ui;border:1px solid #b2cbdf;background:white;color:#184d79;border-radius:5px;cursor:pointer}
-#lab #jaLab button:hover,#lab #jaLab #jaRecord{background:#205b87;color:white}
-#jaLab input[type=checkbox]{width:16px;height:16px}
-#jaLab input[type=range]{width:100px}
-#jaLab .jaControls{gap:6px 12px}
-#jaLab .jaGrid{display:grid;grid-template-columns:37% minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;flex:1;min-height:480px}
-#jaLab .jaGrid section{display:flex;flex-direction:column;min-width:0;min-height:0;padding:6px;border:1px solid #c6d9e8;border-radius:7px;background:white;gap:3px}
-#jaLab .jaStage,#jaLab .jaGrid canvas{position:relative;display:block;flex:1;width:100%;height:0;min-height:0}
-#jaLab #jaAvatar{height:100%;touch-action:none}
-#jaLoad:not([hidden]){position:absolute;inset:0;display:grid;place-items:center}
-#jaLoad progress{width:80%;height:24px}
-#lab #jaLegend button{font-size:12px;padding:2px 6px;border-left:5px solid var(--ink)}
-#jaLegend [aria-pressed=false]{opacity:.64;text-decoration:line-through}
-#jaLab #jaRecords{width:min(980px,94vw)}
-#jaLab #jaRecords table{width:100%;white-space:nowrap;margin-top:8px;background:white}
-#jaLab #jaRecords :is(th,td){padding:6px;text-align:right;font-size:13px}
-@media(max-width:760px),(max-height:560px){
- #lab #jaLab{padding:4px;font-size:12px}
-  #lab #jaLab{height:auto;overflow:visible}
- #jaLab .jaGrid{grid-template-columns:minmax(0,1fr);grid-template-rows:290px 345px 270px 270px;flex:none;min-height:auto}
- #jaLab .jaControls{gap:4px 8px}
+#lab [hidden]{display:none!important}
+#lab #station .card{min-width:0;min-height:0}
+#lab #station #board{aspect-ratio:auto;min-height:0;height:0;flex:1;width:100%;touch-action:none;background:#e2edeb;border:1px solid #b1c9c4;border-radius:8px;display:block}
+#lab #station .scopeSettings{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#lab #station .scopeSettings label,#lab #station .jaBar label{display:flex;align-items:center;gap:3px}
+#lab #station .scopeSettings input[type=number]{font:inherit;width:4em;min-width:0;border:1px solid #aac5bf;border-radius:5px;color:#134940;padding:2px}
+#lab #station .scopeSettings select{max-width:100%}
+#lab #station #trInfo{white-space:nowrap;overflow:hidden;padding:4px 6px;min-height:1.75em}
+#lab #station #trInfo.over{visibility:hidden}
+#lab #station #trTools{display:flex;gap:0}
+#lab #station #trTools button{min-width:0}
+#lab #station #modelCanvas{width:100%;height:100%;position:absolute;inset:0;display:block;touch-action:none}
+#lab #station #cadLoad:not([hidden]){position:absolute;inset:0;display:grid;place-items:center}
+#cadLoad progress{width:80%;height:25px}
+#lab #station #protocol{overflow:visible}
+#lab #station #trDelay{gap:2px}
+#lab #station .scopeSettings input[type=number]{width:3.7em}
+#lab #station #trDesk .jaBar{column-gap:6px}
+/* shared-scope-styles */
+#lab #station #trDesk{display:flex;flex-direction:column;min-height:0;flex:1;gap:4px}
+#lab #station .scopeDrive{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;align-items:center;gap:4px}
+#station .scopeDrive input{min-width:0;width:100%}
+#station .scopeDrive output{text-align:right}
+#lab #station.graphs{grid-template-columns:1fr;overflow:visible}
+#station.graphs #trControls{display:flex;gap:10px;flex-wrap:wrap}
+#station.graphs .scopeDrive{flex:1;min-width:200px}
+#lab #station #trControls{border-top:1px solid #c8d8d5;padding-top:4px}
+#lab .setting-bar #method{margin-left:auto}
+#lab #chooseMode #trRms{font-variant-numeric:tabular-nums;white-space:normal;color:#204452;padding:0 6px;grid-column:1/-1;align-self:center}
+#lab #chooseMode #trMemory{grid-column:1/-1}
+#lab #trMemory[aria-pressed=true]{background:#126b60;color:white}
+#lab #station .srow{gap:4px}
+#lab #station #trTools button{display:inline-flex;align-items:center;gap:3px}
+#lab #station #trTools button[aria-pressed=true]{background:#126b60;color:white}
+#board.probing [data-wire] path:last-child{stroke-width:26px}
+#board.probing [data-wire] path,#board.probing .jack{cursor:crosshair}
+#board.probing .snap path:nth-child(2){stroke:#e69916;stroke-width:11}
+#board #currentClamp:hover{filter:drop-shadow(0 0 4px #f4a414)}
+#lab #station #trPark{padding-inline:4px}
+#lab #station .scopeHeader,#lab #station .transport,#lab #station .transport label{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+#lab #station .transport label{flex:1;white-space:nowrap;flex-wrap:nowrap}
+#lab #station .transport input{min-width:42px;width:50px;flex:1}
+#lab #station .transport output{min-width:4em;text-align:right}
+#lab #station #trDesk .scopeHeader{position:relative}
+#lab #station #trDesk #channelMenu{position:static!important}
+#lab #station #trDesk #channelOptions{inset:calc(100% + 2px) auto auto 0!important;width:min(100%,21em)!important;max-width:100%!important;z-index:8;box-sizing:border-box}
+#lab #station #trDesk .channelPanel select{width:100%;margin-bottom:4px}
+#lab #station #trDesk .channelPanel label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#lab #station #trDesk .channelPanel #fluxPhase{width:auto;margin:0 0 0 auto}
+#lab #station #openChannels[aria-expanded=true]{background:#126b60;color:white}
+#lab #station #trDesk #plot{background:#101b24;border-radius:6px;box-shadow:inset 0 0 0 1px #364650;overflow:hidden}
+#trDesk #plot text{font:12px system-ui;font-variant-numeric:tabular-nums}
+#trDesk #plot .graticule{fill:#09141d;stroke:#50616a}
+#trDesk #plot .grid{fill:none;stroke:#31434d;stroke-width:1}
+#trDesk #plot .trace{stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#trDesk #plot .marker{stroke:#f3f6fb;stroke-dasharray:3 3;stroke-width:1.2}
+#trDesk #plot .curve-marker{stroke:#101b24;stroke-width:1.4}
+#trDesk #plot .supply{stroke-width:1.9;stroke-dasharray:6 4}
+#trJumps{display:flex;align-items:center;gap:3px;white-space:nowrap;flex-wrap:wrap}
+#trLength{font-variant-numeric:tabular-nums}
+#trDesk #trJumps button{padding-inline:4px}
+#lab #station .transport #trNow{min-width:7.5em}
+#lab #station .transport label{min-width:min(100%,17em)}
+#lab #station #trJumps button[aria-pressed=true]{background:#126b60;color:white}
+#trDesk .channelPanel label{display:block;padding:4px}
+#lab #station #plot{flex:2;min-height:0;height:0;width:100%;user-select:none;touch-action:none;display:block;cursor:crosshair;overflow:visible}
+#trDesk svg text{font:13px system-ui;fill:#264551}
+#lab #station #fftView{flex:1;min-height:0;display:flex;flex-direction:column}
+#fftControls{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+#fftWindow{margin-right:auto;white-space:nowrap}
+#lab #station #fftControls button[aria-pressed=true]{background:#126b60;color:white}
+#fftBars{display:flex;flex:1;min-height:0;gap:3px;align-items:stretch}
+#lab #station #trCommon:not([hidden]){display:grid;grid-template-columns:1.55fr repeat(3,1fr);font:inherit;font-variant-numeric:tabular-nums;color:#264551;align-self:center;white-space:nowrap;flex:0 0 34%;text-align:right}
+#lab #station #trCommon>*{font-size:.92em;line-height:1.28;padding:1px 3px;border-bottom:1px solid #d5e4e0}
+#lab #station #trCommon>:nth-child(4n+1){text-align:left}
+#lab #station #trCommon b{color:#08685a;background:#e4f1ed}
+#lab #station.withModel #trCommon:not([hidden]){width:100%;flex:none}
+#lab #station.withModel #fftView:not([hidden]){flex:1.65}
+#lab #station.withModel #trCommon>*{padding:0 2px;line-height:1.2}
+@media(max-width:850px),(max-height:540px){#lab #station #trCommon:not([hidden]){width:100%;flex:none}#lab #station #fftView:not([hidden]){flex:none!important}}
+#fftBars svg{width:0;flex:1;min-height:0;height:100%}
+#station.withModel #fftBars{flex-direction:column}
+#station.withModel #fftBars svg{height:0;width:100%}
+#lab #station.withModel .transport label{flex-basis:100%}
+#lab #station .scopeHeader #trSwitch{margin-left:auto}
+#trSwitchView{width:min(1040px,91vw);padding:12px;box-sizing:border-box;border:1px solid #9dbbb9;border-radius:10px;color:#264551;background:#f8fbfa;font-size:14px;line-height:1.55}
+#trSwitchView::backdrop{background:#102e4055}
+#lab #station #trSwitchChart{display:block;width:100%;height:min(530px,55vh);clear:both;font:13px Arial,sans-serif}
+#lab #station .scopeHeader #trFFT[aria-pressed=true]{background:#126b60;color:white}
+#lab #station #trDesk select option{font-size:max(20px,1em)}
+#lab #station #trDesk svg text{font-size:13px!important}
+#lab #station .transport{column-gap:10px}
+@media(max-width:850px),(max-height:540px){
+ #lab #station{display:flex!important;flex-direction:column;overflow:visible}
+ #lab #station #board{height:auto;flex:none;aspect-ratio:620/630}
+ #lab #station .card{overflow:visible;flex:none}
+ #lab #station #trDesk{flex:none}
+ #lab #station #plot{height:430px;flex:none}
+ #lab #station #fftView{flex:none}
+ #lab #station #fftBars{flex-direction:column;flex:none}
+ #lab #station #fftBars svg{width:100%;height:160px;flex:none}
+ #lab #station .modelStage{height:clamp(290px,98vw,470px);flex:none}
+ #lab .setting-bar{display:flex;flex-wrap:wrap}
+ #lab #station #trInfo{font-size:.92em}
+ #lab #station .transport label{flex-basis:100%}
+}
 
-}
-@media(min-width:761px){
- main#lab.uniform-module-layout[data-transformer-lesson="tr10-naprazdno"]{
-  --module-compact-fill-width:1!important;display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
-  height:var(--module-host-height,1000px)!important;min-height:0!important;padding:0!important;overflow:hidden!important;
- }
- #lab #jaLab{min-width:0;min-height:0;overflow:hidden;contain:size}
-}
 </style>
+
 </head>
 <body>
-<main id="lab" class="uniform-module-layout" data-transformer-lesson="tr10-naprazdno" data-plain-text>
-<div id="jaLab">
- <div class="jaBar jaControls">
-  <label>Primár <select id="jaPrimary"><option value="Y">Y · hvězda</option><option value="YN" selected>YN · vyvedený střed</option><option value="D">D · trojúhelník</option></select></label>
-  <label><input id="jaNeutral" type="checkbox" checked> Připojit N</label>
-  <label>Sekundár <select id="jaSecondary"><option value="y">y · hvězda</option><option value="d">d · trojúhelník</option></select></label>
-  <label>Buzení <select id="jaLevel" aria-label="Napětí na vinutí vůči referenci"><option>60 %</option><option>80 %</option><option>90 %</option><option selected>100 %</option><option>105 %</option><option>110 %</option></select></label>
-  <button id="jaRecord">+ Zapsat</button><button id="jaLog">Protokol (0)</button><small>Ansys Twin Builder · Jiles–Atherton · 50 Hz</small>
+<main id="lab" class="uniform-module-layout practice" data-transformer-lesson="tr10-naprazdno" data-plain-text>
+<div class="setting-bar">
+ <div class="pair" id="viewSwitch"><button id="connectTab" aria-pressed="true">Zapojení</button><button id="acGraphs" aria-pressed="false">Osciloskop</button></div>
+ <button id="inlineModelToggle" hidden>Zobrazit 3D</button>
+ <div id="chooseMode" class="pair"><button id="trExport">CSV ↓</button>
+ <button id="trRun" class="strong">Zapnout zdroj</button>
+ <button id="trSound" aria-pressed="true">Zvuk zapnutý</button>
+ <button id="trMemory" hidden aria-pressed="false" title="Přepínat mezi záznamem a náhledem sepnutí">Poslední záznam</button>
+ <output id="trRms" hidden title="Nastavení zdroje v čase kurzoru a efektivní hodnoty sond za jednu periodu ve stejném okně jako FFT"></output>
  </div>
- <div class="jaGrid">
-  <section class="jaModel"><div class="jaBar"><h3 id="jaGroup"></h3><button id="jaTop">Svorky</button><button id="jaAll">Celek</button></div>
-   <div class="jaStage"><canvas id="jaAvatar" aria-label="Výukové zobrazení zapojení vinutí"></canvas><div id="jaLoad" hidden><progress aria-label="Příprava modelu"></progress></div></div>
-   <div class="jaBar"><span id="jaVoltage"></span><label>Průhlednost <input type="range" id="jaFade" min="0" max="100" value="0"></label></div>
-  </section>
-  <section><div class="jaBar"><h3>Okamžité proudy</h3><label>Fáze <select id="jaPhase"><option>U</option><option>V</option><option>W</option></select></label></div>
-   <div id="jaLegend"></div><canvas id="jaWave"></canvas>
-  </section>
-  <section><div class="jaBar"><h3>Hysterezní smyčka</h3><span id="jaPeak"></span></div><canvas id="jaLoop"></canvas></section>
-  <section><div class="jaBar"><h3>Harmonické proudu</h3><span id="jaThird"></span></div><canvas id="jaFFT"></canvas></section>
- </div>
- <dialog id="jaRecords"><div class="jaBar"><h2>Protokol měření</h2><button id="jaCSV">CSV ↓</button><button id="jaClear">Vymazat</button><button id="jaDone">Zavřít</button></div><div style="overflow:auto"><table><thead id="jaHead"></thead><tbody id="jaRows"></tbody></table></div></dialog>
+ <select id="method" aria-label="Režim měření"><option value="auto">Automaticky</option><option value="guided" selected>S vedením</option><option value="manual">Poloautomaticky</option></select>
 </div>
+<div id="station" class="withModel">
+ <section id="trLeft" class="card">
+  <div class="srow"><h2>Transformátor · AC</h2><label>Zátěž <select id="trLoad" aria-label="Odpor každé fáze zátěže ve hvězdě"><option value="0">Naprázdno</option><option value="10000">10 kΩ</option><option value="1000">1 kΩ</option><option value="470">470 Ω</option></select></label></div>
+  <div id="choices" class="scopeSettings">
+   <label>Zapojení <select id="trGroup" title="Předloha pro Zapojit a Další vodič"><option>YNy</option><option>Yy</option><option>Yd</option><option>YNd</option><option>Dy</option><option>Dd</option></select></label>
+   <label>Napájení <select id="trFeed" title="Předloha napájení"><option>3f</option><option>1f L–N</option><option>1f L–L</option><option>2f + N</option><option>2f bez N</option></select></label>
+  </div>
+  <svg id="board" class="surface" data-plain-svg viewBox="0 0 620 630" aria-label="Svorkovnice s vinutím a osciloskopem"></svg>
+  <div class="srow"><button id="wireAll">Zapojit</button><button id="wireUndo">Zpět</button><button id="wireClear">Odpojit vše</button><button id="wireHelp">Další vodič</button><button id="trPark" hidden>Sundat kleště</button></div>
+  <div class="srow"><div id="trTools" class="pair"><button>Kabel</button><button><svg width="16" height="19" viewBox="0 0 16 22" aria-hidden="true"><path d="M7 2a5 5 0 1 0 2 0" stroke="#f6a726" fill="none" stroke-width="3"/><rect x="4" y="11" width="8" height="11" rx="2" fill="#115791" stroke="white"/><circle cx="8" cy="15" r="2" fill="white"/></svg>Proudová sonda</button><button>Napětí</button></div><button id="trPower" class="strong">Zapnout zdroj</button></div>
+  <div id="trInfo" class="hint" role="status"></div>
+ </section>
+ <section class="card" id="modelPanel">
+  <div class="srow"><h2>Výukový model · <span id="modelGroup"></span></h2><button id="modelExpand">Zvětšit</button><button id="modelBack">Skrýt 3D</button></div>
+  <div class="modelStage"><canvas id="modelCanvas" aria-label="Transformátor s připojenými vodiči a sondami"></canvas><div id="cadLoad" hidden><progress aria-label="Příprava modelu"></progress></div></div>
+  <div class="srow"><button id="modelAll">Celek</button><button id="modelTop">Svorky</button><button id="modelIn">+</button><button id="modelOut">−</button><label><input type="checkbox" checked id="tagTerminals"> Popisky</label><select id="cordChoice" aria-label="Zvýraznit vodič"></select></div>
+  <label class="trafo-opacity">Průhlednost <input type="range" min="0" max="100" value="0" id="shield"></label>
+ </section>
+ <section id="protocol" class="card">
+  <div id="trDesk">
+   <div class="scopeHeader">
+    <div id="channelMenu"><button id="openChannels" aria-expanded="false" aria-controls="channelOptions">Kanály ▾</button><div class="channelPanel" id="channelOptions" hidden>
+     <label><input id="showI" type="checkbox" checked> Proud</label><label><input id="showU" type="checkbox" checked> Napětí sondy</label>
+     <select id="trProbeMode" aria-label="Připojení napěťové sondy"><option value="">Ruční připojení sondy</option></select>
+     <label><input id="showS" type="checkbox" checked> Napájecí napětí</label>
+     <select id="voltageLayout" aria-label="Zobrazení napětí"><option value="both">Společně · dvě osy</option><option value="separate">Pod sebou</option></select><div id="trSourceHint" hidden>Zvol oba konce napájeného vinutí.</div>
+     <label><input id="showF" type="checkbox"> Magnetický tok <select id="fluxPhase" aria-label="Fáze toku"><option>U</option><option>V</option><option>W</option></select></label>
+     <button id="closeChannels">Zavřít</button>
+    </div></div>
+    <select id="scopeZero" aria-label="Poloha nuly"><option value="default">Nula podle grafu</option><option value="center">Nula uprostřed</option></select>
+    <div class="scopeScale"><button id="scopeFixed">Zamrazit</button><button id="scopeScale">Automaticky</button></div>
+    <button id="trSwitch" disabled>Sepnutí</button><button id="trFFT" aria-pressed="false">FFT</button>
+   </div>
+   <dialog id="trSwitchView" aria-label="Sepnutí na síť"><button id="trSwitchClose" style="float:right">Zavřít</button><div id="trSwitchValues"></div><svg id="trSwitchChart" data-plain-svg></svg></dialog>
+   <svg id="plot" role="img" data-plain-svg aria-label="Průběhy ze sond se společným kurzorem"></svg>
+   <div id="fftView" hidden>
+    <div id="fftControls" role="group" aria-label="Veličina pro FFT">
+     <span id="fftWindow"></span>
+     <button id="fftPickI" aria-pressed="true">Proud</button>
+     <button id="fftPickU" aria-pressed="false">Napětí</button>
+    </div>
+    <div id="fftBars"><svg id="fftI" data-plain-svg></svg><svg id="fftU" data-plain-svg></svg><div id="trCommon" aria-label="Netočivá složka tří fází" hidden></div></div>
+   </div>
+   <div class="transport"><button id="play">Spustit</button>
+    <output id="trLength"></output><button id="trLonger" hidden>+4 s</button>
+    <div id="trJumps"><button id="trFirst">Začátek</button><button id="trLast">Konec</button><button id="trSteady">Ustálený stav</button></div>
+    <label>Časový kurzor <input type="range" id="cursor" min="0" max="3839" value="0"><output id="trNow"></output></label>
+    <label>Zpomalení <input type="range" id="slow" min="1" max="28" value="3"><output id="slowFactor">3×</output></label>
+    <label>Časová základna <input id="timebase" type="range" min="0" max="1000" value="500"><output id="timebaseOut"></output></label>
+   </div>
+  </div>
+
+  <div id="trControls">
+   <label class="scopeDrive">Napětí <input id="trScale" type="range" min="25" max="124" step="1" value="100"><output id="trPct"></output></label>
+   <label class="scopeDrive">Sepnutí <input id="trAngle" type="range" min="0" max="360" step="1" value="0"><output id="trDeg"></output></label>
+   <label class="scopeDrive">Počáteční zmagnetování <input type="range" id="trFlux" min="-100" max="100" step="1" value="0"><output id="trPhi"></output></label>
+   <label class="scopeDrive"><span>Materiál <i>B</i><sub>r</sub></span><input type="range" id="trBr" aria-label="Remanentní indukce materiálu v militeslech" min="0" max="200" step="any" title="Remanentní indukce. Dvojklik obnoví výchozí hodnotu."><output id="trBrOut"></output></label>
+   <div id="trDelay" class="scopeSettings">Zpoždění [<span id="trUnit"></span>] <label>L1 <input id="trPole1" type="number" value="0" min="0" max="40" step="0.1"></label><label>L2 <input id="trPole2" type="number" value="0" min="0" max="40" step="0.1"></label><label>L3 <input id="trPole3" type="number" value="0" min="0" max="40" step="0.1"></label></div>
+  </div>
+ </section>
+</div>
+
 <template id="lesson-guide-content">
 <section id="jaGuide">
-<h3>Proud naprázdno a zapojení vinutí</h3>
-<p>Začni s primárem YN, připojeným N a sekundárem y. V legendě kliknutím skryj nebo vrať jednotlivé proudy. Zapisuj body pro stejné buzení a porovnej efektivní hodnoty v protokolu. Ve volbě Svorky sleduj propojky.</p>
-<p>Nejprve sniž napětí a pak ho po krocích zvyšuj. Sleduj rozšíření hysterezní smyčky a špičky proudu. Vodorovná osa smyčky udává intenzitu magnetického pole H, svislá magnetickou indukci B. Plocha smyčky odpovídá energii ztracené v jednotce objemu za periodu.</p>
-<p>Odpoj N. Samotné vyvedení středu nic nemění. Bez zpětné cesty je součet přívodních proudů nulový. Po připojení N se třetí harmonické všech fází sčítají, protože trojnásobek jejich fázového posunu je celá perioda. Ve spektru označuje μ časový řád harmonické. Porovnej složku o frekvenci <span data-tex="150\,\mathrm{Hz}"></span>.</p>
-<p>Zapoj primár do trojúhelníku. Každý přívod vede rozdíl proudů sousedních vinutí. Společná třetí harmonická obíhá uvnitř trojúhelníku a v přívodu se odečte. Vrať se k Y bez N a přepni sekundár na d. I bez vnější zátěže může uzavřeným sekundárem protékat vyrovnávací proud.</p>
-<h3>Výukový model</h3>
-<p>Průběhy pocházejí z obvodového výpočtu Ansys Twin Builder 2026 R1, příklad Magnetic Core Model / three_phase_system. Model má tři shodné magnetické větve JACore s hysterezí Jiles–Atherton a šest vinutí ELTOMAG. Magnetické větve mají samostatnou zpětnou cestu. Prostorová podoba slouží k orientaci na svorkách. Výpočet nepopisuje nesymetrii třísloupkového jádra ani konkrétní štítkový transformátor z ostatních zkoušek.</p>
-<p>Srovnávej při stejném referenčním napětí na vinutí. Pro hvězdu je nastavené sdružené napětí zdroje <span data-tex="\sqrt{3}"></span>krát větší než pro trojúhelník. U plovoucí hvězdy se skutečné fázové napětí může zkreslit. Grafy ukazují poslední periodu simulace. Údaje v legendě a spektru jsou efektivní hodnoty. Středním vodičem je kladný směr zpět ke zdroji.</p>
+<h3>Sepnutí a hystereze</h3>
+<p>Posuvník <span data-tex="B_r"></span> mění remanentní indukci materiálu. Na sestupné větvi po nasycení ji odečti při <span data-tex="H=0"></span>. Nejprve nech počáteční zmagnetování nulové a porovnej při stejném sepnutí dvě různá nastavení materiálu. Sleduj změnu šířky smyčky i tvaru proudu. Dvojklik na posuvník obnoví původní hodnotu přibližně <span data-tex="95{,}5\,\mathrm{mT}"></span>.</p>
+<p>V tomto výukovém modelu se s <span data-tex="B_r"></span> mění také koercitivní intenzita. Měníme společně váhy obou hysterezních složek, vratná magnetizační charakteristika zůstává stejná. Při nulovém <span data-tex="B_r"></span> hystereze zanikne, jádro se ale stále může přesytit.</p>
+<p>Při změně počátečního zmagnetování sleduj první cyklus toku sloupku U. V obou pomocných pokusech protéká vinutími U a V stejně velký proud opačnými směry a sekundár je otevřený. Z téhož počátečního stavu vyzkoušej velké buzení <span data-tex="\pm1{,}2\,\mathrm{A}"></span> a malé buzení <span data-tex="\pm60\,\mathrm{mA}"></span>. Žlutý bod značí počáteční tok, bílý kroužek tok po návratu proudu k nule. Žlutě proud roste, tyrkysově klesá. Změň znaménko počátečního zmagnetování. Při malém buzení se silněji projeví předchozí magnetování. Po prvním cyklu se jádro nemusí vrátit do výchozího stavu.</p>
+<p>Zvol YNy a třífázové napájení. V režimu S vedením spojuj zvýrazněné svorky kliknutím nebo tažením. Další vodič doplní jeden spoj, Zapojit celou sestavu včetně sond. Režim Automaticky sestavu také zapne. Banánek přemístíš tažením. Ve 3D můžeš také postupně vybrat obě svorky. Kartou Osciloskop zvětšíš grafy. Nastav počáteční zmagnetování a všechna zpoždění na nulu. Zapni při průchodu napětí L1 nulou. Sleduj proud na 1U1 a napětí mezi 2U1 a 2U2.</p>
+<p>Vypni a změň úhel na <span data-tex="90^\circ"></span>. Porovnej proudové špičky ve všech třech vinutích. Vrchol napětí v jedné fázi nenastává ve zbývajících dvou současně. Čas nula je společná reference. Jednotlivé póly se zavřou až po nastaveném zpoždění. Zkus postupně <span data-tex="0,3,7\,\mathrm{ms}"></span>. U plovoucí hvězdy první připojená fáze sama proudovou cestu neuzavře. Každé Zapnout počítá nový děj od zadaného počátečního stavu. Vypnout ukončí záznam, nevypočítává zhášení oblouku ani zbytkovou indukci po rozpojení.</p>
+<p>Pro jednofázové buzení připoj L1 a N nebo napájej jediné vinutí U mezi L1 a L2. Ve druhém případě dostane vinutí sdružené napětí, při stejném nastavení vyšší. Pro dvě připojené fáze odpoj L3. Bez N ve hvězdě teče stejný proud dvěma vinutími v sérii v opačných referenčních směrech. S N má každé vinutí vlastní cestu. Vyzkoušej také D se dvěma přívody. Při připojení L1 a L2 ze stejné sítě jsou jejich fázová napětí posunuta o <span data-tex="120^\circ"></span>. Při nesouměrném buzení rozlišuj okamžitý průměr tří větví od třetí harmonické.</p>
+<p>Před zapnutím posouvej úhel Sepnutí. V osciloskopu sleduj body na sinusovkách. Po zapnutí ukazují okamžiky sepnutí oranžové značky. Pro detail stiskni Sepnutí vedle FFT. Horní graf ukazuje síťová napětí vůči N i během <span data-tex="5\,\mathrm{ms}"></span> před časovou nulou. Bod na každé sinusovce označuje uzavření pólu. Čárkovaná svislice vede ke stejnému okamžiku v proudu z kleští. V Yy nastav zpoždění L2 a L3 na <span data-tex="3"></span> a <span data-tex="7\,\mathrm{ms}"></span>. Kdy začne téct proud v L1? Připoj N a porovnej stejný pokus. V D působí na vinutí rozdíl dvou síťových napětí.</p>
+<p>Sloupky U, V a W spojují společná jha. Tok se může vracet sousedními sloupky i vzduchem. Porovnej proud na krajním U a prostředním V po ustálení. Magnetické cesty mají různou délku, proto se mohou lišit amplitudy i tvar proudů. I při nulovém součtu proudů se v jednotlivých fázích může objevit třetí harmonická.</p>
+<p>Redukovaný výpočet rovinného pole používá <span data-tex="18"></span> prostorových režimů a <span data-tex="144"></span> integračních bodů v železe. V každém bodě se s indukcí mění dvě vektorové paměti s omezenou velikostí. Tím vzniká hystereze. Posuvníkem Počáteční zmagnetování nastavíš stav odpovídající buzení U proti V. Znaménko určuje směr a procenta vyjadřují podíl mezní velikosti vnitřních hysterezních proměnných. Z nich se při nulovém proudu vypočítá zbytkový tok. Hodnota 100 % tedy neznamená jmenovitý tok. Sleduj počáteční tok ve všech sloupcích.</p>
+<p>Školní jádro má průřez sloupku <span data-tex="20\times60\,\mathrm{mm^2}"></span>. Vinutí mají <span data-tex="200"></span> a <span data-tex="100"></span> závitů a odpory <span data-tex="2\,\Omega"></span> a <span data-tex="0{,}5\,\Omega"></span>. Při <span data-tex="100\,\%"></span> je amplituda napětí cívky v souměrném zapojení <span data-tex="101{,}8\,\mathrm V"></span> při <span data-tex="50\,\mathrm{Hz}"></span>. Materiál je ilustrativní. Výpočet zanedbává vířivé proudy, nádobu a prostorové rozptylové pole čel vinutí.</p>
+
+<h3>Zapojení a osciloskop</h3>
+<p>Zapoj Yy naprázdno, přilož kleště na L1 a měř napětí na 2U1 a 2U2. Zvol Ustálený stav. Za chodu zvyšuj napětí z 50 % na 75 %, 100 % a 124 %. Po ustálení porovnej efektivní hodnoty RMS za jednu periodu. Napětí sekundáru roste téměř úměrně napětí zdroje. Při sycení jádra roste magnetizační proud rychleji a jeho vrcholy se zužují. Ve FFT porovnej pátou harmonickou se základní. Připoj N a zkus totéž pro třetí harmonickou.</p>
+<p>Posuvník mění amplitudu spojitě během dvou period. Sleduj konec záznamu. Úhel sepnutí, počáteční stav a vlastnosti materiálu se nastavují před zapnutím. Zvuk je názorná syntéza podle vypočteného toku a buzení jádra. Hlasitost neslouží k měření.</p>
+<p>Po vypnutí můžeš dál procházet poslední záznam, posouvat kurzor, počítat FFT a uložit CSV. Tlačítkem Poslední záznam přepínej mezi uloženými průběhy a náhledem dalšího sepnutí. Novým zapnutím se paměť nahradí.</p>
+<p>Na malém displeji ve schématu i na stole sleduj průběhy z proudové a napěťové sondy. Každá stopa se přizpůsobí výšce displeje. Klepnutím na displej otevři velký osciloskop s měřítky pro odečet.</p>
+<p>Žlutá stopa ukazuje proud, modrá měřené napětí, zelená napětí zdroje a fialová tok. U čísla kanálu najdeš veličinu a jednotku, vpravo hodnotu na svislý dílek a odečet pod kurzorem. Při porovnávání přepni na Zamrazit, aby se svislé měřítko neměnilo. Zvol Ustálený stav a podle mřížky odečti délku jedné periody. Pak přesuň kleště z přívodu na propojku trojúhelníku a porovnej ve FFT třetí harmonickou.</p>
+<p>Kleště najdeš pod vstupem I. Přetáhni je na silový vodič. Při přiblížení se vodič zvýrazní a objeví se označení jeho konců. Pusť kleště nebo klikni na vodič. Kleště můžeš také vzít tlačítkem Proudová sonda a vybrat propojku nebo vývod vinutí. Přetáhni je jinam nebo je vrať tlačítkem Sundat kleště. Po sejmutí zmizí proudová stopa a napětí se dál zobrazuje. Kleště se nasadí bez rozpojení obvodu. U vodiče určuje kladný směr šipka v popisu kanálu. V režimu Kabel můžeš také vybrat I a pak vodič. Připoj napěťové sondy U+ a U− na 2U1 a 2U2. V režimu Kabel klikni na dvě svorky, dvojklikem na vodič ho odpoj. Přívody L1, L2, L3 patří na 1U1, 1V1, 1W1. Ve hvězdě spoj konce vinutí. V trojúhelníku připoj každý konec na začátek následující fáze v pořadí U, V, W, U. Číslice před písmenem určuje stranu, poslední číslice začátek nebo konec.</p>
+<p>Nastav úhel sepnutí vzhledem k rostoucímu průchodu napětí L1 vůči N nulou. Zapnout pořídí záznam všech tří fází. Tlačítkem Proudová sonda vyber přívod, N nebo svorku vinutí. Kladný směr je do vinutí z vybrané svorky, u N zpět do zdroje. Tlačítkem Napětí zvol nejprve kladnou, pak zápornou sondu. V Kanálech zvol Indukované pro vypočtené indukované napětí v pasivní orientaci <span data-tex="u_i=N_w\,\mathrm d\Phi/\mathrm dt"></span>, kde <span data-tex="N_w"></span> je počet závitů a <span data-tex="\Phi"></span> magnetický tok. Při ručním připojení měříš rozdíl svorkových potenciálů. Oba hroty musí mít společnou elektrickou referenci. Tlačítkem CSV ulož vzorky obou sond a dostupné napájecí napětí. Před přepojením kabelů vypni zdroj.</p>
+<p>Ve virtuálním měření můžeš zapnout zdroj i bez sond. Klikni na U+ nebo U− a na zvolenou svorku, případně přetáhni hrot. Dvojklikem na jeho kabel ho odpojíš. V Yy změř 1U2 vůči N zdroje, potom 1U1 vůči 1U2 a 1U1 vůči N. Posun středu vysvětluje rozdíl těchto dvou napětí. Bez připojeného N je součet přívodních proudů nulový, jednotlivé proudy však mohou mít více místních maxim.</p>
+<p>Porovnej první špičku proudu 1U1 při sepnutí v nule a ve vrcholu napětí. Při nulovém počátečním toku se po zapnutí v nule tok za půlperiodu výrazně vychýlí a jádro se přesytí. Obrať znaménko počátečního zmagnetování a zopakuj sepnutí ve stejném okamžiku periody. Když se zbytkový tok přičte k přírůstku toku po zapnutí, jádro se více přesytí a špička proudu vzroste. Začátek a Konec zobrazí první nebo poslední tři periody s přizpůsobeným měřítkem. Konec sleduje přibývající vzorky. Po prvních <span data-tex="4\,\mathrm{s}"></span> můžeš záznam dvakrát prodloužit, pokud přechodný děj ještě neodezněl. Kliknutím do grafu nastav čas, čárkovanou čáru posouvej tažením. Kolečkem přibliž část záznamu, tažením pozadí ji posuň. Spustit přehrává záznam. V nabídce Kanály zapínej jednotlivé stopy. Při porovnávání špiček zamraz měřítko.</p>
+<p>Stiskni Ustálený stav. Uvidíš dvě periody, při <span data-tex="50\,\mathrm{Hz}"></span> tedy <span data-tex="40\,\mathrm{ms}"></span>. FFT vychází z druhé periody. Po každých <span data-tex="4\,\mathrm{s}"></span> se obě periody porovnají se vzorky o jednu a deset period dříve. Mez rozdílu proudů a indukovaných napětí je <span data-tex="0{,}1\,\%"></span> špičky dané veličiny, nejméně <span data-tex="1\,\mathrm{\mu A}"></span> a <span data-tex="1\,\mathrm{mV}"></span> na každé straně. Při větší odchylce výpočet pokračuje až do <span data-tex="12\,\mathrm{s}"></span>. Pokud se stále liší, uvidíš Neustáleno.</p>
+<p>Nech napěťovou sondu na 2U1 a 2U2. V Kanálech zvol obě napětí společně nebo pod sebou. Při volbě Indukované ukazuje plná čára indukované napětí, čárkovaná napětí odpovídající větve zdroje před spínačem. Ve společném grafu patří levá osa sondě a pravá zdroji. Jejich nuly splývají a měřítka jsou svázána převodem závitů. Při sepnutí YNy v nule porovnej první proudovou špičku s poklesem indukovaného napětí. Část napětí se tehdy ztrácí na sériovém odporu. Po odpojení N se navíc může posunout potenciál středu. Na konci záznamu sleduj, zda se průběh opakuje. Při měření mezi různými cívkami nebo na větvi bez přívodu se srovnávací stopa skryje.</p>
+<p>V Kanálech zapni Magnetický tok a zvol fázi U. Při sepnutí v nule sleduj, jak se tok vychýlí a při přesycení prudce vzroste proud. Zobrazuje se spřažený tok primáru přepočtený na jeden závit. V nabídce Napětí sondy můžeš přepojit hroty na primár nebo sekundár. Fázové napětí měříš na svorkách jedné cívky, sdružené mezi začátky dvou fází. Ve hvězdě porovnej U a U–V, v uzavřeném trojúhelníku ověř jejich shodu. Indukované napětí téže cívky se od svorkového může lišit o úbytky na vinutí. Ruční připojení ponechá hroty na místě a ukáže svorkové napětí.</p>
+<p>FFT nejprve zobrazí spektrum proudu z kleští. Přepni z volby Proud na Napětí a porovnej třetí harmonickou obou sond ve stejné periodě. FFT rozloží vyznačených <span data-tex="20\,\mathrm{ms}"></span> od kurzoru, u konce poslední periodu. Sloupce udávají efektivní hodnoty harmonických. Při zapínání se průběh ještě neopakuje, takže spektrum závisí na poloze okna.</p>
+<h3>Lehká odporová zátěž</h3>
+<p>Vypni zdroj, zvol Yd a nastav odpor <span data-tex="1\,\mathrm{k\Omega}"></span> na fázi. Na panelu Zátěž se objeví tři svorky. Spoj 2U1 s RU, 2V1 s RV a 2W1 s RW. Tlačítko Zapojit doplní celou sestavu. Společný uzel odporů je izolovaný. S jedním kabelem proud neteče, se dvěma se uzavře přes dva odpory v sérii. Zapni zdroj a vyber Ustálený stav a FFT. Nacvakni kleště na zelený přívod odporu U. Pak je přesuň na propojku 2U2–2V1. Kolik z třetí harmonické v cívce se dostane do zátěže?</p>
+<p>Proud jednoho odporu je rozdílem proudů sousedních větví trojúhelníku. Jejich stejná soufázová část se odečte. V uzavřeném trojúhelníku může obíhat i naprázdno. Vyzkoušej větší odpor a pak zátěž odpoj. Porovnej základní harmonickou a řádek Sekundár v tabulce. U rozpojeného trojúhelníku zátěž odpoj před měřením napětí na mezeře. Při zatížení může střední hodnota tří proudů vinutí obsahovat příspěvek nesouměrného zapojení i bez uzavřené smyčky.</p>
+<h3>Kudy se uzavírají harmonické?</h3>
+<p>Začni v YNy při souměrném třífázovém napájení. Po každé změně stiskni Ustálený stav a FFT. Sloupce spektra patří sondě. Tabulka počítá netočivou složku ze tří současných průběhů v témže časovém okně. U proudu je to <span data-tex="i_0=(i_\mathrm{U}+i_\mathrm{V}+i_\mathrm{W})/3"></span>, u napětí obdobně. V každém řádku čteš efektivní hodnoty harmonických tohoto průměru. Přívody jsou proudy ve vedení, primár a sekundár jsou proudy vinutí. U napětí porovnej indukovaná napětí jednotlivých cívek a tři sdružená napětí na svorkách sekundáru.</p>
+<p>Ve vodiči N změř trojnásobek hodnoty z řádku Přívody. Samotné vyvedení uzlu nestačí, musí být spojen se středem zdroje. Odpoj N. V Yy zmizí netočivá složka přívodních proudů. Sleduj její projev v indukovaných napětích. Při odečtení dvou fázových napětí se společná složka vyruší. Při ideální souměrnosti a půlvlnné symetrii sleduj zejména liché násobky tří <span data-tex="\mu=3,9,15,\ldots"></span>. Společné třísloupkové jádro má pro netočivý tok návratovou cestu vzduchem. Zkreslení fázového napětí proto může být malé.</p>
+<p>V Yd porovnej proud v propojce sekundáru s nulovým údajem v řádku Přívody. V Dy se stejná složka uzavírá uvnitř primáru. Rozdíl sousedních proudů vinutí ji do vedení nepřenese. V YNd jsou dostupné obě cesty. Poměr proudů určí impedance a převod vinutí.</p>
+<p>Na konci záznamu porovnej YNy a Yy. Nejdřív změř proud v N. Potom přemísti kleště na L1, vypni zdroj, dvojklikem odpoj N a znovu zapni. Ve FFT porovnej třetí harmonickou proudu L1 a indukovaného napětí. Netočivá složka je okamžitý průměr tří stejně orientovaných fázových veličin. V N měříš součet proudů všech tří přívodů. Při přesném časovém posunu fází o třetinu periody jsou harmonické řádů <span data-tex="\mu=3,9,\ldots"></span> soufázové. Při zapínání může průměr obsahovat i jiné složky.</p>
+<p>U Yd odpoj spoj 2W2–2U1. Změř napětí mezi 2U1 a 2W2. Sčítají se všechna tři indukovaná napětí. Uzavři spoj a změř proud na 2U1. U Dy porovnej L1 s 1U1. Oběhový proud v trojúhelníku se při odečtení sousedních proudů v přívodu vyruší.</p>
+<p>Literatura · Teorie elektrických strojů 1, kap. 2.7, s. 45–47, obr. 2‑10 a 2‑11, a kap. 2.12, s. 60. A. E. Fitzgerald, C. Kingsley, S. D. Umans, Electric Machinery, 6. vyd., kap. 2.2, s. 62 a kap. 2.6–2.7, s. 85–86. Schémata ve skriptech zanedbávají hysterezi a ztráty v železe.</p>
 </section>
 </template>
 </main>
 <script src="../../fusion/particles/vendor/three.js"></script>
 <script src="mereni-cad.js"></script>
 <script src="mereni-rig.js"></script><script src="mereni-3d.js"></script>
-<script src="naprazdno-data.js"></script>
+<script src="../../menice/diagram.js"></script>
+<script src="naprazdno-scope.js"></script>
 <script src="naprazdno.js"></script>
 </body>
 </html>

@@ -398,6 +398,25 @@ const ConverterDiagram=(()=>{
     document.body.append(list);
     input.setAttribute('list',list.id);
   }
+  function sampledCurve(svg,start,end,x,y,value){
+    const span=end-start;
+    let data;
+    data='M'+x(start)+' '+y(value(start)).toFixed(3);
+    // Preserve the endpoints and extrema in chronological order in every pixel column.
+    const columns=Math.max(1,Math.round(svg.clientWidth*740/840*(window.devicePixelRatio||1)));
+    for(let col=0;col<Math.min(columns,span);col++){
+      const total=Math.min(columns,span);
+      const first=start+1+Math.floor(col*span/total),last=start+Math.floor((col+1)*span/total);
+      let low=first,high=first;
+      for(let i=first+1;i<=last;i++){
+        if(value(i)<value(low))low=i;
+        if(value(i)>value(high))high=i;
+      }
+      for(const i of [...new Set([first,low,high,last])].sort((a,b)=>a-b))
+        data+='L'+x(i)+' '+y(value(i)).toFixed(3);
+    }
+    return data;
+  }
   function bindWheelTimebase(graph,slider,bounds,anchor){
     graph.addEventListener('wheel',event=>{
       if(event.ctrlKey||event.metaKey||!event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
@@ -472,5 +491,5 @@ const ConverterDiagram=(()=>{
       root.classList.remove('converter-mode-transition');
     });
   }
-  return {draw,deviceHit,bindDeviceHover,switchingRows,addSliderStops,bindWheelTimebase,bindTimeCursor,changeMode};
+  return {sampledCurve,draw,deviceHit,bindDeviceHover,switchingRows,addSliderStops,bindWheelTimebase,bindTimeCursor,changeMode};
 })();

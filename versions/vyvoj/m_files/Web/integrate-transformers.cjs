@@ -46,6 +46,7 @@ const modules=[
  {id:'tr05-rozptylova-reaktance',num:'03',title:'Rozptylová reaktance',file:'../../TR05_rozptylova_reaktance_navrh.html',description:'Společný a rozptylový tok obou vinutí, sériové úbytky napětí a zatížení transformátoru. Animované pole a provázané náhradní schéma.'},
  {id:'tr03-schema',num:'04',title:'Náhradní schéma transformátoru',file:'nahradni_schema.html',draft:false,description:'Samostatná kapitola: přesun ideálního transformátoru a přepočet impedancí.'},
  {id:'tr09-mereni',group:'measurement-machines',num:'01',title:'Měření transformátoru naprázdno a nakrátko',file:'mereni.html',draft:false,description:'Vyber třífázový transformátor. Změř charakteristiky naprázdno a nakrátko, urči převod a rozděl ztráty z jednotlivých odečtů.'},
+ {id:'tr10-naprazdno',group:'measurement-machines',num:'06',title:'Zapínací a magnetizační proud transformátoru',file:'naprazdno.html',draft:false,description:'Zapoj transformátor naprázdno a připoj osciloskop. Porovnej vliv okamžiku sepnutí, zmagnetování jádra a vlastností materiálu na proud a jeho harmonické.'},
  {id:'am06-mereni',group:'measurement-machines',num:'02',title:'Měření asynchronního motoru',file:'../induction/mereni.html',draft:false,description:'Změř kroužkový motor naprázdno, nakrátko a urči převod při stejném sycení. Zapojení, 3D sestava a měřicí protokol.'},
  {id:'sm13-mereni',group:'measurement-machines',num:'03',title:'Měření na synchronním stroji',file:'../synchronous/mereni.html',draft:false,description:'Změř charakteristiky alternátoru a jeho reaktance. Připoj generátor na síť a při stálém činném výkonu změř V-křivky.'},
  {id:'dc22-mereni',group:'measurement-machines',num:'04',title:'Měření účinnosti stejnosměrného motoru',file:'../direct-current/mereni.html',draft:false,description:'Zapoj motor, nastav zátěž a urči účinnost z příkonu, momentu a otáček.'},
@@ -101,7 +102,11 @@ const payload=modules.map(m=>{
       .replace('<script src="../../fusion/particles/vendor/three.js"></script>',()=>'<script>/*'+fs.readFileSync(path.join(vendor,'THREE-LICENSE.txt'),'utf8')+'*/\n'+fs.readFileSync(path.join(vendor,'three.js'),'utf8')+'\n</script>');
   const local=path.dirname(path.join(dir,m.file));
   source=source.replace(/<script src="(?:\.\.\/transformator\/)?mereni-rig\.js"><\/script>/,()=>'<script>'+fs.readFileSync(path.join(dir,'mereni-rig.js'),'utf8')+'\n</script>');
-  const embeds=m.id==='dc23-mereni'?['dynamo-model.js','dynamo-3d.js','dynamo-board.js','dynamo-ui.js']:m.id==='tr09-mereni'?['mereni-data.js','mereni-cad.js','mereni-3d.js']:m.id==='tr10-naprazdno'?['mereni-cad.js','mereni-3d.js','naprazdno-data.js','naprazdno.js']:['mereni-model.js','mereni-3d.js','mereni-board.js','mereni-ui.js'];
+  if(m.id==='tr10-naprazdno'){
+   const scopeCss=fs.readFileSync(path.join(dir,'../../menice/style.css'),'utf8').split(/\r?\n/).filter(l=>/^(\.marker\{|\.curve-marker\{|\.graticule\{|\.grid\{|#plot \.trace\{|\.scopeScale|#channelMenu|\.channelPanel\{|\.channelPanel button)/.test(l)&&l.endsWith('}'));
+   source=source.replace('/* shared-scope-styles */',()=>scopeCss.join('\n'));
+  }
+  const embeds=m.id==='dc23-mereni'?['dynamo-model.js','dynamo-3d.js','dynamo-board.js','dynamo-ui.js']:m.id==='tr09-mereni'?['mereni-data.js','mereni-cad.js','mereni-3d.js']:m.id==='tr10-naprazdno'?['mereni-cad.js','mereni-3d.js','../../menice/diagram.js','naprazdno-scope.js','naprazdno.js']:['mereni-model.js','mereni-3d.js','mereni-board.js','mereni-ui.js'];
   if(m.id==='sm13-mereni'||m.id==='dc22-mereni'){
    embeds.push(m.id==='sm13-mereni'?'machine-art.js':'../synchronous/machine-art.js',
     '../magnetic-field/contours.js','../transformator/mereni-flux.js','mereni-field-basis.js','mereni-field.js');
@@ -110,7 +115,7 @@ const payload=modules.map(m=>{
    source=require('./synchronous/mereni-reaktance.cjs')(source);
   }
   if(['dc22-mereni','dc23-mereni'].includes(m.id))source=source.replace('<link rel="stylesheet" href="../synchronous/mereni.css">',()=>'<style>'+fs.readFileSync(path.join(local,'../synchronous/mereni.css'),'utf8')+'</style>');
-  if(!['tr09-mereni','tr10-naprazdno'].includes(m.id)){
+  if(m.id!=='tr09-mereni'){
    if(['am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(m.id))source=source.replace('id="motorFanRecording"></script>',()=>`id="motorFanRecording">${fs.readFileSync(path.join(dir,'../induction/mereni-ventilator.wav')).toString('base64')}</script>`);
    const transformer=fs.readFileSync(path.join(dir,'mereni.html'),'utf8');
    const start=transformer.indexOf('<style>'),end=transformer.indexOf('</style>',start)+8;if(start<0||end<8)throw Error('Missing transformer measurement layout');

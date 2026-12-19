@@ -75,7 +75,7 @@ function measurementPlugPosition({wires,posts,dc=false,terminals,plugSlots},inde
  const offset=(slot??(near.indexOf(index)-(near.length-1)/2))*(!dc&&p.y<267?21:27);
  if(p.plugSide)return {x:p.x+p.plugSide*34,y:p.y+offset};
  const outgoing=p.auxiliary&&terminals.includes(wires[index][1-end]);
- return {x:p.x+offset,y:p.y+(outgoing?44:p.auxiliary?-30:p.up||p.y>=267?-34:34)};
+ return {x:p.x+offset,y:p.y+(outgoing?44:p.auxiliary?-30:p.up||p.y>=267&&!p.down?-34:34)};
 }
 const auxiliaryBoardPitch=620/auxiliaryRails.length,auxiliaryBoardLeft=auxiliaryBoardPitch/2,auxiliaryBoardHalfWidth=43;
 function measurementCable({posts,dc=false,routeCable},p,q,c,i){
@@ -170,7 +170,7 @@ function measurementBoardArt(state){
   const mark=selected===id,guide=next?.includes(id);
   const voltage=/^W[12][UN]$/.test(id),current=/^W[12][IO]$/.test(id);
   const c=voltage?blue:current?red:'#163e49',surface=voltage?'#deebf8':current?'#f5e2dc':'#dfebe8';
-  const label=p.auxiliary?'':p.y>=267?measurementCaption(30,6,p.label):measurementCaption(0,-24,p.label,c,p.label.startsWith('OUT')?12:16);
+  const label=p.auxiliary?'':p.y>=267?measurementCaption(p.down!=null?37:30,6,p.label):measurementCaption(0,-24,p.label,c,p.label.startsWith('OUT')?12:16);
   if(p.auxiliary||state.compactJacks){
    art+='<g class="jack" role="button" tabindex="0" aria-label="'+id+'" data-jack="'+id+'" transform="translate('+p.x+' '+p.y+')"><circle r="'+(p.auxiliary?13:17)+'" fill="transparent"/><circle r="11" stroke="'+(guide?'#ce8013':'#45636f')+'" stroke-width="3" fill="'+(mark?'#f4af39':guide?'#fff3cb':surface)+'"/><circle r="6" fill="#091e2b"/>'+label+'</g>';
    continue;
@@ -322,10 +322,12 @@ function bindMeasurementDrag(svg,state,connect,redraw){
   return id;
  }
  svg.onpointerdown=e=>{
-  const {wires,powered}=state(),jack=e.target.closest('[data-jack]'),plug=e.target.closest('[data-plug]');
-  if(powered||(!jack&&!plug)||!e.isPrimary||e.button!==0)return;
+  const {wires,powered,canDrag}=state(),jack=e.target.closest('[data-jack]'),plug=e.target.closest('[data-plug]');
+  if((!jack&&!plug)||!e.isPrimary||e.button!==0)return;
   const i=plug?+plug.dataset.plug:-1,end=plug?+plug.dataset.end:0;
-  drag={id:e.pointerId,i,end,from:plug?wires[i][1-end]:jack.dataset.jack,origin:point(e),moving:false};
+  const from=plug?wires[i][1-end]:jack.dataset.jack;
+  if(powered&&!canDrag?.(from))return;
+  drag={id:e.pointerId,i,end,from,origin:point(e),moving:false};
   (jack||plug).setPointerCapture(e.pointerId);
  };
  svg.onpointermove=e=>{
@@ -345,13 +347,13 @@ function bindMeasurementDrag(svg,state,connect,redraw){
   if(!drag||e.pointerId!==drag.id)return;
   const {moving,i,end,from}=drag;drag=null;svg.classList.remove('dragging');
   if(!moving)return;
-  const {powered,wires}=state(),p=point(e),bounds=svg.viewBox.baseVal;
+  const {powered,wires,canDrag}=state(),p=point(e),bounds=svg.viewBox.baseVal;
   let id=e.type==='pointerup'?nearest(p):'';
   if(e.type==='pointerup'&&i>=0&&!id){
    const clamp=(n,min,max)=>Math.round(Math.max(min,Math.min(max,n)));
    id='~'+clamp(p.x,17,603)+':'+clamp(p.y,bounds.y+28,bounds.y+bounds.height-18);
   }
-  if(!powered&&id&&id!==from&&!wires.some((edge,index)=>index!==i&&edge.includes(id)&&edge.includes(from))){
+  if((!powered||canDrag?.(from))&&id&&id!==from&&!wires.some((edge,index)=>index!==i&&edge.includes(id)&&edge.includes(from))){
    connect(i,end,from,id);
   }else redraw();
  }
@@ -378,7 +380,7 @@ function paintMeasurementFace(ctx,w,h,title,ink,bg,reading){
  ctx.fillStyle=ink;ctx.font='bold '+Math.min(h*.66,w*1.43/title.length)+'px Arial';
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(title,w*(reading?.26:.5),h*.55);
 }
-window.drawMeasurementRig=function(instruments,{box,cylinder,textTag,V,rig,marks,posts}){
+window.drawMeasurementRig=function(instruments,{box,cylinder,textTag,V,rig,marks,posts,frontPanel}){
  const faces=[];
  const width=.64/Math.min(4,instruments.length);
  // Four raised connection boxes, with a clear passage behind the terminal board.
@@ -393,7 +395,7 @@ window.drawMeasurementRig=function(instruments,{box,cylinder,textTag,V,rig,marks
   box(rig,x,.401,z,width-.007,.046,.128,0x334856);
   box(rig,x,.426,z,width-.008,.005,.126,0xe1e6e2);
   const ink='#294650';
-  const face=textTag(rig,title,V(x,.429,z-.041),width*.83,.036,ink,'#e1e6e2');
+  const face=frontPanel?frontPanel(title,x,width-.013):textTag(rig,title,V(x,.429,z-.041),width*.83,.036,ink,'#e1e6e2');
   if(meter)faces.push({meter,face,key:''});
   ids.forEach((id,j)=>{
    const px=x+(j-(ids.length-1)/2)*(width-.009)/ids.length;
@@ -404,7 +406,8 @@ window.drawMeasurementRig=function(instruments,{box,cylinder,textTag,V,rig,marks
    cylinder(rig,p.clone().add(V(0,.006,0)),.011*size,.005,color);
    cylinder(rig,p.clone().add(V(0,.011,0)),.006*size,.002,0x19262c);
    posts[id]=p.clone().add(V(0,.013,0));
-   textTag(marks,id.startsWith('W')?measurementWattLabels[id.at(-1)]:id.startsWith('L')?id:id.at(-1),V(px,.429,z-.007),.033,.021,'#203743','#e1e6e2');
+   const label=frontPanel?id:id.startsWith('W')?measurementWattLabels[id.at(-1)]:id.startsWith('L')?id:id.at(-1);
+   textTag(marks,label,V(px,.429,z-.007),frontPanel ? .041 : .033,frontPanel ? .024 : .021,'#203743','#e1e6e2');
   });
  });
  return readings=>{
@@ -820,6 +823,10 @@ function measurementAudio(button,kind){
                [Math.max(20,12*shaft),.004*run+.009*pull],
                [Math.max(20,24*shaft),.002*run+.006*pull],
                [Math.max(20,3*shaft+3+4*strain),.034*strain*run]);
+  }else if(kind==='scope'){
+   const base=flux**2;
+   layers.push([2*hz,.025*base],[4*hz,.006*base+.009*strain],
+    [6*hz,.013*strain],[8*hz,.007*strain**2],[12*hz,.004*strain**2]);
   }else{
    layers.push([2*hz,.021*flux**2],[4*hz,.004*flux**2]);
    // Dvě blízké složky brumu vytvářejí rázy. S přetížením se přidá vyšší tón.
@@ -848,11 +855,12 @@ function measurementAudio(button,kind){
   if(audible!==powered){
    powered=audible;click(audible?1:.75);
    // The brief magnetization sound is separate from the speed-driven fan.
-   if(audible&&rotating&&enabled&&context&&!document.hidden){
+   if(audible&&(rotating||kind==='scope')&&enabled&&context&&!document.hidden){
     const now=context.currentTime,osc=context.createOscillator(),gain=context.createGain();
     osc.frequency.value=2*(next.hz??50);
     gain.gain.setValueAtTime(0,now);
-    gain.gain.linearRampToValueAtTime(.024*Math.min(1,next.voltage??0),now+.02);
+    const attack=kind==='scope'?.06*Math.min(1,next.inrush||0):.024*Math.min(1,next.voltage??0);
+    gain.gain.linearRampToValueAtTime(attack,now+.02);
     gain.gain.setTargetAtTime(0,now+.02,.08);
     osc.connect(gain).connect(output);osc.start(now);osc.stop(now+.35);
     osc.onended=()=>{osc.disconnect();gain.disconnect()};

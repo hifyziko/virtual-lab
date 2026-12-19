@@ -1,6 +1,6 @@
 // Standalone CAD display for the live tr09 terminal graph. No circuit state is stored here.
 'use strict';
-window.createWiringModel=function(canvas){
+window.createWiringModel=function(canvas,scope=null){
 const T=THREE,D=window.TrafoLabCAD;
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.005,7);
@@ -126,9 +126,12 @@ function textTag(group,msg,point,w,h,color='#233f4b',bg='#ffffff'){
  map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  if(group===rig||bg==='#e1e6e2'){
   const plate=mesh(group,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,toneMapped:false,side:T.FrontSide}),point);
+  if(scope&&group===marks){
+   plate.material.transparent=true;plate.material.depthTest=false;plate.material.depthWrite=false;plate.renderOrder=12;
+  }
   plate.rotation.x=-Math.PI/2;return paint;
  }
- const sprite=new T.Sprite(new T.SpriteMaterial({map,toneMapped:false,depthTest:true,depthWrite:false}));
+ const sprite=new T.Sprite(new T.SpriteMaterial({map,toneMapped:false,depthTest:!(scope&&group===marks),depthWrite:false}));
  sprite.position.copy(point);sprite.scale.set(w,h,1);sprite.renderOrder=10;group.add(sprite);return sprite;
 }
 const brassThickness=.0025;
@@ -193,11 +196,93 @@ function starBus(prefix,row){
  const bus=brassPlate(outline,p.y-.0005,p.z,row);
  bus.name=ids.join('–');jumpers.push(ids[0]+'–'+ids[1],ids[1]+'–'+ids[2]);
 }
+// The raised instrument faces carry their own legends. Keep the recessed
+// shelf below the screen clear for the three probe connections.
+function instrumentPanel(title,x,width){
+ const scopeFace=title==='Osciloskop',source=title.startsWith('Zdroj');
+ const panel=new T.Group(),height=scopeFace ? .138 : .079;
+ rig.add(panel);
+ panel.rotation.x=-.69;
+ panel.position.set(x,.43+height*.39,-.471-height*.32);
+ function shell(w,h,z,d,r,color){
+  const shape=new T.Shape(),u=w/2,v=h/2;
+  shape.moveTo(-u+r,-v);shape.lineTo(u-r,-v);shape.quadraticCurveTo(u,-v,u,-v+r);
+  shape.lineTo(u,v-r);shape.quadraticCurveTo(u,v,u-r,v);
+  shape.lineTo(-u+r,v);shape.quadraticCurveTo(-u,v,-u,v-r);
+  shape.lineTo(-u,-v+r);shape.quadraticCurveTo(-u,-v,-u+r,-v);
+  return mesh(panel,new T.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelThickness:.001,bevelSize:.001,bevelSegments:2,curveSegments:5}),standard(color),V(0,0,z));
+ }
+ shell(width,height,-.047,.045,.009,0x344653);
+ shell(width-.008,height-.009,-.002,.005,.006,0xd4dddf);
+ box(rig,x,.424,-.485,width*.83,.018,.026,0x41545d);
+ // Printed faceplate. Lettering and graduations are in the local panel
+ // coordinates, outside the display, keys, knobs and mounting bracket.
+ const bitmap=document.createElement('canvas'),ctx=bitmap.getContext('2d');
+ bitmap.width=1024;bitmap.height=Math.round(bitmap.width*(height-.016)/(width-.016));
+ const w=bitmap.width,h=bitmap.height,unit=w/(width-.016);
+ ctx.fillStyle='#e3e8e9';ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#243a47';ctx.fillRect(0,0,w,.025*unit);
+ ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='600 '+Math.round(.019*unit)+'px Arial';
+ ctx.fillText(title,w/2,.013*unit,w-20);
+ const cx=width/2-.034;
+ if(!scopeFace){
+  const y=.044*unit;
+  ctx.lineWidth=.002*unit;
+  if(source){
+   for(let j=0;j<3;j++){
+    ctx.strokeStyle=['#a94325','#334a56','#b58121'][j];ctx.beginPath();
+    for(let i=0;i<=120;i++)ctx.lineTo(w*(.12+.76*i/120),y-.012*unit*Math.sin(Math.PI*i/60-j*2*Math.PI/3));
+    ctx.stroke();
+   }
+  }else{
+   ctx.strokeStyle='#126a61';ctx.beginPath();ctx.moveTo(w/6,y-.012*unit);ctx.lineTo(w*5/6,y-.012*unit);
+   for(const p of [w/6,w/2,w*5/6]){
+    ctx.moveTo(p,y-.012*unit);ctx.lineTo(p,y-.005*unit);
+    ctx.rect(p-.004*unit,y-.005*unit,.008*unit,.013*unit);
+    ctx.moveTo(p,y+.008*unit);ctx.lineTo(p,y+.016*unit);
+   }
+   ctx.stroke();
+  }
+ }else{
+  ctx.strokeStyle='#51636d';ctx.lineWidth=.0011*unit;
+  for(let j=0;j<3;j++)for(let k=-5;k<=5;k++){
+   const a=k*.41,px=w/2+(cx+.007)*unit,py=h/2+(.013+(j-1)*.031)*unit;
+   ctx.beginPath();
+   for(const r of [.0115,.014])ctx.lineTo(px+unit*r*Math.sin(a),py-unit*r*Math.cos(a));
+   ctx.stroke();
+  }
+ }
+ const print=new T.CanvasTexture(bitmap);print.colorSpace=T.SRGBColorSpace;
+ print.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ mesh(panel,new T.PlaneGeometry(width-.016,height-.016),new T.MeshBasicMaterial({map:print,toneMapped:false}),V(0,0,.0045));
+ if(!scopeFace)return;
+ const sw=width-.081;
+ shell(sw+.008,.092,.005,.004,.004,0x192a34).position.set(-.026,-.013,.005);
+ const map=new T.CanvasTexture(document.createElement('canvas'));
+ map.colorSpace=T.SRGBColorSpace;
+ mesh(panel,new T.PlaneGeometry(sw,.084),new T.MeshBasicMaterial({map,toneMapped:false}),V(-.026,-.013,.0105)).name='scope-screen';
+ for(const [j,color] of [0xe3b64c,0x299fba,0x596f78].entries()){
+  const y=.018-j*.031;
+  for(const [r,z,c] of [[.010,.009,0x263542],[.009,.016,0x415365],[.008,.020,0x354956]]){
+   const knob=mesh(panel,new T.CylinderGeometry(r,r,.007,32),standard(c),V(cx+.007,y,z));
+   knob.rotation.x=Math.PI/2;
+  }
+  const a=[-.48,.6,-.2][j];
+  box(panel,cx+.007-.005*Math.sin(a),y+.005*Math.cos(a),.024,.0016,.007,.001,0xe5edec).rotation.z=a;
+  for(const dy of [-.006,.006])box(panel,cx-.016,y+dy,.008,.013,.007,.005,dy>0?0x647783:0x97a8af);
+  box(panel,cx-.016,y+.012,.006,.013,.002,.001,color);
+ }
+ return ({screen})=>{if(screen){map.image=screen;map.needsUpdate=true}};
+}
 function configureBench(state){
  const {test,delta,group}=state;
  contact.material.uniforms.showStand.value=test==='preview'?0:1;
  clear(rig);clear(marks);jumpers.length=0;renderer.shadowMap.needsUpdate=true;
  for(const id in posts)delete posts[id];
+ if(test==='scope'){
+  for(const [id,p] of Object.entries(contacts))posts[id]=seats[id].clone().setY(p.y-.0005);
+ }else
  for(const [side,name] of ['VN','NN'].entries()){
   const prefix=String(side+1),row=side===0?1:-1;
   if(!delta[side])starBus(prefix,row);
@@ -222,17 +307,65 @@ function configureBench(state){
  }
  readMeters=()=>{};
  if(test==='preview')return;
- const instruments=test==='dc'?
+ const instruments=test==='scope'?[['Zdroj 3~',['L1','L2','L3','N']],['Osciloskop',['I','U+','U−']]]:test==='dc'?
  [['Zdroj DC',['B+','B−']],['Reostat',['R1','R2']],['A',['A+','A−'],'a'],['V',['V1','V2'],'v']]:
  test==='ratio'?[['Zdroj 3~',['L1','L2','L3']],['U  '+(state.feedHigh?'VN':'NN'),['H1','H2'],'u1'],['U  '+(state.feedHigh?'NN':'VN'),['V1','V2'],'u2']]:
  [['Zdroj 3~',['L1','L2','L3']],...['U','V','W'].map((l,i)=>[['A₁','A₂','A₃'][i],['A'+l+'1','A'+l+'2'],['a','b','c'][i]]),
  ['W₁',['W1I','W1O','W1U','W1N'],'w1'],['W₂',['W2I','W2O','W2U','W2N'],'w2'],['U₁',['H1','H2'],'uLine1'],['U₂',['V1','V2'],'uLine2']];
- readMeters=drawMeasurementRig(instruments,{box,cylinder,textTag,V,rig,marks,posts});
+ if(test==='scope'&&state.load)instruments.push(['3 × '+state.load+' · Y',['RU','RV','RW']]);
+ let drawScope;
+ const frontPanel=test==='scope'?(title,x,width)=>{
+  const display=instrumentPanel(title,x,width);
+  if(display)drawScope=display;
+ }:null;
+ const meters=drawMeasurementRig(instruments,{box,cylinder,textTag,V,rig,marks,posts,frontPanel});
+ readMeters=drawScope||meters;
  if(state.auxiliary)drawMeasurementAuxiliary({box,cylinder,textTag,V,rig,posts});
 }
 let previousConnections='';
+// The schematic gives a preferred position. In 3D slide along that same
+// conductor until the jaws and the insulated handle clear neighbouring leads.
+function fitClamp(drawn,index,preferred){
+ const path=drawn[index][0].geometry.parameters.path;
+ const obstacles=[];
+ for(const [i,[tube]] of drawn.entries()){
+  if(i===index)continue;
+  const {path:other,tubularSegments}=tube.geometry.parameters;
+  const points=other.getPoints(tubularSegments);
+  for(let j=1;j<points.length;j++)obstacles.push(new T.Line3(points[j-1],points[j]));
+ }
+ const near=V(0,0,0);
+ function clearance(p){
+  let d=Infinity;
+  for(const segment of obstacles)d=Math.min(d,segment.closestPointToPoint(p,true,near).distanceToSquared(p));
+  return Math.sqrt(d)-measurementLeadRadius;
+ }
+ const length=path.getLength(),eye=V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el));
+ let best;
+ for(let i=0;i<=40;i++){
+  const u=.13+.74*i/40,t=path.getUtoTmapping(u);
+  const c=path.getPoint(t),tangent=path.getTangent(t).normalize();
+  const jaw=clearance(c)-.024;
+  if(best?.gap>0&&jaw<0)continue;
+  const up=Math.abs(tangent.y)>.94?V(1,0,0):V(0,1,0);
+  up.addScaledVector(tangent,-up.dot(tangent)).normalize();
+  const bend=1-Math.abs(tangent.dot(path.getTangent(path.getUtoTmapping(Math.min(1,u+.012/length)))))+
+             1-Math.abs(tangent.dot(path.getTangent(path.getUtoTmapping(Math.max(0,u-.012/length)))));
+  for(const a of [0,.65,-.65,1.3,-1.3,2,-2,Math.PI]){
+   const side=up.clone().applyAxisAngle(tangent,a);
+   let gap=jaw;
+   for(const offset of [.025,.042,.059,.069]){
+    gap=Math.min(gap,clearance(c.clone().addScaledVector(side,offset))-.017);
+   }
+   const score=1000*Math.min(0,gap)+25*Math.min(.015,gap)+.35*Math.abs(tangent.dot(eye))
+    -.85*Math.abs(u-preferred)-.11*Math.abs(a)-2*bend;
+   if(!best||score>best.score)best={score,gap,c,tangent,side};
+  }
+ }
+ return best;
+}
 function connect(state){
- const signature=JSON.stringify([state.test,state.group,state.wires]);
+ const signature=JSON.stringify([state.test,state.group,state.wires,state.clip]);
  if(previousConnections===signature)return;
  clear(lines);
  const {cords:drawn,gap}=drawMeasurementLeads(T,{
@@ -242,12 +375,49 @@ function connect(state){
   plug:(point,r,h,color,metal)=>cylinder(lines,point,r,h,color,metal),
   tube:(geometry,color)=>mesh(lines,geometry,standard(color))
  });
+ // A current clamp surrounds one conductor. Its return cable ends on
+ // the insulated handle, never on a second electrical terminal.
+ delete canvas.dataset.clampGapMm;
+ if(state.clip){
+  const {index,id,parked,position=.58}=state.clip;
+  const path=drawn[index]?.[0].geometry.parameters.path;
+  const fit=path&&fitClamp(drawn,index,position);
+  if(fit)canvas.dataset.clampGapMm=(1000*fit.gap).toFixed(2);
+  const tangent=fit?.tangent??V(0,1,0);
+  const c=fit?.c??posts[id].clone().add(parked?V(.012,.036,.082):V(0,.034,0));
+  const parts=[],add=(geo,color,pos)=>{const o=mesh(lines,geo,standard(color),pos);parts.push(o);return o};
+  if(!path&&!parked)add(new T.CylinderGeometry(.004,.004,.061,16),0x445861,c);
+  const side=fit?.side??V(1,0,0);
+  const along=t=>c.clone().addScaledVector(side,t);
+  const normal=side.clone().cross(tangent).normalize();
+  const orientation=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(side,normal,tangent.clone().negate()));
+  for(const sign of [-1,1]){
+   const jaw=add(new T.TorusGeometry(.018,.006,16,36,Math.PI-(parked?.65:.05)),0xf5a323,c);
+   jaw.quaternion.copy(orientation);jaw.rotateZ(sign>0?.025:Math.PI+(parked?.625:.025));
+  }
+  const body=add(new T.BoxGeometry(.054,.022,.015),0x1368a3,along(.042));
+  body.quaternion.copy(orientation);
+  for(const sign of [-1,1]){
+   const dial=add(new T.CylinderGeometry(.008,.008,.003,32),0x202c38,along(.033).addScaledVector(tangent,sign*.008));
+   dial.quaternion.setFromUnitVectors(V(0,1,0),tangent);
+   add(new T.BoxGeometry(.017,.013,.002),0xbef2da,along(.055).addScaledVector(tangent,sign*.008)).quaternion.copy(orientation);
+  }
+  const port=posts.I.clone(),tip=along(.067);
+  parts.push(cylinder(lines,port,.008,.024,0x1368a3));
+  const lead=new T.CatmullRomCurve3(parked?[port.clone().add(V(0,.022,0)),port.clone().add(V(.045,.072,.022)),along(.086).add(V(0,.02,0)),tip]:[port.clone().add(V(0,.02,0)),port.clone().add(V(0,.086,0)),
+   tip.clone().lerp(port,.48).add(V(0,.105,0)),along(.093),tip]);
+  add(new T.TubeGeometry(lead,64,.0038,12),0x1368a3);
+  drawn.push(parts);
+ }
+
+
  cords.length=0;cords.push(...drawn);
  previousConnections=signature;
  canvas.dataset.clearanceMm=String(Math.min(.004,gap)*1000);
  canvas.dataset.cables=String(cords.length);
  canvas.dataset.bridges=jumpers.join(',');
 }
+const cameraTarget=V(0,0,0);
 let az=.16,el=.82,zoom=1,view='all',key='',frame=0,drag=null;
 const vibration=measurementVibration(assembly,queue);
 function render(now=performance.now()){
@@ -262,6 +432,7 @@ function render(now=performance.now()){
  const top=view==='terminals';
  const preview=key.startsWith('preview');
  const center=preview?(top?V(0,.39,0):V(0,.215,0)):(top?V(0,.433,-.19):V(0,.275,-.175));
+ if(scope){center.z-=.043;center.add(pan);cameraTarget.copy(center)}
  const distance=(preview?Math.max(top?.86:1.04,.94/camera.aspect):top?Math.max(1.21,1.31/camera.aspect):Math.max(1.62,1.51/camera.aspect))/zoom;
  camera.position.copy(center).add(V(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(distance));
  vibration.render(now,preview||top,Math.min(1,1/zoom));
@@ -287,6 +458,7 @@ function applyVisibility(){
  queue();
 }
 function reset(next){
+ if(scope)pan.set(0,0,0);
  view=next;az=view==='all'?.16:0;el=view==='all'?.96:1.55;zoom=1;queue();
 }
 canvas.onpointerdown=e=>{if(e.isPrimary){drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}};
@@ -299,6 +471,77 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;queue()};
 function scale(f){zoom=Math.min(3.5,Math.max(.6,zoom*f));queue()}
 canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-.001*e.deltaY))};
+// The scope uses exposed winding ends. Its three sensor leads never enter
+// the electrical node graph. Project the same seats used by the cable plugs.
+function publishSockets(){
+ if(!scope)return;
+ const sockets=[];
+ for(const [id,p] of Object.entries(posts)){
+  const q=p.clone().project(camera);
+  sockets.push({id,x:(q.x+1)*canvas.clientWidth/2,y:(1-q.y)*canvas.clientHeight/2});
+ }
+ return sockets;
+}
+const pointers=new Map(),pan=new T.Vector3();
+function midpoint(){
+ const [a,b]=[...pointers.values()];
+ return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:a;
+}
+function startGesture(e){
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);canvas.setPointerCapture(e.pointerId);
+ drag={at:midpoint(),start:[e.clientX,e.clientY],moved:pointers.size>1};
+}
+function moveGesture(e){
+ if(!drag||!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ const pos=midpoint(),dx=pos[0]-drag.at[0],dy=pos[1]-drag.at[1];
+ if(!drag.moved&&Math.hypot(e.clientX-drag.start[0],e.clientY-drag.start[1])<5)return;
+ drag.moved=true;
+ if(e.shiftKey||pos.length===3){
+  const u=2*camera.position.distanceTo(cameraTarget)*Math.tan(camera.fov*Math.PI/360)/canvas.clientHeight;
+  pan.add(V(-dx*u,dy*u,0).applyQuaternion(camera.quaternion));
+  if(pos[2]&&drag.at[2])scale(pos[2]/drag.at[2]);
+ }else{
+  az-=dx*.009;el=Math.max(.08,Math.min(1.56,el+dy*.009));
+ }
+ drag.at=pos;queue();
+}
+function endGesture(e){
+ if(!pointers.delete(e.pointerId))return;
+ const tap=drag&&!drag.moved&&e.type==='pointerup';
+ drag=pointers.size?{at:midpoint(),moved:true}:null;
+ if(!tap)return;
+ const b=canvas.getBoundingClientRect();
+ const x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;
+ const near=publishSockets().map(p=>({...p,d:Math.hypot(p.x-x*canvas.clientWidth,p.y-y*canvas.clientHeight)})).sort((a,b)=>a.d-b.d)[0];
+ if(near?.d<13)return scope.socket(near.id);
+ const ray=new T.Raycaster();
+ ray.setFromCamera({x:x*2-1,y:1-y*2},camera);
+ const hit=ray.intersectObjects(cords.flat(),false)[0];
+ if(hit){
+  const i=cords.findIndex(parts=>parts.includes(hit.object));
+  scope.cable(i);return;
+ }
+ if(scope.display&&ray.intersectObject(rig,true)[0]?.object.name==='scope-screen')return scope.display();
+ // Let a finger pick a thin wire just outside its rendered surface.
+ if(!scope.probing())return;
+ let best=12,index=-1;
+ cords.forEach(([wire],i)=>{
+  const curve=wire.geometry.parameters.path;
+  if(!curve)return;
+  for(let k=1;k<80;k++){
+   const q=curve.getPointAt(k/80).project(camera);
+   const d=Math.hypot(((q.x+1)/2-x)*b.width,((1-q.y)/2-y)*b.height);
+   if(d<best){best=d;index=i}
+  }
+ });
+ if(index>=0)scope.cable(index);
+}
+if(scope){
+ canvas.onpointerdown=startGesture;canvas.onpointermove=moveGesture;
+ canvas.onpointercancel=canvas.onlostpointercapture=canvas.onpointerup=endGesture;
+}
+
 const observer=new ResizeObserver(queue);observer.observe(canvas);
 return {
  update(state){

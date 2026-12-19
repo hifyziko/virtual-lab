@@ -884,27 +884,207 @@ async function checkStationSwitch(page) {
 }
 
 async function checkNoLoad(page) {
-  const url=pathToFileURL(path.resolve(__dirname,'../versions/vyvoj/m_files/Web/transformator/naprazdno.html'));
-  await page.goto(url.href);
-  const lesson=lessonFor(page);
-  const field=id=>lesson.locator('#'+id);
-  await field('jaWave').waitFor();
-  assert.equal(await field('dcTab').count(),0);
-  assert.match(await field('jaLegend').innerText(), /N 12,66 mA/);
-  await field('jaRecord').click();
-  await field('jaNeutral').uncheck();
-  const floating = await field('jaLegend').innerText();
-  assert.match(floating, /Přívod 13,16 mA/);
-  await field('jaPrimary').selectOption('Y');
-  assert.equal(await field('jaLegend').innerText(), floating);
-  await field('jaSecondary').selectOption('d');
-  assert.match(await field('jaLegend').innerText(), /Sekundár d 166,33 mA/);
-  await field('jaPrimary').selectOption('D');
-  assert.match(await field('jaThird').innerText(), /přívod 0,00 mA · vinutí 4,20 mA/);
-  await field('jaRecord').click();
-  await field('jaLog').click();
-  assert.equal(await lesson.locator('#jaRows tr').count(), 2);
-  await field('jaDone').click();
+  const url=pathToFileURL(path.resolve(__dirname,'../versions/aktualni/web/index.html'));
+  await page.goto(url.href+'#tr10-naprazdno');
+  const lesson=page.frameLocator('#app iframe').first(),field=id=>lesson.locator('#'+id);
+  await field('wireAll').waitFor();
+  assert.ok(await field('currentClamp').isVisible());
+  assert.equal(await field('trRef').count(),0);
+  assert.equal(await field('trMaterial').count(),0);
+  const checkInstrumentLabels=async()=>{
+    const title=await lesson.locator('#trScopeFace text').boundingBox();
+    const screen=await field('trInputScreen').boundingBox();
+    assert.ok(title.y+title.height<screen.y);
+    for(const id of ['I','U+','U−']){
+      const port=lesson.locator('[data-jack="'+id+'"]');
+      const label=await port.locator('text').boundingBox();
+      const socket=await port.locator('circle').first().boundingBox();
+      assert.ok(label.y>screen.y+screen.height&&label.y+label.height<socket.y);
+    }
+  };
+  await checkInstrumentLabels();
+  const preview=lesson.locator('#plot [data-pole="1"]');
+  const br=field('trBr');
+  const nominal=await br.inputValue();
+  await br.fill('180');
+  await lesson.locator('#plot [data-br="0.18"]').first().waitFor();
+  await br.fill(nominal);
+  await br.press('Escape');
+  const rem=lesson.locator('#plot [data-remanence]').last();
+  await field('trFlux').fill('-100');
+  await rem.waitFor();
+  assert.ok(+await rem.getAttribute('data-remanence')<0);
+  await field('trFlux').fill('100');
+  await lesson.locator('#plot [data-remanence^="0.09"]').last().waitFor();
+  await field('trFlux').fill('0');
+  await field('trFlux').press('Escape');
+  await preview.waitFor();
+  const zero=await preview.getAttribute('cy');
+  await field('trAngle').fill('90');
+  assert.ok(+await preview.getAttribute('cy')<+zero);
+  await field('trAngle').fill('0');
+  await field('trLoad').selectOption('1000');
+  assert.equal(await lesson.locator('#board [data-load]').count(),3);
+  await checkInstrumentLabels();
+  await field('trLoad').selectOption('0');
+  const jack=id=>lesson.locator('[data-jack="'+id+'"] circle').first();
+  await jack('L1').click();await jack('1U1').click();
+  assert.equal(await lesson.locator('[data-wire]').count(),1);
+  await field('wireUndo').click();
+  await jack('L1').dragTo(jack('1U1'));
+  assert.equal(await lesson.locator('[data-wire]').count(),1);
+  await field('wireAll').click();
+  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'11');
+  assert.equal(await field('trQuad').count(),0);
+  await field('trLoad').selectOption('1000');
+  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'11');
+  await jack('2U1').click();await jack('RU').click();
+  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'12');
+  await field('wireHelp').click();await field('wireHelp').click();
+  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'14');
+  assert.ok(+await field('modelCanvas').getAttribute('data-clamp-gap-mm')>0);
+  for(const id of ['RU','RV','RW']){
+    const symbol=lesson.locator('[data-load="'+id+'"]');
+    const rect=await symbol.locator('rect').boundingBox(),label=await symbol.locator('text').boundingBox();
+    assert.ok(rect.x+rect.width<label.x && rect.y+rect.height<(await jack(id).boundingBox()).y);
+  }
+  await field('trLoad').selectOption('0');
+  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'11');
+  const display=()=>field('trInputScreen').getAttribute('href');
+  const stoppedDisplay=await display();
+  assert.ok(stoppedDisplay.startsWith('data:image/png'));
+  await field('trPower').click();
+  const activeDisplay=await display();
+  assert.ok(await br.isDisabled());
+  assert.ok(activeDisplay!==stoppedDisplay);
+  const instant=()=>field('instantI').textContent();
+  assert.ok(await field('trLoad').isDisabled());
+  assert.ok(await lesson.locator('#plot [data-switch="0"]').count()>0);
+  await field('cursor').fill('96');
+  const first=await instant();
+  assert.ok(first.length);
+  assert.equal(await field('wireClear').isDisabled(),true);
+  await field('trSwitch').click();
+  assert.equal(await lesson.locator('#trSwitchChart circle').count(),3);
+  assert.match(await field('trSwitchValues').textContent(),/L1 · 0 ms · 0° · 0 V/);
+  await field('trSwitchClose').click();
+  assert.equal(await field('trZero').count(),0);
+  await lesson.locator('#trTools button').nth(1).click();
+  assert.ok(await field('freeClamp').isVisible());
+  const plug=lesson.locator('[data-plug="1"][data-end="0"]');
+  await plug.click();
+  assert.ok(await field('currentClamp').isVisible());
+  assert.match(await field('plot').textContent(),/L2 → 1V1/);
+  assert.ok(activeDisplay!==await display());
+  assert.notEqual(await instant(),first);
+  const u=await field('instantU').textContent();
+  await field('trPark').click();
+  assert.equal(await field('curveMarkerI').count(),0);
+  assert.equal(await field('instantU').textContent(),u);
+  assert.equal(await field('cursor').inputValue(),'96');
+  await field('currentClamp').click();
+  assert.ok(await field('freeClamp').isVisible());
+  await jack('1U1').click();
+  assert.equal(await instant(),first);
+  await field('acGraphs').click();
+  assert.equal(await lesson.locator('#plot .curve-marker').count(),3);
+  assert.equal(await lesson.locator('#plot .graticule').count(),2);
+  const screenText=await field('plot').textContent();
+  assert.equal((screenText.match(/\/díl/g)||[]).length,3);
+  assert.doesNotMatch(screenText,/NaN|Infinity|undefined/);
+  await field('openChannels').click();
+  await field('showF').check();
+  assert.match(await field('plot').textContent(),/Φ · U \[mWb\]/);
+  await field('fluxPhase').selectOption('V');
+  assert.match(await field('plot').textContent(),/Φ · V/);
+  await field('showF').uncheck();
+  await field('trProbeMode').selectOption('L2U12V1');
+  assert.match(await field('plot').textContent(),/Sdr. 2U1 − 2V1/);
+  await field('trProbeMode').selectOption('P2U12U2');
+  assert.match(await field('plot').textContent(),/Fáz. 2U1 − 2U2/);
+  await field('trProbeMode').selectOption('E2U12U2');
+  await field('voltageLayout').selectOption('separate');
+  assert.equal(await lesson.locator('#plot .graticule').count(),3);
+  assert.equal(await field('cursor').inputValue(),'96');
+  await field('showU').uncheck();
+  await field('showS').uncheck();
+  assert.equal(await lesson.locator('#plot .curve-marker').count(),1);
+  await field('showS').check();await field('showU').check();
+  await field('voltageLayout').selectOption('both');
+  await field('closeChannels').click();
+  await field('trLast').click();
+  await field('trLonger').waitFor({state:'visible',timeout:90000});
+  assert.equal(await field('cursor').inputValue(),'47760');
+  assert.match(await instant(),/mA/);
+  await field('trSteady').click();
+  assert.equal(await field('trSteady').getAttribute('aria-pressed'),'true');
+  assert.match(await field('plot').textContent(),/3960,04/);
+  assert.match(await field('plot').textContent(),/3999,96/);
+  assert.equal(await field('cursor').inputValue(),'47760');
+  await field('trFFT').click();
+  assert.ok(await field('fftI').isVisible());
+  assert.ok(await field('fftU').isHidden());
+  assert.match(await field('fftI').textContent(),/I₃ = 14,26 mA/);
+  assert.match(await field('trCommon').textContent(),/Přívody6,919/);
+  await field('fftPickU').click();
+  assert.ok(await field('fftI').isHidden());
+  assert.ok(await field('fftU').isVisible());
+  assert.match(await field('fftU').textContent(),/U₃ = .* V/);
+  assert.equal(await field('cursor').inputValue(),'47760');
+  assert.match(await field('fftWindow').textContent(),/3980–4000/);
+  await field('fftPickI').click();
+  assert.ok(await field('fftI').isVisible());
+  assert.ok(await field('fftU').isHidden());
+  await field('trFirst').click();
+  assert.equal(await field('cursor').inputValue(),'0');
+  const beforeRamp=await instant();
+  assert.ok(await field('trSound').isVisible());
+  await field('trScale').fill('80');
+  await field('trRms').filter({hasText:'Zdroj 80 %'}).waitFor({timeout:25000});
+  await field('trRun').click();
+  assert.ok(await field('trMemory').isVisible());
+  assert.ok(await field('trExport').isEnabled());
+  await field('trFirst').click();
+  assert.equal(await instant(),beforeRamp);
+  assert.match(await field('trRms').textContent(),/Zdroj 100 %/);
+  await field('trMemory').click();
+  assert.ok(await preview.isVisible());
+  await field('trMemory').click();
+  await field('trFirst').click();
+  assert.equal(await instant(),beforeRamp);
+  await field('trScale').fill('100');
+  await field('trAngle').fill('90');
+  await field('trRun').click();
+  await field('cursor').fill('96');
+  assert.notEqual(await instant(),first);
+  await field('trRun').click();
+  await field('connectTab').click();
+  await plug.dblclick();
+  assert.equal(await lesson.locator('[data-wire]').count(),9);
+  await field('method').selectOption('auto');
+  assert.equal(await field('wireClear').isDisabled(),true);
+  await field('trPower').click();
+  for(const group of ['Yy','YNd','Yd','Dy','Dd','YNy']){
+    await field('trGroup').selectOption(group);
+    assert.ok(await field('trPower').isEnabled(),group);
+    assert.match(await field('modelGroup').innerText(),new RegExp(group));
+    if(group==='Yy'){
+      await field('cursor').fill('96');
+      await jack('U+').click();await jack('1U2').click();
+      await jack('U−').click();await jack('N').click();
+      assert.match(await field('plot').textContent(),/1U2 − N/);
+      assert.ok(await field('instantU').textContent());
+      await jack('U+').dragTo(jack('L1'));
+      assert.match(await field('plot').textContent(),/L1 − N/);
+      assert.equal(await field('cursor').inputValue(),'96');
+    }
+    await field('trPower').click();
+  }
+  for(const index of [1,2,3,4]){
+    await field('trFeed').selectOption({index});
+    assert.ok(await field('instantU').textContent());
+    await field('trPower').click();
+  }
 }
 
 async function main() {
@@ -915,6 +1095,10 @@ async function main() {
     const errors = [];
     context.on('page', entry => entry.on('pageerror', error => errors.push(error.message)));
     const page = await context.newPage();
+    if(process.argv.includes('--tr10')){
+      await checkNoLoad(page);assert.deepEqual(errors,[]);
+      console.log('PASS tr10: svorky, tažení, 3D, kleště, sepnutí, FFT, 1f, 2f, 3f.');return;
+    }
     const url = pathToFileURL(path.resolve(__dirname, direct ?
       '../versions/vyvoj/m_files/Web/transformator/mereni.html' : '../versions/aktualni/web/index.html'));
     if (!direct) url.hash = 'tr09-mereni';
@@ -926,7 +1110,7 @@ async function main() {
       return;
     }
     await exercise(page, url.href);
-    if(direct && process.argv.includes('--tr10')) await checkNoLoad(page);
+
     assert.deepEqual(errors, []);
     console.log('PASS tr09-mereni: MF, ABB, TNC-10, Končar, převod, rozdělení ztrát, grafy, protokoly, CSV, čistý start a geometrie.');
   } finally {
