@@ -128,3 +128,5 @@ Sestavení a telefonní shoda 586 souborů ověřeny. Lokální výstup Pages, 0
 U 05 a SM13 je izolační vložka pouze mezi jádrem a závity. V galerii se odebere spolu s budicí cívkou. Po opravě prošlo sestavení, test měření a vizuální kontrola poloh Cívky a Póly v Chromu na PC i mobilní emulaci Chromu a WebKitu.
 
 19. 12. 2026 – TVV‑200‑2. Detail Buzení používá spinTarget pro kroužky, izolaci a přívody. Kartáče a držáky jsou pevné. Světlé značky slouží ke sledování pohybu. Chrome PC a emulace 390 px ověřily rotaci, pauzu a pokračování.
+
+19. 12. 2026 – TVV‑200‑2, Vodík. Ventilátory, výkovek, klíny a bandáže sdílejí spinTarget. Chrome PC i 390 px ověřil shodný pohyb ventilátorů a rotoru, pevný vodicí prstenec i nezávislé pauzy toku a rotoru.
