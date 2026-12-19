@@ -112,12 +112,13 @@ function createTransformerScope(panel){
   });
  }
  let fftKey='I';
- for(const key of ['I','U'])$('fftPick'+key).onclick=()=>{
+ function selectSpectrum(key){
   fftKey=key;
   for(const k of ['I','U'])$('fftPick'+k).setAttribute('aria-pressed',k===key);
   fftStart=-1;
-  fft(+slider.value);
- };
+  if(!$('fftView').hidden)fft(+slider.value);
+ }
+ for(const key of ['I','U'])$('fftPick'+key).onclick=()=>selectSpectrum(key);
  function channelUnits(ch,peak){
   if(ch.key==='F'){ch.factor=1000;ch.unit='mWb';return}
   ch.factor=ch.key==='I'?(peak<1?1000:1):((peak>=10000)?0.001:1);
@@ -521,7 +522,8 @@ function createTransformerScope(panel){
   const reset=record!==trace;record=trace;
   $('trRms').hidden=!record;
   $('trFFT').disabled=!record;
-  if(!record){$('fftView').hidden=true;$('trFFT').setAttribute('aria-pressed','false')}
+  const fresh=reset&&record&&!record.held;
+  if(!record||fresh){$('fftView').hidden=true;$('trFFT').setAttribute('aria-pressed','false')}
   if(reset){stop();slider.value=0;follow=steady=false}
   N=trace?.length||3840;last=N-1;slider.max=last;
   $('trSwitch').disabled=!network;$('play').disabled=slider.disabled=!trace;
@@ -538,6 +540,9 @@ function createTransformerScope(panel){
   if(trace){
    fill(0);
    for(const c of channels)if(!c.valid)c.name=c.key==='I'?'Sonda odložena':u==='U+ − U−'?'Připoj oba hroty':'Oddělené obvody';
+  }
+  if(fresh){
+   ranges.clear();selectSpectrum('I');jump(false);return;
   }
   lengthLabel();
   if(reset||!record)zoom();else render();

@@ -1000,25 +1000,24 @@ function mountTransformerScope(createScope){
   picking=false;tool=i;selected=positive='';update();
  });
  $('Park').onclick=parkClip;
- $('Load').onchange=()=>{
-  tool=0;selected=positive='';
-  if(method.value==='auto'){preset();if(!$('Power').disabled)$('Power').click()}
-  else change(leads,false);
- };
-
-
- function preset(){ $('ProbeMode').value='E2U12U2';change(target()) }
- by('wireAll').onclick=()=>{tool=0;preset()};
+ function preset(){
+  tool=0;$('ProbeMode').value='E2U12U2';change(target());
+  if(method.value==='auto'&&!$('Power').disabled)$('Power').click();
+ }
+ by('wireAll').onclick=preset;
  by('wireUndo').onclick=()=>change(history.pop(),false);
  by('wireClear').onclick=()=>{tool=0;change([])};
  by('wireHelp').onclick=()=>{tool=0;connect(-1,0,...next())};
- method.onchange=$('Group').onchange=$('Feed').onchange=e=>{
+ method.onchange=()=>{
+  tool=0;picking=false;selected=positive='';
+  if(method.value==='auto')preset();else update();
+ };
+ $('Load').onchange=$('Group').onchange=$('Feed').onchange=()=>{
   const m=$('Feed').selectedIndex,g=$('Group'),s=g.value.at(-1);
   if(m===3)g.value='YN'+s;
   if(m===4&&g.value.includes('N'))g.value='Y'+s;
-  tool=0;
-  picking=false;
-  if(method.value==='auto'){preset();if(!$('Power').disabled)$('Power').click()}else update(e.target!==method&&leads.length?'Předloha změněna · použij Zapojit.':'');
+  tool=0;review=false;history.length=0;
+  change([],false);
  };
  $('Memory').onclick=()=>{review=!review;update()};
  for(const p of [...poles,$('Angle'),$('Flux'),$('Br')])p.oninput=()=>{review=false;update()};

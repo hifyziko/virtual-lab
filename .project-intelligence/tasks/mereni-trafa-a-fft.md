@@ -220,3 +220,7 @@ Při přenosu projektu zachovat zdroje TR10 v Git repozitáři i v soukromé př
 ### TR10 · propojení odporové zátěže
 
 Společný uzel zátěže Y má jedinou souvislou cestu se zaoblenými rohy a středovou odbočkou. Ověřeno zapojení Yd se zátěží 1 kΩ na PC a v emulaci Chromium 390 px a WebKit 393 px. Prošel test měření TR10 pro 1f, 2f a 3f i kontrola shody telefonní kopie.
+
+### TR10 · nové zapojení a začátek měření
+
+Změna zapojení vinutí, napájení nebo zátěže odpojí vodiče i sondy, vyčistí historii a zobrazí náhled sepnutí. V automatickém režimu další Zapojit připojí sestavu a zapne zdroj. Poslední záznam je dostupný do nového měření. Nové měření spustí zobrazení prvních tří period s automatickým měřítkem, kurzorem na prvním vzorku a zavřenou FFT připravenou na proud. Ověřen přechod z ustáleného stavu s FFT napětí a pevným měřítkem přes odpojení a paměť do nového měření v Chromiu 1366 a 390 px a ve WebKitu 393 px. Shoda telefonní kopie 597 souborů.

@@ -936,11 +936,17 @@ async function checkNoLoad(page) {
   await field('wireAll').click();
   assert.equal(await field('modelCanvas').getAttribute('data-cables'),'11');
   assert.equal(await field('trQuad').count(),0);
+  const disconnected=async()=>{
+    assert.equal(await lesson.locator('#board [data-wire]').count(),0);
+    // The parked clamp still has its own lead to the instrument.
+    assert.equal(await field('modelCanvas').getAttribute('data-cables'),'1');
+    for(const id of ['wireUndo','wireClear','trPower','cursor'])assert.ok(await field(id).isDisabled(),id);
+  };
   await field('trLoad').selectOption('1000');
-  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'11');
+  await disconnected();
   await jack('2U1').click();await jack('RU').click();
-  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'12');
-  await field('wireHelp').click();await field('wireHelp').click();
+  assert.equal(await field('modelCanvas').getAttribute('data-cables'),'2');
+  await field('wireAll').click();
   assert.equal(await field('modelCanvas').getAttribute('data-cables'),'14');
   assert.ok(+await field('modelCanvas').getAttribute('data-clamp-gap-mm')>0);
   for(const id of ['RU','RV','RW']){
@@ -949,6 +955,8 @@ async function checkNoLoad(page) {
     assert.ok(rect.x+rect.width<label.x && rect.y+rect.height<(await jack(id).boundingBox()).y);
   }
   await field('trLoad').selectOption('0');
+  await disconnected();
+  await field('wireAll').click();
   assert.equal(await field('modelCanvas').getAttribute('data-cables'),'11');
   const display=()=>field('trInputScreen').getAttribute('href');
   const stoppedDisplay=await display();
@@ -1054,7 +1062,18 @@ async function checkNoLoad(page) {
   assert.equal(await instant(),beforeRamp);
   await field('trScale').fill('100');
   await field('trAngle').fill('90');
+  await field('timebase').fill('850');
+  await field('scopeFixed').click();
   await field('trRun').click();
+  const restarted=async()=>{
+    assert.equal(await field('cursor').inputValue(),'0');
+    assert.equal(await field('timebase').inputValue(),'500');
+    assert.equal(await field('scopeFixed').getAttribute('aria-pressed'),'false');
+    assert.equal(await field('trSteady').getAttribute('aria-pressed'),'false');
+    assert.ok(await field('fftView').isHidden());
+    assert.ok(await lesson.locator('#plot [data-switch="0"]').count()>0);
+  };
+  await restarted();
   await field('cursor').fill('96');
   assert.notEqual(await instant(),first);
   await field('trRun').click();
@@ -1066,6 +1085,10 @@ async function checkNoLoad(page) {
   await field('trPower').click();
   for(const group of ['Yy','YNd','Yd','Dy','Dd','YNy']){
     await field('trGroup').selectOption(group);
+    await disconnected();
+    assert.ok(await field('trMemory').isVisible());
+    await field('wireAll').click();
+    await restarted();
     assert.ok(await field('trPower').isEnabled(),group);
     assert.match(await field('modelGroup').innerText(),new RegExp(group));
     if(group==='Yy'){
@@ -1082,6 +1105,9 @@ async function checkNoLoad(page) {
   }
   for(const index of [1,2,3,4]){
     await field('trFeed').selectOption({index});
+    await disconnected();
+    await field('wireAll').click();
+    await restarted();
     assert.ok(await field('instantU').textContent());
     await field('trPower').click();
   }
