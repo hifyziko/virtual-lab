@@ -20,7 +20,8 @@
   const canvas = $('scene'), ctx = canvas.getContext('2d');
   const planes = [[0, 1], [0, 2], [1, 2]];
   const axes = ['x', 'y', 'z'];
-  const colors = ['#a64b36', '#3567a4', '#9d5b26'];
+  const colors = ['#ec1022', '#084bff', '#ec1022'];
+  const signedLabel=i=>(i===1?'-':'+')+chargeLabel(i);
   const chargeLabel = i => 'q_' + (i + 1);
   const chargeButtons = [], chargeMarkers = [], forceValues = [], coordinates = [];
   const axesMarkers = axes.slice(0, 2).map(() => element('span', $('overlay'), 'marker axis'));
@@ -39,11 +40,11 @@
   for (let i = 0; i < 3; i++) {
     const button = element('button', $('chargeList'));
     button.style.setProperty('--charge-color', colors[i]);
-    math(button, chargeLabel(i));
+    math(button, signedLabel(i));
     button.onclick = () => select(i);
     chargeButtons.push(button);
     const marker = element('span', $('overlay'), 'marker charge');
-    math(marker, chargeLabel(i) + (i === 1 ? '^-' : '^+'));
+    math(marker, signedLabel(i));
     chargeMarkers.push(marker);
     forceValues.push($('force' + (i + 1)));
   }
@@ -210,7 +211,7 @@
     mapCanvas.width = Math.max(1, Math.min(270, Math.ceil(width / 4)));
     mapCanvas.height = Math.max(1, Math.min(195, Math.ceil(height / 4)));
     pixels = mapContext.createImageData(mapCanvas.width, mapCanvas.height);
-    mapSamples = new Float32Array(mapCanvas.width * mapCanvas.height * 2);
+    mapSamples = new Float32Array(mapCanvas.width * mapCanvas.height);
     mapHorizontal = new Float32Array(mapSamples.length);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(width * dpr));
@@ -247,26 +248,25 @@
     ctx.restore();
   }
 
-  const positiveColor = [186, 91, 42], negativeColor = [48, 100, 177];
   const radiationColor = [104, 67, 167];
-  const sourceColor = (channel, share) =>
-    positiveColor[channel] + share * (negativeColor[channel] - positiveColor[channel]);
 
   const fluxReference = .025, fluxLimit = 100;
   const fluxPalette = [[34, 39, 97], [44, 92, 160], [30, 160, 174], [102, 197, 113], [249, 220, 72]];
   function fluxIntensity(magnitude) {
     return Math.min(1, Math.log1p(magnitude / fluxReference) / Math.log1p(fluxLimit));
   }
-  function paletteTone(position, channel) {
-    const i = Math.min(fluxPalette.length - 2, Math.floor(position));
-    return fluxPalette[i][channel] + (position - i) * (fluxPalette[i + 1][channel] - fluxPalette[i][channel]);
+  function paletteTone(palette, value, channel) {
+    const position = Math.max(0, Math.min(1, value)) * (palette.length - 1);
+    const i = Math.min(palette.length - 2, Math.floor(position));
+    return palette[i][channel] + (position - i) * (palette[i + 1][channel] - palette[i][channel]);
   }
 
   const smoothRadiation = (center, left, right, farLeft, farRight) =>
     (6 * center + 4 * (left + right) + farLeft + farRight) / 16;
   const smoothElectric = (center, left, right) => (6 * center + left + right) / 8;
 
-  function drawMap(plane, t, finite, component, limit, flux) {
+  function drawMap(plane, t, finite, component, limit, flux, map) {
+    const palette = flux ? fluxPalette : map === "potential" ? potentialPalette : magnitudePalette;
     const w = mapCanvas.width, h = mapCanvas.height;
     const radiation = component === 'radiation';
     for (let j = 0; j < h; j++) {
@@ -274,10 +274,11 @@
         const point = world((i + .5) * width / w, (j + .5) * height / h, plane);
         const sample = M.field(point, t, charges, finite);
         const value = flux ? fluxIntensity(M.magnitude(M.poynting(sample, true))) :
-          Math.sqrt(Math.min(1, M.magnitude(sample[component]) / limit));
-        const k = 2 * (j * w + i);
-        mapSamples[k] = value;
-        mapSamples[k + 1] = value * sample.negativeShare;
+          radiation ? Math.sqrt(M.magnitude(sample.radiation) / limit) :
+          map === 'potential' ? .5 + sample.potential / (2 * limit) :
+          map === 'linear' ? M.magnitude(sample.electric) / limit :
+          (Math.log10(M.magnitude(sample.electric)) + 2) / 3;
+        mapSamples[j*w+i] = Math.max(0, Math.min(1, value));
       }
     }
     // Reconstruct the displayed scalar field before applying its color scale.
@@ -285,33 +286,24 @@
     const smooth = radiation ? smoothRadiation : smoothElectric;
     for (let j = 0; j < h; j++) {
       for (let i = 0; i < w; i++) {
-        const k = 2 * (j * w + i);
-        const left = Math.min(i, 1) * 2, right = Math.min(w - 1 - i, 1) * 2;
-        const farLeft = Math.min(i, 2) * 2, farRight = Math.min(w - 1 - i, 2) * 2;
-        for (let channel = 0; channel < 2; channel++) {
-          const p = k + channel;
-          mapHorizontal[p] = smooth(mapSamples[p], mapSamples[p - left], mapSamples[p + right],
-            mapSamples[p - farLeft], mapSamples[p + farRight]);
-        }
+        const k = j*w+i;
+        mapHorizontal[k] = smooth(mapSamples[k], mapSamples[k-Math.min(i,1)], mapSamples[k+Math.min(w-1-i,1)],
+          mapSamples[k-Math.min(i,2)], mapSamples[k+Math.min(w-1-i,2)]);
       }
     }
-    const stride = w * 2;
+    const stride = w;
     for (let j = 0; j < h; j++) {
       const above = Math.min(j, 1) * stride, below = Math.min(h - 1 - j, 1) * stride;
       const farAbove = Math.min(j, 2) * stride, farBelow = Math.min(h - 1 - j, 2) * stride;
       for (let i = 0; i < w; i++) {
-        const k = j * stride + 2 * i;
+        const k = j * stride + i;
         const value = smooth(mapHorizontal[k], mapHorizontal[k - above], mapHorizontal[k + below],
           mapHorizontal[k - farAbove], mapHorizontal[k + farBelow]);
-        const p = k + 1;
-        const share = radiation ? 0 : smooth(mapHorizontal[p], mapHorizontal[p - above],
-          mapHorizontal[p + below], mapHorizontal[p - farAbove], mapHorizontal[p + farBelow]) / (value || 1);
-        const palettePosition = value * (fluxPalette.length - 1);
         for (let channel = 0; channel < 3; channel++) {
-          const tone = radiation ? radiationColor[channel] : sourceColor(channel, share);
-          pixels.data[2*k + channel] = flux ? paletteTone(palettePosition, channel) : 251 + value * (tone - 251);
+          pixels.data[4*k + channel] = radiation && !flux ? 251 + value * (radiationColor[channel] - 251)
+            : paletteTone(palette, value, channel);
         }
-        pixels.data[2*k + 3] = 255;
+        pixels.data[4*k + 3] = 255;
       }
     }
     mapContext.putImageData(pixels, 0, 0);
@@ -354,7 +346,7 @@
         const dx = field[u], dy = -field[v];
         const length = 23 * Math.tanh(Math.hypot(dx, dy) / 1.7);
         const tone = component === 'radiation' ? '#4e3486' :
-          sample.negativeShare >= .5 ? '#1e4982' : '#793712';
+          sample.negativeShare >= .5 ? '#062c92' : '#9d1021';
         if (showElectric) arrow(x, y, dx, dy, length, tone, 2);
         if (showEnergy) {
           const flux = M.poynting(sample, component === 'radiation');
@@ -393,10 +385,10 @@
     const radiation = map === 'radiation' || fluxMap;
     canvas.parentElement.classList.toggle('flux-map', fluxMap);
     const component = radiation ? 'radiation' : 'electric';
-    const limit = radiation ? 2 : 8;
+    const limit = radiation ? 2 : map === 'potential' ? 4 : map === 'linear' ? 12 : 10;
     ctx.fillStyle = '#f7fafb';
     ctx.fillRect(0, 0, width, height);
-    if (map !== 'none') drawMap(plane, t, finite, component, limit, fluxMap);
+    if (map !== 'none') drawMap(plane, t, finite, component, limit, fluxMap, map);
     drawGrid(plane, fluxMap);
     const showElectric = !fluxMap && $('vectors').checked;
     const showEnergy = finite && $('poynting').checked;
@@ -443,14 +435,28 @@
     }
     if (updateReadout) lastReadout = now;
     document.querySelector('.map-legend').hidden = map === 'none';
-    math($('mapLabel'), fluxMap ? '|\\mathbf S_\\text{zář}|/S_\\mathrm{ref}' : radiation ? '|\\mathbf E_\\text{zář}|' : '|\\mathbf E|');
+    math($('mapLabel'), map === 'potential' ? '\\varphi' : fluxMap ? '|\\mathbf S_\\text{zář}|/S_\\mathrm{ref}' : radiation ? '|\\mathbf E_\\text{zář}|' : '|\\mathbf E|');
     $('ramp').classList.toggle('radiation', radiation && !fluxMap);
     $('ramp').classList.toggle('flux', fluxMap);
     $('fieldSources').hidden = radiation || !$('vectors').checked && map === 'none';
+    const ramp = $('ramp');
+    if (radiation) ramp.style.removeProperty('background');
+    else {
+      const stops = map === 'potential' ? potentialPalette : magnitudePalette;
+      ramp.style.background = 'linear-gradient(90deg,' + stops.map(rgb=>'rgb('+rgb.join(',')+')').join(',') + ')';
+    }
+    math($('mapMin'), map === 'potential' ? '-4' : map === 'electric' ? '0{,}01' : '0');
+    math($('mapMid'), map === 'potential' ? '0' : '');
     math($('mapMax'), String(fluxMap ? fluxLimit : limit));
   }
 
   function frame(now) {
+    if($('experiment').value==='gauss'){
+      renderGauss(now);
+      lastFrame=now;
+      frameId=requestAnimationFrame(frame);
+      return;
+    }
     if (play && lastFrame) accumulator += Math.min(.15, (now - lastFrame) / 1000) * 1.3;
     lastFrame = now;
     while (accumulator >= M.step) {
@@ -491,6 +497,204 @@
   }
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
+  // Independent electrostatic slice. Coordinates in metres, charges in nC.
+  const gc = $('gaussCanvas'), pen = gc.getContext('2d');
+  const background = document.createElement('canvas'), bg = background.getContext('2d');
+  const tau = 2*Math.PI, eps = 8.8541878128e-12, k = 1e-9/(2*tau*eps);
+  const magnitudePalette = [[0,18,120],[0,92,255],[0,226,255],[0,210,74],[255,245,0],[255,125,0],[244,0,0]];
+  const checked = id => $(id).checked;
+  let points, center, drag, paths, hits, W,H,Z,X,Y,R, phase=0, refresh=true;
+  function resetGauss() {
+    points = [[-1.35,0,1],[.45,.68,-1],[1.38,-.63,1]];
+    center=[0,0];
+    $('radius').value=1;
+    refresh=true;
+  }
+  resetGauss();
+  $('resetE').onclick=resetGauss;
+  $('gaussControls').oninput=()=>{refresh=true};
+  $('experiment').onchange=()=>{
+    document.body.classList.toggle('gauss',$('experiment').value==='gauss');
+    resize();
+    refresh=true;
+  };
+  observer.observe(gc);
+  const screenG = ([x,y])=>[X+x*Z,Y-y*Z];
+  function field(x,y) {
+    let a=0,b=0;
+    for(const [u,v,q] of points){
+      const dx=x-u,dy=y-v,d2=Math.max(1e-14,dx*dx+dy*dy);
+      const f=k*q/(d2*Math.sqrt(d2));
+      a+=dx*f; b+=dy*f;
+    }
+    return [a,b,Math.sqrt(a*a+b*b)];
+  }
+  const potentialPalette=[[6,43,185],[0,105,255],[102,193,255],[248,250,255],[255,182,117],[255,76,30],[201,0,17]];
+  const gaussLabels=points.map((p,i)=>{
+    const label=element('span',gc.parentElement,'gaussLabel');
+    math(label,signedLabel(i));
+    return label;
+  });
+  function potential(x,y){
+    let phi=0;
+    for(const [u,v,q] of points)phi+=k*q/Math.max(1e-12,Math.hypot(x-u,y-v));
+    return phi;
+  }
+  function mapE(){
+    const mode=$('scaleE').selectedIndex;
+    bg.fillStyle='#f4f8fc'; bg.fillRect(0,0,W,H);
+    if(mode===3)return;
+    const palette=mode===0?potentialPalette:magnitudePalette;
+    const raster=document.createElement('canvas');
+    const w=raster.width=Math.ceil((W-60)/2), h=raster.height=Math.ceil(H/2);
+    const c=raster.getContext('2d'), data=c.createImageData(w,h);
+    for(let i=0;i<w*h;i++){
+      const x=((i%w+.5)*(W-60)/w-X)/Z,y=(Y-(Math.floor(i/w)+.5)*H/h)/Z;
+      const e=mode===0?potential(x,y):field(x,y)[2];
+      const t=6*Math.max(0,Math.min(1,mode===0?.5+e/80:mode===2?e/120:(Math.log10(e)+1)/3));
+      for(let m=0;m<3;m++)data.data[4*i+m]=paletteTone(palette,t/6,m);
+      data.data[4*i+3]=255;
+    }
+    c.putImageData(data,0,0);
+    bg.drawImage(raster,0,0,W-60,H);
+    const grad=bg.createLinearGradient(0,H-24,0,40);
+    palette.forEach((rgb,i)=>grad.addColorStop(i/6,'rgb('+rgb.join(',')+')'));
+    bg.fillStyle=grad; bg.fillRect(W-52,40,12,H-64);
+    bg.fillStyle='#163a52'; bg.font='bold 12px Segoe UI';bg.textAlign='center';
+    bg.fillText(mode?'V/m':'V',W-30,22);
+    bg.textAlign='left';
+    const ticks=[['−40','−20','0','+20','+40'],['0,1','1','10','100'],[0,40,80,120]][mode];
+    ticks.forEach((v,i)=>bg.fillText(v,W-36,H-20-i*(H-64)/(ticks.length-1)));
+  }
+  function outline(c,width=1){
+    c.strokeStyle='#071831ae';c.lineWidth=width+2;c.stroke();
+    c.strokeStyle='white';c.lineWidth=width;c.stroke();
+  }
+  function disk(x,y,r,color){
+    pen.beginPath();pen.arc(x,y,r,0,tau);pen.fillStyle=color;pen.fill();outline(pen,1.4);
+  }
+  function tip(x,y,a,shaft=0){
+    pen.save();pen.translate(x,y);pen.rotate(a);
+    pen.beginPath();pen.moveTo(5,0);pen.lineTo(-4,-4);
+    if(shaft){pen.lineTo(-4,-1);pen.lineTo(-shaft,-1);pen.lineTo(-shaft,1);pen.lineTo(-4,1)}
+    pen.lineTo(-4,4);pen.closePath();pen.lineWidth=1.2;pen.strokeStyle='#102448';
+    pen.stroke();pen.fillStyle='white';pen.fill();pen.restore();
+  }
+  // Midpoint integration with constant arc steps. Reverse negative seeds only
+  // for branches reaching the frame, avoiding duplicate source-to-sink paths.
+  function trace(p,a){
+    const sign=p[2], ds=3/Z;
+    let x=p[0]+ds*Math.cos(a),y=p[1]+ds*Math.sin(a);
+    const line=[], crossings=[];
+    for(let i=0;i<W+H;i++){
+      const [u,v]=screenG([x,y]);
+      line.push([u,v]);
+      if(u<0||u>2*X||v<0||v>H)break;
+      if(i>2 && points.some(q=>Math.hypot(x-q[0],y-q[1])<ds*1.6)){
+        if(sign<0)return;
+        break;
+      }
+      const [ex,ey,e]=field(x,y);
+      if(e<1e-9)break;
+      const [fx,fy,f]=field(x+sign*ex/e*ds/2,y+sign*ey/e*ds/2);
+      if(f<1e-9)break;
+      const dx=x-center[0],dy=y-center[1];
+      const d=Math.hypot(dx,dy)-R;
+      x+=sign*fx/f*ds;y+=sign*fy/f*ds;
+      const next=Math.hypot(x-center[0],y-center[1])-R;
+      if((d<0)!==(next<0)){
+        const t=d/(d-next);
+        crossings.push([u+3*t*sign*fx/f,v-3*t*sign*fy/f,sign*(next-d)>0]);
+      }
+    }
+    if(sign<0)line.reverse();
+    hits.push(...crossings);paths.push(line);
+    bg.beginPath();for(const [u,v] of line)bg.lineTo(u,v);
+    outline(bg,.95);
+  }
+  function prepareG(){
+    refresh=false;
+    W=gc.clientWidth;H=gc.clientHeight;
+    const ratio=Math.min(2,window.devicePixelRatio||1);
+    gc.width=background.width=Math.round(W*ratio);
+    gc.height=background.height=Math.round(H*ratio);
+    for(const c of [bg,pen])c.scale(ratio,ratio);
+    X=(W-($('scaleE').selectedIndex===3?0:60))/2;Y=H/2;
+    Z=Math.min(X,Y)/2.2;R=+$('radius').value;
+    for(const p of [...points,center]){
+      p[0]=Math.max(-X/Z+18/Z,Math.min((X-18)/Z,p[0]));
+      p[1]=Math.max(-Y/Z+18/Z,Math.min((Y-18)/Z,p[1]));
+    }
+    const n=+$('density').value;
+    math($('radiusValue'),number(R,2)+'\\,\\mathrm m');
+    math($('densityValue'),String(n));
+    math($('speedValue'),number(+$('speedE').value,2)+'\\times');
+    const distances=points.map(([x,y])=>Math.hypot(x-center[0],y-center[1])-R);
+    const boundary=distances.some(d=>Math.abs(d)<1e-9);
+    const inside=points.filter((p,i)=>distances[i]<-1e-9);
+    const q=inside.reduce((sum,p)=>sum+p[2],0);
+    math($('inside'),boundary?'\\text{náboj na ploše}':inside.map(p=>signedLabel(points.indexOf(p))).join(',\\,')||'\\varnothing');
+    math($('totalQ'),'Q_{\\text{uvnitř}}='+(boundary?'\\text{—}':q+'\\,\\mathrm{nC}'));
+    math($('totalFlux'),'\\Phi_E='+(boundary?'\\text{—}':number(q*1e-9/eps,2)+'\\,\\mathrm{V\\,m}'));
+    mapE(); paths=[];hits=[];
+    bg.save();bg.beginPath();bg.rect(0,0,2*X,H);bg.clip();
+    if(checked('linesE'))for(const p of points)for(let i=0;i<n;i++)trace(p,tau*i/n);
+    bg.restore();
+  }
+  function renderGauss(now){
+    if(!gc.clientWidth||!gc.clientHeight)return;
+    if(refresh||W!==gc.clientWidth||H!==gc.clientHeight)prepareG();
+    pen.drawImage(background,0,0,W,H);
+    pen.save();pen.beginPath();pen.rect(0,0,2*X,H);pen.clip();
+    if(checked('animateE'))phase=(phase+Math.min(80,now-lastFrame)*.018*(+$('speedE').value))%33;
+    for(const line of paths)for(let i=1+Math.floor(phase);i<line.length;i+=33){
+      const [x,y]=line[i], [u,v]=line[i-1];
+      tip(x,y,Math.atan2(y-v,x-u));
+    }
+    if(checked('fieldE'))for(let x=26;x<2*X;x+=56)for(let y=26;y<H;y+=56){
+      const [a,b,e]=field((x-X)/Z,(Y-y)/Z);
+      if(e>1e-8)tip(x,y,Math.atan2(-b,a),9+Math.min(18,5*Math.log1p(e)));
+    }
+    if(checked('sphere')){
+      const [x,y]=screenG(center),r=R*Z;
+      pen.beginPath();pen.arc(x,y,r,0,tau);pen.setLineDash([9,5]);outline(pen,2.4);pen.setLineDash([]);
+      if(checked('normals'))for(let i=0;i<12;i++){
+        const a=tau*i/12;tip(x+(r+18)*Math.cos(a),y+(r+18)*Math.sin(a),a,18);
+      }
+      if(checked('crossE'))for(const [u,v,out] of hits)disk(u,v,4.5,out?'#00955f':'#ff7514');
+      disk(x,y,11,'#143455');pen.fillStyle='white';pen.fillRect(x-6,y-1,12,2);pen.fillRect(x-1,y-6,2,12);
+    }
+    points.forEach((p,i)=>{
+      const [x,y]=screenG(p);
+      disk(x,y,16,colors[i]);
+      gaussLabels[i].style.left=x+'px';
+      gaussLabels[i].style.top=y+'px';
+    });
+    pen.restore();
+  }
+  function pointerG(e){
+    const box=gc.getBoundingClientRect();
+    return [((e.clientX-box.left)*W/box.width-X)/Z,(Y-(e.clientY-box.top)*H/box.height)/Z];
+  }
+  gc.onpointerdown=e=>{
+    if(!e.isPrimary)return;
+    const [x,y]=pointerG(e);
+    const dist=p=>Math.hypot(p[0]-x,p[1]-y)*Z;
+    const target=points.find(p=>dist(p)<18)||(checked('sphere')&&center);
+    if(!target)return;
+    drag={target,dx:x-target[0],dy:y-target[1]};
+    gc.setPointerCapture(e.pointerId);
+  };
+  gc.onpointermove=e=>{
+    if(!drag||!e.isPrimary)return;
+    const [x,y]=pointerG(e),{target,dx,dy}=drag;
+    const u=Math.max(-X+18,Math.min(X-18,(x-dx)*Z))/Z;
+    const v=Math.max(-Y+18,Math.min(Y-18,(y-dy)*Z))/Z;
+    if(target!==center&&points.some(p=>p!==target&&Math.hypot(p[0]-u,p[1]-v)*Z<34))return;
+    target[0]=u;target[1]=v;refresh=true;
+  };
+  gc.onlostpointercapture=()=>{drag=null};
+
   window.HiFyzikoFusionDispose = () => { cancelAnimationFrame(frameId); observer.disconnect(); };
   reset();
   resize();

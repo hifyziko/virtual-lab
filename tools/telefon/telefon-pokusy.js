@@ -166,6 +166,8 @@ main :is(.workspace,.desk,.controlRail,.desk>aside,.atom-views,.atom-desk,.exper
 main .desk>.scene{order:-1;height:clamp(395px,110vw,560px);min-height:0;width:100%;flex:none}
 main .desk>.scene .legend{flex-wrap:wrap;width:auto;left:4px;right:4px;gap:6px;bottom:4px;font-size:11px}
 main .desk .controls {width:100%;min-width:0;min-height:0;height:auto;max-height:none;display:flex;gap:6px;flex-wrap:wrap}
+main .desk .controlRail>#experiment{flex:0 0 auto;height:36px;width:100%}
+main .desk .controlRail>#gaussControls{flex:1 1 auto;width:100%}
 main .desk>aside .controls>*,main .desk #fieldOptions,main .desk .controlRail>* {min-width:0;max-width:100%;flex:1 1 255px}
 main .desk .buttons{display:flex;gap:5px}
 main .desk>.workspace{order:-1}

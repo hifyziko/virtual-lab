@@ -21,7 +21,7 @@ button,select{cursor:pointer}button[aria-pressed=true],button:hover{background:#
 canvas,.overlay{position:absolute;inset:0;width:100%;height:100%}
 canvas{touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 .overlay{pointer-events:none}.marker{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
-.marker.charge{color:white;font-weight:600}.marker.axis{color:#45636b}
+.marker.charge{color:white;font-size:12px;text-shadow:0 1px 2px #122445}.marker.axis{color:#45636b}
 aside{min-width:0;padding:7px;display:flex;flex-direction:column;gap:5px;min-height:0;font-size:var(--lesson-text,14px)}
 .charge-list{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .charge-list button{border-bottom:3px solid var(--charge-color)}
@@ -30,7 +30,7 @@ aside{min-width:0;padding:7px;display:flex;flex-direction:column;gap:5px;min-hei
 #coordinates input{width:100%;min-width:0}
 #coordinates output{min-width:38px;text-align:right}
 .legend{margin-top:0;display:grid;gap:5px}.force-key{font-size:19px;font-weight:bold}
-#ramp{height:10px;border-radius:3px;margin-top:4px;background:linear-gradient(90deg,#fbfbfb,#ba5b2a) top/100% 50% no-repeat,linear-gradient(90deg,#fbfbfb,#3064b1) bottom/100% 50% no-repeat}.ticks{display:flex;justify-content:space-between;font-size:12px}
+#ramp{height:10px;border-radius:3px;margin-top:4px}.ticks{display:flex;justify-content:space-between;font-size:12px}
 dialog{max-width:min(850px,92vw);max-height:88vh;border:1px solid #c9d8dc;border-radius:10px;padding:20px;color:inherit;line-height:1.55}
 dialog::backdrop{background:#17384766}dialog form{float:right}dialog a{color:#245e70}
 
@@ -50,8 +50,8 @@ button:disabled{opacity:.55;cursor:default}
 
 #ramp.radiation{background:linear-gradient(90deg,#fbfbfb,#6843a7)}
 #fieldSources{margin-top:2px;white-space:nowrap}
-.warm-key{color:#793712}
-.cool-key{color:#1e4982;margin-inline-start:4px}
+.warm-key{color:#9d1021}
+.cool-key{color:#062c92;margin-inline-start:4px}
 
 .layers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 4px}
 .layers label{display:flex;align-items:center;gap:3px;line-height:1.15}
@@ -69,3 +69,13 @@ html[data-compact-frame] .desk{grid-template-columns:minmax(310px,.29fr) minmax(
 html[data-compact-frame] .controlRail{gap:4px}
 html[data-compact-frame] .measurement thead{white-space:normal;line-height:1.16}
 html[data-compact-frame] .measurement :is(th,td){padding-inline:3px}
+
+#gaussControls,#gaussCanvas,body.gauss .controlRail>:not(#experiment,#gaussControls),body.gauss .scene>:not(#gaussCanvas,.gaussLabel){display:none!important}
+body.gauss #gaussControls{display:grid!important;gap:6px}
+body.gauss #gaussCanvas{display:block!important;background:#f4f8fc}
+#gaussControls input[type=range]{display:block;width:98%}
+#gaussControls label output{float:right}
+#gaussControls .measurement output{font-weight:600;color:#145279}
+#experiment{font-weight:600}
+.gaussLabel{display:none;pointer-events:none;position:absolute;transform:translate(-50%,-50%);color:white;font-size:12px;text-shadow:0 1px 2px #122445}
+body.gauss .gaussLabel{display:block}

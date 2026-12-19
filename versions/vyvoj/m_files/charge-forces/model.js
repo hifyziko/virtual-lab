@@ -61,15 +61,18 @@
 
   function field(point, t, charges, finite, exclude = null) {
     let electric = zero, magnetic = zero, radiation = zero;
-    let radiationMagnetic = zero, positive = 0, negative = 0;
+    let radiationMagnetic = zero, positive = 0, negative = 0, potential = 0;
     for (const charge of charges) {
       if (charge === exclude) continue;
       const moving = finite && charge.hasMoved;
       const state = moving ? retarded(point, t, charge) : charge.current;
       const displacement = subtract(point, state.p);
       const r = magnitude(displacement);
+      const n = r ? scale(displacement, 1 / r) : zero;
+      // Lorenz gauge, c = 1. Cap only the rendered potential inside the source.
+      const kappa = moving ? 1 - dot(n, state.v) : 1;
+      potential += charge.q / (Math.max(.06, r) * kappa);
       if (r < .06) continue;
-      const n = scale(displacement, 1 / r);
       if (!moving) {
         const strength = charge.q / (r*r);
         electric = add(electric, scale(n, strength));
@@ -78,7 +81,7 @@
         continue;
       }
       const { v, a } = state;
-      const denominator = (1 - dot(n, v)) ** 3;
+      const denominator = kappa ** 3;
       const direction = subtract(n, v);
       const near = scale(direction, charge.q * (1 - dot(v, v)) / (denominator*r*r));
       const far = scale(cross(n, cross(direction, a)), charge.q / (denominator*r));
@@ -90,7 +93,7 @@
       radiation = add(radiation, far);
       radiationMagnetic = add(radiationMagnetic, cross(n, far));
     }
-    return { electric, magnetic, radiation, radiationMagnetic, negativeShare: negative / (positive + negative || 1) };
+    return { electric, magnetic, radiation, radiationMagnetic, potential, negativeShare: negative / (positive + negative || 1) };
   }
 
   function force(charge, t, charges, finite) {
