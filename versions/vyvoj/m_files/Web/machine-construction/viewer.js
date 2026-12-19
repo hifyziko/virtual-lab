@@ -631,7 +631,7 @@ function update(){
  if($('trace')){$('trace').hidden=mode!=='roebel';$('trace').textContent=tr('trace');$('trace').setAttribute('aria-pressed',String(traceStrand));}
  if(mode==='roebel')winding.setTrace?.(traceStrand);
  updateSection();
- const canSpin=!data.disableSpin&&mode!=='part'&&placements.some(p=>p.rotor&&!p.viewOnly&&p.placement.visible);
+ const canSpin=!data.disableSpin&&mode!=='part'&&placements.some(p=>((p.rotor&&!p.viewOnly)||p.spinTarget)&&p.placement.visible);
  play=spinRequested&&canSpin;
  $('rotor').hidden=!canSpin&&!data.stableReveal;
  if(data.stableReveal)$('rotor').disabled=!canSpin;
@@ -696,6 +696,7 @@ function frameDraw(now){
  for(const p of placements){
   p.placement.position.copy(p.offset).multiplyScalar(explode);
   if(p.rotor||p.speed)p.spin.quaternion.setFromAxisAngle(axis,p.speed?bearingAngle*p.speed:angle);
+  if(p.spinTarget)p.spinTarget.quaternion.setFromAxisAngle(axis,angle);
   if(p.reaction)p.spin.quaternion.setFromAxisAngle(axis,tilt);
  }
  const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);

@@ -126,3 +126,5 @@ Ověřeno otevření, rozbalení, zavření a přepnutí režimů v 18 prohlídk
 Uživatel po vyzkoušení průhlednosti z měření zvolil původní odkrývání. U 05 obnoveno všech osm poloh od celku po hřídel, změnu na další stroje nepřenášet. Opraveny plechy 01–03 a překryvy spojky 05 a příruby 16. Rozlišeny patky a lože, upraveny průchodky 07 a 17. Značky samostatných magnetů míří na čela, geometrie magnetů zůstala zachována.
 Sestavení a telefonní shoda 586 souborů ověřeny. Lokální výstup Pages, 05 prošla v Chromu 1366 px a emulaci 390 px v Chromu i WebKitu včetně návratu, řezu, rozebrání a resetu. V mobilním rozložení se používá posuvník. Fyzický telefon neověřen.
 U 05 a SM13 je izolační vložka pouze mezi jádrem a závity. V galerii se odebere spolu s budicí cívkou. Po opravě prošlo sestavení, test měření a vizuální kontrola poloh Cívky a Póly v Chromu na PC i mobilní emulaci Chromu a WebKitu.
+
+19. 12. 2026 – TVV‑200‑2. Detail Buzení používá spinTarget pro kroužky, izolaci a přívody. Kartáče a držáky jsou pevné. Světlé značky slouží ke sledování pohybu. Chrome PC a emulace 390 px ověřily rotaci, pauzu a pokračování.

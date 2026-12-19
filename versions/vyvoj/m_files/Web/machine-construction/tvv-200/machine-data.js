@@ -188,6 +188,19 @@ for(let x of [4264,4664]){
  for(let k=0;k<19;k++)sleeve(x+6+10*k,x+13+10*k,227.9,230,.38,96);
 }
 part('slip-rings','Sběrací kroužky','Slip rings','Přes dvojici kroužků se přivádí stejnosměrný proud do budicího vinutí.','rotor','#af7952',5.8);
+// Painted witness lines for tracking rotation in side and end views.
+const collector=parts.at(-1).object;
+const collectorPaint=new T.MeshBasicMaterial({color:0xffe6a1});
+for(const x of [4.264,4.664]){
+ const stripe=new T.Mesh(new T.BoxGeometry(.202,.001,.022),collectorPaint);
+ stripe.position.set(x+.1,.2305,0);
+ collector.add(stripe);
+ for(const end of [x-.0005,x+.2005]){
+  const mark=new T.Mesh(new T.BoxGeometry(.001,.056,.022),collectorPaint);
+  mark.position.set(end,.202,0);
+  collector.add(mark);
+ }
+}
 
 // Slotted liners and pressure strips, common slot profile as in RD fig. 2.
 for(const a of slots){
@@ -626,8 +639,12 @@ for(let j=-1;j<=1;j++){
  route('vent',[[x,377,0],[x,380,-10],[x+13,389,-14],[x+93,443,-14],[x+176,500,-14],[x+198.5,528,-10],[x+198.5,554,-10]],hot,1.9,3);
 }
 const excitation=panel('excitation','Přívod buzení','Excitation circuit','Prohlédni si pevné uhlíky a pružiny nad kroužky. Proud prochází přes kroužky a radiální šrouby do dvojice tyčí uvnitř hřídele. Výkovek je zde skrytý.');
-borrow(excitation,['brushes','brush-holder','brush-shunts','field-leads']);
-borrow(excitation,['slip-rings','ring-insulator'],.43);
+borrow(excitation,['brushes','brush-holder','brush-shunts']);
+const collectorRotor=new T.Group();
+excitation.add(collectorRotor);
+study.at(-1).spinTarget=collectorRotor;
+borrow(collectorRotor,['field-leads']);
+borrow(collectorRotor,['slip-rings','ring-insulator'],.43);
 parts.push(...study);
 // Fit each component independently. A single shared box overestimates
 // the width of the machine near the ends of the long narrow shaft.
@@ -648,6 +665,6 @@ for(const p of parts){
    p.fitPoints.push(new T.Vector3(x,y,z));
  }
 }
-return {studies,revealOrder,stableMobileCanvas:true,barLink:'../hladky-rotor/roebel.html?stroj=tvv-200',animateFlow:(id,t)=>{for(const draw of tracks[id]||[])draw(t)},title:{cs:'Turbogenerátor TVV‑200‑2',en:'TVV‑200‑2 generator'},intro:'Výuková rekonstrukce podle RD 34.45.605, STO 015‑2009 a Abramova. Modrá označuje chladnější médium, oranžová ohřáté.',lesson:'V nabídce Zobrazit zvol Voda. Sleduj rozdělení proudu do dvou tyčí a návrat přes měděné trubky do další dvojice. V pohledu Vodík sleduj druhý okruh. Ventilátory odvádějí ohřátý plyn z mezery k chladičům. Ochlazený plyn se radiálními kanály svazku vrací do mezery. V pohledu Drážka sleduj, jak se plyn dostane až pod měděné pásy. Směry jsou názorné, rychlosti a teploty se nepočítají.\n\nZvol Bez kostry a sleduj pohyb rotoru. Tlačítkem Zastavit rotor si pohyb pozastav a následně ho znovu spusť. Sleduj, že se spolu s hřídelí otáčejí oba kroužky, zatímco statorové tyče zůstávají na místě. Vrať se k celku a posouvej Odkrývání až na Cívky. Stejnosměrný proud v budicím vinutí vytváří dva magnetické póly. Při jedné mechanické otáčce projde kolem statorové tyče severní i jižní pól. Při 3 000 ot/min se tak indukované napětí opakuje 50krát za sekundu. Animace je zpomalená. Odkrýváním přejdi od izolace k mědi. Tlačítkem Roebelova tyč otevři detail vodičů. Tvar čel a skříně je přibližný. Model ukazuje vybrané větve chlazení. Nezobrazuje úplné zapojení fází ani všechny rozvody chladiva.',parts,center:[0,0,0],axis:[1,0,0],fitToParts:true,studioFinish:true,initialView:[2.24,.29],fieldOfView:29};
+return {studies,revealOrder,stableMobileCanvas:true,barLink:'../hladky-rotor/roebel.html?stroj=tvv-200',animateFlow:(id,t)=>{for(const draw of tracks[id]||[])draw(t)},title:{cs:'Turbogenerátor TVV‑200‑2',en:'TVV‑200‑2 generator'},intro:'Výuková rekonstrukce podle RD 34.45.605, STO 015‑2009 a Abramova. Modrá označuje chladnější médium, oranžová ohřáté.',lesson:'V nabídce Zobrazit zvol Voda. Sleduj rozdělení proudu do dvou tyčí a návrat přes měděné trubky do další dvojice. V pohledu Vodík sleduj druhý okruh. Ventilátory odvádějí ohřátý plyn z mezery k chladičům. Ochlazený plyn se radiálními kanály svazku vrací do mezery. V pohledu Drážka sleduj, jak se plyn dostane až pod měděné pásy. Směry jsou názorné, rychlosti a teploty se nepočítají.\n\nZvol Buzení a sleduj světlé značky na kroužcích. Kroužky a přívody se otáčejí s hřídelí. Pevné kartáče po kroužcích kloužou a udržují elektrické spojení s budicím vinutím. Zvol Bez kostry a sleduj pohyb rotoru. Tlačítkem Zastavit rotor si pohyb pozastav a následně ho znovu spusť. Sleduj, že se spolu s hřídelí otáčejí oba kroužky, zatímco statorové tyče zůstávají na místě. Vrať se k celku a posouvej Odkrývání až na Cívky. Stejnosměrný proud v budicím vinutí vytváří dva magnetické póly. Při jedné mechanické otáčce projde kolem statorové tyče severní i jižní pól. Při 3 000 ot/min se tak indukované napětí opakuje 50krát za sekundu. Animace je zpomalená. Odkrýváním přejdi od izolace k mědi. Tlačítkem Roebelova tyč otevři detail vodičů. Tvar čel a skříně je přibližný. Model ukazuje vybrané větve chlazení. Nezobrazuje úplné zapojení fází ani všechny rozvody chladiva.',parts,center:[0,0,0],axis:[1,0,0],fitToParts:true,studioFinish:true,initialView:[2.24,.29],fieldOfView:29};
 };
 
