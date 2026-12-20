@@ -63,7 +63,7 @@ function build(){
   const built=read(hub);
   const {Lab:runtime}=require('../project/search-pages.cjs').readCatalog(built,'http://localhost/');
   const runtimeCatalog=new Set(runtime.catalog.map(item=>item.id));
-  const expectedCatalog=new Set([...Lab.catalog.map(item=>item.id),...Object.keys(entries)]);
+  const expectedCatalog=new Set([...Lab.catalog.map(item=>item.id),...Object.keys(entries).filter(id=>!meta.get(id)?.unlisted)]);
   for(const id of expectedCatalog)if(!runtimeCatalog.has(id))throw Error('Chybí položka v místním rozcestníku: '+id);
   for(const id of new Set([...meta.keys(),...Object.keys(aliases),...Object.keys(subpages),...runtimeCatalog])){
    if(typeof runtime.modules.get(id)?.mount!=='function')throw Error('Chybí spustitelná registrace: '+id);

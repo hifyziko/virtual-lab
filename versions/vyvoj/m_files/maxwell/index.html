@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maxwellovy rovnice · Virtuální laboratoř</title>
+<link rel="stylesheet" href="../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" href="../fusion/navigation/style.css">
+<link rel="stylesheet" href="style.css">
+<script src="../fusion/confinement/layout.js"></script>
+<script defer src="../fusion/particles/vendor/katex.js"></script>
+<script defer src="../fusion/particles/vendor/three.js"></script>
+<script defer src="../Web/transformator/mereni-rig.js"></script>
+<script defer src="../em-core/biot-savart.js"></script>
+<script defer src="../charge-forces/palette.js"></script>
+<script defer src="electric.js"></script>
+<script defer src="field.js"></script>
+<script defer src="bench.js"></script>
+<script defer src="dd-wpt.js"></script>
+<script defer src="dd-viewer.js"></script>
+<script defer src="../Web/chart-underlight.js"></script>
+<script defer src="lesson.js"></script>
+<script defer src="../fusion/navigation/page.js"></script>
+</head>
+<body data-fusion-page="em24-maxwell">
+<main>
+<header data-fusion-heading>
+<a class="back" href="../index.html#group-obvody" target="_top"><span aria-hidden="true">←</span> Zpět</a>
+<h1 data-module-number="03">Maxwellovy rovnice</h1>
+<button id="help">Ovládání a výklad</button><button data-fusion-full>Celá obrazovka</button>
+</header>
+<nav id="chapters" aria-label="Pokus"></nav>
+<div class="mxDesk"><aside><div class="mxEquation"><h2 id="lawName"></h2><div id="forms" class="pair"><button>Integrální</button><button>Diferenciální</button></div><div id="equation"></div></div><div id="question"></div>
+<div id="gaussControls">
+
+<label>Poloměr <output id="radiusValue"></output><input id="radius" type="range" min=".15" max="2" step=".01" value="1"></label>
+<div class="measurement">
+<div>Uvnitř <output id="inside"></output></div>
+<output id="totalQ"></output><div class="mxFluxRead"><span>Elektrický indukční tok</span><output id="totalFlux"></output></div>
+</div>
+<h2>Mapa elektrického pole</h2>
+<select id="scaleE" aria-label="Stupnice"><option>Potenciál (V)</option><option>Intenzita (V/m) · log.</option><option>Intenzita (V/m) · lin.</option><option>Bez mapy</option></select>
+<label><input id="sphere" type="checkbox" checked> Plocha koule</label>
+<label><input id="linesE" type="checkbox" checked> Siločáry</label>
+<label><input id="animateE" type="checkbox" checked> Pohyb šipek</label>
+<label>Hustota <output id="densityValue"></output><input type="range" id="density" min="6" max="30" step="2" value="14"></label>
+<label>Rychlost <output id="speedValue"></output><input type="range" id="speedE" min=".25" max="2" step=".25" value="1"></label>
+<label><input id="crossE" type="checkbox" checked> <b style="color:#007751">● Výstup</b> · <b style="color:#b24b00">● Vstup</b></label>
+<label><input id="normals" type="checkbox"> Normály ven</label>
+<label><input id="fieldE" type="checkbox"> Vektory E</label>
+<button id="resetE">Od začátku</button>
+</div>
+<div id="mxAppControls" hidden><div class="pair"><button id="mxAc" type="button">Střídavý</button><button id="mxDc" type="button">Stejnosměrný</button></div><label>Frekvence <output id="mxFreqRead"></output><input id="mxFreq" type="range" min="76" max="94" step="1" value="85"></label><div id="mxPhaseTools"><button id="mxPlay" type="button">Pozastavit</button><label>Fáze <output id="mxPhaseRead" aria-live="off"></output><input id="mxPhase" type="range" min="0" max="360" step="1" value="0"></label></div>
+ <div id="mxLaws" role="group" aria-label="Kde se projeví jednotlivé rovnice">
+ <button type="button" data-mx-law="0"></button><button type="button" data-mx-law="1"></button>
+ <button type="button" data-mx-law="2"></button><button type="button" data-mx-law="3"></button>
+ </div><div class="measurement ddMeasurements"><div id="mxInput"></div><div class="mxFieldRead"><span>Fáze <span data-tex="i_2"></span> vůči <span data-tex="i_1"></span></span><output id="mxOutput"></output></div><div class="mxFieldRead"><span>Fáze <span data-tex="i_1"></span> / <span data-tex="i_2"></span> vůči zdroji</span><output id="mxPhaseSource"></output></div><div class="mxFieldRead"><span>Magnetická indukce</span><output id="mxInstantB" aria-live="off"></output></div></div></div><div id="settings"></div><div id="meter"></div><div id="mxBalance" hidden><div>Posuvný proud oběma plochami</div><div>Vyklenutá <output id="mxBowed"></output></div><div>Rovná <output id="mxFlat"></output></div><div>Rozdíl <output id="mxDifference"></output></div></div><div id="layers"></div></aside>
+<section id="view"><section id="mxApplication" hidden aria-label="Bezdrátové nabíjení">
+
+ <div class="mxCouplingScene ddStudio">
+ <div id="ddEquation"><span id="ddFormula"></span><span id="ddValue"></span></div><canvas id="mxDdCanvas" tabindex="0" aria-label="Otočný 3D model Double-D. Otáčení tahem nebo šipkami, zoom kolečkem nebo tlačítky."></canvas>
+ <div id="mxZones" class="ddZones" aria-hidden="true"><span data-mx-zone="0">Dva závity</span><span data-mx-zone="1">Plocha <b data-tex="S"></b></span><span data-mx-zone="2">Přijímač · <b data-tex="\Psi_{21}"></b></span><span data-mx-zone="3">Křivka <b data-tex="C"></b></span></div>
+ <div class="ddCurrents"><div><b>Přijímač</b><span id="mxRxCurrent"></span></div><div><b>Vysílač</b><span id="mxTxCurrent"></span></div></div>
+ <div class="ddViewTools" role="group" aria-label="Pohled 3D"><button id="mxDdHome" type="button">Výchozí</button><button id="mxDdFront" type="button">Čelně</button><button id="mxDdBottom" type="button">Zespodu</button><button id="mxDdZoomOut" type="button" aria-label="Oddálit">−</button><button id="mxDdZoomIn" type="button" aria-label="Přiblížit">+</button></div>
+ <div class="ddLegend" id="ddKey"></div>
+ <div class="ddRenderError" id="mxDdError" hidden>3D nelze spustit. Zkontroluj podporu WebGL.</div>
+ </div>
+ <section class="mxInstrument" aria-label="Měření v pokusu">
+  <div class="mxTrial"><h2 id="mxTrialTitle"></h2><div id="mxTrialButtons" class="pair"></div></div>
+  <div class="mxEvidence">
+   
+   <section id="mxSkin">
+    <h3>Dva sousední závity vysílače</h3>
+    <div>Zvětšená mezera · <b style="color:#ab4e05">elektrická indukce <span data-tex="\mathbf D"></span></b></div>
+    <svg viewBox="0 -40 360 376" role="img" aria-label="Volné náboje na protilehlých stranách dvou závitů a řez Gaussovou plochou">
+     <defs>
+      <linearGradient id="mxCuStrip"><stop stop-color="#903f1e"/><stop offset=".09" stop-color="#d47a43"/><stop offset=".27" stop-color="#ffcc94"/><stop offset=".52" stop-color="#e9945d"/><stop offset=".94" stop-color="#bb602d"/><stop offset="1" stop-color="#863619"/></linearGradient>
+      <linearGradient id="mxCuFade" x1="0" x2="0" y1="0" y2="1">
+       <stop offset=".015" stop-color="white"/><stop offset=".18" stop-color="white" stop-opacity="0"/>
+       <stop offset=".82" stop-color="white" stop-opacity="0"/><stop offset=".985" stop-color="white"/>
+      </linearGradient>
+      <rect id="mxCuBar" y="-12" width="83" height="344" fill="url(#mxCuStrip)"/>
+     </defs>
+     <g fill="#23455b" font-size="15" font-weight="600" text-anchor="middle"><text x="70" y="-21">1. závit</text><text x="290" y="-21">2. závit</text></g>
+     <use href="#mxCuBar" x="29"/><use href="#mxCuBar" x="248"/>
+     <g id="mxSkinField"></g>
+     <rect x="22" y="-15" width="316" height="350" fill="url(#mxCuFade)"/>
+     <rect id="mxPill" x="10" y="40" width="170" height="238" rx="12" fill="#009774" fill-opacity=".06" stroke="#007b60" stroke-width="3" stroke-dasharray="7 4"/>
+     <foreignObject x="11" y="12" width="25" height="27"><div xmlns="http://www.w3.org/1999/xhtml" style="color:#006551" data-tex="S"></div></foreignObject>
+    </svg>
+    <div style="display:flex;justify-content:space-between"><span id="mxQ1"></span><span id="mxQ2"></span></div>
+    <label>Napětí mezi závity <output id="mxVoltageRead"></output>
+     <input type="range" id="mxTurnVoltage" min="-20" max="20" step="1" value="10"></label>
+    <div id="mxSkinResult"></div>
+   </section>
+   <div id="mxGraphPair" class="mxSignalGrid">
+    <div class="mxSignal"><h3 id="mxLeftName"></h3><output id="mxLeftValue"></output><svg aria-hidden="true"><path id="mxLeftTrace"/></svg></div>
+    <div class="mxSignal"><h3 id="mxRightName"></h3><output id="mxRightValue"></output><svg aria-hidden="true"><path id="mxRightTrace"/></svg></div>
+   </div>
+   
+  </div>
+  
+ </section>
+ </section><div id="electric"><canvas id="gaussCanvas" aria-label="Rovinný řez Gaussovou koulí a polem nábojů"></canvas></div><div id="stage"><canvas id="world" aria-label="Prostorová aparatura, tažením ji otočíš"></canvas><div id="badge"></div><div id="region"></div><div id="handle"></div><div id="mxSurfaceTag" hidden></div><div id="views"><div id="dimension" role="group" aria-label="Zobrazení scény"><button id="view2" aria-pressed="false">2D</button><button id="view3" aria-pressed="true">3D</button></div><button id="home">Výchozí pohled</button><button id="front">Čelní pohled</button></div><div id="loading" hidden><progress></progress></div></div><canvas id="plot" hidden></canvas></section></div></main>
+<dialog id="explanation"><form method="dialog"><button>Zavřít</button></form><h2>Ovládání a výklad</h2><div id="story"></div><div id="electricStory"><p><b>Přesuň náboj přes povrch koule.</b> Sleduj součet nábojů uvnitř a elektrický indukční tok. Přibliž náboj zvenku: pole u povrchu se změní, ale příspěvek tohoto náboje k celkovému elektrickému indukčnímu toku zůstane nulový. Prázdná koule i koule s dvojicí opačných stejně velkých nábojů mohou mít stejný nulový elektrický indukční tok, přestože pole na jejich povrchu může být různé.</p><p><b>Co se sčítá.</b> Gaussova věta sčítá složku elektrické indukce <span data-tex="\mathbf{D}"></span> ve směru vnější normály přes celou uzavřenou plochu. Směr ven dává kladný příspěvek, dovnitř záporný. Výsledný elektrický indukční tok <span data-tex="\psi"></span> v coulombech se rovná algebraickému součtu volných nábojů <span data-tex="Q"></span> uvnitř. <span data-tex="\rho"></span> je objemová hustota náboje.</p><p><b>Co ukazuje model.</b> Ve vakuu platí <span data-tex="\mathbf{D}=\varepsilon_0\mathbf{E}"></span>. Odečet v coulombech patří elektrickému indukčnímu toku <span data-tex="\psi"></span>. Šipky ukazují intenzitu elektrického pole <span data-tex="\mathbf{E}"></span>. Barevná mapa ukazuje elektrický potenciál nebo velikost intenzity elektrického pole podle zvolené stupnice. Značky průchodů patří jen do roviny řezu a jejich počet elektrický indukční tok neurčuje. Je-li bodový náboj přímo na povrchu, odečet se nezobrazuje.</p><p><b>Ovládání.</b> Přetahuj náboje nebo střed koule a měň její poloměr. Základní mapa zobrazuje elektrický potenciál vzhledem k nekonečnu; přepnout lze na velikost intenzity. Siločáry ukazují směr intenzity, nikoli pohyb nábojů. V čelním pohledu vidíš řez koulí.</p></div></dialog>
+</body></html>

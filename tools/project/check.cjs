@@ -18,6 +18,8 @@ const commands=[
  ['tools/project/test-search-pages.cjs'],
  ['tools/test-em-wave.cjs'],
  ['tools/test-charge-forces.cjs'],
+ ['tools/test-maxwell.cjs'],
+ ['tools/test-relativity.cjs'],
  ['tools/test-phasors.cjs'],
  ['--test','tools/test-mathematics-lab.mjs'],
  ['tools/test-module-guide.cjs'],

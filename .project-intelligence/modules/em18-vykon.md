@@ -51,7 +51,7 @@ Hi! Fyziko, autorský scénář o práci pole a driftu elektronů (AC_2_UI).
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- tools/test-relativity.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

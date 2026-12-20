@@ -53,6 +53,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 9.1, s. 181. Mod
 - tools/test-fusion-navigation.cjs
 - tools/test-plasma.cjs
 - tools/test-progressive.cjs
+- tools/test-relativity.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

@@ -12,6 +12,8 @@
   {id:'em22-tok',group:'obvody',num:'07',title:'Spřažený magnetický tok',description:'Posouvejte a natáčejte tři cívky, měňte jejich proudy a sledujte na mapách snímače, jak se příspěvky ke spřaženému toku sčítají nebo ruší.',page:'teorie/tok.html',kind:'Interaktivní experiment'},
   {id:'em06-vlna',group:'electromagnetism',num:'12',title:'Anténa a elektromagnetická vlna',description:'Od střídavého proudu v anténě k vyzařování a prostorové elektromagnetické vlně.',page:'em-vlna/index.html',kind:'Interaktivní experiment'},
   {id:'em07-elektron',group:'electromagnetism',num:'13',title:'Příběh elektronu',description:'Od katodové trubice ke kvantovému poli. Prostorové modely a pokusy, které měnily představu o elektronu.',page:'pribeh-elektronu/index.html',kind:'Interaktivní experiment'},
+  {id:'em25-relativita',group:'electromagnetism',num:'07',title:'Magnetismus očima relativity',description:'Přejdi z laboratoře do soustavy elektronu. Jak se změní hustota náboje a síla mezi vodiči?',page:'relativity/index.html',unlisted:true,kind:'Interaktivní experiment'},
+  {id:'em24-maxwell',group:'obvody',num:'03',title:'Maxwellovy rovnice',description:'Čtyři zákony elektromagnetického pole: náboj, magnet, závit a kondenzátor. Pak si vyzkoušej princip bezdrátového nabíjení.',page:'maxwell/index.html',kind:'Interaktivní experiment'},
   {id:'em17-naboje',group:'electrostatics',num:'01',title:'Silové účinky na náboj',description:'Pohybujte třemi náboji a porovnejte okamžitou Coulombovu sílu se zpožděnou odezvou a vyzařováním.',page:'silove-ucinky/index.html',kind:'Interaktivní experiment'},
   {id:'em09-diody',group:'converters',num:'01',title:'Diodové usměrňovače',description:'Uzlové a můstkové spojení, komutace proudu a usměrněné napětí.',page:'menice/diody.html',kind:'Interaktivní experiment'},
   {id:'em10-tyristory',group:'converters',num:'02',title:'Řízený tyristorový usměrňovač',description:'Vliv úhlu řízení na střední hodnotu usměrněného napětí v trojfázovém uzlovém spojení.',page:'menice/tyristory.html',kind:'Interaktivní experiment'},
@@ -34,7 +36,7 @@
   if(entry.directPage)frame.src=entry.page;else frame.srcdoc=LabProgress.value('fusion-'+entry.id);
   Lab.dispose=()=>{disposed=true;clearTimeout(timer);window.removeEventListener('message',ready);window.removeEventListener('resize',syncCompact);try{frame.contentWindow.HiFyzikoFusionDispose?.();}catch{}frame.remove();app.classList.remove('fusion-module-host');};
  }});
- Lab.catalog=Lab.catalog.filter(e=>e.id!==entry.id);Lab.catalog.push(entry);
+ Lab.catalog=Lab.catalog.filter(e=>e.id!==entry.id);if(!entry.unlisted)Lab.catalog.push(entry);
  }
 
  // Park shares the theory catalog but keeps its original machine renderer and URL.
@@ -42,6 +44,14 @@
  if(park){
   Lab.catalog.splice(Lab.catalog.indexOf(park),1);
   Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id==='mat-slozky')+1,0,park);
+ }
+ // Keep catalog order and the visible cards aligned, including the phone menu.
+ const placements=[['obvody','em24-maxwell','mat-diferencial'],['obvody','em22-tok','em24-maxwell']];
+ for(const [,id,after] of placements){
+  const item=Lab.catalog.find(entry=>entry.id===id);
+  if(!item||!Lab.catalog.some(entry=>entry.id===after))continue;
+  Lab.catalog.splice(Lab.catalog.indexOf(item),1);
+  Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id===after)+1,0,item);
  }
  const videos={
   skinEffect:['Hi! Fyziko','Ih4qNOzUVRg','Skin efekt: Co se děje uvnitř vodiče?'],
@@ -108,7 +118,7 @@
  const home=Lab.home;
  Lab.home=function(...args){
   const template=document.createElement('template');template.innerHTML=home.apply(this,args);
-  const cardsInOrder=[...entries];
+  const cardsInOrder=entries.filter(entry=>!entry.unlisted);
   if(park)cardsInOrder.splice(cardsInOrder.findIndex(entry=>entry.id==='mat-slozky')+1,0,{...park,kind:'Interaktivní experiment'});
   for(const entry of cardsInOrder){
    const cards=template.content.querySelector('#group-'+entry.group+' .cards');
@@ -119,6 +129,14 @@
   if(calculusCard)calculusCard.parentElement.prepend(calculusCard);
   const differentialCard=template.content.querySelector('#group-obvody .cards a[href="#mat-diferencial"]');
   if(calculusCard && differentialCard)calculusCard.after(differentialCard);
+  for(const [group,id,after] of placements){
+   const cards=template.content.querySelector('#group-'+group+' .cards');
+   if(!cards)continue;
+   const card=cards.querySelector('a.card[href="#'+id+'"]');
+   const anchor=cards.querySelector('a.card[href="#'+after+'"]');
+   if(card&&anchor)anchor.after(card);
+   cards.querySelectorAll('a.card .num').forEach((label,i)=>label.textContent=String(i+1).padStart(2,'0'));
+  }
   const syncCards=template.content.querySelector('#group-sync .cards');
   if(park&&syncCards)syncCards.insertAdjacentHTML('afterend','<p><a href="#sm08-rotor-dq">Parkova transformace statorových proudů →</a></p>');
   for(const [id,names] of Object.entries(related)){

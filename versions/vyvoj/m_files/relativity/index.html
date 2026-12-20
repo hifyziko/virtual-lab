@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magnetismus očima relativity · Virtuální laboratoř</title>
+<link rel="stylesheet" href="../fusion/particles/vendor/katex.css">
+<link rel="stylesheet" media="(min-width:951px)" href="../fusion/navigation/style.css">
+<link rel="stylesheet" href="../maxwell/style.css">
+<script src="../fusion/confinement/layout.js"></script>
+<script defer src="../fusion/particles/vendor/katex.js"></script>
+<script defer src="../fusion/navigation/page.js"></script>
+<script defer src="../fusion/conductivity/model.js"></script><script defer src="../teorie/conductor.js"></script><script defer src="scene.js"></script><script defer src="app.js"></script>
+<style>
+#chapters{grid-template-columns:repeat(8,1fr)}
+aside{overflow:auto}aside label,aside select{width:100%}aside input[type=range]{width:100%}
+aside output{float:right} [hidden]{display:none!important}
+#stage #scene{cursor:default;shape-rendering:geometricPrecision}#read{line-height:1.75;font-size:15px}
+@media(max-width:950px){
+body header[data-fusion-heading]{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;gap:4px!important}
+body header[data-fusion-heading] h1{font-size:15px!important;white-space:normal!important;text-align:center}
+[data-fusion-full]{display:none!important} #help{font-size:0!important}#help:after{content:"Výklad";font-size:14px}
+#chapters button:last-child{grid-column:auto}main,nav,.mxDesk,aside,aside>*{min-width:0}main{grid-template-columns:100%}#chapters button{min-width:0;overflow-wrap:anywhere}
+
+html,body{height:auto;overflow:auto}main{position:static!important;transform:none!important;width:100%!important;height:auto!important;grid-template-rows:auto auto auto;padding:5px}
+#chapters{grid-template-columns:repeat(4,minmax(0,1fr))}#chapters button{font-size:12px;padding:2px;line-height:1.15}
+.mxDesk{display:flex;flex-direction:column}#stage{order:-1;flex:none;height:clamp(240px,66vw,540px)}
+header{display:flex;flex-wrap:wrap}header h1{margin:0;font-size:16px;flex:1}aside{display:grid;grid-template-columns:1fr 1fr}#read,#question,select{grid-column:1/-1}
+}
+#stage{background:radial-gradient(ellipse at 48% 30%,#fffcf3 0,#f6f3e9 56%,#e7e8dd 100%)}
+#stage #scene,#marks{position:absolute;inset:44px 0 0;width:100%;height:calc(100% - 44px)}
+#stage #scene{touch-action:pan-y}#stage #scene.rotate{cursor:grab;touch-action:none}#stage #scene.rotate:active{cursor:grabbing}
+#marks{pointer-events:none}#marks span.kLabel{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+#marks .kLabel .katex{font-size:1em!important}
+#travel{border:1px solid #d5e5ea;border-radius:6px;padding:7px;grid-column:1/-1}
+#travel h2{margin-bottom:5px}
+#trace{width:100%;height:clamp(115px,20vh,188px);display:block}
+#pulse{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px;padding:4px 7px;border:1px solid #d5e5ea;border-radius:6px}
+#pulse svg{display:block;width:100%;height:clamp(52px,7.8vh,77px)}
+#pulse>small{grid-column:1/-1;display:flex;justify-content:space-between}
+#pulse span{font-size:17px;text-align:center}
+#pulse .flux{color:#356ac3}#pulse .emf{color:#a9600b}#pulse .current{color:#1c3645}
+#loopMeasure{grid-column:1/-1}
+#loopMeasure output{font-variant-numeric:tabular-nums}
+@media(max-width:950px){#pulse svg{height:55px}}
+#travel .traceKey{display:flex;gap:12px;align-items:center;font-size:13px;font-weight:600}
+#travel .traceKey span:first-child{color:#a95915}#travel .traceKey span+span{color:#135494}
+#travel small{display:block;text-align:right;font-size:13px}
+@media(max-width:950px){#trace{height:92px}}
+#sceneHead{position:absolute;inset:0 0 auto;min-height:44px;display:flex;align-items:center;justify-content:center;gap:22px;font-size:16px;font-weight:600;pointer-events:none}
+#sceneHead>span:not(.katex){display:inline-flex;align-items:center;gap:7px}
+#sceneHead:has(button){gap:5px}
+#sceneHead button{pointer-events:auto;font:inherit;min-height:28px;padding:2px 6px}
+#sceneHead i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 20%,#fff,#a699bf 31%,#48395f 85%)}
+#sceneHead .electron{background:radial-gradient(circle at 35% 20%,#fff,#258cdb 31%,#0a265a 85%)}
+#sceneHead .trail{width:24px;height:3px;border-radius:1px;background:#b8690c}
+#read:empty{display:none}#read{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#stage #scene:focus-visible{outline:2px solid #227663;outline-offset:-3px}
+#question{padding:3px 1px}
+#guide details{overflow:auto}
+@media(max-width:700px){
+ #sceneHead{gap:12px;font-size:12px;min-height:34px}
+ #sceneHead i{width:11px;height:11px}
+ #stage #scene,#marks{inset:30px 0 0;height:calc(100% - 30px)}
+ #stage{height:clamp(265px,74vw,540px)}
+}
+#sceneHead i:not(.trail){display:inline-grid;place-items:center;width:20px;height:20px;color:white;font:700 17px/1 "Segoe UI",sans-serif;text-shadow:0 1px 2px #112}
+#sceneHead .electron{background:radial-gradient(circle at 35% 20%,#fff,#258cdb 26%,#0a265a 82%)}
+@media(max-width:500px){#sceneHead i:not(.trail){width:16px;height:16px;font-size:14px}}
+</style></head>
+<body data-fusion-page="em25-relativita">
+<main>
+<header data-fusion-heading>
+<a class="back" href="../index.html#group-electromagnetism" target="_top"><span aria-hidden="true">←</span> Zpět</a>
+<h1 data-module-number="07">Magnetismus očima relativity</h1>
+<button id="help">Ovládání a výklad</button><button data-fusion-full>Celá obrazovka</button>
+</header>
+<nav id="chapters"></nav>
+<div class="mxDesk"><aside>
+<div id="question"></div>
+<button id="run">Pozastavit</button>
+<button id="home">Výchozí pohled</button><button id="power">Zapnout proud</button>
+<button id="reverse">Změnit směr proudu</button>
+<select id="exposure" aria-label="Pohled na měděný vodič" hidden>
+ <option value="0.25">Náboje na horním oblouku</option>
+ <option value="0">Samotný měděný vodič</option>
+ <option value="1">Náboje po celém obvodu</option>
+</select>
+<button id="zoom">Přiblížit oblouky</button>
+<label id="loopMeasure" hidden>Poloměr smyček <output id="radiusValue"></output><input type="range" id="radius" min="0" max="1000" value="0" aria-label="Poloměr obou smyček"></label>
+<button id="frame">Soustava elektronu</button>
+<button id="both">Celé vodiče</button>
+<label><span id="ul"></span><output id="uo"></output><input type="range" id="u" min="-85" max="85" value="80"></label>
+<label><span id="vl"></span><output id="vo"></output><input type="range" id="v" min="-85" max="85" value="80"></label>
+<label>Vzdálenost <output id="ro"></output><input type="range" id="r" min="2" max="10" value="5"></label>
+<label><input id="density" type="checkbox" checked> Hustoty náboje</label>
+<label><input id="field" type="checkbox" checked> Pole</label>
+<label><input id="force" type="checkbox" checked> Složky síly</label>
+<div class="mxEquation" id="read"></div>
+<div id="pulse" hidden>
+<span class="flux"></span><svg id="flux" role="img" aria-label="Magnetický tok"></svg>
+<span class="emf"></span><svg id="emf" role="img" aria-label="Indukované napětí"></svg>
+<span class="current"></span><svg id="current" role="img" aria-label="Elektrický proud"></svg>
+<small>Poměrné hodnoty <b>Čas →</b></small>
+</div>
+<div id="travel"><h2>Posun podél vodiče</h2>
+<div class="traceKey"><span>Jeden elektron</span><span>Střední pohyb</span></div>
+<svg id="trace" role="img" aria-label="Časový průběh podélného posunu elektronu a jeho driftové složky"></svg><small>Čas →</small></div>
+<div class="pair"><button id="prev">← Zpět</button><button id="next">Dále →</button></div>
+</aside><section id="stage"><svg id="scene" role="img" viewBox="0 0 1000 640" tabindex="0" aria-label="Model vodiče"></svg><div id="marks"></div><div id="sceneHead"></div></section></div></main>
+<dialog id="guide"><form method="dialog"><button>Zavřít</button></form><h2>Ovládání a výklad</h2><div id="story"></div>
+<details><summary>Rovnice a meze modelu</summary><div id="math"></div></details>
+<p>Feynman, Leighton, Sands, <a href="https://www.feynmanlectures.caltech.edu/II_13.html#Ch13-S6" target="_blank" rel="noopener noreferrer">The Feynman Lectures on Physics, II, kap. 13, oddíly 13–3 až 13–6</a>.</p>
+</dialog></body></html>
+
+
+
+

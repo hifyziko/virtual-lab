@@ -283,6 +283,15 @@
  add('em06-vlna','emwave',
   ['Začněte před pohybem a zvolte Vznik ohybu. Porovnejte bílé siločáry s původním polem; zelený kruh vyznačuje čelo změny.','Zvolte Vlna odchází. Vpravo sledujte magnetické pole, jeho znaménko a směr. Přepněte na dipólovou anténu nebo prostorový detail.'],
   ['Vzdálené pole odpovídá dřívějšímu pohybu náboje. Změna se šíří konečnou rychlostí světla; siločáry nejsou hmotná vlákna.','Model počítá retardované pole pohybujících se bodových nábojů. Neřeší impedanci ani rezonanci antény; prostorový detail je rovinné přiblížení.'],String.raw`\mathbf S=\frac{1}{\mu_0}\mathbf E\times\mathbf B`,['em01-indukovane-napeti','em03-silove-ucinky']);
+ sources.relativity='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 13, oddíly 13–3 až 13–6.';
+ add('em25-relativita','relativity',
+  ['Zapni a obrať proud. Porovnej stopu elektronu se středním pohybem a přejdi k podélnému řezu vodičem.','Zastav animaci a přepni se z laboratoře k elektronu. Porovnej počty nábojů v okně. Obrať rychlost elektronu a sleduj směr síly.'],
+  ['V symetrické smyčce zůstane při rozběhu elektronů zachována neutralita v laboratoři. Pohybující se pozorovatel naměří odlišné rozestupy iontů a elektronů.','V soustavě zkušebního elektronu působí elektrická síla. V laboratoři popisuje přitažení nebo odpuzování v tomto modelu magnetická složka Lorentzovy síly.'],
+  "\\lambda'=\\gamma_v\\left(\\lambda-\\frac{vI}{c^2}\\right)",['em18-vykon','em24-maxwell']);
+ sources.maxwell='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 5, 14, 17 a 18.';
+ add('em24-maxwell','maxwell',
+  ['Porovnej prázdnou kouli s dvojicí opačných nábojů. Potom obklop jen severní pól magnetu.','Zastav magnet u závitu. U kondenzátoru změň plochu a ponech stejnou hraniční křivku. Na kartě nabíjení změň frekvenci a porovnej fáze obou proudů. Pak přepni na stejnosměrné buzení.'],
+  ['Elektrický indukční tok uzavřenou plochou je roven algebraickému součtu nábojů uvnitř. Magnetický indukční tok celou uzavřenou plochou je nulový.','Pro pevnou křivku určuje změna magnetického toku cirkulaci intenzity elektrického pole. Cirkulaci intenzity magnetického pole určuje součet vodivého a posuvného proudu.'],null,['em17-naboje','em22-tok','em01-indukovane-napeti']);
  sources.chargeForces='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 21.';
  add('mat-operace','model',['Zvol součin a sleduj polohu výsledku v komplexní rovině.','Změň argument druhého činitele a sleduj otočení výsledku.'],['Při násobení se moduly činitelů násobí a jejich argumenty sčítají.','Při dělení nenulovým číslem se moduly dělí a argument dělitele se odečítá.'],String.raw`|zw|=|z|\,|w|`,['em23-fazory','mat-slozky']);
  add('mat-slozky','model',['Nastav tři souměrné fázory se stejnou velikostí a posunem o třetinu periody.','Změň velikost jednoho fázoru a sleduj změnu jednotlivých složek.'],['Souměrná trojice s kladným sledem má pouze souslednou složku.','Po změně jediného fázoru vzniknou také zpětná a netočivá složka.'],String.raw`\overline U_a=\overline U_0+\overline U_1+\overline U_2`,['em23-fazory','mat-operace']);

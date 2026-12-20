@@ -268,12 +268,37 @@ function mount(doc,id,frame){
  const converter=/^em(0[89]|1[0-4])-/.test(id),physical=/^em(06|07|17)-/.test(id);
  root.classList.add('telefon');
  const style=doc.createElement('style');style.id='phone-lesson';
- const raw=common+(converter?converters:physical?physics:theory);
+ const maxwell=`
+body[data-maxwell-tab="3"] main #handle,body[data-maxwell-tab="3"] main #mxSurfaceTag{font-size:0;padding:2px 6px}
+body[data-maxwell-tab="3"] main #handle .katex,body[data-maxwell-tab="3"] main #mxSurfaceTag .katex{font-size:15px}
+main #mxProbePin{touch-action:none;width:44px;height:44px;padding:0;line-height:0}
+main #mxProbePin svg{pointer-events:none}
+main #chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+main #chapters button{height:42px;width:100%;padding:3px}
+main #chapters button:last-child{grid-column:1/-1}
+main #equation .katex{font-size:26px}
+main #question{display:block;font-size:16px}
+main #meter:not([hidden]){display:grid;gap:6px}
+main #meter>div{display:flex;justify-content:space-between;gap:8px}
+main .mxDesk aside input[type=range]{display:block;width:100%;flex:none}
+`;
+ const raw=common+(id==='em25-relativita'?theory.replace('flex:1 1 28%','flex:1 1 var(--step-width,28%)'):id==='em24-maxwell'?maxwell:converter?converters:physical?physics:theory);
  style.textContent=raw.replace(/([^{}]+)\{([^{}]*)\}/g,(_,selectors,rules)=>{
   const prefix=':is(html,#phoneSpecific):is(.telefon,#phoneRule):is(.telefon,#phonePriority)';
   const selector=selectors.trim().startsWith('html.telefon')?prefix+', '+prefix+' body':prefix+' :is('+selectors.trim()+')';
   return selector+'{'+rules.split(';').filter(Boolean).map(r=>r+' !important').join(';')+'}';
  }).replace(/:is\((main>header [^{}]+?)(::(?:after|before))\)\{/g,':is($1)$2{');
+ if(id==='em25-relativita')style.textContent+=`
+ body #help::after{content:none!important}
+ #sceneHead{min-height:36px}
+ #stage #marks,#stage #scene{inset:36px 0 0;height:calc(100% - 36px)}
+ @media(min-width:660px) and (max-height:540px){
+  #chapters{--step-width:11%}
+  .mxDesk{display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:start}
+  .mxDesk #stage{position:sticky;top:3px;height:clamp(232px,100dvh - 113px,42vw);width:100%}
+  .mxDesk aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mxDesk aside .pair,.mxDesk aside label:has(input[type=range]){grid-column:1/-1}
+ }`;
  doc.head.append(style);
  if(id==='em18-vykon'){
   const legend=doc.getElementById('legend');
