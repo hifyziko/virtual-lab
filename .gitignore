@@ -143,6 +143,7 @@
 !/.project-intelligence/tasks/relativita.md
 !/.project-intelligence/tasks/sm01-plynulost.md
 !/.project-intelligence/tasks/telefon.md
+!/.project-intelligence/tasks/vektorove-pole.md
 !/AGENTS.md
 !/CHANGELOG.md
 !/COPYRIGHT.md
@@ -289,6 +290,7 @@
 !/tools/test-transformer-cables.cjs
 !/tools/test-transformer-measurement.cjs
 !/tools/test-tunneling-wave.cjs
+!/tools/test-vector-field.cjs
 !/tools/test-vehicle-art.cjs
 !/tools/test-winding-control-effects.cjs
 !/tools/test-winding-spectrum.cjs
@@ -1079,6 +1081,10 @@
 !/versions/vyvoj/m_files/transformer-fem/tr10_load.py
 !/versions/vyvoj/m_files/transformer-fem/tr10_load_check.cjs
 !/versions/vyvoj/m_files/transformer-fem/tr10_projection.cjs
+!/versions/vyvoj/m_files/vector-field/app.js
+!/versions/vyvoj/m_files/vector-field/index.html
+!/versions/vyvoj/m_files/vector-field/model.js
+!/versions/vyvoj/m_files/vector-field/style.css
 !/versions/vyvoj/tools/build-release.cjs
 !/versions/vyvoj/tools/test-navigation.cjs
 !/versions/vyvoj/tools/update-version-index.cjs
