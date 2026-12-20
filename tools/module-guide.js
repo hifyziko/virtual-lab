@@ -21,7 +21,8 @@
   if(subpage)return {module:{title:subpage.title},guide:subpage};
   const canonical=data.aliases[id]||id;
   // Historical gallery routes are registered but deliberately absent from the catalog.
-  const module=entry||(data.aliases[id]&&window.Lab?.catalog.find(m=>m.id===canonical));
+  const direct=window.Lab?.modules?.get(id);
+  const module=entry||(direct?.unlisted&&direct)||(data.aliases[id]&&window.Lab?.catalog.find(m=>m.id===canonical));
   return module&&data.entries[canonical]?{module,guide:data.entries[canonical]}:null;
  }
  function close(){

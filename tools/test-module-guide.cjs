@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('versions/aktualni/web/index.html','utf8');
 const catalog=JSON.parse(html.match(/Lab\.catalog=(\[[\s\S]*?\]);/)[1]);
 const imported=JSON.parse(html.match(/const entries=(\[.*?\]);\nfor\(const entry of entries\)/s)[1]);
-const Lab={catalog:[...imported,...catalog.filter(m=>!imported.some(e=>e.id===m.id))],modules:new Map(),groupArt:{},register(){},route(){},home(){}};
+const Lab={catalog:[...imported,...catalog.filter(m=>!imported.some(e=>e.id===m.id))],modules:new Map(),groupArt:{},register(entry){this.modules.set(entry.id,entry)},route(){},home(){}};
 for(const m of html.matchAll(/const entry=\{id:'([^']+)',group:'([^']+)'[^;]*?title:'([^']+)'/g)){
  if(!Lab.catalog.some(e=>e.id===m[1]))Lab.catalog.push({id:m[1],group:m[2],title:m[3]});
 }
@@ -32,9 +32,12 @@ for(const url of [
 assert(!/STEJNOSMERNE|SYNCHRONNI_|prezentac|TEs|TES kni/i.test(Object.values(sources).join(' ')),'no presentation or working scan-folder citations in the guide');
 assert(Object.values(sources).some(s=>s.includes('Bartoš: Teorie elektrických strojů')),'use the correct book identity');
 assert(Lab.catalog.length>50);
-assert.deepEqual(Lab.catalog.map(e=>e.id).sort(),Object.keys(entries).sort(),'guide must cover the real final catalog, without phantom modules');
+const unlisted=[...Lab.modules.values()].filter(e=>e.unlisted);
+for(const entry of unlisted)assert(!Lab.catalog.some(c=>c.id===entry.id),entry.id+' must stay out of the menu');
+const lessons=[...Lab.catalog,...unlisted];
+assert.deepEqual(lessons.map(e=>e.id).sort(),Object.keys(entries).sort(),'guide must cover the real final catalog, without phantom modules');
 const katex=require('../versions/vyvoj/m_files/fusion/particles/vendor/katex.js');
-for(const m of Lab.catalog){
+for(const m of lessons){
  const g=entries[m.id];assert(g.controls.length===2&&g.points.length>=2&&g.points.length<=3,m.id);
  assert(sources[g.source],m.id+' source');
  assert(g.controls.every(s=>s.length>25)&&g.points.every(s=>s.length>25),m.id+' empty prose');
@@ -72,7 +75,7 @@ assert(launch.hidden,'directory must not offer a guide for an absent lesson');
 for(const id of [...Object.keys(entries),...Object.keys(aliases)]){
  c.location.hash='#'+id;events.hashchange();assert(launch.hidden,id+' no duplicate floating launcher');
  launch.events.click();assert(dialog.open,id+' guide did not open');
- assert.equal(dialog.querySelector('#module-guide-title').textContent,Lab.catalog.find(m=>m.id===(aliases[id]||id)).title);
+ assert.equal(dialog.querySelector('#module-guide-title').textContent,lessons.find(m=>m.id===(aliases[id]||id)).title);
  const content=dialog.querySelector('#module-guide-content').innerHTML;
  assert(content.includes('Ovládání a pokusy')&&content.includes('Co si odnést')&&content.includes('Podklad:'));
  if(id==='sm07-dq'){
