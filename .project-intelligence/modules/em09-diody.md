@@ -31,6 +31,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 4.2.3–4.2.5, o
 - tools/telefon/kontrola.cjs
 - tools/telefon/otoceni.cjs
 - tools/telefon/porovnani.cjs
+- tools/telefon/posuv.cjs
 - tools/telefon/telefon-pokusy.js
 - versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/menice/diody.html

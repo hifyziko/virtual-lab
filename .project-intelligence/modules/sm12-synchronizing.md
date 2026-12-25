@@ -27,6 +27,7 @@ Vlastní výukový model fázování generátoru k síti a jeho metodika.
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- tools/telefon/posuv.cjs
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs

@@ -28,6 +28,7 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/posuv.cjs
 - tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/cartesian-svg.js
 - versions/vyvoj/m_files/Web/graphics-standard.js

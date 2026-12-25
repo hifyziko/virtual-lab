@@ -31,6 +31,7 @@ Chmelík: kap. 22, tištěná str. 81 (princip elektronické komutace); vlastní
 - tools/machine-construction-links.js
 - tools/module-guide-data.js
 - tools/project/lesson-regression.cjs
+- tools/telefon/posuv.cjs
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
 - versions/vyvoj/m_files/Web/graphics-standard.js

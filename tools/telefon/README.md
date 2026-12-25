@@ -65,3 +65,17 @@ Porovnání vyžaduje také pngjs v prostředí Node.js. Do původní stránky s
 
 Složka `tools/telefon` je zahrnuta do soukromého předávacího balíčku pravidly v `tools/project/handoff.cjs` pro nástroje JS, CJS, CSS, MD a JSON. Změny nebyly odeslány do veřejného Gitu. Samotné snímky v `versions/telefon/snimky` a místní kopie webu jsou obnovitelné výstupy mimo tuto předávku. Přenos pravidel a nástrojů neznamená automatický přenos přesného stavu webu z konkrétní minuty.
 
+
+
+## Svislý posuvník modulu (25. 12. 2026)
+
+Společný skript telefon.js zobrazuje v mobilním režimu stále viditelný svislý posuvník s 18 CSS px širokým samostatným dotykovým pruhem (úchyt má vizuálně 10 px). Pruh má stabilní šířku ve všech kartách lekce, nepřekrývá ovladače a nezasahuje do dotyku nad grafem nebo 3D modelem. Posuvník sleduje skutečnou výšku a polohu právě zobrazené lekce, včetně vloženého dokumentu, a neukazuje se bez svislého přesahu nebo při otevřeném dialogu. Kliknutí a tažení reagují okamžitě i při původním plynulém rolování; fungují i klávesy Home/End a PageUp/PageDown. U samostatné teorie a cvičení se používá stejný skript; v rámci HTTP ho obsluhuje nadřazený rozcestník, izolovaný soubor file:// má vlastní posuvník. PC zůstává bez posuvníku a beze změny geometrie.
+
+Regresní zkouška nad místním sestavením Pages (spustit z kořene projektu):
+  node tools/telefon/posuv.cjs tmp/cesta-k-sestaveni-pages
+Zkouška otevírá katalog, měří skutečný přesah po načtení scény a dotykem nastavuje konec a začátek. Využívá Edge/Chromium a WebKit, případně je třeba nastavit PLAYWRIGHT_BROWSERS_PATH. Výsledky tmp/scroll-complete-*.json. Nepovažovat za náhradu zkoušky na fyzickém iPhonu.
+
+
+### Fázování generátoru k síti (SM12)
+
+Časový graf history má viewBox shodný s rozměry plátna v CSS px. Na mobilu se proto značky a popisy nepřepočítávají podruhé podle dříve uloženého --ink-dense; 11 px pro matematické popisy, 12 px pro prázdný graf. Ve WebKitu se matematická sazba promítá do skutečných souřadnic SVG pomocí existující společné funkce phoneSvgLabels (omezená velikost na obrazovce). Sleduje i změnu x/y pohyblivých značek pólů. Elektrický obvod má na otočeném telefonu omezenou šířku, aby se značky nezvětšovaly spolu s celou kresbou. Regresní test posuv.cjs u SM12 uměle nastaví chybný --ink-dense na 80 px, zkontroluje skutečnou velikost a odezvu tří časových průběhů po sepnutí.

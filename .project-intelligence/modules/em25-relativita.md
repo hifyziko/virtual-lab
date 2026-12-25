@@ -28,6 +28,7 @@ Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 13, oddíly 
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- tools/telefon/posuv.cjs
 - tools/telefon/telefon-pokusy.js
 - versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/relativity/index.html

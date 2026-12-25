@@ -254,7 +254,7 @@ main .phone-options>summary{display:flex;align-items:center;justify-content:spac
 main .phone-options>summary:after{content:'＋'}
 main .phone-options[open]>summary:after{content:'−'}
 `;
-function alignSvgLabels(graph,minimumFontSize,webKitOnly=true,followGroups=false){
+function alignSvgLabels(graph,minimumFontSize,webKitOnly=true,followGroups=false,maximumFontSize=Infinity,followBoxes=false){
  const doc=graph.ownerDocument,win=doc.defaultView;
  const userAgent=win.navigator.userAgent;
  if(webKitOnly&&(!/AppleWebKit/.test(userAgent)||/Chrome|Chromium|Edg\//.test(userAgent)))return;
@@ -283,6 +283,20 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true,followGroups=false
    for(const [copy,x,y] of offsets)copy.style.translate=x+'px '+y+'px';
   }).observe(graph,{subtree:true,attributeFilter:['transform','display']});
  }
+
+ // Some moving pole labels update the foreignObject x/y rather than a group transform.
+ const boxPositions=followBoxes?new Map():null;
+ if(boxPositions){
+  new win.MutationObserver(changes=>{
+   const boxes=new Set(changes.map(m=>m.target).filter(box=>boxPositions.has(box)));
+   for(const box of boxes){
+    const {copy,initial}=boxPositions.get(box),m=box.getScreenCTM();
+    if(!m)continue;
+    const point=new win.DOMPoint(box.x.baseVal.value,box.y.baseVal.value).matrixTransform(m);
+    copy.style.translate=(point.x-initial.x)+'px '+(point.y-initial.y)+'px';
+   }
+  }).observe(graph,{subtree:true,attributeFilter:['x','y']});
+ }
  layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
  if(!doc.getElementById('phone-svg-label-style')){
   const styles=doc.createElement('style');styles.id='phone-svg-label-style';
@@ -300,7 +314,7 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true,followGroups=false
    const fragment=doc.createDocumentFragment(),origin=layer.getBoundingClientRect();
    const viewport=graph.getBoundingClientRect();
    layer.style.clipPath='inset('+[viewport.top-origin.top,origin.right-viewport.right,origin.bottom-viewport.bottom,viewport.left-origin.left].map(value=>Math.max(0,value)+'px').join(' ')+')';
-   moving?.clear();
+   moving?.clear();boxPositions?.clear();
    for(const box of graph.querySelectorAll('foreignObject')){
     const label=box.firstElementChild, matrix=box.getScreenCTM();
     const interactive='input,select,button,a[href],[tabindex]';
@@ -319,7 +333,8 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true,followGroups=false
      fontFamily:style.fontFamily,fontWeight:style.fontWeight,lineHeight:style.lineHeight,
      textAlign:style.textAlign,gap:style.gap,color:style.color
     });
-    copy.style.setProperty('font-size',Math.max(parseFloat(style.fontSize),minimumFontSize/scale)+'px','important');
+    copy.style.setProperty('font-size',Math.min(maximumFontSize/scale,Math.max(parseFloat(style.fontSize),minimumFontSize/scale))+'px','important');
+    if(Number.isFinite(maximumFontSize))for(const math of copy.querySelectorAll('.katex'))math.style.setProperty('font-size','1em','important');
     copy.removeAttribute('data-phone-label-source');
     label.dataset.phoneLabelSource='';
     if(moving){
@@ -327,6 +342,7 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true,followGroups=false
      if(group.getAttribute('display')==='none')copy.style.setProperty('display','none','important');
      moving.set(group,{copy,initial:group.getCTM()});
     }
+    boxPositions?.set(box,{copy,initial:point});
     fragment.append(copy);
    }
    layer.replaceChildren(fragment);

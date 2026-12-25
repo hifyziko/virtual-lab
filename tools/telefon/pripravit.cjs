@@ -13,7 +13,8 @@ function inject(html,exercise){
  html=edit(html,'</head>',setup+'</head>');
  if(exercise){
    html=require('./cviceni.cjs')(html);
-   return fs.existsSync(path.join(__dirname,'cviceni-platno.cjs'))?require('./cviceni-platno.cjs')(html):html;
+   html=fs.existsSync(path.join(__dirname,'cviceni-platno.cjs'))?require('./cviceni-platno.cjs')(html):html;
+   return edit(html,'</body>','<script src="telefon.js"></script></body>');
  }
  html=edit(html,"  frame.srcdoc=source;\n  Lab.dispose","  frame.srcdoc=phoneMedia.matches&&window.phoneFusionSource?window.phoneFusionSource(source,entry.id):source;\n  Lab.dispose");
  const isPhone="document.documentElement.classList.contains('telefon')";
@@ -26,7 +27,7 @@ function inject(html,exercise){
  return edit(html,'</body></html>',names.filter(f=>f.endsWith('.js')).map(f=>'<script src="'+f+'"></script>').join('\n')+'</body></html>');
 }
 const entries=['index.html','cviceni.html','teorie/derivace.html','teorie/diferencial.html','teorie/operace.html','teorie/slozky.html'];
-const adapt=(file,data)=>file.includes('/')?edit(data.toString(),'</body>','<script src="../telefon-pokusy.js"></script></body>'):inject(data.toString(),file==='cviceni.html');
+const adapt=(file,data)=>file.includes('/')?edit(data.toString(),'</body>','<script src="../telefon-pokusy.js"></script><script src="../telefon.js"></script></body>'):inject(data.toString(),file==='cviceni.html');
 module.exports={names,entries,adapt};
 if(require.main!==module)return;
 const requested=process.argv[2]||'vytvorit';

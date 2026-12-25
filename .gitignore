@@ -235,6 +235,7 @@
 !/tools/telefon/otoceni.cjs
 !/tools/telefon/overit.cjs
 !/tools/telefon/porovnani.cjs
+!/tools/telefon/posuv.cjs
 !/tools/telefon/pripravit.cjs
 !/tools/telefon/telefon-cviceni.css
 !/tools/telefon/telefon-fuze.js

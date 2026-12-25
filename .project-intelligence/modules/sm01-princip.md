@@ -30,6 +30,7 @@ Chmelík: kap. 37–38, tištěné str. 120–121 a 125 (transformace a model st
 - tools/module-guide-data.js
 - tools/module-guide.js
 - tools/project/lesson-regression.cjs
+- tools/telefon/posuv.cjs
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs

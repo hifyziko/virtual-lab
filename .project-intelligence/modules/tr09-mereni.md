@@ -28,6 +28,7 @@ V. Bartoš, B. Skala, Měření na elektrických strojích, 2002, kap. 3.1–3.4
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- tools/telefon/posuv.cjs
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs

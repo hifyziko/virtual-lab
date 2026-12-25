@@ -112,6 +112,13 @@ main[data-machine-viewport="sm07-dq"] .steps, main[data-machine-viewport="sm08-r
 main[data-machine-viewport="sm10-pmsm-drive"] .insight>div:has(#statusTitle){display:none!important}
 main[data-machine-viewport="sm12-synchronizing"] #switch{height:auto!important;min-height:100px!important}
 main[data-machine-viewport="sm12-synchronizing"] #circuit{width:100%!important;height:auto!important}
+/* This history renderer sets its viewBox to clientWidth/clientHeight, so its
+   labels are already expressed in displayed CSS px. Do not scale them twice
+   using a temporarily stale shared SVG ink gain. */
+main[data-machine-viewport="sm12-synchronizing"] #history foreignObject>div>.katex{font-size:11px!important}
+main[data-machine-viewport="sm12-synchronizing"] #history #chart-empty text{font-size:12px!important}
+main[data-machine-viewport="sm12-synchronizing"] #circuit{max-width:440px!important;margin-inline:auto!important}
+
 main[data-machine-viewport="sm-stability"] #power, main[data-machine-viewport="sm-stability"] #history,main #torquePlot,main #tractionPlot,main #map,main #chartU,main #chartI,main #currentPlot,main #voltagePlot,main #momentCurve,main #abcChart,main #dqChart,main #timeTrace,main :is(svg,canvas)#characteristic,main #envelopePlot,main #wavePlot,main #forcePlot,main #lower,main #upper,main #barPlot,main #profile,main #crossPlot,main #history,main #plot.plot,main #power:not(button),main #phasors.diagram{height:clamp(210px,67vw,355px)!important}
 main #voltagePlot,main #forcePlot,main #wavePlot{height:clamp(155px,47vw,240px)!important}
 main #torquePlot,main #tractionPlot,main #map,main.angle-lab #upper,main #plot.plot{height:clamp(280px,86vw,440px)!important}
@@ -493,6 +500,14 @@ main[data-foundation-module="mag02-hystereze"] #sample{max-height:400px!importan
     }
     if(id==='tr09-mereni'||id==='am06-mereni')pinReadingDialog(doc,frame);
     if(['tr09-mereni','am06-mereni','sm13-mereni','dc22-mereni','dc23-mereni'].includes(id))pinReadingDialog(doc,frame,'pointDetail');
+    if(id==='sm12-synchronizing'){
+      // Project KaTeX into the graph's true CSS coordinates on WebKit.
+      const history=doc.getElementById('history'),phasors=doc.getElementById('phasors'),circuit=doc.getElementById('circuit'),machine=doc.getElementById('machine');
+      if(history)window.phoneSvgLabels?.(history,11,true,false,12);
+      if(phasors)window.phoneSvgLabels?.(phasors,10,true,true,13);
+      if(circuit)window.phoneSvgLabels?.(circuit,10,true,false,13);
+      if(machine)window.phoneSvgLabels?.(machine,10,true,false,13,true);
+    }
     if(id==='sm01-princip'){
       for(const chart of doc.querySelectorAll('#characteristic,#timeTrace'))window.phoneSvgLabels?.(chart,0);
       const machine=doc.getElementById('machine');
