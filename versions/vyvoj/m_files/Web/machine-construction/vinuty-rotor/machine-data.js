@@ -46,7 +46,7 @@ window.MachineGeometry=function(T){
  part('hub','rotor','Vnitřní kroužky a oběžné kolo','Inner races and impeller',[-2,0,0],rotor);
  part('shaft','rotor','Hřídel s perem','Keyed shaft',[-4.45,0,0],axle);
  return machine(y,2.1,localize('Kroužkový asynchronní motor','Wound-rotor induction motor'),
-  localize('V podélném řezu sleduj tři hladké kroužky. Zastav rotor a najdi na každém kroužku kartáč. Od kartáčů vedou pevné přívody ke svorkám K, L, M. Roztoč rotor a porovnej pohyb kartáčů a kroužků. Přes tento kluzný kontakt lze k trojfázovému vinutí rotoru připojit vnější odpory a změnit rozběhový proud i moment. Odkrýváním porovnej obě vinutí. Počty drážek jsou výukovým předpokladem modelu AM06.',
-  'Pause the rotor and follow each stationary brush to K, L or M. Restart and watch the rings turn under the brushes. External resistors connected here change starting current and torque. Reveal the two windings. Slot counts are illustrative, as in AM06.'),
+  localize('V podélném řezu sleduj tři hladké kroužky. Zastav rotor a najdi na každém kroužku kartáč. Od kartáčů vedou pevné přívody ke svorkám K, L, M. Roztoč rotor a porovnej pohyb kartáčů a kroužků. Přes tento kluzný kontakt lze k trojfázovému vinutí rotoru připojit vnější odpory a změnit rozběhový proud i moment. Odkrýváním porovnej obě vinutí. Počty drážek jsou orientační.',
+  'Pause the rotor and follow each stationary brush to K, L or M. Restart and watch the rings turn under the brushes. External resistors connected here change starting current and torque. Reveal the two windings. Slot counts are illustrative.'),
   [['Kostra','Frame','frame base fan-cover terminals'],['Kartáče','Brushes','brushes bearing cage-0 cage-1 external-fan hub'],['Stator','Stator','stator-core'],['Vinutí','Winding','stator-winding'],['Kroužky','Rings','slip-rings'],['Cívky','Coils','wound-rotor'],['Rotor','Rotor','rotor-core'],['Hřídel','Shaft','shaft']]);
 };

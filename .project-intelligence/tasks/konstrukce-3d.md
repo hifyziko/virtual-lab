@@ -1,5 +1,11 @@
 # Konstrukce elektrických strojů ve 3D
 
+## Texty prohlídek
+
+25. 12. 2026 – V galerii, popiscích součástí a výkladu popisovat hotový stroj, jeho funkci, ovládání a meze zobrazení. Neuvádět zde původ geometrie, postup tvorby ani historii variant. Odkazy na literaturu, autory, licence a oznámení o úpravách patří na samostatnou stránku ZDROJE.html. Platí také pro anglické texty.
+
+Kontrola ve vykresleném webu zahrnula 17 karet a čtyři samostatné vstupy (Roebelova tyč, CREATOR, hluboká tyč, IPMSM Prius) v rozměrech 1366 × 620, 1920 × 1080 a 390 × 844 s dotykem. Všech 63 prohlídek se otevřelo bez běhové chyby. Při kontrole anglických popisků byl ještě upřesněn popis 28 magnetů vnitřního rotoru CIAG.
+
 ## AG10 – budič a odkaz na Roebelovu tyč
 
 WEG Synchronous Alternators, AG10 Line 12638144, oddíl 6.6 a tabulka 6.2 popisují dvě poloviny usměrňovače, dvě trojice diod DS6 M8 s opačnou polaritou pouzdra a ochranný varistor. Osm pevných pólů, 36 drážek kotvy, krok čtyři a vedení přívodů jsou výukové volby. Na zadním štítu odstraněno překrytí prstenců, soustružené plochy mají oddělené normály na hranách. AG10 i Stavba statoru používají barLink jako TVV. U AG10 je Roebelova tyč srovnávací ukázkou.

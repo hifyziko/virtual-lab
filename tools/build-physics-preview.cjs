@@ -122,9 +122,6 @@ if(visual){
     .replace('</head>',slug==='dc-megawatt'?'<style>@media(min-width:721px) and (max-height:430px){.machine-studio .machine-workspace{min-height:0;padding:4px;gap:4px}.machine-studio .machine-header,.machine-studio .machine-controls{padding:3px 5px}.machine-guide{display:none}}</style></head>':'</head>')
     .replace('../../fusion/particles/vendor/three.js','../../shared/particles/vendor/three.js')
     .replace('href="../../index.html"','href="../../index.html#group-'+group+'"')
-    .replace('<p id="mc-intro"></p>',slug==='my1016'
-      ? '<p class="mc-source mc-credit">3D CAD: <a href="https://github.com/joseluizmendonca/MY_1060_reverse_engineered">José Luiz Mendonça</a> · <a href="GPL-3.0.txt">GPLv3</a></p><p id="mc-intro"></p>'
-      : '<p id="mc-intro"></p>')
     .replace('</aside>','<p class="mc-source"><a href="ZDROJE.html">Zdroje a licence / Sources and license</a></p></aside>'));
    fs.writeFileSync(path.join(place,name),data);
   }

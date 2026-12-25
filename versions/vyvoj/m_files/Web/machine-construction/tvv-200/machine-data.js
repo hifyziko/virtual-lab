@@ -227,7 +227,7 @@ for(const s of [-1,1]){
  }
  pipe([[2652,s*278,0],[2597,s*291,0],[2310,s*310,0],[2265,s*341,0],[2265,s*393,0]],13,12);
 }
-part('field-leads','Přívody v hřídeli','Excitation leads','Dva přívody v osovém vrtání jsou propojené s kroužky radiálními šrouby. Délka tyče přívodu je 2 105 mm podle RD, obr. 48. Detaily průchodů jsou schematické.','rotor','#b86536',4.6,.54);
+part('field-leads','Přívody v hřídeli','Excitation leads','Dva přívody v osovém vrtání jsou propojené s kroužky radiálními šrouby. Délka tyče přívodu je 2 105 mm. Detaily průchodů jsou schematické.','rotor','#b86536',4.6,.54);
 // Abramov, tables on PDF pp. 56 and 68. 30 slots, 12-slot throw.
 // Slotted bore; a single profile for all laminations in the web preview.
 const bore=617.5,stPitch=tau/30,lip=Math.asin(25/bore);
@@ -303,7 +303,7 @@ for(let i=0;i<30;i++)for(let layer=0;layer<=1;layer++)
  }
  join(inner[0],outer[0]);join(outer.at(-1),inner.at(-1));
 }
-part('bar-wrap','Izolace statorových tyčí','Bar groundwall insulation','Třicet drážek, dvě vrstvy a krok dvanáct drážek. Vidíš vnější izolaci tyčí. Čela se rozbíhají na kuželové ploše. Přesná prostorová dráha je rekonstrukce.','stator','#c79562',-.12,.13);
+part('bar-wrap','Izolace statorových tyčí','Bar groundwall insulation','Třicet drážek, dvě vrstvy a krok dvanáct drážek. Vidíš vnější izolaci tyčí. Čela se rozbíhají na kuželové ploše. Prostorová dráha je znázorněna přibližně.','stator','#c79562',-.12,.13);
 for(let i=0;i<30;i++)for(let layer=0;layer<=1;layer++){
  const pp=barStations(i,layer);
  for(let column=0;column<4;column++){
@@ -340,7 +340,7 @@ for(const s of [-1,1])for(let i=0;i<30;i+=2){
  if(s<0)points.reverse();
  sweep(points);
 }
-part('basket-support','Podpěry a opěrné kruhy','End winding supports','Opěrné kruhy a konzoly přenášejí síly z čel do přítlačné desky. Vycházejí z řezu statorem v STO, opakování po obvodu je odhad.','stator','#735345',-.12,.16);
+part('basket-support','Podpěry a opěrné kruhy','End winding supports','Opěrné kruhy a konzoly přenášejí síly z čel do přítlačné desky. Rozmístění po obvodu je orientační.','stator','#735345',-.12,.16);
 for(let i=0;i<30;i++)for(const s of [-1,1])for(const x of ties){
  const f=(x-2150)/948;
  for(let l=0;l<2;l++){
@@ -411,7 +411,7 @@ for(const s of [-1,1]){
  const profile=[[2830,682],[2885,658],[3017,658],[3060,692],[3060,714],[3017,677],[2885,677],[2830,701],[2830,682]].map(([x,r])=>[s*x,r]);
  lathe(s<0?profile.reverse():profile,128);
 }
-part('fan-guide','Usměrňovací prstence','Fan shrouds','Prstence kolem špiček lopatek oddělují sací a výtlačný prostor. Radiální vůle 3 mm odpovídá tabulce 8.2 STO.','cooling','#657787',-.12,.45);
+part('fan-guide','Usměrňovací prstence','Fan shrouds','Prstence kolem špiček lopatek oddělují sací a výtlačný prostor. Radiální vůle je 3 mm.','cooling','#657787',-.12,.45);
 // STO fig. 5.1. External envelope and support details are schematic.
 const paint='#216988',rim='#4389a3';
 function box(x,y,z,l,h,w){
@@ -442,7 +442,7 @@ for(let s of [-1,1]){
   pin(X,0,t*1842,119,15,2,64);
  }
 }
-part('frame','Plášť a boční patky','Frame and feet','Tvar skříně a patek vychází z celkového pohledu. Vnitřní chladicí okruh je vynechán.','housing',paint,-5.6,.24,.42);
+part('frame','Plášť a boční patky','Frame and feet','Skříň stojí na patkách. Vnitřní chladicí okruh je vynechán.','housing',paint,-5.6,.24,.42);
 for(const s of [-1,1]){
  const ring=(x,w,r,R)=>sleeve(s*x-w/2,s*x+w/2,r,R,5);
  ring(3448,94,320,1802);ring(3513,34,1320,1635);ring(3516,40,325,660);ring(3555,38,280,466);
@@ -523,13 +523,13 @@ for(let x of [2550,2990])for(let z of [-416,0,416]){
  box(x,-2166,z,110,93,76);
  for(let dir of [-1,1])pin(x+dir*23,-1214,z,12,54,1,12);
 }
-part('leads','Šest vývodů statoru','Six terminals','Začátky a konce tří fází. Nahoře jsou dvě přípojky pro chlazení každého vývodu. Vnitřní sběrnice a trasy jejich hadic nejsou doložené.','housing','#b97a4e',-5.6,.58);
+part('leads','Šest vývodů statoru','Six terminals','Začátky a konce tří fází. Nahoře jsou dvě přípojky pro chlazení každého vývodu. Vnitřní sběrnice a trasy jejich hadic nejsou zobrazeny.','housing','#b97a4e',-5.6,.58);
 for(let i=0;i<12;i++){
  const a=tau*i/12;
  solid([[1251,-30],[1310,-30],[1310,30],[1251,30]].map(p=>polar(a,...p)),-2140,2140);
  for(let x of [-1920,-640,640,1920])padAt(x,a,1310,1551,-19,19,88);
 }
-part('stator-mount','Podélná žebra a závěsy','Stator supports','Žebra přenášejí síly mezi svazkem a pláštěm. Profil a rozložení jsou odhadem z celkového řezu.','housing','#476675',-2.7,.34);
+part('stator-mount','Podélná žebra a závěsy','Stator supports','Žebra přenášejí síly mezi svazkem a pláštěm. Profil a rozložení jsou přibližné.','housing','#476675',-2.7,.34);
 // Selected hydraulic paths. Samples are positions, not measured flow rates.
 const studies={
  water:{cs:'Voda',en:'Water',flow:true},
@@ -632,7 +632,7 @@ for(const s of [-1,1]){
  route('gas',pts([[duct,1400],[duct,1260],[duct,780],[duct,578]]),cold,15,2);
 }
 
-const vent=panel('vent','Kanál rotoru','Rotor duct','Vodík vstupuje klínem, prochází šikmým kanálem po boku měděných pásů, obrací se u zaobleného dna a vrací se druhou stranou. Zobrazen je princip jedné větve podle RD, obr. 3b.');
+const vent=panel('vent','Kanál rotoru','Rotor duct','Vodík vstupuje klínem, prochází šikmým kanálem po boku měděných pásů, obrací se u zaobleného dna a vrací se druhou stranou. Sleduj průtok jednou větví.');
 for(let k=0;k<14;k++)box(0,393.2+Math.floor(k/2)*14.64+k%2*7.09,0,562,6.98,27.9);
 attach(vent,'#c47442',.68);
 for(const s of [-1,1])box(0,520,s*18,562,34,8);
@@ -669,6 +669,6 @@ for(const p of parts){
    p.fitPoints.push(new T.Vector3(x,y,z));
  }
 }
-return {studies,revealOrder,stableMobileCanvas:true,barLink:'../hladky-rotor/roebel.html?stroj=tvv-200',animateFlow:(id,t)=>{for(const draw of tracks[id]||[])draw(t)},title:{cs:'Turbogenerátor TVV‑200‑2',en:'TVV‑200‑2 generator'},intro:'Výuková rekonstrukce podle RD 34.45.605, STO 015‑2009 a Abramova. Modrá označuje chladnější médium, oranžová ohřáté.',lesson:'V nabídce Zobrazit zvol Voda. Sleduj rozdělení proudu do dvou tyčí a návrat přes měděné trubky do další dvojice. V pohledu Vodík zastav tok a sleduj, jak se oba ventilátory otáčejí s rotorem. Spusť tok a zastav rotor. Šipky dál ukazují cestu vodíku, protože obě animace lze pozastavit nezávisle. Ventilátory odvádějí ohřátý plyn z mezery k chladičům. Ochlazený plyn se radiálními kanály svazku vrací do mezery. V pohledu Drážka sleduj, jak se plyn dostane až pod měděné pásy. Směry jsou názorné, rychlosti a teploty se nepočítají.\n\nZvol Buzení a sleduj světlé značky na kroužcích. Kroužky a přívody se otáčejí s hřídelí. Pevné kartáče po kroužcích kloužou a udržují elektrické spojení s budicím vinutím. Zvol Bez kostry a sleduj pohyb rotoru. Tlačítkem Zastavit rotor si pohyb pozastav a následně ho znovu spusť. Sleduj, že se spolu s hřídelí otáčejí oba kroužky, zatímco statorové tyče zůstávají na místě. Vrať se k celku a posouvej Odkrývání až na Cívky. Stejnosměrný proud v budicím vinutí vytváří dva magnetické póly. Při jedné mechanické otáčce projde kolem statorové tyče severní i jižní pól. Při 3 000 ot/min se tak indukované napětí opakuje 50krát za sekundu. Animace je zpomalená. Odkrýváním přejdi od izolace k mědi. Tlačítkem Roebelova tyč otevři detail vodičů. Tvar čel a skříně je přibližný. Model ukazuje vybrané větve chlazení. Nezobrazuje úplné zapojení fází ani všechny rozvody chladiva.',parts,center:[0,0,0],axis:[1,0,0],fitToParts:true,studioFinish:true,initialView:[2.24,.29],fieldOfView:29};
+return {studies,revealOrder,stableMobileCanvas:true,barLink:'../hladky-rotor/roebel.html?stroj=tvv-200',animateFlow:(id,t)=>{for(const draw of tracks[id]||[])draw(t)},title:{cs:'Turbogenerátor TVV‑200‑2',en:'TVV‑200‑2 generator'},intro:'Modrá označuje chladnější médium, oranžová ohřáté.',lesson:'V nabídce Zobrazit zvol Voda. Sleduj rozdělení proudu do dvou tyčí a návrat přes měděné trubky do další dvojice. V pohledu Vodík zastav tok a sleduj, jak se oba ventilátory otáčejí s rotorem. Spusť tok a zastav rotor. Šipky dál ukazují cestu vodíku, protože obě animace lze pozastavit nezávisle. Ventilátory odvádějí ohřátý plyn z mezery k chladičům. Ochlazený plyn se radiálními kanály svazku vrací do mezery. V pohledu Drážka sleduj, jak se plyn dostane až pod měděné pásy. Směry jsou názorné, rychlosti a teploty se nepočítají.\n\nZvol Buzení a sleduj světlé značky na kroužcích. Kroužky a přívody se otáčejí s hřídelí. Pevné kartáče po kroužcích kloužou a udržují elektrické spojení s budicím vinutím. Zvol Bez kostry a sleduj pohyb rotoru. Tlačítkem Zastavit rotor si pohyb pozastav a následně ho znovu spusť. Sleduj, že se spolu s hřídelí otáčejí oba kroužky, zatímco statorové tyče zůstávají na místě. Vrať se k celku a posouvej Odkrývání až na Cívky. Stejnosměrný proud v budicím vinutí vytváří dva magnetické póly. Při jedné mechanické otáčce projde kolem statorové tyče severní i jižní pól. Při 3 000 ot/min se tak indukované napětí opakuje 50krát za sekundu. Animace je zpomalená. Odkrýváním přejdi od izolace k mědi. Tlačítkem Roebelova tyč otevři detail vodičů. Tvar čel a skříně je přibližný. Model ukazuje vybrané větve chlazení. Nezobrazuje úplné zapojení fází ani všechny rozvody chladiva.',parts,center:[0,0,0],axis:[1,0,0],fitToParts:true,studioFinish:true,initialView:[2.24,.29],fieldOfView:29};
 };
 
