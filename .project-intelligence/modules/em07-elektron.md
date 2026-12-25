@@ -29,6 +29,7 @@ J. J. Thomson, Cathode Rays (1897). E. Rutherford, The Scattering of α and β P
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
 - tools/telefon/overit.cjs
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/electron-story/index.html
 - versions/vyvoj/m_files/electron-story/style.css
 

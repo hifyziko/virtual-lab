@@ -6,6 +6,17 @@
   css.id='telefon-native-style';
   css.textContent=String.raw`
 @media(max-width:600px){
+ html.telefon #app#app .sp-transition .learning-controls>#sp-pause{inline-size:6.25em!important;flex:none!important}
+ html.telefon #app#app .sp-transition .sp-scene-header{min-block-size:44px!important;align-content:start!important}
+ html.telefon #app#app .sp-transition #sp-note{min-block-size:58px!important}
+ html.telefon #app#app .sp-transition .learning-controls>label{flex:0 0 auto!important;width:auto!important;white-space:nowrap!important}
+ html.telefon #app#app .sp-transition .sp-layout,
+ html.telefon #app#app .sp-transition .sp-graphs{grid-template-columns:minmax(0,1fr);height:auto}
+ html.telefon #app#app .sp-transition .sp-positions{display:flex;flex-wrap:wrap;margin-left:0}
+ html.telefon #app#app .sp-transition :is(.sp-positions,.learning-controls){gap:5px}
+ html.telefon #app#app .sp-transition .sp-scene{flex:none;height:62vw}
+ html.telefon #app#app .sp-transition .sp-rod-open{height:220px;flex:none}
+ html.telefon #app#app .sp-transition .sp-graphs svg{flex:none;height:160px}
  html.telefon #winding-field-view:has(.winding-slot-number:nth-child(33 of .winding-slot-number))
  .winding-slot-number:not(:nth-child(5n of .winding-slot-number),:nth-child(1 of .winding-slot-number)){display:none!important}
 }
@@ -45,6 +56,22 @@ html.telefon #app#app>.workspace:not(.imported-workspace){
   & .rf-primary .control:has(.rf-phase-count){flex-direction:row!important;width:100%!important}
   & .rf-primary .control>label[for=phase-count-range]{flex:0 0 auto!important;white-space:nowrap!important}
   & .rf-primary .rf-phase-count{flex:1 1 0;width:auto}
+  & .parameter-slider>output{inline-size:3.4ch;text-align:end}
+  & .control:has(>input[type=range])>output{inline-size:6.5ch;text-align:end}
+  & .control:has(:is(#harmonicShift,#harmonicAmp,#grade))>output{inline-size:8ch}
+  & #pitchReadout{min-inline-size:13em!important}
+  & #pitchSigned{inline-size:13em!important;flex:none!important}
+  & :is(#play,#bc-play,#ee-pause){min-inline-size:7.4em!important}
+  & #phase-count-value{inline-size:4.7ch;text-align:end}
+  &.rf-workspace .rf-primary .control:has(#nu){width:100%!important;flex-direction:row!important}
+  &.rf-workspace .rf-primary #nu{flex:1;min-width:0}
+  &.rf-workspace .rf-editor-heading{height:34px!important}
+  &.rf-workspace .rf-page:not([hidden]){display:block!important;flex:0 0 8.6em!important;inline-size:8.6em!important;min-height:32px!important}
+  &.rf-workspace .rf-phase{grid-template-columns:5.4em 1.2em minmax(0,1fr) 4.2em!important}
+  &.rf-workspace .rf-editors [data-rf-offpage]{display:none!important}
+  &[data-module="04-cinitel"] #timeValue{inline-size:13ch!important}
+  &[data-module="01-drazky"] .plotlegend:has(.phase-legend){height:5.1em!important;min-height:5.1em!important;gap:1px 5px!important;align-content:center!important}
+  &[data-module="01-drazky"] .phase-legend{display:contents!important}
   & .control:has(#pitch){display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important}
   & .control:has(#pitch)>label{max-width:100%!important}
   & .control #pitch{grid-area:2/1/3/-1}
@@ -73,7 +100,21 @@ html.telefon #app#app>.workspace:not(.imported-workspace){
   & .plotlegend b{font-size:13px!important;white-space:normal!important}
   & .canvaswrap,& .energy-chart{position:relative!important;width:100%!important;height:clamp(236px,72vw,375px)!important;min-height:0!important;flex:none!important;min-width:0!important;margin:0!important}
   & :is(.winding-overview,.harmonic-motion,.induction-faithful)>.plotcard:first-child .canvaswrap,&.rf-workspace .plotcard:first-child .canvaswrap{height:clamp(304px,94vw,480px)!important}
-  & .transformer .canvaswrap{height:clamp(380px,112vw,560px)!important}
+  /* Shared strip stays above the plot. Additional settings follow it in reading order. */
+  &:has(>.gridplots.transformer){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important;grid-template-rows:auto auto auto!important;gap:6px!important;align-items:center!important}
+  & .lesson-control-strip:has(#conversionControls){display:contents!important}
+  & .lesson-control-strip:has(#conversionControls) button:is(#tab1,#tab2){grid-row:1!important;width:100%!important}
+  & .lesson-control-strip:has(#conversionControls)>.control{grid-area:2/1/3/-1!important;padding-inline:7px!important}
+  &>.gridplots.transformer{grid-area:3/1/4/-1!important}
+  & #conversionControls:not([hidden]){grid-area:4/1/5/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:6px!important;padding:8px!important;align-items:center!important;background:var(--panel,#fff)!important;border:1px solid #d5e4df!important;border-radius:10px!important}
+  & #conversionControls>.control:first-child,#conversionControls>.control:last-child{grid-column:1/-1!important}
+  & #conversionControls>.control:has(input[type=range]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;height:auto!important}
+  & #conversionControls>.control>input[type=range]{width:100%!important;flex:auto!important}
+  & .gridplots.transformer .plothead{display:grid!important;grid-template-columns:1fr max-content!important;grid-template-rows:23px 31px!important;gap:0 6px!important}
+  & .gridplots.transformer .plothead>button{grid-area:1/2/3/3!important}
+  & .gridplots.transformer .plothead>#plot0-title{grid-area:1/1!important}
+  & .gridplots.transformer .plothead>.inrush-current-fit{grid-area:2/1!important}
+  & .gridplots.transformer .canvaswrap{height:clamp(456px,128vw,568px)!important}
   & :is(.canvaswrap,.energy-chart)>canvas{display:block;position:absolute!important;inset:0!important;height:100%!important;min-width:0!important;min-height:0!important;width:100%!important;max-width:100%!important}
   & :is(.dc-controls,.wc-controls,.cm-controls,.bc-controls,.dd-controls,.learning-controls,.compose-toolbar)>label:has(input[type=range]),& .sk-live-pitch{
     display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;flex:1 1 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;margin:0!important;gap:0 8px!important;align-items:center!important;
@@ -88,7 +129,8 @@ html.telefon #app#app>.workspace:not(.imported-workspace){
   }
   & .dc-chart-panel{display:flex!important;flex-direction:column!important;align-items:stretch!important}
   & .dc-chart-panel svg{height:auto!important;min-height:0!important;max-width:100%!important;width:100%!important;flex:none!important}
-  &.dc-bldc-position .dc-chart-panel svg{height:184px!important}
+  &.dc-bldc-position .dc-charts{order:-1}
+  &.dc-bldc-position .dc-chart-panel svg{height:clamp(204px,56vw,260px)!important}
   & .learning-stat{min-width:0;box-sizing:border-box;padding:5px!important}
   & .learning-stat>span{font-size:13px!important;white-space:normal!important}
   & .learning-stat>strong{font-size:15px!important;white-space:nowrap}
@@ -107,6 +149,10 @@ html.telefon #app#app>.workspace:not(.imported-workspace){
   & #cm-overlap,& .cm-equations{flex-wrap:wrap!important;gap:3px 8px!important;white-space:normal!important;max-width:100%!important}
   & .cm-amount-help{position:static!important;width:100%!important;max-width:100%!important}
   & .cm-graph-tabs>button{flex:1 1 0!important;min-width:0!important;padding-inline:3px!important;font-size:13px!important}
+  &[data-module="06-casoprostor"] .branches button[id^="branch-"]{min-block-size:3.6em!important}
+  &.rf-workspace .plotcard .plotlegend:has(#pole-legend){height:60px!important;min-height:60px!important;align-content:center!important;row-gap:0!important}
+  &[data-module="12-krok"] .plotcard .plotlegend:has(#pitchLegend2){min-height:145px!important;align-content:start!important}
+  &[data-module="12-krok"] #pitchLegend2>b{order:5!important}
   &.rf-workspace .plotcard:has(#plot2) .canvaswrap{height:clamp(170px,48vw,290px)!important}
   & .sk-settings{inset:auto!important;position:static!important;box-sizing:border-box!important;width:100%!important;height:auto!important;max-height:none!important;margin:0!important}
   & .sk-settings>.learning-controls{flex-wrap:wrap!important}

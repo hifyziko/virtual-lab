@@ -36,12 +36,12 @@ const InjectorScene = (() => {
     plate(c,x,y,w,h,a,b);
   }
   function label(c,text,x,y,color=ink,size=15,align='center'){
-    c.fillStyle=color;c.font='600 '+size+'px "Segoe UI",sans-serif';c.textAlign=align;c.fillText(text,x,y);
+    c.fillStyle=color;c.font=(globalThis.HiFyzikoTokens?.font('body',size,'strong','caption')??'600 '+size+'px "Segoe UI",sans-serif');c.textAlign=align;c.fillText(text,x,y);
   }
   function detailLabeler(annotations){
     const placed=[];
     return (c,text,x,y,color=ink,size=15,align='center')=>{
-      c.font='600 '+size+'px "Segoe UI",sans-serif';
+      c.font=(globalThis.HiFyzikoTokens?.font('body',size,'strong','caption')??'600 '+size+'px "Segoe UI",sans-serif');
       const width=c.measureText(text)?.width??text.length*size*.55;
       const left=x-(align==='center'?width/2:align==='right'?width:0);
       let baseline=y;
@@ -693,7 +693,7 @@ const InjectorScene = (() => {
       [sectionX(850),'Iontová past'],[sectionX(1000),'Kanál'],[plasmaX,'Tokamak']];
     const active=f.t<.34?0:f.t<.57?1:f.t<.73?2:f.t<.84||f.impact?3:f.t<.9?4:5;
     const size=Math.min(13,w/61);
-    c.font='600 '+size+'px "Segoe UI",sans-serif';
+    c.font=(globalThis.HiFyzikoTokens?.font('body',size,'strong','caption')??'600 '+size+'px "Segoe UI",sans-serif');
     const widths=marks.map(([,name])=>c.measureText(name)?.width??name.length*size*.55);
     let edge=0;
     marks.forEach(([x,name],i)=>{

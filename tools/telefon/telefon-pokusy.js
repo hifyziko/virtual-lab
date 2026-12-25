@@ -6,7 +6,12 @@ window.phoneSource=(source,id)=>{
   // Keep the diode name to the right of the branch, below its voltage arrow.
   return source.replace("math(x+14,y-15,'D_'+suffix,28)","math(x+42,y+29,'D_'+suffix,28)");
  }
- if(id==='em08-stridac')return source.replace("math(a+49,y,'D_'+n,44)","math(a+61,y,'D_'+n,44)")
+ if(id==='em18-vykon')return source.replace('if(!micro){\n        const axis=basis', 'if(micro){ctx.translate(485,261);ctx.scale(1.34,1.34);ctx.translate(-485,-261);}if(!micro){\n        const axis=basis');
+ if(id==='em08-stridac')return source
+  .replace('const top=19,bottom=height-4','const top=39,bottom=height-4')
+  .replace("line(right-177,10,right-161,10,colors[0],2.5)+label(right-156,14,'Tranzistor')","line(200,24,222,24,colors[0],3)+label(230,31,'Tranzistor')")
+  .replace("line(right-67,10,right-51,10,colors[1],2.5)+label(right-46,14,'Dioda')","line(468,24,490,24,colors[1],3)+label(498,31,'Dioda')")
+  .replace("math(a+49,y,'D_'+n,44)","math(a+61,y,'D_'+n,44)")
   .replace("math(a-23,y+35,'V_'+n,44)","math(a-(j?16:23),y+35,'V_'+n,44)");
  if(id==='em12-pulzni')return source.replace("math(diode,16,'D_1')","math(diode+4,12,'D_1')")
   .replace("math(middle-28,cy,'V_1',32)","math(middle-34,cy,'V_1',32)");
@@ -53,6 +58,8 @@ main>header button.phone-guide{margin:0 0 0 auto;width:64px;min-width:64px;min-h
 main>header>:is(div,label,select):not([hidden]){order:2;display:flex;flex:1 1 290px;align-items:center;justify-content:space-between;gap:6px;min-width:0;max-width:100%;margin:0;padding:0}
 main>header select{flex:1 1 0;max-width:100%;width:0}
 main>header [data-header-control]:not([hidden]),main>header>label:not([hidden]){flex:1 1 100%}
+.plothead>div:has(#homeView) #passage{order:10}
+.power-stage .lesson-panel #relation{min-height:41px}
 main :is(.plothead,.bridgeHead,.field-heading,.scene-heading,.probe,.scopeScale){flex-wrap:wrap;gap:5px;min-width:0;max-width:100%;height:auto}
 main :is(.plothead,.bridgeHead,.scopeTitle){align-items:center}
 main .katex{font-size:1.04em}
@@ -77,6 +84,34 @@ main :is(#settings,#loadSetup,.loadSetup) :is(span,label,output):not(.katex *){f
 main :is(#settings,#loadSetup,.loadSetup) output{min-width:max-content;margin-left:auto;text-align:right}
 main :is(#settings,#loadSetup,.loadSetup) input[type=range]{flex:1 1 58px;width:65px;min-width:45px}
 main :is(#loadOptions,.loadChoices,.scopeTitle,.flowLegend,.key,#key,#readings,#diodeTact,#probes,.probe,.loadChoices,#fsLabel):not([hidden]){display:flex;align-items:center;flex-flow:row wrap;justify-content:flex-start;gap:5px 9px;width:100%;max-width:100%;height:auto;min-height:0;flex:none;white-space:normal;margin:0;font-size:13px}
+body:is([data-lesson=jednofazovy],[data-lesson=pwm]) main #settings:not(:empty){
+ display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:30px;align-content:start
+}
+body:is([data-lesson=jednofazovy],[data-lesson=pwm]) main #settings>.control{grid-column:1;min-width:0}
+body:is([data-lesson=jednofazovy],[data-lesson=pwm]) #settings>.control:has(:is(#level,#refHz)){grid-row:1}
+body:is([data-lesson=jednofazovy],[data-lesson=pwm]) #settings>.control:has(:is(#levelAfter,#depth)){grid-row:2}
+body:is([data-lesson=jednofazovy],[data-lesson=pwm]) #settings>.control:has(#carrier){grid-row:3}
+body:is([data-lesson=jednofazovy],[data-lesson=pwm]) #settings>.control:has(#stepMs){grid-row:4}
+body[data-lesson=jednofazovy] #settings>.control:has(#afterHz){grid-row:5}
+body[data-lesson=jednofazovy] #settings>.control:has(#afterDepth){grid-row:6}
+body[data-lesson=jednofazovy] #settings>.control:has(:is(#depth,#refHz,#afterDepth,#afterHz))>span{width:12em;flex:none;white-space:nowrap}
+body[data-lesson=pwm] main #settings:not(:empty){min-height:139px}
+body[data-lesson=pulzni] main #settings:has(#stepMs){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(6,30px);align-content:start}
+body[data-lesson=pulzni] main #settings>.control:has(#shape){grid-area:2/1}
+body[data-lesson=pulzni] main #settings>.control:has(#duty){grid-area:3/1}
+body[data-lesson=pulzni] main #settings>.control:has(#dutyAfter){grid-area:4/1}
+body[data-lesson=pulzni] main #settings>.control:has(#stepMs){grid-area:5/1}
+body[data-lesson=pulzni] main #settings>.control:has(#carrier){grid-area:6/1}
+body[data-lesson=pulzni] main #settings>.control:has(#band){grid-area:6/1}
+body[data-lesson=pulzni] main #settings>.control:has(#controlMode){grid-area:1/1}
+body[data-lesson=pulzni] main #settings>.control:has(#setpoint){grid-area:3/1}
+body[data-lesson=pulzni] main #settings>.control:has(#setpointAfter){grid-area:4/1}
+body[data-lesson=pulzni] main #loadSetup:not(:empty){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:30px;align-content:start}
+body[data-lesson=pulzni] #loadSetup>.control:has(#inductance){grid-row:1;grid-column:1}
+body[data-lesson=pulzni] #loadSetup>.control:has(#inductance)>span{inline-size:10.2em;flex:none}
+body[data-lesson] main .scopeHeader #scopeZero{width:9.6em;min-width:9.6em;flex:none}
+body[data-lesson] main #fftSpan{min-width:9.9em}
+body[data-lesson] main .transport #play{min-width:6.5em}
 main :is(#key,.flowLegend){font-size:12px;gap:4px}
 main :is(.bridgeHead,#readings,#diodeTact,.key):empty{display:none}
 main :is(.bridgeHead,.probe){flex:none;height:auto;min-height:0}
@@ -129,10 +164,32 @@ main #controls>section.phase-sliders label output{grid-area:1/2;width:auto;margi
 main #controls>section.phase-sliders label input[type=range]{grid-area:1/3;min-width:0;width:100%}
 main #controls :is(.construction-tools,.construction-tools label){flex-direction:row;align-items:center;flex-wrap:wrap}
 main #controls>button{flex:1 1 80px}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 34px 26px 34px;align-items:center}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x) .phase-sliders{grid-column:auto;grid-row:1;width:100%}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x) .phase-sliders label{grid-template-columns:2em 3em 1fr;width:100%}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x)>section.construction-tools:not([hidden]){display:contents}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x) .construction-tools>label{grid-area:3/1/4/3;width:100%}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x) .construction-tools>#play{grid-area:4/1;width:100%;margin:0}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x)>#reset-experiment{grid-area:4/2;width:100%}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x) .construction-tools>button:not(#play){grid-area:2/2;width:100%}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x)>.fit-axes{grid-area:2/1;width:100%}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x) .factor-presets{display:flex;gap:3px;grid-area:2/2;width:100%}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x)>.phase-sliders:has(#range-x){grid-area:1/1}
+body[data-fusion-page="mat-operace"] main #controls:has(#range-x)>.phase-sliders:has(#range-u){grid-area:1/2}
+body[data-fusion-page="mat-operace"] main .scene #heading{min-height:2lh}
+body[data-fusion-page="mat-operace"] main #operationWork{min-height:5.85em}
+body[data-fusion-page="mat-operace"] main .operand-readout{min-height:9.65em}
+main #controls:has(#range-x) .factor-presets button{min-width:0;width:auto;padding-inline:3px;flex:1 1 auto;white-space:nowrap}
+body[data-fusion-page="mat-operace"] main:has(#operatorResult) #controls>button:first-of-type{min-height:43px}
+body[data-fusion-page="mat-operace"] main:has(#operatorResult) .side .math-readout{min-height:145px}
+body[data-fusion-page="mat-operace"] main #operatorResult{min-height:31px}
 main #controls>select{flex:1 1 240px;min-height:34px}
 main .graph>svg,main .scene>svg,main .stage>svg, main #phaseWaves {width:100%;height:auto;flex:none;min-height:0;max-height:none;--axis-type:25px}
 main .graph>svg:is(#signal,#power){height:clamp(168px,48vw,267px)}
 main .graph>svg:is(#scene,#drawing){height:clamp(195px,58vw,390px)}
+main .graph>svg#drawing{height:clamp(300px,89vw,470px)}
+main #graph .switching-heading text{font-size:calc(var(--hf-ui-note,13px) * 1.8)}
+main #graph [data-device-row] .katex{font-size:calc(var(--hf-ui-note,13px) * 1.7)}
 main .graph>svg#spectrum{height:clamp(134px,39vw,196px)}
 main #readouts>.value{flex-basis:100%}
 main :is(.plothead,.sum-heading,.field-heading,.slice-values){display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:space-between;min-height:0;height:auto;white-space:normal}
@@ -142,6 +199,8 @@ main .plothead>div{display:flex;flex-wrap:wrap;gap:4px}
 main .wire-view{height:clamp(242px,68vw,420px);flex:none}
 main #legend.legend{height:auto;flex-wrap:wrap}
 main #question{display:none}
+body[data-fusion-page="mat-vektorove-pole"] main #question{display:block;font-size:15px}
+body[data-fusion-page="mat-vektorove-pole"] main #meter{flex-direction:column;align-items:stretch}
 main #readouts,main #values,main #complexForms,main #meter {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;min-width:0;height:auto}
 main #values>.value,main #readouts>.value {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;flex:1 1 145px;gap:3px;min-width:0;width:auto;font-size:14px}
 main :is(#readouts,#values) .value *:not(.katex *){white-space:normal;min-width:0}
@@ -166,9 +225,7 @@ main :is(.workspace,.desk,.controlRail,.desk>aside,.atom-views,.atom-desk,.exper
 main .desk>.scene{order:-1;height:clamp(395px,110vw,560px);min-height:0;width:100%;flex:none}
 main .desk>.scene .legend{flex-wrap:wrap;width:auto;left:4px;right:4px;gap:6px;bottom:4px;font-size:11px}
 main .desk .controls {width:100%;min-width:0;min-height:0;height:auto;max-height:none;display:flex;gap:6px;flex-wrap:wrap}
-main .desk .controlRail>#experiment{flex:0 0 auto;height:36px;width:100%}
-main .desk .controlRail>#gaussControls{flex:1 1 auto;width:100%}
-main .desk>aside .controls>*,main .desk #fieldOptions,main .desk .controlRail>* {min-width:0;max-width:100%;flex:1 1 255px}
+main .desk>aside .controls>*,main .desk #fieldOptions,main .desk .controlRail:not(:has(#chargeList))>* {min-width:0;max-width:100%;flex:1 1 255px}
 main .desk .buttons{display:flex;gap:5px}
 main .desk>.workspace{order:-1}
 main .desk .antenna{height:240px;max-height:none;flex:none}
@@ -197,7 +254,7 @@ main .phone-options>summary{display:flex;align-items:center;justify-content:spac
 main .phone-options>summary:after{content:'＋'}
 main .phone-options[open]>summary:after{content:'−'}
 `;
-function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
+function alignSvgLabels(graph,minimumFontSize,webKitOnly=true,followGroups=false){
  const doc=graph.ownerDocument,win=doc.defaultView;
  const userAgent=win.navigator.userAgent;
  if(webKitOnly&&(!/AppleWebKit/.test(userAgent)||/Chrome|Chromium|Edg\//.test(userAgent)))return;
@@ -209,6 +266,23 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
  if(win.getComputedStyle(parent).position==='static')parent.dataset.phoneLabelParent='';
  layer.setAttribute('aria-hidden','true');
  layer.dataset.phoneLabelLayer='';
+ // A translating label group can move at animation speed without replacing its
+ // KaTeX subtree. Move only the existing projected copy in that case.
+ const moving=followGroups?new Map():null;
+ if(moving){
+  new win.MutationObserver(changes=>{
+   const changed=new Set(changes.map(m=>m.target).filter(g=>moving.has(g)));
+   if(!changed.size)return;
+   const offsets=[];
+   for(const group of changed){
+    const {copy,initial}=moving.get(group),matrix=group.getCTM();
+    if(group.getAttribute('display')==='none'){copy.style.setProperty('display','none','important');continue;}
+    if(!initial||!matrix||copy.style.display==='none'){draw();continue;}
+    offsets.push([copy,matrix.e-initial.e,matrix.f-initial.f]);
+   }
+   for(const [copy,x,y] of offsets)copy.style.translate=x+'px '+y+'px';
+  }).observe(graph,{subtree:true,attributeFilter:['transform','display']});
+ }
  layer.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';
  if(!doc.getElementById('phone-svg-label-style')){
   const styles=doc.createElement('style');styles.id='phone-svg-label-style';
@@ -226,6 +300,7 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
    const fragment=doc.createDocumentFragment(),origin=layer.getBoundingClientRect();
    const viewport=graph.getBoundingClientRect();
    layer.style.clipPath='inset('+[viewport.top-origin.top,origin.right-viewport.right,origin.bottom-viewport.bottom,viewport.left-origin.left].map(value=>Math.max(0,value)+'px').join(' ')+')';
+   moving?.clear();
    for(const box of graph.querySelectorAll('foreignObject')){
     const label=box.firstElementChild, matrix=box.getScreenCTM();
     const interactive='input,select,button,a[href],[tabindex]';
@@ -247,6 +322,11 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
     copy.style.setProperty('font-size',Math.max(parseFloat(style.fontSize),minimumFontSize/scale)+'px','important');
     copy.removeAttribute('data-phone-label-source');
     label.dataset.phoneLabelSource='';
+    if(moving){
+     const group=box.parentElement;
+     if(group.getAttribute('display')==='none')copy.style.setProperty('display','none','important');
+     moving.set(group,{copy,initial:group.getCTM()});
+    }
     fragment.append(copy);
    }
    layer.replaceChildren(fragment);
@@ -263,6 +343,7 @@ function alignSvgLabels(graph,minimumFontSize,webKitOnly=true){
 }
 window.phoneSvgLabels=alignSvgLabels;
 function mount(doc,id,frame){
+
  const root=doc.documentElement;
  if(doc.querySelector('#phone-lesson'))return;
  const converter=/^em(0[89]|1[0-4])-/.test(id),physical=/^em(06|07|17)-/.test(id);
@@ -282,24 +363,35 @@ main #meter:not([hidden]){display:grid;gap:6px}
 main #meter>div{display:flex;justify-content:space-between;gap:8px}
 main .mxDesk aside input[type=range]{display:block;width:100%;flex:none}
 `;
- const raw=common+(id==='em25-relativita'?theory.replace('flex:1 1 28%','flex:1 1 var(--step-width,28%)'):id==='em24-maxwell'?maxwell:converter?converters:physical?physics:theory);
+ const raw=common+(id==='em24-maxwell'?maxwell:converter?converters:physical?physics:theory);
+const prefix=':is(html,#phoneSpecific):is(.telefon,#phoneRule):is(.telefon,#phonePriority)';
  style.textContent=raw.replace(/([^{}]+)\{([^{}]*)\}/g,(_,selectors,rules)=>{
-  const prefix=':is(html,#phoneSpecific):is(.telefon,#phoneRule):is(.telefon,#phonePriority)';
   const selector=selectors.trim().startsWith('html.telefon')?prefix+', '+prefix+' body':prefix+' :is('+selectors.trim()+')';
   return selector+'{'+rules.split(';').filter(Boolean).map(r=>r+' !important').join(';')+'}';
  }).replace(/:is\((main>header [^{}]+?)(::(?:after|before))\)\{/g,':is($1)$2{');
- if(id==='em25-relativita')style.textContent+=`
- body #help::after{content:none!important}
- #sceneHead{min-height:36px}
- #stage #marks,#stage #scene{inset:36px 0 0;height:calc(100% - 36px)}
- @media(min-width:660px) and (max-height:540px){
-  #chapters{--step-width:11%}
-  .mxDesk{display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:start}
-  .mxDesk #stage{position:sticky;top:3px;height:clamp(232px,100dvh - 113px,42vw);width:100%}
-  .mxDesk aside{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .mxDesk aside .pair,.mxDesk aside label:has(input[type=range]){grid-column:1/-1}
- }`;
- doc.head.append(style);
+ // Stable space for changing input counts and typeset measurements.
+ const stableReadouts={
+  'em13-jednofazovy':['#settings:not([hidden]):not(:empty)',206],
+  'em14-stridavy':['#loadSetup:not([hidden]):not(:empty)',107],
+  'mat-derivace':['.side #values',97],
+  'em24-maxwell':['#gaussControls .measurement',95]
+ }[id];
+ if(stableReadouts)style.textContent+=prefix+' body main '+stableReadouts[0]+'{min-height:'+stableReadouts[1]+'px!important;align-content:start!important}';
+ if(id==='em25-relativita')style.textContent='html.telefon body[data-fusion-page] main{--module-scene-scale:1;--compact-frame-width:100%}';
+ if(id==='em17-naboje')style.textContent+=`
+ ${prefix} body[data-fusion-page] main aside.controlRail{display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;gap:6px!important}
+ ${prefix} body[data-fusion-page] main aside.controlRail>*{height:auto!important;min-height:0!important;flex:0 0 auto!important}
+ ${prefix} main .controlRail #chargeList{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ ${prefix} main .controlRail #chargeList button{height:36px!important;min-height:34px!important}
+ `;
+ if(id==='mat-diferencial')style.textContent+=`
+ ${prefix} body main .bench :is(.sum-panel,.slice){min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;flex:none!important}
+ ${prefix} body main .bench:has(#sliceI) svg.construction{flex:none!important;min-height:0!important;max-height:430px!important;height:clamp(280px,98vw,430px)!important}
+ ${prefix} body main .bench :is(#sliceI,#sliceGap){flex:none!important;min-height:0!important;max-height:340px!important;height:clamp(210px,67vw,330px)!important}
+ `;
+ // The general phone rules precede the shared panel layout in either load order.
+ // A late phone script must not turn a two-row control back into three columns.
+ doc.head.insertBefore(style,doc.head.querySelector(':scope > style[data-panel-space]'));
  if(id==='em18-vykon'){
   const legend=doc.getElementById('legend');
   const omitHint=()=>{
@@ -323,7 +415,8 @@ main .mxDesk aside input[type=range]{display:block;width:100%;flex:none}
   const fixed=doc.getElementById('scopeFixed');if(fixed){fixed.title=fixed.textContent;fixed.textContent='Pevné'}
   const graph=doc.querySelector('.scope #plot,.scope #graph');
   if(graph){
-   const fit=()=>{const bands=graph.querySelectorAll('.graticule').length||3;
+   // The three oscilloscope bands share one viewport, including when a channel group is off.
+   const fit=()=>{
     // Keep edge readings inside the viewport, without moving any trace or grid line.
     const vb=graph.viewBox.baseVal;
     if(vb.width&&graph.clientWidth){
@@ -336,7 +429,7 @@ main .mxDesk aside input[type=range]{display:block;width:100%;flex:none}
       box.setAttribute('transform','translate('+(fitX-center)+' 0)');
      }
     }
-    const height=Math.max(280,Math.min(1260,bands*158+78));
+    const height=3*158+78;
     if(graph.style.getPropertyValue('--phone-scope-height')!==height+'px')graph.style.setProperty('--phone-scope-height',height+'px');
     const size=Math.max(17,Math.min(29,9300/Math.max(300,graph.clientWidth)))+'px';
     if(graph.style.getPropertyValue('--phone-ink')!==size)graph.style.setProperty('--phone-ink',size);

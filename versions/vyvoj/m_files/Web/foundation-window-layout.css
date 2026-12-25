@@ -10,7 +10,7 @@ main.uniform-module-layout{--module-flexible-height:1;min-height:var(--module-ho
 .hf-embedded #hfPanel #ctrlGrid{flex:1;display:flex;align-items:start;gap:8px}
 .hf-embedded #ctrlGrid .ctrl{flex:1 1 0}
 .hf-embedded #ctrlGrid .ctrl:has(.selector){flex:0 0 auto}
-.hf-embedded #hfPanel .ctrl label{font-size:12px;margin-bottom:2px}
+.hf-embedded #hfPanel .ctrl label{font-size:var(--hf-ui-small,12px);margin-bottom:2px}
 .hf-embedded #ctrlGrid .ctrl:has(#gapCtl){flex-grow:1.45}
 .hf-embedded #hfPanel label:has(output){display:flex;align-items:baseline;justify-content:space-between;gap:3px;flex-wrap:nowrap;white-space:nowrap}
 .hf-embedded #hfPanel .ctrl output{white-space:nowrap}
@@ -83,19 +83,19 @@ main[data-foundation-module="mag04-virive-proudy"]>.layout{flex:1 1 0;height:0;m
 .hf-embedded #hfMatrix figure.card svg{height:0!important;min-height:100px;max-height:none;flex:1 1 0}
 .hf-embedded #hfMatrix .periodToolbar{height:44px;min-height:44px}
 .hf-embedded #hfMatrix .matrix-controls{grid-auto-rows:46px;gap:4px 10px}
-.hf-embedded #hfMatrix .matrix-controls label{grid-template-rows:18px 26px;gap:2px;font-size:12px;line-height:18px}
+.hf-embedded #hfMatrix .matrix-controls label{grid-template-rows:18px 26px;gap:2px;font-size:var(--hf-ui-small,12px);line-height:18px}
 .hf-embedded #hfMatrix .matrix-controls input:not([type=range]),.hf-embedded #hfMatrix .matrix-controls select{height:26px}
 
 /* Shared instantaneous/RMS mode belongs beside the period controls. */
-main>.periodToolbar>.instant-control{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;flex:0 0 auto}
+main>.periodToolbar>.instant-control{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:var(--hf-ui-note,13px);flex:0 0 auto}
 main>.periodToolbar>.instant-control input{width:auto;margin:0;flex:none}
 main>.layout>.card>.fieldControls:has(#mapKind){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:center}
-main>.layout>.card>.fieldControls:has(#mapKind)>label{display:flex;align-items:center;min-width:0;gap:5px;white-space:nowrap;font-size:12px}
-main>.layout>.card>.fieldControls:has(#mapKind) select{flex:1 1 0;min-width:0;width:0;padding:6px 4px;font-size:12px}
+main>.layout>.card>.fieldControls:has(#mapKind)>label{display:flex;align-items:center;min-width:0;gap:5px;white-space:nowrap;font-size:var(--hf-ui-small,12px)}
+main>.layout>.card>.fieldControls:has(#mapKind) select{flex:1 1 0;min-width:0;width:0;padding:6px 4px;font-size:var(--hf-ui-small,12px)}
 main>.periodToolbar>.phaseControls{padding:4px 0}
 
 /* Make the shared display mode easy to find and its checked state explicit. */
-main>.periodToolbar>.instant-control{padding:5px 9px;border:1px solid #83b5a7;border-radius:6px;background:#e6f2ec;color:#006d5b;font-weight:650;cursor:pointer;line-height:1.35}
+main>.periodToolbar>.instant-control{padding:5px 9px;border:1px solid #83b5a7;border-radius:6px;background:#e6f2ec;color:#006d5b;font-weight:var(--hf-emphasis,650);cursor:pointer;line-height:1.35}
 main>.periodToolbar>.instant-control:has(input:checked){background:#007e6c;border-color:#006b5c;color:#fff}
 main>.periodToolbar>.instant-control:hover{border-color:#005f52;box-shadow:0 0 0 1px #007e6c33}
 main>.periodToolbar>.instant-control:focus-within{outline:3px solid #c99d3c;outline-offset:2px}
@@ -161,7 +161,7 @@ main[data-foundation-module="em03-silove-ucinky"] .presets{
   grid-template-rows:repeat(2,minmax(32px,1fr)) auto;align-items:stretch;gap:4px;margin:0;padding:0;border:0;
 }
 main[data-foundation-module="em03-silove-ucinky"] .presets>strong{display:none}
-main[data-foundation-module="em03-silove-ucinky"] .presets button{font-size:12px;min-height:0;padding:2px 5px}
+main[data-foundation-module="em03-silove-ucinky"] .presets button{font-size:var(--hf-ui-small,12px);min-height:0;padding:2px 5px}
 main[data-foundation-module="em03-silove-ucinky"] .presets #reset{grid-column:1/-1}
 main[data-foundation-module="em03-silove-ucinky"] .wireControls{flex:1;min-width:0;gap:8px}
 main[data-foundation-module="em03-silove-ucinky"] .wireControl{
@@ -175,8 +175,8 @@ main[data-foundation-module="em03-silove-ucinky"] .wireTitle{
 main[data-foundation-module="em03-silove-ucinky"] .wireActions{
   display:flex;align-items:center;gap:6px;white-space:nowrap;
 }
-main[data-foundation-module="em03-silove-ucinky"] .wireActions button{padding:2px 6px;font-size:12px}
-main[data-foundation-module="em03-silove-ucinky"] .wireControl>.rangeLabel{margin:0;font-size:12px}
+main[data-foundation-module="em03-silove-ucinky"] .wireActions button{padding:2px 6px;font-size:var(--hf-ui-small,12px)}
+main[data-foundation-module="em03-silove-ucinky"] .wireControl>.rangeLabel{margin:0;font-size:var(--hf-ui-small,12px)}
 main[data-foundation-module="em03-silove-ucinky"] .wireControl output{white-space:nowrap;font-variant-numeric:tabular-nums}
 main[data-foundation-module="em03-silove-ucinky"] .wireControl input[type=range]{width:100%;height:16px;margin:2px 0}
 main[data-foundation-module="em03-silove-ucinky"] .positionSliders{
@@ -242,7 +242,7 @@ html[data-compact-lesson] main[data-foundation-module="em03-silove-ucinky"]{
   .pairRow>:is(b,:last-child),.resultHead>:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
   .precisePositions{margin:.25em 0;padding-top:.12em;position:relative}
   .precisePositions[open]>div{position:absolute;z-index:2;inset:auto 0 100%;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 5px 16px #19374126}
-  :is(.preciseRow,.mapFoot,.colorLegend,.panelHead span,#message){font-size:var(--lesson-detail);line-height:1.2}
+  :is(.preciseRow,.mapFoot,.colorLegend,.panelHead span,#message){font-size:calc(var(--lesson-detail) * var(--hf-legend-ratio,1));line-height:1.2}
   .mapOptions{margin:.22em 0}
   .colorLegend{margin-block:0 .2em}
   #message{margin:0;min-block-size:0}
@@ -253,7 +253,7 @@ html[data-compact-lesson] body.em-inductance main[data-foundation-module]{
   .layout>.card:nth-child(2){grid-template-rows:auto auto minmax(180px,1fr) auto auto}
   .layout>.card:nth-child(2)>.presets{min-height:max-content}
   .layout>.card:nth-child(2) #referenceInfo{display:block;height:auto;min-block-size:1.4em;overflow:visible;font-size:var(--lesson-detail)}
-  .layout>.card:nth-child(2)>.legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:var(--lesson-detail)}
+  .layout>.card:nth-child(2)>.legend{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:calc(var(--lesson-detail) * var(--hf-legend-ratio,1))}
   .layout>.card:last-child{padding:8px 10px}
   .readout{padding:5px 6px}
   .layout>.card:first-child .sceneBox{flex:1 1 0;min-height:0}
@@ -279,7 +279,7 @@ html[data-compact-lesson].hf-embedded{
  main>.layout>.card{min-height:0;gap:4px}
  main>.layout>.card :is(.cardBottom,.modelCheck){margin-top:0}
  main>.layout>.card :is(#field,#profile,#concept){min-height:0}
- :is(.seriesLegend,.miniNote,.depthNote,#periodNote){font-size:var(--lesson-detail);line-height:1.25}
+ :is(.seriesLegend,.miniNote,.depthNote,#periodNote){font-size:calc(var(--lesson-detail) * var(--hf-legend-ratio,1));line-height:1.25}
  #depthNote{margin:0}
  main>.periodToolbar,#hfMatrix .periodToolbar{height:auto;min-height:var(--hf-transport);gap:3px 9px}
  #hfMatrix .matrix-input{height:auto;min-height:0;max-height:none}
@@ -337,7 +337,7 @@ html[data-compact-lesson] main[data-foundation-module="mag02-hystereze"]{
  >.layout>.card{min-height:0;gap:4px;padding:6px}
  .layout .card :is(.blurb,.desc){display:none}
  .layout .card>.visual{flex:1 1 0;min-height:0}
- #ticklabels text{font-size:23px!important;fill:#526971}
+ #ticklabels text{font-size:var(--hf-tick-panel,23px)!important;fill:#526971}
  .pinreadout{line-height:1.26;margin:0}
 }
 html[data-compact-lesson] main[data-foundation-module="mag04-virive-proudy"]{
@@ -364,9 +364,9 @@ html[data-laptop-frame].hf-embedded main.uniform-module-layout>.periodToolbar{
 
 /* Plot ticks are SVG coordinates, not ordinary control text. These B-H
    viewBoxes reserve their own room for readable ticks at laptop scale. */
-html[data-laptop-frame] [data-plot-ticks] text{font-size:var(--plot-tick-font,1em)!important;fill:#415761}
+html[data-laptop-frame] [data-plot-ticks] text{font-size:calc(var(--plot-tick-font,1em) * var(--hf-tick-ratio,1))!important;fill:#415761}
 html[data-laptop-frame] svg:has(>#loopFamily)>.axis-math,
-html[data-laptop-frame] svg:has(>#loopFamily)>foreignObject .axis-math{font-size:21px}
+html[data-laptop-frame] svg:has(>#loopFamily)>foreignObject .axis-math{font-size:var(--hf-tick-axis,21px)}
 html[data-laptop-frame] svg#mechanism:has(#latticeClip){min-height:143px}
 
 /* Reflow the HF input set by its content, including two-conductor and
@@ -628,3 +628,4 @@ html[data-compact-lesson] main[data-foundation-module="mag01-magnetizace"]{
  .induction-scale{grid-column:2;grid-row:4;margin:0}
  #inductionNote{grid-column:1/-1;grid-row:5;margin:0;line-height:1.25}
 }
+

@@ -38,7 +38,7 @@ function setPhaseCount(ctx,count){
  sync(ctx);ctx.$('example').value=0;ctx.dirty();
 }
 const controls=s=>'<div class="rf-primary">'+C.control('Počet fází','phase-count-range','<div class="rf-phase-count"><input type="range" id="phase-count-range" min="1" max="60" step="1" value="'+phasePositionFor(s.m)+'"><output id="phase-count-value" for="phase-count-range">'+s.m+'</output></div>')+C.control('Pólový řád','nu',C.select('nu',M.orders(s.m).map(q=>[q,'p = '+q+' ('+2*q+' pólů)']),s.nu))+C.check('autoPlane','Detail dle harmonické',s.autoPlane)+C.check('showPhases','Příspěvky fází',s.showPhases)+C.control('Příklad','example',C.select('example',[[0,'Vlastní / základní'],[1,'Jednofázové pole'],[2,'Dvoufázové pole'],[3,'Třífázové pole'],[4,'Zeslabená fáze'],[5,'5. harmonická (3 fáze)'],[6,'Součet 1 + 5 + 7 (3 fáze)'],[7,'5 fází · 3. harmonická'],[8,'5 fází · současně 1 + 3'],[9,'9 fází · současně 1 + 3 + 5']],0))+'</div><div class="rf-editors"><section class="rf-harmonics"><div class="rf-editor-heading"><h2>Složení harmonických</h2><select id="rf-harm-page" class="rf-page" aria-label="Skupina harmonických" hidden></select></div><div id="harmonic-editor">'+table(s)+'</div><div class="rf-editor-buttons"><button type="button" id="add-harmonic">+ Přidat harmonickou</button> <button type="button" id="remove-harmonic">− Odebrat vybranou</button></div></section><section class="rf-phases"><div class="rf-editor-heading"><h2>Nastavení fází</h2><select id="rf-phase-page" class="rf-page" aria-label="Skupina fází" hidden></select></div><div id="phase-amplitudes">'+phaseControls(s)+'</div><button type="button" id="equalize-phases">Srovnat fáze — A = 1, δ = 0°</button></section></div>';
-function phaseControls(s){const gains=JSON.parse(s.gains),offsets=JSON.parse(s.offsets);return Array.from({length:s.m},(_,k)=>'<div class="rf-phase" style="color:'+colors(k)+';accent-color:'+colors(k)+'"><strong style="grid-row:span 2">Fáze '+(k+1)+'</strong><span>A</span><input type="range" data-range-stops="0.5 1" id="phase-amp-'+k+'" aria-label="Amplituda MMF fáze '+(k+1)+'" min="0" max="2" step="0.001" value="'+(gains[k]??1)+'" style="width:100%;min-width:0"><output id="phase-value-'+k+'" style="min-width:3em">'+(gains[k]??1).toFixed(2)+'</output><span>δ</span><input type="range" data-range-stops="-90 0 90" id="phase-shift-'+k+'" aria-label="Fázový posun fáze '+(k+1)+'" min="-180" max="180" step="0.1" value="'+(offsets[k]??0)+'"><output id="shift-value-'+k+'">'+(offsets[k]??0)+'°</output></div>').join('')}
+function phaseControls(s,start=0,size=3){const gains=JSON.parse(s.gains),offsets=JSON.parse(s.offsets);return Array.from({length:Math.min(size,s.m-start)},(_,i)=>start+i).map(k=>'<div class="rf-phase" style="color:'+colors(k)+';accent-color:'+colors(k)+'"><strong style="grid-row:span 2">Fáze '+(k+1)+'</strong><span>A</span><input type="range" data-range-stops="0.5 1" id="phase-amp-'+k+'" aria-label="Amplituda MMF fáze '+(k+1)+'" min="0" max="2" step="0.001" value="'+(gains[k]??1)+'" style="width:100%;min-width:0"><output id="phase-value-'+k+'" style="min-width:3em">'+(gains[k]??1).toFixed(2)+'</output><span>δ</span><input type="range" data-range-stops="-90 0 90" id="phase-shift-'+k+'" aria-label="Fázový posun fáze '+(k+1)+'" min="-180" max="180" step="0.1" value="'+(offsets[k]??0)+'"><output id="shift-value-'+k+'">'+(offsets[k]??0)+'°</output></div>').join('')}
 const harmonicSettings=[
  {label:'Řád',slider:'order-slider',min:0,max:100,sliderMax:20,step:.1,stops:'1 3 5 7 11 13'},
  {label:'Amplituda',slider:'amp-slider',min:0,max:10,step:.001,stops:'0.25 0.5 1'},
@@ -57,13 +57,27 @@ function table(s){
  }).join('');
  return '<table><thead><tr><th scope="col">Vybrat</th><th scope="col">Řád μ</th><th scope="col" title="Relativní amplituda magnetomotorického napětí">Amplituda</th><th scope="col">Posun [°]</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
-const pageSize=3;
+// The model keeps every phase. Only mount the current page of sliders.
 function refreshPages(ctx,selectLast=false){
- for(const [id,rows] of [['rf-phase-page',[...ctx.$('phase-amplitudes').children]],['rf-harm-page',[...ctx.$('harmonic-editor').querySelectorAll('tbody>tr')]]]){
-  const select=ctx.$(id),prior=Number(select.value)||0,count=Math.max(1,Math.ceil(rows.length/pageSize));
-  const page=Math.min(count-1,selectLast&&id==='rf-harm-page'?Math.floor(ctx.state.selected/pageSize):prior);
-  select.hidden=count<2;select.replaceChildren(...Array.from({length:count},(_,i)=>new Option((i*pageSize+1)+'–'+Math.min((i+1)*pageSize,rows.length),i)));select.value=page;
-  const show=()=>rows.forEach((row,i)=>row.toggleAttribute('data-rf-offpage',Math.floor(i/pageSize)!==Number(select.value)));
+ const size=document.documentElement.classList.contains('telefon')?1:3;
+ const harmonics=[...ctx.$('harmonic-editor').querySelectorAll('tbody>tr')];
+ for(const [id,length] of [['rf-phase-page',ctx.state.m],['rf-harm-page',harmonics.length]]){
+  const select=ctx.$(id),phases=id==='rf-phase-page',count=Math.max(1,Math.ceil(length/size));
+  const first=selectLast&&!phases?ctx.state.selected:(Number(select.value)||0)*Number(select.dataset.size||size);
+  const page=Math.min(count-1,Math.floor(first/size));
+  select.dataset.size=size;
+  select.hidden=false;
+  select.disabled=count===1;
+  select.replaceChildren(...Array.from({length:count},(_,i)=>{
+   const a=i*size+1,b=Math.min((i+1)*size,length);
+   return new Option(a===b?(phases?'Fáze ':'Řádek ')+a:a+'–'+b,i);
+  }));
+  select.value=page;
+  const show=()=>{
+   const start=Number(select.value)*size;
+   if(phases)ctx.$('phase-amplitudes').innerHTML=phaseControls(ctx.state,start,size);
+   else harmonics.forEach((row,i)=>row.toggleAttribute('data-rf-offpage',i<start||i>=start+size));
+  };
   select.onchange=show;show();
  }
 }
@@ -74,7 +88,7 @@ function syncPlane(ctx){
  if(!orders.includes(s.nu))s.nu=1;
  ctx.$('nu').value=s.nu;
 }
-function sync(ctx){const s=ctx.state;ctx.$('nu').innerHTML=M.orders(s.m).map(q=>'<option value="'+q+'">p = '+q+' ('+2*q+' pólů)</option>').join('');syncPlane(ctx);ctx.$('autoPlane').checked=s.autoPlane;ctx.$('showPhases').checked=s.showPhases;syncPhaseCount(ctx);ctx.$('phase-amplitudes').innerHTML=phaseControls(s);ctx.$('harmonic-editor').innerHTML=table(s);ctx.$('remove-harmonic').disabled=JSON.parse(s.harmonics).length===1;refreshPages(ctx)}
+function sync(ctx){const s=ctx.state;ctx.$('nu').innerHTML=M.orders(s.m).map(q=>'<option value="'+q+'">p = '+q+' ('+2*q+' pólů)</option>').join('');syncPlane(ctx);ctx.$('autoPlane').checked=s.autoPlane;ctx.$('showPhases').checked=s.showPhases;syncPhaseCount(ctx);ctx.$('harmonic-editor').innerHTML=table(s);ctx.$('remove-harmonic').disabled=JSON.parse(s.harmonics).length===1;refreshPages(ctx)}
 function changeHarmonic(ctx,el,harmonics){
  const row=+el.dataset.harmonicRow,column=+el.dataset.harmonicColumn;
  harmonics[row][column]=+el.value;
@@ -109,7 +123,7 @@ function drawnVector(p,x,y,u,v,color,width){
 }
 function diagramLabel(p,x,y,label,color,badge=false){
  const {c,X,Y}=p;
- c.save();c.font='600 15px system-ui';c.textAlign='center';c.textBaseline='middle';
+ c.save();c.font=(globalThis.HiFyzikoTokens?.font('body','medium','strong','system')??'600 15px system-ui');c.textAlign='center';c.textBaseline='middle';
  let px=X(x),py=Y(y);
  if(badge){
   const width=Math.max(29,c.measureText(label).width+14);
@@ -153,7 +167,7 @@ function vectorPlot(ctx,index,xlim,ylim){
  if(dx/dy<ratio){const mid=(xlim[0]+xlim[1])/2;xlim=[mid-dy*ratio/2,mid+dy*ratio/2]}else{const mid=(ylim[0]+ylim[1])/2;ylim=[mid-dx/ratio/2,mid+dx/ratio/2]}
  return C.chart(canvas,xlim,ylim,'','',{bare:true});
 }
-C.mount(app,{init(ctx){layout(ctx);ctx.$('equalize-phases').onclick=()=>{ctx.state.gains='{}';ctx.state.offsets='{}';ctx.$('phase-amplitudes').innerHTML=phaseControls(ctx.state);refreshPages(ctx);ctx.$('example').value=0;ctx.dirty()};ctx.$('add-harmonic').onclick=()=>{const s=ctx.state,h=JSON.parse(s.harmonics);h.push([Math.max(...h.map(v=>v[0]))+2,.2,0]);s.selected=h.length-1;s.harmonics=JSON.stringify(h);ctx.$('example').value=0;sync(ctx);refreshPages(ctx,true);ctx.dirty()};ctx.$('remove-harmonic').onclick=()=>{const s=ctx.state,h=JSON.parse(s.harmonics);if(h.length<2)return;h.splice(s.selected,1);s.selected=Math.min(s.selected,h.length-1);s.harmonics=JSON.stringify(h);ctx.$('example').value=0;sync(ctx);ctx.dirty()};sync(ctx)},num:'01',title:'Točivé pole',defaults,controls,rate:25,timeLabel:'Čas v periodě',timeFormat:s=>(s.t/360).toFixed(2).replace('.',',')+' T₁',advance(ctx,dt,rate){
+C.mount(app,{init(ctx){layout(ctx);ctx.$('equalize-phases').onclick=()=>{ctx.state.gains='{}';ctx.state.offsets='{}';refreshPages(ctx);ctx.$('example').value=0;ctx.dirty()};ctx.$('add-harmonic').onclick=()=>{const s=ctx.state,h=JSON.parse(s.harmonics);h.push([Math.max(...h.map(v=>v[0]))+2,.2,0]);s.selected=h.length-1;s.harmonics=JSON.stringify(h);ctx.$('example').value=0;sync(ctx);refreshPages(ctx,true);ctx.dirty()};ctx.$('remove-harmonic').onclick=()=>{const s=ctx.state,h=JSON.parse(s.harmonics);if(h.length<2)return;h.splice(s.selected,1);s.selected=Math.min(s.selected,h.length-1);s.harmonics=JSON.stringify(h);ctx.$('example').value=0;sync(ctx);ctx.dirty()};sync(ctx)},num:'01',title:'Točivé pole',defaults,controls,rate:25,timeLabel:'Čas v periodě',timeFormat:s=>(s.t/360).toFixed(2).replace('.',',')+' T₁',advance(ctx,dt,rate){
  const s=ctx.state,next=s.t+dt*rate;
  s.periods+=Math.floor(next/360);
  s.t=next%360;

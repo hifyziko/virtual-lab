@@ -41,9 +41,11 @@ window.DCVisualUI={mount(app,entry,entries,index){
   app.querySelector('.dc-field-control').hidden=!hasField||(kind==='bldc-poloha'&&state.step===2);
   $('dc-amount-label').textContent=kind==='bldc-poloha'&&state.step===2?'Proud napájení':kind==='brzdeni'&&state.step===2?'Brzdný odpor':cfg[1];
   const chart=$('dc-chart-0');
+  const plotWidth=kind==='bldc-poloha' && chart.clientWidth>0
+   ?Math.min(820,Math.max(540,Math.round(235*chart.clientWidth/Math.max(1,chart.clientHeight)))):540;
   const plotHeight=kind==='bldc-poloha'&&chart.clientWidth>0&&chart.clientHeight>0
-   ?Math.max(145,Math.round(540*chart.clientHeight/chart.clientWidth)):234;
-  const r=DCVisual.render(kind,state,state.step,plotHeight); const scene=$('dc-scene');
+   ?Math.max(145,Math.round(plotWidth*chart.clientHeight/chart.clientWidth)):234;
+  const r=DCVisual.render(kind,state,state.step,plotHeight,plotWidth); const scene=$('dc-scene');
   $('dc-scene-title').textContent=r.panels?'Rotor a Hallovy sondy':r.mainTitle;
   if(kind==='bldc-poloha'){
    scene.setAttribute('viewBox',r.panels?'0 34 525 494':'0 0 900 570');
@@ -51,7 +53,7 @@ window.DCVisualUI={mount(app,entry,entries,index){
    if(bridge.parentElement)bridge.parentElement.hidden=!r.panels;
   }
   scene.innerHTML=r.panels?.rotor??r.scene;
-  r.charts.forEach((c,i)=>{$('dc-chart-title-'+i).textContent=c.title;const plot=$('dc-chart-'+i);if(kind==='bldc-poloha')plot.setAttribute('viewBox','0 0 540 '+plotHeight);plot.innerHTML=c.svg;$('dc-legend-'+i).innerHTML=c.legend;});
+  r.charts.forEach((c,i)=>{$('dc-chart-title-'+i).textContent=c.title;const plot=$('dc-chart-'+i);if(kind==='bldc-poloha')plot.setAttribute('viewBox','0 0 '+plotWidth+' '+plotHeight);plot.innerHTML=c.svg;$('dc-legend-'+i).innerHTML=c.legend;});
   $('dc-step-title').textContent=standalone?'Skládání polí':kind==='princip'?'Proud, pole a pohyb':entry.steps[state.step];$('dc-step-text').textContent=kind==='princip'?(state.mode==='explore'?'Vyberte vinutí a měňte zkušební proud. Rotor stojí.':'Spusťte pohyb, měňte proud kotvy, buzení a setrvačnost.'):entry.text[state.step];$('dc-formula').innerHTML=DCVisual.tex(entry.formula);$('dc-model-note').textContent=r.note;
   const angle=['princip','kotva','reakce','kompenzace','bldc','bldc-poloha'].includes(kind),pos=angle?(state.position*360).toFixed(0)+'^{\\circ}':(state.position*(kind==='rozbeh'?10:1)).toFixed(2).replace('.','{,}');
   $('dc-position-value').innerHTML=DCVisual.tex(pos);$('dc-amount-value').innerHTML=DCVisual.tex(state.amount.toFixed(2).replace('.','{,}')+(kind==='pwm'?'':'\\,\\mathrm{p.u.}'));

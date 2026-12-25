@@ -274,7 +274,7 @@
   function paintRing(time) {
     drawFrame=0;
     if(main.dataset.mode!=='current'||!ring.isConnected)return;
-    const rect=ring.getBoundingClientRect(), density=Math.min(devicePixelRatio||1,2);
+    const rect=ring.getBoundingClientRect(), density=Math.min(3,(devicePixelRatio||1)*(globalThis.HiFyzikoGraphics?.frameScale(globalThis)||1));
     const w=Math.max(1,Math.round(rect.width*density)), h=Math.max(1,Math.round(rect.height*density));
     if(!ringCache||ring.width!==w||ring.height!==h){
       ring.width=w;ring.height=h;ringCache=prepareRing(w,h);

@@ -61,7 +61,7 @@
       const side=Math.sin(angle),front=Math.cos(angle);
       const u=Math.min(1,Math.max(0,(time-12)/4)),zoom=u*u*(3-2*u);
       const ox=w*.5,oy=h*.49;
-      g.font='16px Segoe UI';g.fillStyle='#24454c';
+      g.font=(globalThis.HiFyzikoTokens?.font('body','lead','regular','segoe')??'16px Segoe UI');g.fillStyle='#24454c';
       g.fillText(zoom<.5?(turn===0?'Průlet elektronu · boční pohled':turn<1?'Natáčení do poloidálního řezu':'Průlet elektronu · čelní pohled'):'Poloidální průřez plazmatu',16,26);
       g.fillStyle='#356ac3';
       const bx=21,by=77,length=39*side;
@@ -151,7 +151,7 @@
     const spanMm=10**(-Number($('zoom').value)),fieldScale=w*.5/spanMm,size=fieldScale*mm;
     const ca=Math.cos(azimuth),sa=Math.sin(azimuth),ce=Math.cos(elevation),se=Math.sin(elevation);
     const project=p=>[ox+size*(ca*p.x+sa*p.z),oy-size*(ce*p.y-se*(sa*p.x-ca*p.z))];
-    g.font='15px Segoe UI';
+    g.font=(globalThis.HiFyzikoTokens?.font('body','medium','regular','segoe')??'15px Segoe UI');
     function directionArrow(v,color,name){
       const [x,y]=project({x:.48*v[0],y:.48*v[1],z:.48*v[2]});
       const dx=x-ox,dy=y-oy,len=Math.hypot(dx,dy);g.fillStyle=color;
@@ -224,8 +224,8 @@
       g.globalAlpha=.46*opacity;g.fillStyle='#34555a';g.beginPath();g.moveTo(0,-.55);g.lineTo(len-2.7,-.55);g.lineTo(len-2.7,-1.7);
       g.lineTo(len,0);g.lineTo(len-2.7,1.7);g.lineTo(len-2.7,.55);g.lineTo(0,.55);g.closePath();g.fill();g.restore();
     }
-    g.fillStyle='#183741';g.font='600 17px Segoe UI';g.fillText(side?'Pohled kolmo k poli':'Pohled podél pole',12,24);
-    g.font='13px Segoe UI';g.fillStyle='#475965';const emitter=tracks[0][i];
+    g.fillStyle='#183741';g.font=(globalThis.HiFyzikoTokens?.font('body','large','strong','segoe')??'600 17px Segoe UI');g.fillText(side?'Pohled kolmo k poli':'Pohled podél pole',12,24);
+    g.font=(globalThis.HiFyzikoTokens?.font('body','note','regular','segoe')??'13px Segoe UI');g.fillStyle='#475965';const emitter=tracks[0][i];
     const [sx,sy]=project(emitter),resolved=Math.hypot(sx-ox,sy-oy)>16;
     const units=spanMm>=1?1:spanMm>=.001?1000:1e6,target=w*.07/fieldScale*units;
     const decade=10**Math.floor(Math.log10(target)),n=decade*(target/decade>=5?5:target/decade>=2?2:1);
@@ -252,7 +252,7 @@
     if(side){g.fillStyle="#87581c";g.fillText("Vychýlení oproti pohybu bez deuteronu: "+delta.toFixed(1).replace(".",",")+" nm",12,h*.64);}
     g.restore();
     }
-    g.font='14px Segoe UI';g.fillStyle='#264651';
+    g.font=(globalThis.HiFyzikoTokens?.font('body','normal','regular','segoe')??'14px Segoe UI');g.fillStyle='#264651';
     const legendY=h*.682;
     line(12,legendY,42,legendY,'#266fa5');g.fillText('Dráha s deuteronem',49,legendY+4);
     g.setLineDash([6,4]);line(w*.32,legendY,w*.32+30,legendY,'#707575');g.setLineDash([]);

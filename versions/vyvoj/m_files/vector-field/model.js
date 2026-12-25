@@ -34,7 +34,7 @@ const VectorLab=(()=>{
    const a=tau*(i+.5)/n,u=Math.cos(a),v=Math.sin(a),h=r*(2*(i+.5)/n-1);
    const X=x+(gate?-d*h:r*u),Y=y+(gate?c*h:r*v);
    const [fx,fy]=field(mode,X,Y,g);
-   const [nx,ny]=gate?[c,d]:tab===3?[u,v]:[-v,u];
+   const [nx,ny]=gate?[c,d]:tab===3?[u,v]:s.clockwise?[v,-u]:[-v,u];
    const q=fx*nx+fy*ny;
    const contribution=q*r*(gate?2:tau)/n;
    if(q>0)positive+=contribution;else negative+=contribution;
@@ -42,6 +42,14 @@ const VectorLab=(()=>{
   }
   return {segments,positive,negative,sum:positive+negative};
  }
- return {field,local,sample};
+ // Intersection of the unit source disk and the displaced measurement disk.
+ function overlap(distance,r){
+  if(distance>=1+r)return 0;
+  if(distance<=Math.abs(1-r))return Math.PI*Math.min(1,r*r);
+  const x=(distance*distance+1-r*r)/(2*distance);
+  const h=Math.sqrt(Math.max(0,1-x*x));
+  return Math.atan2(h,x)+r*r*Math.atan2(h,distance-x)-distance*h;
+ }
+ return {field,local,sample,overlap};
 })();
 if(typeof module!=='undefined')module.exports=VectorLab;

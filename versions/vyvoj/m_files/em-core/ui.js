@@ -15,7 +15,8 @@ function mixedTokens(text){return [...text.matchAll(mathPattern())]}
 function tokenTex(token){return sceneSymbolTex[token]||(/^[BAVkM]$/.test(token)?(token==='B'?'\\mathbf B':['k','M'].includes(token)?token:'\\mathrm{'+token+'}'):token.replace(',','{,}'))}
 function mathifyText(root){if(!root||!['EM01','EM02'].includes(MODULE))return;const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];while(walk.nextNode()){const n=walk.currentNode;if(!n.parentElement.closest('svg,script,style,[data-tex],.katex,#motional-rod-panel'))nodes.push(n)}for(const node of nodes){const text=node.textContent,matches=mixedTokens(text);if(!matches.length)continue;const fragment=document.createDocumentFragment();let last=0;for(const m of matches){fragment.append(document.createTextNode(text.slice(last,m.index)));const span=document.createElement('span');span.dataset.tex=tokenTex(m[0]);fragment.append(span);last=m.index+m[0].length}fragment.append(document.createTextNode(text.slice(last)));node.replaceWith(fragment)}}
 function sceneMathText(attrs,parent,text){const pattern=mathPattern();let tex='',last=0;for(const m of text.matchAll(pattern)){if(m.index>last)tex+='\\text{'+text.slice(last,m.index)+'}';tex+=tokenTex(m[0]);last=m.index+m[0].length}if(last<text.length)tex+='\\text{'+text.slice(last)+'}';const size=Number(attrs['font-size']||13),width=Math.min(630,Math.max(70,text.length*size*.72+20)),anchor=attrs['text-anchor'],x=Number(attrs.x||0)-(anchor==='middle'?width/2:anchor==='end'?width:0);const box=document.createElementNS(NS,'foreignObject');for(const [key,value] of Object.entries({x,y:Number(attrs.y||0)-size*1.05,width,height:size*2.5,'data-scene-math':text}))box.setAttribute(key,value);const span=document.createElement('div');span.setAttribute('xmlns','http://www.w3.org/1999/xhtml');span.style.cssText='font-size:'+size+'px;color:'+(attrs.fill||'#36505b')+';text-align:'+(anchor==='middle'?'center':anchor==='end'?'right':'left')+';white-space:nowrap';span.dataset.tex=tex;if(text.startsWith('Ψ₂₁')){span.className='flux-sign-badge';box.setAttribute('data-flux-sign','true')}box.append(span);parent.append(box);return box}
-function svg(tag,attrs,parent,contents){if((MODULE==='EM02'||document.body.dataset.voltage==='transform')&&tag==='text'&&parent?.closest('svg')?.id==='scene'&&document.documentElement.hasAttribute('data-compact-lesson')){const scene=$('scene'),vb=scene.viewBox.baseVal,k=Math.min(scene.clientWidth/vb.width,scene.clientHeight/vb.height)*(parseFloat(getComputedStyle(scene).getPropertyValue('--module-scene-scale'))||1);if(k>0)attrs={...attrs,'font-size':Math.max(Number(attrs['font-size']||13),Math.min(24,10.5/k))};}if(tag==='text'&&['EM01','EM02'].includes(MODULE)&&['scene','chart','currentPreview'].includes(parent?.closest('svg')?.id)&&mixedTokens(String(contents)).length)return sceneMathText(attrs,parent,String(contents));const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))e.setAttribute(k,String(v));if(contents!==undefined)e.textContent=contents;if(parent)parent.appendChild(e);return e;}
+let sceneScale;
+function svg(tag,attrs,parent,contents){if((MODULE==='EM02'||document.body.dataset.voltage==='transform')&&tag==='text'&&parent?.closest('svg')?.id==='scene'&&document.documentElement.hasAttribute('data-compact-lesson')){const scene=$('scene'),vb=scene.viewBox.baseVal,k=sceneScale??Math.min(scene.clientWidth/vb.width,scene.clientHeight/vb.height)*(parseFloat(getComputedStyle(scene).getPropertyValue('--module-scene-scale'))||1);if(k>0)attrs={...attrs,'font-size':Math.max(Number(attrs['font-size']||13),Math.min(24,10.5/k))};}if(tag==='text'&&['EM01','EM02'].includes(MODULE)&&['scene','chart','currentPreview'].includes(parent?.closest('svg')?.id)&&mixedTokens(String(contents)).length)return sceneMathText(attrs,parent,String(contents));const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs||{}))e.setAttribute(k,String(v));if(contents!==undefined)e.textContent=contents;if(parent)parent.appendChild(e);return e;}
 function project(p){return {x:ORX+SCALE*p[0],y:ORY-SCALE*p[1]};}
 function pathD(points){return points.map((p,i)=>(i?'L':'M')+p.x.toFixed(2)+' '+p.y.toFixed(2)).join(' ');}
 function interp(arr,deg){deg=((deg%360)+360)%360;let idx=Math.floor(deg);let a=deg-idx;return arr[idx]*(1-a)+arr[idx+1]*a;}
@@ -126,11 +127,19 @@ function drawInset(g,a,current){
  svg('text',{x:cx,y:cy+43,fill:bn<0?'#a64bb4':'#b35f21','font-size':11,'font-weight':750,'text-anchor':'middle'},g,'B₁·n₂ = '+fmt(bn*1e6,1)+' µT');
 }
 function scene(a,current){
+ // The viewBox remains fixed while this frame is populated.
+ try { renderScene(a,current); } finally { sceneScale=undefined; }
+}
+function renderScene(a,current){
  const frame=sceneFrame();
  $('scene').setAttribute('viewBox',[frame.left,frame.top,frame.width,frame.height].join(' '));
  const clip=$('sceneClip').querySelector('rect');
  clip.setAttribute('y',frame.top+36);clip.setAttribute('width',frame.width-30);
  clip.setAttribute('height',frame.height-90);
+ if(document.documentElement.hasAttribute('data-compact-lesson')){
+  const s=$('scene'),vb=s.viewBox.baseVal;
+  sceneScale=Math.min(s.clientWidth/vb.width,s.clientHeight/vb.height)*(parseFloat(getComputedStyle(s).getPropertyValue('--module-scene-scale'))||1);
+ }
  I=current;angle=a;let rad=a*PI/180, n=ringNormal(rad);
  $('sourceCoils').replaceChildren();$('sceneText').replaceChildren();renderSourceCoils(frame);
  const disk=$('receiveDisk'),vec=$('fieldSamples'),c2=$('receiveCoils');disk.replaceChildren();vec.replaceChildren();c2.replaceChildren();

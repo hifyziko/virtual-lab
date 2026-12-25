@@ -697,7 +697,7 @@ function renderFields(data=solved,view=null,renderPhase=phase){if(!data)return;
  $('fieldCaption').textContent=isB?(instant?'Okamžitá velikost |B(t)|':'Efektivní velikost √(|Bₓ|² + |Bᵧ|²)'):(instant?'Okamžitá · ':'Efektivní hodnota (RMS) · ')+componentName;
  if(isB&&$('fieldStyle').value!=='none')$('fieldCaption').textContent+=' · směr pole: fáze '+Math.round((instant?phase:0)*180/Math.PI)+'°';
  $('fieldStyle').disabled=!isB;
- const ps=$('profile');ps.replaceChildren();ps.setAttribute('aria-label',isB?'Profil magnetické indukce':'Profil proudové hustoty');const toggle=$('decomposeCtl');toggle.closest('.fieldControls').style.display=isB?'none':'';toggle.disabled=isB;
+ const ps=$('profile');ps.replaceChildren();ps.setAttribute('aria-label',isB?'Profil magnetické indukce':'Profil proudové hustoty');const toggle=$('decomposeCtl');toggle.closest('.fieldControls').style.visibility=isB?'hidden':'';toggle.disabled=isB;
  const series=isB?[['B','#7856a6','']]:$('decomposeCtl').checked?[['Jsrc','#285aca','6 3'],['Jind','#ca603a','3 2'],['J','#007e6c','']]:[[kind,'#007e6c','']];
  (view?view.legend:document.querySelector('.seriesLegend')).innerHTML=series.map(([key,color,dash])=>`<span style="color:${color}">${dash?'┄':'━'} ${{J:'J · celková',Jsrc:'J₀ · referenční',Jind:'Jind · indukovaná',B:'B · magnetická indukce'}[key]}</span>`).join('');
  const amplitude=(q,key)=>key==='B'?Math.hypot(q.Bx.re,q.Bx.im,q.By.re,q.By.im)*1e6:abs(q[key])/1e6;

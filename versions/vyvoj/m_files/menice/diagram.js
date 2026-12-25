@@ -373,7 +373,7 @@ const ConverterDiagram=(()=>{
   }
   // All converter oscilloscopes use the same baseline, index offset and minimum row pitch.
   const switchingRows={
-    pitch:17,
+    get pitch(){return typeof document!=="undefined"&&document.documentElement?.classList?.contains("telefon")?32:19;},
     interval(start,end,y){
       if(end<=start)return '';
       return 'M'+start+' '+(y-2.25)+'H'+end+'v4.5H'+start+'Z';

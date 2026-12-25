@@ -116,8 +116,8 @@
       #readouts,#companionReadouts{height:auto}
     }
     html body[data-fusion-page="fu04-udrzeni"] main>.desk>.sceneWrap {
-      height:clamp(540px,142vw,640px)!important;
-      #scene,#math{top:0!important;bottom:auto!important;height:calc(100% - 55px)!important}
+      height:clamp(718px,calc(167vw + 86px),851px)!important;
+      #scene,#math{top:0!important;bottom:auto!important;height:calc(100% - 141px)!important}
       .viewTools{top:38px;left:6px;right:6px;gap:3px 6px}
       .viewTools label{font-size:12px!important}
       .legend{bottom:55px;left:7px;right:7px;flex-wrap:wrap;gap:7px;font-size:12px!important;}
@@ -125,8 +125,8 @@
       .sceneSpeed{display:flex;align-items:center;gap:4px}
       .sceneSpeed input{width:72px}
       #colorScale{width:calc(100% - 24px);left:12px;bottom:79px!important}
-      &:has(#colorScale:not([hidden])){height:clamp(626px,calc(142vw + 86px),726px)!important}
-      &:has(#colorScale:not([hidden])) :is(#scene,#math){height:calc(100% - 141px)!important}
+      
+      
       .unrollPanel{max-width:calc(100% - 12px);right:6px}
     }
     html body:is([data-fusion-page="fu06-divertor"],[data-fusion-page="fu05-rovnovaha"]) main>.desk>.eqScene {
@@ -161,6 +161,8 @@
       .transport .speed{margin-left:auto}
       .chapters{flex-wrap:wrap}
     }
+    html body[data-fusion-page="fu11-rekonexe"] main .panel #detailTitle{min-block-size:2lh!important}
+    html body[data-fusion-page="fu11-rekonexe"] main .panel .legend:has(#fluxStatus){min-block-size:62px!important;box-sizing:border-box!important;align-content:start!important}
     html body:is([data-fusion-page="fu11-rekonexe"],[data-fusion-page="fu08-ostrovy"]) main{
       .story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:auto;gap:4px}
       .story button{width:100%;min-width:0;white-space:normal;flex:none;min-height:34px}
@@ -212,8 +214,11 @@
     html body[data-fusion-page="fu14-milniky"] main{
       .experiment{display:flex;flex-direction:column}
       .main-scene{display:contents}
-      .main-scene figure{order:-2;flex:none;min-height:0}
-      #plant{flex:none;height:auto}
+      .main-scene figure{order:-2;flex:none;min-height:0;overflow-x:auto;max-width:100%}
+      #plant{flex:none;height:auto;max-width:none!important}
+      figure:has(#plant) figcaption{position:sticky;left:0;flex-wrap:wrap} figure:has(#plant) button{background:white;border:1px solid #c8d6d5;border-radius:6px;min-width:6em;color:inherit}
+      .plant-detail{overflow:auto;width:100%;aspect-ratio:2.8}
+      .plant-detail.large #plant{min-width:980px!important}
       #plant.phone-overview text{display:none}
       #plant.phone-overview text.phone-stage{display:block;font-size:45px!important;transform:translateY(25px)}
       #plant.phone-overview text.phone-stage[x="1240"]{transform:translate(-87px,25px)}
@@ -227,10 +232,13 @@
     html body[data-fusion-page="fu15-nbi"] main{
       .toolbar label:not(:has(#showMicro)){width:100%;grid-template-columns:minmax(0,1fr) auto}
       .toolbar input[type=range]{width:100%}
-      .scene #scene{height:clamp(265px,75vw,420px);flex:none}
-      #lens{position:relative;inset:auto;height:315px;width:100%;padding:6px;gap:3px}
+      .scene #scene{height:clamp(318px,82vw,420px);flex:none}
+      #lens{position:absolute;inset:auto 0 4px;height:315px;width:100%;z-index:2;padding:6px;gap:3px}
       #lens .lens-heading,#lens .encounter-caption{flex-wrap:wrap;white-space:normal;height:auto;flex-basis:auto}
       .balance #plot{flex:none;height:210px}
+      .balance #phase{min-height:3em!important}
+      #mapScale{display:block!important;min-height:1.55em!important}
+      #mapScale[hidden]{visibility:hidden}
       .beam-results{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}
       .beam-results dl,.beam-results>div{min-width:0}
       .power-summary{gap:4px}
@@ -314,7 +322,9 @@
     html body[data-fusion-page="fu20-rezonance"] main{
       .tools,.tools nav,.key,.values,.closure,.slice-head{flex-wrap:wrap;height:auto;gap:5px}
       .tools nav{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
-      .tools #qControl,.tools #probeControl,.tools .amplitude{flex:1 1 44%}
+      .tools{align-content:flex-start}
+      .tools #qControl,.tools #probeControl{flex:1 1 44%}
+      .tools .amplitude{flex:0 0 calc(50% - 3px)}
       .panel-stage .panels{position:relative;inset:auto}
       article .rotatable{max-height:none;flex:none;width:100%;height:clamp(210px,68vw,400px)}
       article>svg,article .slice svg{height:clamp(174px,52vw,340px)!important;min-height:0;flex:none!important}
@@ -398,7 +408,8 @@
           .replace("if(c.mode!=='bend'&&(c.mode!=='helix'||c.compose>.98)&&$('particle').checked){const d=M.diagnostic(c,s),inside=", "let drawDetail=null;if(c.mode!=='bend'&&(c.mode!=='helix'||c.compose>.98)&&$('particle').checked){const d=M.diagnostic(c,s),inside=")
           .replace('ctx.restore();graph();readouts();updateScale();','ctx.restore();if(drawDetail)drawDetail();graph();readouts();updateScale();');
       }
-      source=source.replace('x=W-106,y=H-112,r=43','x=W<520?W/2:W-106,y=H-91,r=43')
+      source=source.replace('viewOrigin=[W*.49,H*.49]',"viewOrigin=[W*.49,['solenoid','mirror'].includes(c.mode)?(H-95)/2:H*.49]")
+        .replace('x=W-106,y=H-112,r=43','x=W<520?W/2:W-106,y=H-91,r=43')
         .replace("ctx.fillStyle='#ffffffed';ctx.fillRect(...box)","ctx.fillStyle='#fff';ctx.fillRect(...box)");
     }
     if(id==='fu18-injektor'&&source.includes('const size=Math.min(13,w/61);')){
@@ -426,7 +437,12 @@
       for(const text of plant.querySelectorAll('text')){
         if(stages.includes(text.textContent.trim()))text.classList.add('phone-stage');
       }
-      const compact=()=>plant.classList.toggle('phone-overview',!details.checked&&plant.clientWidth<600);
+      const box=doc.createElement('div'),button=doc.createElement('button');
+      box.className='plant-detail';plant.before(box);box.append(plant);
+      button.type='button';button.textContent='Zvětšit';button.setAttribute('aria-pressed','false');
+      plant.closest('figure').querySelector('figcaption').append(button);
+      button.onclick=()=>{const large=box.classList.toggle('large');button.textContent=large?'Celek':'Zvětšit';button.setAttribute('aria-pressed',String(large));};
+      const compact=()=>plant.classList.toggle('phone-overview',!details.checked&&plant.parentElement.clientWidth<600);
       details.addEventListener('change',compact);
       new win.ResizeObserver(compact).observe(plant);
       compact();

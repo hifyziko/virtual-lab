@@ -62,12 +62,45 @@ const snapshot={x,v,u,emf,meterRange,needleFraction:Math.min(1,Math.abs(u)/meter
 
 const history=[];let graphTime=0,graphLast=0;window.motionalRodHistory=()=>history.map(q=>({...q}));
 function recordGraph(){const now=performance.now()/1000;if(!graphLast)graphLast=now;graphTime+=Math.min(.1,now-graphLast);graphLast=now;const f=sample(),k=2*Math.PI/640,psi=L*B/(k*420)*(Math.sin(k*(f.right-f.shift-100))-Math.sin(k*(f.left-f.shift-100)));history.push({t:graphTime,b:f.bL,psi,e:L*relativeSpeed()*(f.bL-f.bR)});while(history.length&&history[0].t<graphTime-24)history.shift();drawGraph()}
-function drawGraph(){const canvas=$('rod-waveforms'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}const duration=16,points=history.filter(q=>q.t>=graphTime-duration);$('rod-graph-caption').textContent='Skutečný záznam · posledních 16 s';const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);const left=32,right=w-12,top=10,bottom=h-26,mid=(top+bottom)/2,amp=(bottom-top)*.43,span=right-left;
+function drawGraph(){
+let canvas=$('rod-waveforms');
+if(window.HiFyzikoPlot&&innerWidth>=851&&canvas.localName==='canvas'){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ for(const a of canvas.attributes)svg.setAttribute(a.name,a.value);
+ canvas.replaceWith(svg);canvas=svg;
+}
+const w=canvas.clientWidth,h=canvas.clientHeight;
+if(!w||!h)return;
+const duration=16,points=history.filter(q=>q.t>=graphTime-duration);
+$('rod-graph-caption').textContent='Skutečný záznam · posledních 16 s';
+const voltagePeak=points.reduce((peak,q)=>Math.max(peak,Math.abs(q.e)),0),voltageScale=movingField()?.15:(voltagePeak>1e-6?voltagePeak:.12);$('rod-waveforms').dataset.voltageScale=voltageScale;const scales=movingField()?[['b',1,'#188c99',[]],['psi',.16,'#8055b0',[]],['e',voltageScale,'#df5519',[]]]:[['e',voltageScale,'#df5519',[]]];
+const vector=canvas.localName==='svg',k=vector?1/(parseFloat(getComputedStyle(canvas).getPropertyValue('--module-scene-scale'))||1):1;
+const em=vector?k*Math.min(1.22,Math.max(.80,innerWidth/k/1920)):1;
+const left=vector?41*em:32,right=w-12,top=vector?12*em:10,bottom=h-(vector?33*em:26),mid=(top+bottom)/2,amp=(bottom-top)*.43,span=right-left;
+if(vector){
+ const view='0 0 '+w+' '+h;
+ if(canvas.getAttribute('viewBox')!==view)canvas.setAttribute('viewBox',view);
+ const {attach,label}=HiFyzikoPlot;attach(canvas,true);
+ const line=(d,cls)=>'<path d="'+d+'" class="'+cls+'"/>';
+ let markup='<defs><clipPath id="rod-trace"><rect x="'+left+'" y="'+top+'" width="'+span+'" height="'+Math.max(1,bottom-top)+'"/></clipPath></defs>';
+ for(let j=0;j<=4;j++)markup+=line('M'+(left+span*j/4)+' '+top+'V'+bottom,'hf-grid');
+ for(const v of [-1,0,1]){
+  const y=mid-v*amp;
+  markup+=line('M'+left+' '+y+'H'+right,v?'hf-grid':'hf-zero')+label(left-7*em,y,v>0?'+1':String(v),'tick','right');
+ }
+ for(const [key,max,color] of scales){
+  const d=points.map((q,i)=>(i?'L':'M')+(right-(graphTime-q.t)/duration*span).toFixed(2)+' '+(mid-q[key]/max*amp).toFixed(2)).join('');
+  if(d)markup+='<path clip-path="url(#rod-trace)" d="'+d+'" class="hf-trace" stroke="'+color+'"/>';
+ }
+ canvas.innerHTML=markup+label(left,h-15*em,'-'+duration+'\\,\\mathrm{s}','tick','left')+'<text x="'+right+'" y="'+(h-10*em)+'" fill="#294c58" text-anchor="end" style="font:var(--hf-ticks) system-ui">nyní</text>';
+}else{
+const dpr=devicePixelRatio||1;if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
 for(let j=0;j<=4;j++){const xx=left+span*j/4;c.strokeStyle='#e0eae5';c.beginPath();c.moveTo(xx,top);c.lineTo(xx,bottom);c.stroke()}
 for(const val of [-1,0,1]){const yy=mid-val*amp;c.strokeStyle=val?'#e0eae5':'#a9bfb5';c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.fillStyle='#71877d';c.font='14px system-ui';c.fillText(val>0?'+1':String(val),5,yy+4)}
-const voltagePeak=points.reduce((peak,q)=>Math.max(peak,Math.abs(q.e)),0),voltageScale=movingField()?.15:(voltagePeak>1e-6?voltagePeak:.12);$('rod-waveforms').dataset.voltageScale=voltageScale;const scales=movingField()?[['b',1,'#188c99',[]],['psi',.16,'#8055b0',[]],['e',voltageScale,'#df5519',[]]]:[['e',voltageScale,'#df5519',[]]];
 for(const [key,max,color,dash] of scales){c.save();c.beginPath();c.rect(left,top,span,bottom-top);c.clip();c.strokeStyle=color;c.lineWidth=2;c.setLineDash(dash);c.beginPath();points.forEach((q,j)=>{const xx=right-(graphTime-q.t)/duration*span,yy=mid-q[key]/max*amp;j?c.lineTo(xx,yy):c.moveTo(xx,yy)});c.stroke();c.restore()}
 c.fillStyle='#71877d';c.font='11px system-ui';c.fillText('−'+duration.toLocaleString('cs-CZ',{maximumFractionDigits:1})+' s',left,h-4);c.fillText('nyní',right-30,h-4);
+}
 math('rod-legend-b','B_1/(1\\,\\mathrm T)');math('rod-legend-psi','\\Psi/(0{,}16\\,\\mathrm{Wb})');math('rod-legend-u','u/('+fmt(voltageScale,3)+'\\,\\mathrm V)');}
 
 const formulaNodes=[...panel.querySelectorAll('.rod-relations [data-rod-tex]')],originalFormula=formulaNodes.map(n=>n.dataset.rodTex);

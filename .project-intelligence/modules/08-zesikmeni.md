@@ -28,6 +28,7 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/skew-module.js
 
@@ -68,6 +69,7 @@ V evidenci nedoloženo.
 
 ## Registrace a integrace nativního pokusu
 
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/skew-module.js
 

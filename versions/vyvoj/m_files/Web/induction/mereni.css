@@ -12,7 +12,7 @@
 #lab #station #protocol>.srow:first-child{flex:none;min-block-size:calc(1.5em + 10px)}
 #lab #station #acFaces{flex:none}
 #lab .feed-switch:not([hidden]){display:inline-flex;align-items:stretch;padding:2px;background:#e3eeec;border:1px solid #a8c6c1;border-radius:8px;gap:2px}
-#lab .feed-switch button[data-feed]{flex:1;border:0;border-radius:5px;background:transparent;color:#254d50;min-width:5.2em;padding:3px 7px;font:inherit;font-weight:600;opacity:1}
+#lab .feed-switch button[data-feed]{flex:1;border:0;border-radius:5px;background:transparent;color:#254d50;min-width:5.2em;padding:3px 7px;font:inherit;font-weight:var(--hf-strong,600);opacity:1}
 #lab .feed-switch button[data-feed][aria-pressed=true]{background:#006b5b;color:white;box-shadow:0 1px 3px #153c4433}
 #lab .feed-switch button[data-feed][aria-pressed=true]::before{content:"✓ ";font-weight:bold}
 #lab .feed-switch button[data-feed]:disabled{cursor:default}
@@ -109,3 +109,8 @@
 #lab #ledger .panel-head{flex-wrap:wrap}
 #lab #ledger #pageNumber{white-space:nowrap}
 @media (max-width:850px){#lab #station #protocol .motor-diagram{flex:none;height:clamp(225px,65vw,305px)}#lab #station #acFaces{flex:none}}
+
+#lab #station #protocol:not(.ratioPanel) #acFaces [data-meter-kind] svg text{font-size:24px!important;font-weight:500}
+@media(min-width:851px){
+ #lab #station #protocol:not(.ratioPanel) #meterBlock{flex-basis:34%}
+}

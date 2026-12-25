@@ -60,10 +60,17 @@
       <circle cx="214" cy="141" r="7" fill="#24776f" stroke="#f2f8f8" stroke-width="2"/>
     </svg>`;
   }
+  // One application-level preference listener. Never retain a previous card.
+  const iterMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const iterImage = () => iterMotion.matches ? 'shared/fusion/iter-card-still.webp' : 'shared/fusion/iter-card-motion.webp';
+  iterMotion.addEventListener('change', () => {
+    document.querySelectorAll('.iter-card-scene picture img').forEach(image => {
+      image.src = iterImage();
+    });
+  });
   const tokamakCardArt = () => `<div class="iter-card-scene" aria-hidden="true">
     <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset="shared/fusion/iter-card-still.webp">
-      <img src="shared/fusion/iter-card-motion.webp" alt="" width="720" height="492" loading="lazy">
+      <img src="${iterImage()}" alt="" width="720" height="492" loading="lazy">
     </picture>
     <canvas hidden></canvas>
   </div>`;

@@ -31,6 +31,7 @@ Chmelík: kap. 10 a 18, tištěné str. 29–30 a 62 (komutace a proudové větv
 - tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 
 ## Stránka aparatury
 
@@ -71,6 +72,7 @@ V evidenci nedoloženo.
 
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
 - versions/vyvoj/m_files/Web/direct-current/ui.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 
 ## Výuková videa
 

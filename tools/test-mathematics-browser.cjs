@@ -1,6 +1,16 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path'),fs=require('node:fs'),assert=require('node:assert/strict');
+// Load the same screen roles and route-specific layout used by the built hub.
+async function openLesson(page,name){
+ const src=path.resolve('versions/vyvoj/m_files')
+ const url=pathToFileURL(path.resolve(process.env.MATH_LAB_PAGES||path.join(src,'teorie'),name+'.html'))
+ const routes={fazor:'em23-fazory',hodnoty:'em19-hodnoty'}
+ url.hash=routes[name]||'mat-'+name
+ await page.goto(url.href)
+ for(const file of ['graphics-tokens.js','graphics-standard.js'])await page.addScriptTag({path:path.join(src,'Web',file)})
+ await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))})
+}
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true});
  const output=path.resolve('tmp/mathematics-preview');fs.mkdirSync(output,{recursive:true});
@@ -10,8 +20,17 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await stylePage.setViewportSize({width,height});
   let reference,optionReference;
   for(const name of ['slozky','operace','derivace','diferencial']){
-   await stylePage.goto(pathToFileURL(path.resolve(process.env.MATH_LAB_PAGES||'versions/vyvoj/m_files/teorie',name+'.html')).href);
+   await openLesson(stylePage,name);
    await stylePage.evaluate(()=>document.fonts.ready);
+   if(name==='diferencial'){
+    await stylePage.waitForSelector('#knobs output .katex')
+    assert.equal(await stylePage.locator('#knobs input,.delta-controls input').count(),4)
+    for(const q of ['#current','#gap','#di','#dg']){
+     const b=await stylePage.locator(q).boundingBox()
+     assert.ok(b&&b.width>40&&b.height>0,'Nedostupný vstup '+q)
+    }
+    continue
+   }
    const options=await stylePage.locator('#controls select option').evaluateAll(elements=>elements.map(el=>{
     const css=getComputedStyle(el);
     return [css.fontFamily,parseFloat(css.fontSize),css.fontWeight];
@@ -41,8 +60,8 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
     }
    }
    await checkActionType();
-   if(name==='slozky'||name==='diferencial'){
-    await stylePage.getByRole('button',{name:name==='slozky'?'Transformace':'Oba přírůstky',exact:true}).click();
+   if(name==='slozky'){
+    await stylePage.getByRole('button',{name:'Transformace',exact:true}).click();
     await checkActionType();
    }
   }
@@ -52,7 +71,7 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
  const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',err=>errors.push(err.message));
  for(const name of ['hodnoty','fazor','operace','slozky','derivace','diferencial']){
- await page.goto(pathToFileURL(path.resolve(process.env.MATH_LAB_PAGES||'versions/vyvoj/m_files/teorie',name+'.html')).href);
+ await openLesson(page,name);
  if(name==='hodnoty'){
  for(const wave of ['sin','half','pulse','thy']){
  await page.locator('#wave').selectOption(wave);
@@ -65,6 +84,36 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
  assert.equal(await page.locator('#sceneTitle').innerText(),'Zpět k sinusovkám');
  await steps.nth(4).click();await page.locator('[data-action=m3]').click();
  await page.screenshot({path:path.join(output,size+'-'+name+'.png')});continue}
+ if(name==='diferencial'){
+  const charts=['surface','plot','sliceI','sliceGap'];
+  await page.waitForFunction(ids=>ids.every(id=>document.getElementById(id).querySelector('path,rect,polygon,polyline,line')),charts);
+  await page.evaluate(()=>document.fonts.ready);
+  const read=id=>page.evaluate(({id,charts})=>{
+   const e=document.getElementById(id),label=document.querySelector('output[for="'+id+'"]');
+   const boxes=charts.flatMap(n=>{const b=document.getElementById(n).getBoundingClientRect();return [b.x,b.y,b.width,b.height]})
+   return {min:e.min,max:e.max,v:e.value,label:label.innerText,math:!!label.querySelector('.katex'),boxes,
+     ok:charts.every(n=>document.getElementById(n).childElementCount>0)&&!document.querySelector('.katex-error')&&!/NaN|Infinity/.test(document.body.innerText)}
+  },{id,charts});
+  for(const id of ['current','gap','di','dg']){
+   const slider=page.locator('#'+id),initial=await read(id)
+   let before=initial
+   for(const expected of [initial.min,initial.max,initial.v]){
+    if(expected===initial.min)await slider.press('Home')
+    else if(expected===initial.max)await slider.press('End')
+    else await slider.fill(expected)
+    await page.waitForTimeout(140)
+    const result=await read(id)
+    assert.equal(Number(result.v),Number(expected),id)
+    assert.ok(result.ok&&result.math,id)
+    if(+before.v!==+expected)assert.notEqual(result.label,before.label,id)
+    assert.ok(result.boxes.every((n,i)=>Math.abs(n-initial.boxes[i])<=.5),id+' posun grafu')
+    before=result
+   }
+  }
+  await page.screenshot({path:path.join(output,size+'-'+name+'.png')})
+  await page.locator('#guide').click();assert.ok(await page.locator('#help').isVisible())
+  continue
+ }
  const tabs=page.locator('#tabs button');assert.ok(await tabs.count()>=5);
  let sequenceLayout,experimentLayout;
  for(let i=0;i<await tabs.count();i++){
@@ -92,15 +141,15 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
    assert.equal(new Set(sizes).size,1,'Popis výpočtu, rovnice a tabulka mají stejnou základní velikost písma');
   }
  }
- if(['operace','derivace','diferencial'].includes(name)){
+ if(['operace','derivace'].includes(name)){
   const layout=await page.evaluate(()=>['#controls','#plot','#reset-experiment'].flatMap(id=>{
    const r=document.querySelector(id).getBoundingClientRect();
    return [r.x,r.y,r.width,r.height].map(Math.round)
   }));
   experimentLayout??=layout;assert.deepEqual(layout,experimentLayout);
-  if(name==='derivace'&&i===0||name==='diferencial'&&i===4){
-   const key=name==='derivace'?'time':'I',range=page.locator('#range-'+key);
-   for(const selector of name==='derivace'?['[data-graph-key]','[data-time-grip]']:['[data-graph-key]']){
+  if(name==='derivace'&&i===0){
+   const range=page.locator('#range-time');
+   for(const selector of ['[data-graph-key]','[data-time-grip]']){
     const box=await page.locator(selector).boundingBox(),x=box.x+box.width/2,y=box.y+box.height/2;
     const before=await range.inputValue();
     await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+18,y-5,{steps:4});await page.mouse.up();
@@ -114,7 +163,14 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   const layout=await page.evaluate(()=>['#controls','#plot','#phaseWaves','.math-readout','#reset-experiment'].flatMap(id=>{
    const r=document.querySelector(id).getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round)
   }));
-  sequenceLayout??=layout;assert.deepEqual(layout,sequenceLayout);
+  sequenceLayout??=layout;
+  if(i===4||i===6){
+   // Matice a průřez vinutí mají vlastní scénu. Vstupy i reset musí zůstat na místě.
+   if(i===6)assert.equal(await page.locator('#phaseWaves').getAttribute('aria-label'),'Proudy ve vinutích');
+   else assert.ok(await page.locator('.matrix-panel').isVisible())
+   assert.deepEqual([...layout.slice(0,4),...layout.slice(-4)],[...sequenceLayout.slice(0,4),...sequenceLayout.slice(-4)])
+   assert.ok(layout[6]>0&&layout[7]>0&&layout[10]>0&&layout[11]>0)
+  }else assert.deepEqual(layout,sequenceLayout,'Souměrné složky '+size+' karta '+i);
   if(i===1)assert.equal(await page.locator('#controls .construction').count(),0);
   if(i===2){
    const play=await page.locator('#wavePlay').boundingBox(),reset=await page.locator('#reset-experiment').boundingBox();
@@ -249,6 +305,11 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+18,y+22,{steps:5});await page.mouse.up();
   assert.match(await values.innerText(),/Elipsa/);
   assert.notEqual(await amplitude.inputValue(),magBefore);assert.notEqual(await phase.inputValue(),angleBefore);
+  // Popisek krátkého vektoru je záměrně vypnutý. Nastav měřitelný vrchol fáze A.
+  await amplitude.press('End');
+  await phase.press('Home');
+  await phase.evaluate(el=>{el.value='90';el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+  assert.equal(Number(await phase.inputValue()),90);
   assert.ok((await fieldLabels.allTextContents()).includes('A'));
   const tip=page.locator('.field-tip'),cx=await tip.getAttribute('cx');
   await page.locator('#fieldComposition').click();assert.equal(await tip.getAttribute('cx'),cx);
@@ -297,38 +358,6 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
  if(name==='slozky'&&i===0){await page.getByLabel('Výchozí trojice').selectOption('loss');assert.match(await page.locator('#values').innerText(),/0,66667/)}
  if(name==='operace'&&i===3){for(const k of ['u','v'])await page.locator('[data-key='+k+']').evaluate(el=>{el.value=0;el.dispatchEvent(new Event('input'))});assert.match(await page.locator('#complexForms').innerText(),/Dělení nulou není definováno/)}
  if(name==='derivace'&&i===2){await page.locator('[data-key=time]').evaluate(el=>{el.value=4;el.dispatchEvent(new Event('input'))});assert.match(await page.locator('#values .value').first().innerText(),/12/);await page.getByLabel('Výběr bodu').selectOption('midpoint');assert.match(await page.locator('#values .value').first().innerText(),/16/)}
- if(name==='diferencial'&&i===3){await page.getByRole('button',{name:'Uzamknout pracovní bod',exact:true}).click();assert.ok(await page.locator('[data-key=I]').isDisabled());assert.match(await page.locator('.increment-comparison').innerText(),/67,12/);await page.getByRole('button',{name:'Uvolnit pracovní bod',exact:true}).click()}
- if(name==='diferencial'&&i===0){
-  const field=page.locator('#plot path[stroke="#286db7"][fill="none"]');
-  assert.equal(await field.count(),5);
-  await page.locator('#range-I').fill('0');assert.equal(await field.count(),0);
-  await page.getByRole('button',{name:'Reset',exact:true}).click();
- }
- if(name==='diferencial'&&i===3){
-  const visible=page.locator('.differential-term:not([data-pending])');
-  const total=page.locator('.total-differential');
-  assert.ok(await total.isVisible());
-  assert.match(await total.locator('annotation').textContent(),/partial B.*partial I.*partial B.*partial g/);
-  assert.equal(await visible.count(),3);
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  await page.getByRole('button',{name:'Reset',exact:true}).click();
-  const formula=await page.locator('#formula').boundingBox();
-  const stages=await page.evaluate(()=>new Promise((resolve,reject)=>{
-   const host=document.getElementById('formula'),seen=[];
-   const guard=setTimeout(()=>{observer.disconnect();reject(Error('Stavy rovnice: '+seen.join(', ')))},7000);
-   const observer=new MutationObserver(()=>{
-    const count=host.querySelectorAll('.differential-term:not([data-pending])').length;
-    seen.push(count);
-    if(count===3){clearTimeout(guard);observer.disconnect();resolve(seen)}
-   });
-   observer.observe(host,{childList:true});
-   document.getElementById('play').click();
-  }));
-  assert.deepEqual(stages,[0,1,2,3]);
-  assert.ok(await total.isVisible());
-  assert.deepEqual(await page.locator('#formula').boundingBox(),formula);
-  await page.emulateMedia({reducedMotion:'reduce'});
- }
  assert.equal(await page.locator('#prediction').count(),0);
  }
  if(name==='operace'){

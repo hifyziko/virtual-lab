@@ -285,9 +285,13 @@
   ['Vzdálené pole odpovídá dřívějšímu pohybu náboje. Změna se šíří konečnou rychlostí světla; siločáry nejsou hmotná vlákna.','Model počítá retardované pole pohybujících se bodových nábojů. Neřeší impedanci ani rezonanci antény; prostorový detail je rovinné přiblížení.'],String.raw`\mathbf S=\frac{1}{\mu_0}\mathbf E\times\mathbf B`,['em01-indukovane-napeti','em03-silove-ucinky']);
  sources.relativity='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 13, oddíly 13–3 až 13–6.';
  add('em25-relativita','relativity',
-  ['Zapni a obrať proud. Porovnej stopu elektronu se středním pohybem a přejdi k podélnému řezu vodičem.','Zastav animaci a přepni se z laboratoře k elektronu. Porovnej počty nábojů v okně. Obrať rychlost elektronu a sleduj směr síly.'],
-  ['V symetrické smyčce zůstane při rozběhu elektronů zachována neutralita v laboratoři. Pohybující se pozorovatel naměří odlišné rozestupy iontů a elektronů.','V soustavě zkušebního elektronu působí elektrická síla. V laboratoři popisuje přitažení nebo odpuzování v tomto modelu magnetická složka Lorentzovy síly.'],
-  "\\lambda'=\\gamma_v\\left(\\lambda-\\frac{vI}{c^2}\\right)",['em18-vykon','em24-maxwell']);
+  ['Porovnej dráhu světla při odrazu u B a na zrcadle Z. V obou soustavách odečti vzdálenost bodů A a B.','U neutrálního vodiče přepni mezi klidovou soustavou mřížky a elektronů. Porovnej rozestupy obou řad a složky síly na zkušební elektron.'],
+  ['V soustavě vodiče má neutrální vodič stejný rozestup iontů a elektronů. V soustavě elektronů jsou ionty blíže u sebe a elektrony dál od sebe.','V klidové soustavě sondy působí elektrická síla. V laboratoři je vodič neutrální a působí magnetická síla.'],
+  "\\lambda'=\\gamma_w\\left(\\lambda-\\frac{wI}{c^2}\\right)",['em18-vykon','em24-maxwell']);
+ sources.vectorField='Základní pojmy a zákony teorie elektromagnetického pole, s. 6–7, oddíl 1.3.4. J. Kotlan, TEL1, Elektrostatické a proudové pole, s. 9–11, a Magnetické pole proudové, s. 2.'
+ add('mat-vektorove-pole','vectorField',
+  ['Táhni sondu od osy nabitého válce ven. Na povrchu dosáhne velikost pole maxima.','Přepni na vodič a přesuň kolo za jeho povrch. Které kružnice stále obepínají proud?'],
+  ['Tok určuje normálová složka vektoru, křivkový integrál tečná složka.','Divergence měří místní přebytek odtoku nad přítokem. Rotace charakterizuje místní vírovost pole.'],null,['mat-diferencial','em24-maxwell']);
  sources.maxwell='Feynman, Leighton, Sands: The Feynman Lectures on Physics, II, kap. 5, 14, 17 a 18.';
  add('em24-maxwell','maxwell',
   ['Porovnej prázdnou kouli s dvojicí opačných nábojů. Potom obklop jen severní pól magnetu.','Zastav magnet u závitu. U kondenzátoru změň plochu a ponech stejnou hraniční křivku. Na kartě nabíjení změň frekvenci a porovnej fáze obou proudů. Pak přepni na stejnosměrné buzení.'],

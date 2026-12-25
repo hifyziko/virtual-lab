@@ -5,12 +5,12 @@
   const step = 1 / 120;
   const historyDuration = 16;
   const zero = [0, 0, 0];
-  const magnitude = v => Math.hypot(...v);
-  const scale = (v, k) => v.map(x => x * k);
-  const add = (a, b) => a.map((x, i) => x + b[i]);
-  const subtract = (a, b) => a.map((x, i) => x - b[i]);
-  const dot = (a, b) => a.reduce((sum, x, i) => sum + x * b[i], 0);
-  const cross = ([x, y, z], [u, v, w]) => [y*w-z*v, z*u-x*w, x*v-y*u];
+  const magnitude = v => Math.hypot(v[0], v[1], v[2]);
+  const scale = (v, k) => [v[0]*k, v[1]*k, v[2]*k];
+  const add = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]];
+  const subtract = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+  const dot = (a, b) => 0 + a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
   const limit = (v, max) => scale(v, Math.min(1, max / (magnitude(v) || 1)));
   const distance = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
 

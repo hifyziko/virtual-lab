@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),path=require('path');
 const base=path.resolve(__dirname,'../versions/vyvoj/m_files/Web');
 let frame;const classes={add(){},remove(){},toggle(){}};
-const c={window:null,console,document:{createElement:()=>({}),hidden:false,body:{classList:classes}},Lab:{},requestAnimationFrame:f=>(frame=f,1),cancelAnimationFrame(){}};c.window=c;vm.createContext(c);
+const c={window:null,console,document:{compatMode:'CSS1Compat',createElement:()=>({}),hidden:false,body:{classList:classes}},Lab:{},requestAnimationFrame:f=>(frame=f,1),cancelAnimationFrame(){}};c.window=c;vm.createContext(c);
 const html=fs.readFileSync(path.join(base,'interaktivni-elektricke-stroje.html'),'utf8');
 const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
 vm.runInContext(scripts.find(s=>s.startsWith('!function')&&s.includes('renderToString')),c);

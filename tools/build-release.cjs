@@ -7,7 +7,10 @@ if(process.platform==='win32'){
 }
 const release=require('./project/release-output.cjs');
 const activeBuild=working&&fs.existsSync(path.join(root,'versions/vyvoj/m_files/Web/mmf-module.js'));
-if(activeBuild)release.begin();
+if(activeBuild){
+ require('./graphics-check.cjs').check();
+ release.begin();
+}
 const dest=release.current(version),web=path.join(dest,'web');
 // The current source tree was restored under versions/vyvoj; publish it to the stable root entry.
 const activeSource=path.join(root,'versions','vyvoj');

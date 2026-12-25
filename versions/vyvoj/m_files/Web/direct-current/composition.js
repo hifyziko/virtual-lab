@@ -1,7 +1,7 @@
 /* NPTEL Electrical Machines I, fig.23: MMF sources; shared linear teaching transfer to B. */
 (()=>{'use strict';
 const T=2*Math.PI,colors=['#a76914','#346fc0','#bf5849','#ad365d'],names=['Buzení','Kotva','Kompenzace','Pomocné póly'],symbols=['B_b','B_a','B_{\\mathrm{komp}}','B_{\\mathrm{pp}}'];
-const text=(x,y,t,c='#536972',size=16)=>`<text x="${x}" y="${y}" fill="${c}" font-family="Segoe UI,sans-serif" font-size="${size}">${t}</text>`;
+const text=(x,y,t,c='#536972',size=16,role='')=>`<text data-ink="${role}" x="${x}" y="${y}" fill="${c}" font-family="Segoe UI,sans-serif" font-size="${size}">${t}</text>`;
 const line=(x,y,X,Y,c,d='')=>`<path d="M${x} ${y}L${X} ${Y}" fill="none" stroke="${c}" stroke-width="1.3" stroke-dasharray="${d}"/>`;
 let INTERPOLE_GAIN=1;
 const INTERPOLE_HALF_WIDTH=DCGeometry.interpoleHalfArc+DCGeometry.interpoleFringeAngle;
@@ -160,7 +160,7 @@ function commutationDetail(s){
 function scene(s){
  const V=DCVisual,m=model(s),physical=s.quantity==='mmf'?model({...s,quantity:'b'}):m,math=V.math,left=620,right=1410,start=-Math.PI/4,end=3*Math.PI/4,X=a=>left+(a-start)/Math.PI*(right-left),zero=390,gain=displayGain(s,m),scale=75*gain,Y=b=>zero-b*scale;
  const sum=s.quantity==='mmf'?'F_r=F_b+F_a+F_{\\mathrm{komp}}+F_{\\mathrm{pp}}':s.saturation?'B_r=\\mathcal{S}(B_b+B_a+B_{\\mathrm{komp}}+B_{\\mathrm{pp}})':'B_r=B_b+B_a+B_{\\mathrm{komp}}+B_{\\mathrm{pp}}';
- let out=math(1215,22,sum,'#006c5d',20,372)+text(26,28,'Řez · lineární model pole jako v Principu','#233f49',20)+text(left,28,'Jeden pólpár · vinutí a směry proudů','#233f49',20);
+ let out=math(1215,22,sum,'#006c5d',20,372)+text(26,28,'Řez · lineární model pole jako v Principu','#233f49',20,'section-title')+text(left,28,'Jeden pólpár · vinutí a směry proudů','#233f49',20,'pair-title');
  let machine=DCMachineArt.machine({theta:0,current:s.current*s.gains[1],flux:s.flux*s.gains[0],brush:m.brush},s.lines?fieldSketch(m):'',{compensation:true,compensationCurrent:s.current*s.gains[2],interpoles:true,interpoleExcitation:m.weights[3]*DCCompensation.inter*NUMERICAL_INTERPOLE_GAIN,showCurrents:true,neutral:false});
  // Soft signed induction band outside the rotor, tied to the plotted radial component.
  if(s.wash)for(let i=0;i<180;i++){const a=i*T/180,b=(i+1)*T/180,v=physical.total((a+b)/2),p=r=>`${r*Math.cos(a)} ${-r*Math.sin(a)}`,q=r=>`${r*Math.cos(b)} ${-r*Math.sin(b)}`;machine+=`<path d="M${p(128)}A128 128 0 0 0 ${q(128)}L${q(136)}A136 136 0 0 1 ${p(136)}Z" fill="${v>=0?'#d17b36':'#347cc2'}" opacity="${Math.min(.8,Math.abs(v)*.42)}"/>`;}

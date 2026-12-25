@@ -4,6 +4,7 @@ const line=(x1,y1,x2,y2,color,dash='')=>path([[x1,y1],[x2,y2]],color,1,dash);con
 const signed=x=>Math.abs(x)<.05?'0':(x>0?'+':'')+tex(x);
 const familyMarkup=new Map();
 const mainPlot=$('tractionPlot');
+const plotHeight=754; // Titulek osy v y=731 končí v y=750 včetně prostoru pro index.
 let plotWidth=740;
 const envelopePlot=$('envelopePlot');
 let envelopeWidth=460,envelopeHeight=230;
@@ -79,7 +80,7 @@ const ey=v=>bottom-v/1.1*height;let e='<defs>'+
   '<linearGradient id="frequencyPowerLight" x2="0%" y2="100%"><stop stop-color="#fafbff"/><stop offset="1" stop-color="#eaf0fa"/></linearGradient>'+
   '<linearGradient id="frequencyLimitLight" x2="0%" y2="100%"><stop stop-color="#fbf8fc"/><stop offset="1" stop-color="#ece0ef"/></linearGradient>'+
   '</defs>';
-for(const [lo,hi,c]of [[frequencyMin,-fk,'url(#frequencyLimitLight)'],[-fk,-T.FN,'url(#frequencyPowerLight)'],[-T.FN,T.FN,'url(#frequencyFluxLight)'],[T.FN,fk,'url(#frequencyPowerLight)'],[fk,frequencyMax,'url(#frequencyLimitLight)']])e+=`<rect x="${ex(lo)}" y="${envelopeTop}" width="${ex(hi)-ex(lo)}" height="${height}" fill="${c}"/>`;for(const x of [frequencyMin,-fk,-T.FN,0,T.FN,fk,frequencyMax]){e+=line(ex(x),envelopeTop,ex(x),bottom,'#cbd9d3','3 5');e+=label(ex(x),bottom+20,tex(x),64)}for(const v of [0,.5,1]){e+=line(envelopeLeft,ey(v),end,ey(v),'#dce6e1');e+=label(22,ey(v),tex(v),44)}const frequencyTraces=[['u','#316fcb'],['power','#c05245'],['limit','#19313b']].map(([key,color])=>({
+for(const [lo,hi,c]of [[frequencyMin,-fk,'url(#frequencyLimitLight)'],[-fk,-T.FN,'url(#frequencyPowerLight)'],[-T.FN,T.FN,'url(#frequencyFluxLight)'],[T.FN,fk,'url(#frequencyPowerLight)'],[fk,frequencyMax,'url(#frequencyLimitLight)']])e+=`<rect x="${ex(lo)}" y="${envelopeTop}" width="${ex(hi)-ex(lo)}" height="${height}" fill="${c}"/>`;for(const x of [frequencyMin,-fk,-T.FN,0,T.FN,fk,frequencyMax]){e+=line(ex(x),envelopeTop,ex(x),bottom,'#cbd9d3','3 5');e+=label(ex(x),bottom+20,tex(x),64)}for(const v of [0,.5,1]){e+=line(envelopeLeft,ey(v),end,ey(v),'#dce6e1');e+=label(22,ey(v),tex(v),44).replace('<foreignObject ','<foreignObject data-ink-role="envelope-tick" ')}const frequencyTraces=[['u','#316fcb'],['power','#c05245'],['limit','#19313b']].map(([key,color])=>({
   key,color,points:Array.from({length:frequencyMax-frequencyMin+1},(_,i)=>{
     const x=frequencyMin+i;
     return [ex(x),ey(T.envelope(x,withoutR1,compensation)[key])];
@@ -227,8 +228,8 @@ const plotResize=new ResizeObserver(()=>{
   const {clientWidth,clientHeight}=mainPlot;
   if(!clientWidth||!clientHeight)return;
   // Extend the horizontal coordinate range at the same scale as the y axis.
-  const width=Math.max(210,Math.round(740*clientWidth/clientHeight));
-    const unit=clientHeight/740;
+  const width=Math.max(210,Math.round(plotHeight*clientWidth/clientHeight));
+  const unit=clientHeight/plotHeight;
   const w=envelopePlot.clientWidth/unit,h=envelopePlot.clientHeight/unit;
   if(!w||!h)return;
   if(width===plotWidth&&w===envelopeWidth&&h===envelopeHeight)return;
@@ -236,7 +237,7 @@ const plotResize=new ResizeObserver(()=>{
   envelopeHeight=h;
   envelopePlot.setAttribute('viewBox','0 0 '+w+' '+h);
   plotWidth=width;
-  mainPlot.setAttribute('viewBox','0 0 '+width+' 740');
+  mainPlot.setAttribute('viewBox','0 0 '+width+' '+plotHeight);
   familyMarkup.clear();
   draw();
 });

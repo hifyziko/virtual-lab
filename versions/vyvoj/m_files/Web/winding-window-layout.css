@@ -57,7 +57,7 @@
 #app>.workspace[data-module="12-krok"] #play{width:145px;min-width:145px;flex:0 0 145px;white-space:nowrap}
 #app>.workspace[data-module="12-krok"]>.controls :is(#play,.control:has(#tempo),#reset){order:1}
 #app>.workspace:is([data-module="02-rozloha"],[data-module="04-cinitel"])>.gridplots{grid-template-rows:repeat(2,minmax(0,1fr))}
-#app>.workspace[data-module="02-rozloha"] .plotlegend{font-size:var(--lesson-text)!important}
+#app>.workspace[data-module="02-rozloha"] .plotlegend{font-size:calc(var(--lesson-text) * var(--hf-legend-ratio,1))!important}
 #app>.workspace[data-module="04-cinitel"] .plotlegend{min-height:28px;align-items:center}
 #app>.workspace[data-module="12-krok"] #timeValue{width:110px;min-width:110px;flex:0 0 110px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 #app>.workspace[data-module="12-krok"]>.modulehead h1{white-space:nowrap}
@@ -82,7 +82,7 @@
 #app>.workspace[data-module="12-krok"] #pitchSigned{grid-column:2;grid-row:1}
 #app>.workspace[data-module="12-krok"] .pitch-probe{grid-column:1;grid-row:2;display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:13px;min-width:0}
 #app>.workspace[data-module="12-krok"] #pitchProbe{flex:1 1 0;width:100%;min-width:0;margin:0}
-#app>.workspace[data-module="12-krok"] #pitchReadout{grid-column:2;grid-row:2;min-width:250px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app>.workspace[data-module="12-krok"] #pitchReadout{grid-column:2;grid-row:2;min-width:250px;text-align:right;font-size:var(--hf-output-normal,14px);font-variant-numeric:tabular-nums;white-space:nowrap}
 #app>.workspace[data-module="12-krok"] .pitch-explanation :is(.pitch-probe,#pitchReadout){display:none}
 
 /* Let the skew diagrams fill the standard winding canvas without increasing
@@ -267,3 +267,45 @@
 
 #app>.workspace[data-module="12-krok"] #viewPitch{inline-size:17em;min-inline-size:17em}
 #app>.workspace[data-module="12-krok"] #pitchSigned{inline-size:12em;min-inline-size:12em}
+
+/* Keep the selected row and readout independent of the current numeric value. */
+#app>.rf-workspace {
+ .rf-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:1.75em}
+ .rf-editor-heading h2{margin:0}
+ .rf-page:not([hidden]){display:inline-block;inline-size:7.3em;padding:2px 3px;margin:0}
+ .rf-phase{grid-template-columns:6em 1.1em minmax(0,1fr) 4.5em}
+ .rf-phase strong{white-space:nowrap}
+ .rf-editors [data-rf-offpage]{display:none!important}
+}
+#app>.rf-workspace[data-winding-viewport][data-compact-frame]:not(:has(>.modulehead)){
+ .rf-primary #nu{inline-size:12.3em}
+ .rf-phase{grid-template-columns:5.35em 1em minmax(0,1fr) 4.3em}
+ .rf-page:not([hidden]){inline-size:7.2em}
+}
+#app>.workspace[data-module="04-cinitel"] #preset{inline-size:19.2em;max-inline-size:100%}
+#app>.workspace[data-module="04-cinitel"] #timeValue{inline-size:13ch;flex:none}
+#app>.workspace[data-module="01-drazky"] .plotlegend:has(.phase-legend){
+ display:flex;flex-flow:row wrap;align-items:center;align-content:center;
+ height:3.55em;min-height:3.55em;gap:1px .45em;padding-block:0;box-sizing:border-box
+}
+#app>.workspace[data-module="01-drazky"] .phase-legend{display:contents}
+#app>.workspace[data-module="01-drazky"] .phase-legend>b{white-space:nowrap;gap:3px}
+
+/* In the tall side panel, keep the same three row tracks as on laptops. */
+html:not(.telefon) #app>.rf-workspace[data-winding-viewport]:not([data-compact-frame]){
+ #phase-amplitudes{min-block-size:13.6em;align-content:start}
+ #harmonic-editor{min-block-size:13.5em}
+}
+#app>.workspace.dc-drive #dd-run{min-inline-size:8.5em}
+
+#app>.workspace[data-module="01-drazky"]{
+ .control:has(:is(#harmonicShift,#harmonicAmp))>output{inline-size:7ch;flex:none;text-align:end}
+ #winding-field-toggle{min-inline-size:9.8em}
+}
+
+/* A separate flex item for each pole order prevents a wrapped key from covering the plot. */
+#app>.rf-workspace[data-winding-viewport] .plotlegend:has(#pole-legend){align-content:center!important;gap:0 6px!important;flex-wrap:wrap!important}
+#app>.rf-workspace[data-winding-viewport] #pole-legend{display:contents!important}
+#app>.rf-workspace[data-winding-viewport] #pole-legend>b{white-space:nowrap!important;gap:3px!important}
+#app>.rf-workspace[data-winding-viewport][data-compact-frame] .plotlegend:has(#pole-legend){min-block-size:40px!important}
+html.telefon #app>.rf-workspace[data-winding-viewport] .plotlegend:has(#pole-legend){min-block-size:60px!important}

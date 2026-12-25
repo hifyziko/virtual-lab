@@ -9,26 +9,35 @@ button:hover{background:#eaf4f1}input{accent-color:#146a70}label{gap:8px}output{
 .controls,.scene,.side,.graph,.values{border:1px solid #c4d3cf;border-radius:12px;background:white}
 .controls{padding:4px 7px;gap:6px;justify-content:space-around}.controls label{font-weight:550}
 .instruments{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.7fr) minmax(0,1fr);gap:5px}
+@media(min-width:851px){
+ /* The field and its pointer coordinates use the same isotropic 7:5 viewport. */
+ body[data-fusion-page="em22-tok"] #lab{grid-template-rows:minmax(0,1fr)}
+ body[data-fusion-page="em22-tok"] #fieldWrap{flex:1 1 0;min-height:0;container-type:size;display:grid;place-items:center}
+ body[data-fusion-page="em22-tok"] #field{width:min(100%,140cqh);height:auto;margin:0}
+ /* Keep the readout column at its original measure. Extra width goes to the plots. */
+ body:is([data-fusion-page="em19-hodnoty"],[data-fusion-page="em20-stredni"]) .instruments{grid-template-columns:minmax(0,1fr) min(31%,365px)}
+ body[data-fusion-page="em18-vykon"] .power-stage{grid-template-columns:minmax(0,1fr) min(30%,350px)}
+}
 .scene,.side,.graph{display:flex;flex-direction:column;min-height:0;padding:18px 20px 12px}
 .specimen{background:radial-gradient(ellipse at 48% 30%,#fffcf3 0,#f6f3e9 56%,#e7e8dd 100%)}
-.plothead{justify-content:space-between;gap:8px}.plothead button{font-size:14px}.scene>svg,.graph>svg{display:block;width:100%;min-height:0;flex:1}
-.legend{gap:24px;justify-content:center;font-size:15px}.key,.trace-key{display:inline-flex;align-items:center;gap:7px}.key:before{content:"";width:13px;height:13px;border-radius:50%}.electron-key:before{background:radial-gradient(circle at 32% 24%,#e9fbff,#337ecc 35%,#153e78 80%)}.lattice-key:before{background:radial-gradient(circle at 30% 25%,#ffffdd,#bb8858 50%,#75543a)}.section-key:before{border:1px solid #a66724;background:repeating-linear-gradient(135deg,#f8e5ba 0 3px,#c49151 3px 4px)}
+.plothead{justify-content:space-between;gap:8px}.plothead button{font-size:var(--hf-ui-normal,14px)}.scene>svg,.graph>svg{display:block;width:100%;min-height:0;flex:1}
+.legend{gap:24px;justify-content:center;font-size:var(--hf-legend-medium,15px)}.key,.trace-key{display:inline-flex;align-items:center;gap:7px}.key:before{content:"";width:13px;height:13px;border-radius:50%}.electron-key:before{background:radial-gradient(circle at 32% 24%,#e9fbff,#337ecc 35%,#153e78 80%)}.lattice-key:before{background:radial-gradient(circle at 30% 25%,#ffffdd,#bb8858 50%,#75543a)}.section-key:before{border:1px solid #a66724;background:repeating-linear-gradient(135deg,#f8e5ba 0 3px,#c49151 3px 4px)}
 .side{background:linear-gradient(145deg,#fff,#f4f6f1);padding:19px 21px;justify-content:space-between;gap:8px}
 .side h2{font-size:20px}.side>svg{width:100%;min-height:0;flex:1}.side h2:not(:first-child){border-top:1px solid #c9d6cf;padding-top:15px}
 .side .value{display:flex;flex-flow:row wrap;justify-content:space-between;align-items:baseline;gap:3px 8px;border-bottom:1px solid #dce4df;padding:7px 0}
-.side .value:last-child{border:0}.side .value small{font-size:14px}.side .value .katex{font-size:1.04em}
+.side .value:last-child{border:0}.side .value small{font-size:var(--hf-output-normal,14px)}.side .value .katex{font-size:1.04em}
 .scope{display:grid;grid-template-rows:1fr 1fr;gap:5px;min-height:0}.graph{background:linear-gradient(130deg,#fff,#f6faf8);padding:12px 15px 5px}.trace-key{font-size:14px;color:#52646a}.trace-key:before{content:"";width:27px;border-top:2px dashed #655788}.dc-key:before{border-color:#217d87}
-.values{display:flex;align-items:stretch;padding:0;background:#f8faf6}.values .value{flex:1;padding:11px 16px;border-right:1px solid #d6dfd8;text-align:left}.values .value:last-child{border:0}.values small{display:block;font-size:15px;color:#486060;margin-bottom:4px}.values .katex{font-size:1.44em}
+.values{display:flex;align-items:stretch;padding:0;background:#f8faf6}.values .value{flex:1;padding:11px 16px;border-right:1px solid #d6dfd8;text-align:left}.values .value:last-child{border:0}.values small{display:block;font-size:var(--hf-output-medium,15px);color:#486060;margin-bottom:4px}.values .katex{font-size:1.44em}
 .dc-control{display:grid;grid-template-columns:1fr auto;border-top:1px solid #c9d6cf;padding-top:12px}.dc-control output{text-align:right}.dc-control input{width:100%;grid-column:span 2}
 #match,#sweep{background:#1e6665;color:white;border-color:#1e6665}
 .meter{margin:9px 0}.meter>div{display:flex;justify-content:space-between;align-items:center}.meter i{display:block;height:8px;margin-top:5px;border-radius:4px;background:#dce4de;overflow:hidden}.meter b{display:block;height:100%;background:#ae592c}.meter.dc b{background:#237b83}
 dialog{border:1px solid #acc8c9;border-radius:12px;color:#203d46;padding:22px;max-width:min(760px,92vw);max-height:85vh;line-height:1.55}dialog::backdrop{background:#213b4655}dialog h3{margin-bottom:0}dialog p{margin-top:.4em}dialog form{text-align:right}
-.journey{gap:6px;justify-content:space-between}.journey nav{display:flex;gap:5px;flex:1}.journey nav button{flex:1;font-size:15px;background:transparent;border-color:transparent}.journey nav [aria-current=step],#nextStep{background:#216662;color:white;border-color:#216662}.journey button:disabled{opacity:.45;cursor:default}
+.journey{gap:6px;justify-content:space-between}.journey nav{display:flex;gap:5px;flex:1}.journey nav button{flex:1;font-size:var(--hf-ui-medium,15px);background:transparent;border-color:transparent}.journey nav [aria-current=step],#nextStep{background:#216662;color:white;border-color:#216662}.journey button:disabled{opacity:.45;cursor:default}
 .power-stage{display:grid;grid-template-columns:minmax(0,2.9fr) minmax(0,1fr);gap:5px;min-height:0;flex:1}
 #wire{display:block;min-height:0;flex:1;width:100%;height:0;touch-action:none;cursor:grab;border-radius:8px}#wire:active{cursor:grabbing}
 .lesson-panel{background:#fafbf6;border:1px solid #c4d3cf;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px}.lesson-panel h2{color:#254c50;line-height:1.25}
 #relation{padding:13px 4px;text-align:center;background:#eaf1ea;border-radius:8px;color:#244e4c;font-size:18px}
-.power-controls{display:grid;gap:5px;padding:4px 7px;background:#fff;border:1px solid #c3d0c9;border-radius:8px}.power-controls label{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:15px;padding:5px 2px}.power-controls input{grid-column:1/-1;width:100%}.power-controls output{text-align:right}
+.power-controls{display:grid;gap:5px;padding:4px 7px;background:#fff;border:1px solid #c3d0c9;border-radius:8px}.power-controls label{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:var(--hf-ui-medium,15px);padding:5px 2px}.power-controls input{grid-column:1/-1;width:100%}.power-controls output{text-align:right}
 #readouts .value{padding:10px 0;border-top:1px solid #cdd6ce}#readouts small{display:block;color:#526760;margin-bottom:3px}#readouts .katex{font-size:1.2em}
 body[data-fusion-page] [hidden]{display:none!important}
 .lesson-panel #readouts .value{padding:7px 0}
@@ -61,14 +70,14 @@ body[data-fusion-page="em19-hodnoty"] .lesson-panel{gap:var(--lesson-gap)}
 
 /* Axis numbers and quantities share the panel-reader scale inside the fixed SVG viewport. */
 :is(.scope,.fft-scene,.fft-spectrum) .axis-label{font-size:clamp(var(--lesson-panel-title-size),var(--lesson-heading),var(--lesson-equation-size));text-align:center;white-space:nowrap}
-.instruments #readouts small{font-size:max(var(--lesson-panel-title-size),var(--lesson-heading));font-weight:500;line-height:1.2;color:#364f50}
+.instruments #readouts small{font-size:max(var(--lesson-panel-title-size),var(--lesson-heading));font-weight:var(--hf-action,500);line-height:1.2;color:#364f50}
 .instruments .lesson-panel{gap:var(--lesson-gap)}
 .instruments #readouts .value{padding:5px 0}
 
 /* Keep controls and readouts legible when the whole conductor scene is scaled down. */
 @media (max-height:835px), (max-width:1375px){
   body[data-fusion-page="em18-vykon"] main :is(button,label,output,#readouts small,.legend){
-    font-size:var(--lesson-text);
+    font-size:calc(var(--lesson-text) * var(--hf-legend-ratio,1));
   }
   body[data-fusion-page="em18-vykon"] #readouts .katex{
     font-size:max(1.2em,var(--lesson-equation));

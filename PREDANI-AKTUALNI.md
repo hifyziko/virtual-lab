@@ -1,5 +1,11 @@
 # Aktuální stav předání
 
+## Konsolidované vydání 1.0 · 25. 12. 2026
+
+Výchozí zdroje pro další práci jsou v `versions/vyvoj/m_files` na větvi `main`. Společné sestavení zahrnuje optimalizace paměti 2B.1, výkonu 2B.2 a opravy stability rozložení včetně [principu synchronního stroje](versions/aktualni/web/index.html#sm01-princip) a [BLDC](versions/aktualni/web/index.html#dc15-bldc). Před vývojem otevři [standard modulu](versions/STANDARD_MODULU.md). Pracovní kopie auditu a soukromé snímky zůstávají mimo distribuci.
+
+Po sestavení spusť `node tools/telefon/pripravit.cjs obnovit`, `node tools/telefon/pripravit.cjs shoda` a `node tools/project/check.cjs --lesson-browser`. Ověř i skutečné ovládání na telefonu. U SM01 při vypnutí buzení na vyniklém rotoru zůstane reluktanční moment. Při srovnání velikostí sleduj číselné měřítko osy. U BLDC po rozběhu vyber druhý stav a sleduj proud z A přes střed N do C a odstup vývodů od popisků spodních diod.
+
 ## Stejnosměrné stroje · 17. 12. 2026
 
 Na [měření účinnosti DC22](versions/aktualni/web/index.html#dc22-mereni) navazuje [zatěžování dynama DC23](versions/aktualni/web/index.html#dc23-mereni). Viz [motor](.project-intelligence/tasks/mereni-stejnosmerneho.md), [dynamo](.project-intelligence/tasks/mereni-dynama.md) a [konstrukce strojů](.project-intelligence/tasks/konstrukce-3d.md). Pro kontrolu zapoj obvod, nastav po rozběhu při rozepnutém K napětí naprázdno, sepni K a při zatížení ho opět rozepni. Sleduj návrat napětí a nulový proud při nezměněném nastavení zátěže. Ověření modelů spustíš příkazem `node tools/test-generator-measurement.cjs`.
@@ -14,7 +20,14 @@ Pro pokračování se zdrojovými měřeními použij soukromý ZIP. Rozbal jej 
 
 ## Měření asynchronního motoru a transformátoru – 15. 12. 2026
 
+## Maxwellovy rovnice EM24 · 20. 12. 2026
+
+[Místní pokus](versions/aktualni/web/index.html#em24-maxwell): čtyři Maxwellovy rovnice a karta Bezdrátové nabíjení (Double-D cca 750 × 500 mm, mezera 180 mm, 7 feritových pásků na podložku, bez plechu). Indukční čáry jsou vypočtené indukční čáry v prostorové scéně, součet polí obou proudů. Model lze otáčet, přiblížit a prohlédnout zespodu. Základ byl vypočtený lineárním 3D modelem, sekundární základ zrcadlením se správnými znaménky axiálního vektoru. Přibližné L = 96,8 µH a M = 28,0 µH získány plošnou integrací přes závity; odpory a parametry ladění jsou výukové. LCC–S na 85 kHz, zátěž 10 Ω, mimo rezonanci mění fázi i velikost proudů. DC: samostatné přímé buzení 1 A mimo kompenzaci, ustálený přijímač 0 A. Schéma: doi.org/10.3390/en12132626. Světlé pozadí, odstupňované a zúžené konce vypočtených čar. Aplikační karta má čtyři srovnávací měření: (1) z napětí na skutečné větvi Cf v náhradním schématu Q=Cf·U a elektrický indukční tok uzavřenou plochou ψ=Q, proud dQ/dt; (2) orientovaný vstup/výstup přes 3D elipsoid v mezeře, integrace obou znamének ze vzorků pole, přesná nula je předpověď rovnice; (3) Ψ₂₁=Mi₁, u₂₁=−dΨ₂₁/dt, srovnání DC a nejrychlejší změny toku; (4) stejný okraj C kolem přívodu Cf, volba integrační plochy přes přívod nebo mezerou zamění příspěvky při stejné cirkulaci H. Kondenzátor je idealizovaný, náboj dielektrikem neprochází; 3D pole mezi cívkami není výpočtem pole kolem Cf. Bez push.
+
+
 Vladimír schválil AM06 pro běžné vydání. V Elektrických měřeních je po TR09 dostupný [motor AM06](versions/aktualni/web/index.html#am06-mereni). Oba pokusy sdílejí vykreslování os a značek. Pro sestavení stačí `node tools/build-release.cjs`. Podrobnosti jsou v [kartě úkolu](.project-intelligence/tasks/mereni-asynchronni.md). Zbývá poslech na reproduktoru a zkouška na fyzickém telefonu.
+
+Aplikační karta animuje magnetické pole a oba časové průběhy synchronizuje jednou fází. Tlačítka 1–4 zvýrazňují místo pro vysvětlení vybraného zákona; u jevů, které výukový model nepočítá, je toto omezení výslovné. V soukromé pracovní složce je samostatný návrh Double-D s ferity a bez plechu, s ověřeným výpočtem magnetického pole ve vzduchové mezeře; není obsahem webového sestavení.
 
 ## Rozcestník, 3D prohlídky a měření – 15. prosince 2026
 

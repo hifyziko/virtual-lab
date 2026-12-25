@@ -321,7 +321,7 @@
   const velocityPlot=el('parallel-profile');
   let velocityAxes, baseline, perturbed, deviation, deltaArea;
   function setupVelocityAxes(){
-    if(velocityPlot.style.display==='none' || !velocityPlot.clientWidth)return;
+    if(velocityPlot.style.display==='none' || velocityPlot.clientWidth<=73 || velocityPlot.clientHeight<=75)return;
     velocityAxes=makeChart(velocityPlot,[-3,3],[-.45,1.3],'v_\\parallel/v_{\\mathrm{th}}','f_\\parallel/f_{\\max}',[-3,-2,-1,0,1,2,3],[0,.5,1]);
     deltaArea=node(velocityPlot,'path',{fill:'#f3cf89',stroke:'#a3681d','stroke-width':1.3});
     deviation=node(velocityPlot,'path',{fill:'#edbc4e',opacity:.85});
@@ -352,7 +352,7 @@
     }).join('L');
   }
   function setupEnergy(){
-    if(!energyPlot.clientWidth || energyPlot.style.display==='none')return;
+    if(energyPlot.clientWidth<=73 || energyPlot.clientHeight<=75 || energyPlot.style.display==='none')return;
     energyAxes=makeChart(energyPlot,[-3,3],[0,.6],'v_\\parallel/v_{\\mathrm{th}}','\\langle\\Delta W_\\perp\\rangle\\;(\\mathrm{keV})',[-3,-2,-1,0,1,2,3],[0,.2,.4,.6]);
     if(calc.resonantU!==null && Math.abs(calc.resonantU)<=3){
       const x=energyAxes.x(calc.resonantU);

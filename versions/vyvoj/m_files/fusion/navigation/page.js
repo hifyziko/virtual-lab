@@ -1,7 +1,8 @@
 /* Also usable when a gallery or experiment is opened directly. */
 (()=>{'use strict';
+ const shortLesson=()=>innerHeight<=800;
  const textScale=()=>{
-  document.documentElement.toggleAttribute('data-compact-lesson',innerWidth<=1440 || innerHeight<=800);
+  document.documentElement.toggleAttribute('data-compact-lesson',innerWidth<=1440 || shortLesson());
   let growth=1;
   try{growth=window.parent.moduleTextGrowth?.()||1;}catch{}
   document.documentElement.style.setProperty('--lesson-screen-growth',String(growth));
@@ -20,7 +21,14 @@
   try{if(parent!==window)profile=parent.compactModuleFrame?.();}catch{
    if(hostFrameWidth!==null)profile={pixels:hostFrameWidth};
   }
-  root.toggleAttribute('data-compact-frame',!!profile);
+  // A diagnostic below a fixed control strip needs the existing compact
+  // arrangement on short desktops even when the host still fits at full width.
+  const shortStrip=main?.hasAttribute('data-compact-on-short-screen')&&innerWidth>=851&&shortLesson();
+  root.toggleAttribute('data-compact-frame',!!profile||!!shortStrip);
+  // Match the inverter workspace while keeping each renderer's own scale.
+  if(!profile&&innerWidth>=851&&!document.body.dataset.lesson&&id!=='em08-stridac'){
+   profile={pixels:innerWidth-20};
+  }
   if(!profile||!main){
    root.style.removeProperty('--compact-frame-width');
    if(savedFrame){for(const [key,value,priority] of savedFrame){if(value)main.style.setProperty(key,value,priority);else main.style.removeProperty(key);}savedFrame=null;}

@@ -535,6 +535,8 @@ function select(i){
  ][i];
  $('layers').innerHTML=check('lines',i===3?'Pole '+math('\\mathbf H'):'Indukční čáry')+(i===3?check('showE','Pole '+math('\\mathbf E')):'')+check('motion','Pohyb šipek')+'<button id="restart">Od začátku</button>';
  $('meter').replaceChildren();
+ // The first 3D frame can arrive after the student has changed the probe.
+ if(tab===1)readHemispheres();
  for(const el of document.querySelectorAll('#settings input,#layers input'))el.oninput=()=>{s[el.id]=el.type==='checkbox'?el.checked:+el.value;sync()};
  if(i<3)$('rev').onclick=()=>s.rev=!s.rev;
  if(i===2)$('run').onclick=()=>{s.run=!s.run;sync()};
@@ -542,6 +544,10 @@ function select(i){
  if(i===3)for(const id of ['wire','capacitor','flat','bow'])$(id).onclick=()=>{if(id==='wire'||id==='capacitor')s.cap=id==='capacitor';else s.bend=id==='bow';sync()};
  $('restart').onclick=()=>{states[i]=defaults()[i];select(i);bench?.home()};
  sync();if(!bench&&!building)start()
+}
+function readHemispheres(){
+    const phi=(s.rev?-1:1)*M.disk(s.r,s.x);
+    read([['Levá polokoule',format(-phi,2)+' µWb'],['Pravá polokoule',format(phi,2)+' µWb'],['Magnetický tok celkem','0 µWb']])
 }
 function read(rows){
  while($('meter').children.length>rows.length)$('meter').lastElementChild.remove();
@@ -624,8 +630,7 @@ function frameAt(now){
   }else if(bench){
    let v={};
    if(tab===1){
-    const phi=(s.rev?-1:1)*M.disk(s.r,s.x);
-    read([['Levá polokoule',format(-phi,2)+' µWb'],['Pravá polokoule',format(phi,2)+' µWb'],['Magnetický tok celkem','0 µWb']])
+    readHemispheres();
    }else if(tab===2){
     if(s.run)s.t=(s.t+dt*s.f*T)%T;
     const move=Math.max(-4*dt,Math.min(4*dt,s.lift-s.actual));

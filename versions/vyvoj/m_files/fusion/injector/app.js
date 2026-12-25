@@ -119,7 +119,7 @@
       art.line(ctx,[[left,yy],[w-10,yy]],'#d6e1e3',1);
     }
     ctx.translate(left-39*sx,0);
-    ctx.font='12px "Segoe UI",sans-serif';ctx.fillStyle=art.ink;ctx.textAlign='left';
+    ctx.font=(globalThis.HiFyzikoTokens?.font('tick','small','regular','caption')??'12px "Segoe UI",sans-serif');ctx.fillStyle=art.ink;ctx.textAlign='left';
     ctx.fillText('Zdroj',39*sx,h-5);ctx.fillText('Mřížky',M.grids[0]*sx,h-5);
     ctx.textAlign='right';ctx.fillText('Plazma',(M.birthX+26)*sx,h-5);
     const stop=gas?M.birthX+26:M.dumpX;
@@ -142,8 +142,8 @@
       ctx.fillStyle=gradient;
       ctx.fill();
     }
-    art.line(ctx,curve,'#869eaa',1.4,[4,4]);
-    art.line(ctx,flown,art.neutral,2.7);
+    art.line(ctx,curve,'#869eaa',globalThis.HiFyzikoTokens?.curve('guide')??1.4,[4,4]);
+    art.line(ctx,flown,art.neutral,globalThis.HiFyzikoTokens?.curve('beam')??2.7);
     art.dot(ctx,f.x*sx,y(f.kinetic),4.8,art.neutral);
   }
   function setText(el,s){if(el.textContent!==s)el.textContent=s;}

@@ -439,7 +439,9 @@ function maxwellBench(canvas,onPosition){
    zone.visible=s.cap&&s.showE&&!!s.volts;
    for(const {points,o} of edges){
     if(!o.parent.visible)continue;
-    const t=.1+.8*((1+Math.sign(s.volts)*(clock*.35+.5))%1);
+    // A reversed field still advances along the same finite polyline.
+    const phase=Math.sign(s.volts)*(clock*.35+.5);
+    const t=.1+.8*(phase-Math.floor(phase));
     const a=t*(points.length-1),k=Math.floor(a);
     o.position.lerpVectors(points[k],points[k+1],a-k);
     o.quaternion.setFromUnitVectors(up,points[k+1].clone().sub(points[k]).normalize().multiplyScalar(Math.sign(s.volts)))

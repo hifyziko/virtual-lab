@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const trace=points.join(' ');
    const label=(px,py,v,anchor)=>mathLabel(px,py,mathNumber(v),anchor,54,12);
    let art=shadeWaveTrace('section-'+id,tone,trace,l,r,bot,bot-top);
-   for(const v of [0,500,1000,1500,2000])art+=label(l-5,y(v)+4,v,'end');
+   for(const v of [0,500,1000,1500,2000])art+=label(l-5,y(v)+4,v,'end').replace('<foreignObject ',v===0?'<foreignObject data-ink="origin-tick" ':'<foreignObject ');
    for(const v of (current?[.25,1,1.75,2.5]:[.1,.5,1,1.5,2]))art+=label(x(v),bot+16,v,'middle');
    art+='<path d="M'+l+','+top+'V'+bot+'H'+r+'" fill="none" stroke="#799095"/>';
    const axis=(px,py,width,math)=>'<foreignObject x="'+px+'" y="'+py+'" width="'+width+'" height="21"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;white-space:nowrap">'+tex(math)+'</div></foreignObject>';
@@ -415,7 +415,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const levelLine=(x1,x2,py)=>'<line x1="'+x1+'" x2="'+x2+'" y1="'+py+'" y2="'+py+'" stroke="'+palette[2]+'" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round"/>';
    art+='<g class="induction-level" color="'+palette[2]+'">'+levelLine(l,x(t),levelY)
     +'<line x1="'+x(t)+'" x2="'+x(t)+'" y1="'+levelY+'" y2="'+bot+'" stroke="'+palette[2]+'" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round"/>'
-    +'<foreignObject x="'+(w-186)+'" y="0" width="180" height="21"><div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:13px;white-space:nowrap"><span style="width:16px;border-top:1.5px dashed currentColor"></span>'+tex('B_0='+fmt(z).replace(',','{,}')+'\\,\\mathrm{mT}')+'</div></foreignObject></g>';
+    +'<foreignObject x="'+(w-186)+'" y="0" width="180" height="21"><div xmlns="http://www.w3.org/1999/xhtml" style="display:flex;justify-content:flex-end;align-items:center;gap:5px;font-size:13px;white-space:nowrap"><span style="width:16px;border-top:1.5px dashed currentColor"></span>'+tex('B_0='+mathNumber(z)+'\\,\\mathrm{mT}')+'</div></foreignObject></g>';
    const radius=(hi-lo)*.16;
    const from=Math.max(lo,t-radius),to=Math.min(hi,t+radius);
    const tangent='M'+coords(from,z+slope*(from-t))+' L'+coords(to,z+slope*(to-t));
@@ -511,7 +511,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const mT='\\,\\mathrm{mT}',sensI=local.SI*1000,sensG=local.Sg;
   const first=sensI*inputDI,second=sensG*inputDGap,total=first+second;
   // Both signs of each input differential share one fixed scale.
-   const contribution=(slope,delta,unit,value)=>fmt(slope).replace(',','{,}')+'\\,\\frac{\\mathrm{mT}}{\\cancel{\\mathrm{'+unit+'}}}\\cdot('+delta.toFixed(3).replace('.','{,}')+')\\,\\cancel{\\mathrm{'+unit+'}}='+fmt(value).replace(',','{,}')+mT;
+   const contribution=(slope,delta,unit,value)=>mathNumber(slope)+'\\,\\frac{\\mathrm{mT}}{\\cancel{\\mathrm{'+unit+'}}}\\cdot('+delta.toFixed(3).replace('.','{,}')+')\\,\\cancel{\\mathrm{'+unit+'}}='+mathNumber(value)+mT;
    row('Příspěvek proudu','S_I\\,\\mathrm dI='+contribution(sensI,inputDI,'A',first),palette[0]);
    row('Příspěvek mezery','S_{\\delta}\\,\\mathrm d\\delta='+contribution(sensG,inputDGap,'mm',second),palette[1]);
    row('Totální diferenciál',totalDifferential,palette[3],'total-differential');

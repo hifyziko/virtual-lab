@@ -117,3 +117,7 @@ Při úpravě schématu podle výuky KEV porovnat každý pohled se skutečným 
 Při změně číselného odečtu musí dráha táhla zachovat polohu i délku. Odečtu vyhraďte stabilní šířku pro celý rozsah včetně jednotky a znaménka.
 
 V časových grafech s měřicím kurzorem určuje gesto místo prvního stisku. Tažením ukazatele se volí okamžik odečtu při pevné ose. Tažením pozadí se posouvá přiblížený časový výřez. Kliknutím bez tažení lze přímo vybrat okamžik.
+
+## Povinná přejímka budoucích modulů
+
+Před založením pokusu nebo rozšířením karet otevři [standard modulu](STANDARD_MODULU.md). Dodrž společné grafické role, ovládání, přesnost modelu, životní cyklus podle 2B.1 a výkon podle 2B.2. Začni vzorem rodiny nebo příkazem `node tools/project/lesson-check.cjs create muj-pokus` mimo katalog. Nové ID vyžaduje měřicí plán a vlastní test v `config/lesson-standards.json`. Nepřidávej je mezi výchozích 106. Ověř v každém rozlišení skutečnou změnu hodnoty, stabilitu v průběhu i po návratu, model, odezvu, pauzu a uvolnění zdrojů. Po sestavení obnov telefon, ověř shodu a spusť `node tools/project/check.cjs --lesson-browser`. Zapiš výsledky včetně neověřených stavů, aktualizuj a zkontroluj projektovou paměť. Bez dokladů neoznačuj modul za ověřený.

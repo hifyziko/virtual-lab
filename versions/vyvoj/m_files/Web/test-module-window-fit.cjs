@@ -68,7 +68,9 @@ for(const w of [900,1334,1888]){
   for(let i=0;i<20;i++){ctx.prepareImportedViewport(frame,doc,724);ctx.fitImportedModule(frame,content,height);states.push(frame.style.transform);}
   assert(states.every(t=>t===states[0]),'fitting stays stable');
   const scale=Number(frame.style.transform.match(/scale\(([^)]+)\)/)[1]);
-  assert.equal(frame.style.width,'1600px');assert(parseFloat(frame.style.width)*scale<=w+.5,'lesson fits width');
+  const logical=parseFloat(frame.style.width);
+  assert(logical>=1600&&logical*scale<=w+.5,'retain the design minimum and fit the whole width');
+  if(height<=1000)assert(w-logical*scale<1.1,'use the available width');
   assert(height*scale<=724-frameTop-4+.5,'lesson fits height, even below the previous minimum zoom');
  }
 }

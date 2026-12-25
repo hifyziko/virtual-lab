@@ -28,6 +28,7 @@ Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovni
 
 - tools/module-guide-data.js
 - tools/module-guide.js
+- tools/project/lesson-regression.cjs
 - versions/vyvoj/m_files/Web/energy-experiments/ui.js
 
 ## Stránka aparatury
@@ -40,7 +41,7 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- versions/vyvoj/m_files/Web/energy-experiments/test-ui-contract.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 

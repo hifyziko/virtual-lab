@@ -10,7 +10,7 @@ const dec=(v,d=2)=>v.toFixed(d).replace('.', '{,}');
 document.querySelectorAll('[data-tex]').forEach(n=>tex(n,n.dataset.tex));
 // Same radial sphere shading as the existing Plyn a plazma canvas renderer.
 function sphere(ctx,x,y,r,c,edge){const fill=ctx.createRadialGradient(x-r*.3,y-r*.4,0,x,y,r);fill.addColorStop(0,'#ffffff');fill.addColorStop(.3,c);fill.addColorStop(1,edge);ctx.save();ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.restore();}
-function surface(id){const canvas=$(id),w=canvas.clientWidth||640,h=canvas.clientHeight||240,dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return {ctx,w,h};}
+function surface(id){const canvas=$(id),w=canvas.clientWidth||640,h=canvas.clientHeight||240,dpr=(globalThis.HiFyzikoGraphics?.density(canvas)??Math.min(3,(globalThis.devicePixelRatio||1)*Math.max(1,(canvas.getBoundingClientRect?.().width||canvas.clientWidth||1)/(canvas.clientWidth||1))));if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);return {ctx,w,h};}
 function line(ctx,points,X,Y,color,width=1.2){
  if(points.length<2)return;
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=width;
@@ -118,8 +118,8 @@ function metalTail(points,X,Y,selected){
  }
  return out;
 }
-function micro(kind){
- const svg=$(kind),w=svg.clientWidth||640,h=svg.clientHeight||240,sceneH=Math.max(40,h-64);
+function micro(kind,{w,h}){
+ const svg=$(kind),sceneH=Math.max(40,h-64);
  const metal=kind==='metal',width=metal?M.metalCell.width:12,height=metal?M.metalCell.height:7;
  const scale=Math.min(w/width,sceneH/height);
  const sx=metal?scale:w/width,sy=metal?scale:sceneH/height;
@@ -170,13 +170,14 @@ function micro(kind){
   // Reuse the periodic cell on each side. Only the viewport clips the copies.
   scene=repeatedCells('metal-cell',tileWidth,tileHeight,left,top,w,sceneH,margin);
  }
- svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ const extent='0 0 '+w+' '+h;
+ if(svg.getAttribute('viewBox')!==extent)svg.setAttribute('viewBox',extent);
  svg.innerHTML='<defs>'+defs+tile+'<clipPath id="'+kind+'-clip"><rect width="'+w+'" height="'+sceneH+'"/></clipPath></defs><g clip-path="url(#'+kind+'-clip)">'+scene+events+'</g><g>'+drift+'</g>';
  tex($(kind+'Drift'),String.raw`|\mathbf v_d|/v_{d0}=`+dec(Math.abs(model.drift[kind])/.014));
 }
 
-function detail(){
- const svg=$('metalDetail'),w=svg.clientWidth||640,h=svg.clientHeight||180;
+function detail({w,h}){
+ const svg=$('metalDetail');
  const e=model.metalProbe.e,lattice=model.metalLattice,x=w/2,y=h/2;
  const length=.39*Math.min(w,h);
  const scale=Math.min(48,Math.min(w,h)/3.5),{width,height}=M.metalCell;
@@ -200,15 +201,15 @@ function detail(){
     '" fill="none" stroke="#617784" stroke-width="1.4"/>';
   }
  }
- svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ const extent='0 0 '+w+' '+h;
+ if(svg.getAttribute('viewBox')!==extent)svg.setAttribute('viewBox',extent);
  svg.innerHTML='<defs>'+particleGradient('probe-e',ELECTRON_FILL,ELECTRON_EDGE)+background+'</defs>'+copies+arc+velocity+force+
   '<circle class="probe-electron" cx="'+x+'" cy="'+y+'" r="9" fill="url(#probe-e)"/>';
  const label=$('probeAngleLabel'),caption=fl===0?'Síla od mřížky':'Úhel mezi směry';
  if(label.textContent!==caption)label.textContent=caption;
  tex($('probeAngle'),readout);
 }
-function flight(){
- const {ctx,w,h}=surface('flight');
+function flight({ctx,w,h}){
  const {X,Y}=fitFlight(w,h,[-12,12.1,-5.1,1.5],true);
  const p=model.flight,x=X(p.x),y=Y(p.y);
  ctx.save();
@@ -225,13 +226,38 @@ function flight(){
 function readouts(){const p=model.p;heating.style.setProperty('--heating-progress',(p.s*100)+'%');tex($('heatingValue'),String.raw`${Math.round(p.s*100)}\,\%`);tex($('metalT'),String.raw`T_m=${dec(p.metalK,0)}\,\mathrm K=${dec(p.metalC)}\,{}^\circ\mathrm C`);tex($('plasmaT'),String.raw`T_e=${dec(p.plasmaKeV,2)}\,\mathrm{keV}\approx${dec(p.plasmaK/1e6,1)}\times10^6\,\mathrm K`);
  for(const kind of ['metal','plasma']){const r=kind==='metal'?p.metalR:p.plasmaR;tex($(kind+'R'),String.raw`${kind==='metal'?'r_m':'r_p'}=${dec(r,r<.1?4:2)}`);tex($(kind+'J'),String.raw`J/J_0=${dec(1/r)}`);$(kind+'Bar').style.width=(r/2.5*100)+'%';}
 }
-function draw(){micro('metal');micro('plasma');detail();flight();}
+function draw(){
+ // Read every viewport before replacing either particle layer.
+ const size=(id,fallback)=>({w:$(id).clientWidth||640,h:$(id).clientHeight||fallback});
+ const metal=size('metal',240), plasma=size('plasma',240), probe=size('metalDetail',180);
+ const trajectory=surface('flight');
+ micro('metal',metal);micro('plasma',plasma);detail(probe);flight(trajectory);
+}
 metalZones.onchange=draw;
 heating.oninput=()=>{model.setHeating(Number(heating.value)/100);readouts();draw();};
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pozastavit':'Pokračovat';};
 $('reset').onclick=()=>{model=new M.Model();heating.value='0';playing=true;$('play').textContent='Pozastavit';readouts();draw();};
 $('help').onclick=()=>$('guide').showModal();
-function frame(now){if(disposed)return;if(last&&playing&&!document.hidden)model.step(Math.min((now-last)/1000,.05));last=now;draw();raf=requestAnimationFrame(frame);}
-window.HiFyzikoFusionDispose=()=>{disposed=true;cancelAnimationFrame(raf);};
+// Paused input handlers already redraw on demand. Retain the time origin
+// across a pause without rebuilding the four panels on every display tick.
+let invalid=true, density;
+function invalidate(){invalid=true;}
+const sizes=new ResizeObserver(invalidate);
+for(const id of ['metal','plasma','metalDetail','flight'])sizes.observe($(id));
+window.addEventListener('resize',invalidate);
+function frame(now){
+ if(disposed)return;
+ if(last&&playing&&!document.hidden)model.step(Math.min((now-last)/1000,.05));
+ last=now;
+ const pixelScale=playing ? undefined : globalThis.HiFyzikoGraphics?.density($('flight'));
+ if(!document.hidden&&(playing||invalid||density!==pixelScale)){
+  density=pixelScale;invalid=false;draw();
+ }
+ raf=requestAnimationFrame(frame);
+}
+window.HiFyzikoFusionDispose=()=>{
+ disposed=true;cancelAnimationFrame(raf);sizes.disconnect();
+ window.removeEventListener('resize',invalidate);
+};
 readouts();draw();raf=requestAnimationFrame(frame);
 })();

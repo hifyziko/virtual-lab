@@ -304,7 +304,7 @@
    }).join('');
    $('meters').innerHTML=gauges(true);return;
   }
-  $('acFaces').innerHTML=Object.entries(readings).map(([id,r])=>measurementPanel.dial(id,r,tex(number(r.value,r.unit==='A'?2:1)+'\\,\\mathrm{'+r.unit+'}',nf(r.value,r.unit==='A'?2:1)+' '+r.unit))).join('')+total;
+  $('acFaces').innerHTML=Object.entries(readings).map(([id,r])=>measurementPanel.dial(id,{...r,projector:true},tex(number(r.value,r.unit==='A'?2:1)+'\\,\\mathrm{'+r.unit+'}',nf(r.value,r.unit==='A'?2:1)+' '+r.unit))).join('')+total;
   const no=mode==='no';
   $('meters').innerHTML=measurementDial(no?'U₁':'Uₖ',readings['U₁'],{compact:true})+measurementDial(no?'I₀':'Iₖ',readings['A₁'],{compact:true})+measurementDial(no?'P₀':'Pₖ',{value:p,scale:no?20000:1600,unit:'W'},{compact:true});
  }

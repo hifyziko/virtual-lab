@@ -25,7 +25,7 @@ app.innerHTML=`<div class="learning-workspace sp-transition"><style>
 .sp-transition .sp-caption{margin:0;font-size:12px;line-height:1.35}
 .sp-transition .sp-moments,.sp-transition .sp-legend{display:flex;flex-wrap:wrap;gap:5px 18px}
 .sp-transition #sp-note{margin:0;min-height:3.9em;font-size:13px;line-height:1.35}
-.sp-transition #sp-balance{margin:0;min-height:1.35em;font-size:13px;line-height:1.35}
+.sp-transition #sp-balance{margin:0;min-height:1.55em!important;font-size:13px;line-height:1.35}
 .sp-transition .sp-values{display:grid;gap:6px}
 .sp-transition .sp-value{border-left:3px solid var(--accent);padding:6px 8px;background:#f4f7f8;border-radius:6px;font-size:13px}
 .sp-transition .sp-value strong{display:block;margin-top:3px;font-size:17px}

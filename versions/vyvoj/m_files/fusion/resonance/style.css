@@ -8,7 +8,7 @@ button[aria-pressed=true]{background:#725198;color:white;border-color:#725198}
 .tools{padding:7px 9px;flex:0 0 54px;gap:12px}
 nav{gap:3px}
 nav button,.tools button{padding:7px 9px}
-.tools label{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px;font-size:13px;flex:1}
+.tools label{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:5px;font-size:var(--hf-ui-note,13px);flex:1}
 .tools label span[data-tex]{display:none}
 .tools output{text-align:right;min-width:42px}
 .tools input{grid-column:1/-1;width:100%;accent-color:#725198;margin:2px 0}
@@ -21,14 +21,14 @@ article svg{display:block;width:100%;height:0;flex:1;min-height:0;stroke-linejoi
 svg text,svg foreignObject{font:13px 'Segoe UI',Arial,sans-serif;fill:#405769;color:#405769}
 svg foreignObject{pointer-events:none}
 svg .probeDot{fill:white;stroke:#8743b1;stroke-width:2.5}
-svg .probeLabel{fill:#8743b1;font-weight:700}
+svg .probeLabel{fill:#8743b1;font-weight:var(--hf-bold,700)}
 .rotatable{display:block;width:100%;min-height:0;aspect-ratio:1.42;height:auto;max-height:65%;flex:0 1 auto;touch-action:none;cursor:grab}
 .rotatable:active{cursor:grabbing}
 .slice{display:flex;flex-flow:column;flex:1;min-height:0}
 .slice-head{display:flex;align-items:center;gap:10px;font-size:14px}
 .slice-head small{margin-left:auto;color:#526878}
 .slice svg{flex:1;width:100%;min-height:0}
-.slice-head,.key,.values{font-size:14px}
+.slice-head,.key,.values{font-size:var(--hf-output-normal,14px)}
 .gallery svg{flex:1;min-height:0}
 #singleMap{flex:1.1}
 .key{justify-content:center;gap:18px;margin-bottom:1px}
@@ -53,12 +53,12 @@ svg .probeLabel{fill:#8743b1;font-weight:700}
 .q-track{grid-column:1/-1;position:relative;display:flex;align-items:center}
 .q-track i{position:absolute;inset:0 8px;pointer-events:none}
 .q-track i::after{content:'';position:absolute;left:var(--resonance-position);bottom:0;height:5px;border-left:2px solid #725198}
-#qControl[data-locked=true] output{color:#614180;font-weight:700}
+#qControl[data-locked=true] output{color:#614180;font-weight:var(--hf-bold,700)}
 
 .force-reading{display:inline-flex;align-items:baseline;gap:8px;font-size:13px;color:#8a3042}
 
 .closure{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#transparencyControl{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+#transparencyControl{display:flex;align-items:center;gap:5px;font-size:var(--hf-ui-note,13px);white-space:nowrap}
 #transparencyControl input{width:76px;accent-color:#725198}
 #transparencyControl output{display:block;flex:0 0 56px;width:56px;text-align:right;white-space:nowrap}
 .closure{font-size:12px;color:#60477e}

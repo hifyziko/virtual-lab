@@ -17,7 +17,7 @@
 .fusion-gallery-link{display:inline-block;justify-self:start;align-self:start;padding:6px 0;color:#4e6170;font-size:.9rem;text-underline-offset:3px}
 .fusion-gallery-link:hover,.fusion-gallery-link:focus-visible{color:#233f49;text-decoration:underline}
 .fusion-future{margin:24px 0;color:#69597b}
-.fusion-future>summary{cursor:pointer;font-weight:600;padding:12px 0}
+.fusion-future>summary{cursor:pointer;font-weight:var(--hf-strong,600);padding:12px 0}
 body[data-fusion-page]{--fusion-accent:#725198;--fusion-ink:#49355c;--fusion-line:#ded2e8;background:#f7f3fa;color:#233f49;font-family:'Segoe UI',Arial,sans-serif}
 body[data-fusion-page] main{box-sizing:border-box;margin:0 auto}
 /* One section frame, including the gallery. Local scene proportions remain
@@ -59,7 +59,7 @@ body.fusion-gallery{margin:0;font-size:17px;line-height:1.4}
 .fusion-gallery[data-mode=atoms] .views{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
 .fusion-gallery[data-mode=atoms] .view,.fusion-gallery[data-mode=atoms] .view:nth-child(n+4){grid-column:span 1}
 .fusion-gallery .gallery-pager{display:flex;align-items:center;gap:8px;flex:none}
-.fusion-gallery .gallery-pager label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:14px}
+.fusion-gallery .gallery-pager label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:var(--hf-ui-normal,14px)}
 .fusion-gallery .gallery-pager select{min-width:0;width:100%;flex:1}
 .fusion-gallery [hidden]{display:none!important}
 .fusion-gallery .views,.fusion-gallery[data-mode] .views{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
@@ -195,7 +195,7 @@ body:is([data-fusion-page="fu13-ohrev"],[data-fusion-page="fu16-eccd"]) main > .
  align-items:center;
  height:auto;
  min-height:0;
- font-size:14px;
+ font-size:var(--hf-ui-normal,14px);
 }
 body[data-fusion-page] main > :is(.controls,.story,.toolbar,.tools,.current-controls) > :is(button,select){
  min-height:30px;
@@ -209,7 +209,7 @@ body[data-fusion-page] main > .tools{flex-basis:auto}
 
 body[data-fusion-page]:is([data-fusion-page="em08-stridac"],[data-lesson="diody"],[data-lesson="tyristory"],[data-lesson="pwm"],[data-lesson="pulzni"],[data-lesson="jednofazovy"],[data-lesson="stridavy"],[data-lesson="kmitocet"],[data-lesson="aktivni"]) {
 /* The picker lives in the top layer; its text needs its own screen font. */
-& select option{font-size:20px}
+& select option{font-size:var(--hf-ui-display,20px)}
 @supports (appearance:base-select){
   & select,
   & select::picker(select){appearance:base-select}
@@ -251,3 +251,27 @@ html.converter-mode-transition::view-transition-new(root){animation:none}
 html.converter-mode-transition::view-transition-group(*),
 html.converter-mode-transition::view-transition-old(*),
 html.converter-mode-transition::view-transition-new(*){animation-duration:160ms;animation-timing-function:ease-out}
+
+/* base-select otherwise measures only the selected text. Size the closed
+   control for its longest Czech label including padding and the disclosure. */
+html:not(.telefon) body[data-fusion-page]:is([data-lesson],[data-fusion-page="em08-stridac"]){
+ --mode-size:19.2em;
+ &[data-lesson=diody],&[data-lesson=tyristory]{--mode-size:17em}
+ &[data-lesson=jednofazovy]{--mode-size:18em}
+ &[data-lesson=pwm]{--mode-size:10.4em}
+ &[data-lesson=pulzni]{--mode-size:8em}
+ & main #mode{--choice-size:var(--mode-size)}
+ & main #wave{--choice-size:9.75em}
+ & main #scopeZero{--choice-size:12.4em}
+ & main #recordLength{--choice-size:7.7em}
+ & main #zoom{--choice-size:9.1em}
+ & main #fftSpan{--choice-size:10em}
+ & main .transport #play{min-inline-size:7.6em!important}
+ & main select:is(#mode,#wave,#scopeZero,#recordLength,#zoom,#fftSpan){
+   box-sizing:border-box;min-inline-size:var(--choice-size)!important;inline-size:var(--choice-size)!important
+ }
+}
+/* Keep light controls legible on a dark teaching scene. */
+dialog[data-surface="dark"] button{color:var(--ink,#142e3d);background:#fff;border-color:#ccd9d3}
+dialog[data-surface="dark"] button:enabled:hover{background:#e8f4ef;color:#143d34}
+dialog[data-surface="dark"] button:focus-visible{outline:3px solid #8bdbff;outline-offset:2px}

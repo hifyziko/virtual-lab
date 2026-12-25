@@ -1,302 +1,365 @@
 'use strict';
-const lightSpeed=299792458,mmPerSecond=.001/lightSpeed;
+const lightSpeed=299792458,mmPerSecond=.001/lightSpeed,copperDensity=13600;
 // Gain applies only to the change in pitch. Opposite drifts can shorten
 // the electron pitch three times as much as the initially stationary row.
 const lengthGain=1e23,pitchGain=5e22;
+// All speeds here are fractions of c. Avoid subtracting two numbers that
+// round to one, both for the proper pitch and for the contraction from it.
+function contraction(beta){
+ return beta*beta/(1+Math.sqrt(1-beta*beta));
+}
 function solve(u,v,w,r,L){
  const c=lightSpeed,root=Math.sqrt(1-w*w),g=1/root,I=-L*u*c,B=-2e-7*I/r;
  const net=L*g*w*u,E=-2e-7*c*c*net/r,q=-1.602176634e-19;
  // At metal drift speeds both 1/g and g round to 1. Rationalise
  // 1 - sqrt(1-w²) before forming the individual density corrections.
- const loss=w*w/(1+root),electronDelta=u*w-loss;
- return {g,I,B:g*B,net,E,FE:q*E,FB:-q*c*(v-w)/(1-v*w)*g*B,loss,
+ const loss=contraction(w),electronDelta=u*w-loss;
+ const speed=(u-w)/(1-u*w),electronLoss=contraction(speed);
+ const properExcess=contraction(u)/Math.sqrt(1-u*u);
+ // The second neutral wire is always measured in the laboratory.
+ const I2=-L*v*c,forcePerLength=-I2*B,probeSpeed=(v-w)/(1-v*w);
+ return {g,I,I2,forcePerLength,probeSpeed,B:g*B,net,E,FE:q*E,FB:-q*c*probeSpeed*g*B,loss,
  ionCorrection:g*loss,electronCorrection:g*electronDelta,
- electronPitchChange:electronDelta/(1-u*w),
- plus:g,minus:-g*(1-u*w),speed:(u-w)/(1-u*w)};
+ // Measured relative to d0. This expression also preserves exact equality
+ // with the ions at w = 0, even when the proper electron pitch is larger.
+ electronPitchChange:electronDelta/(1-u*w),properExcess,electronLoss,
+ plus:g,minus:-g*(1-u*w),speed};
 }
-function drawingScales({loss,electronPitchChange}){
+// Fixed linear scales for each quantity. Each reference is evaluated at
+// the closest separation and the largest available speed, never per frame.
+const vmax=.85*mmPerSecond;
+const maxLab=solve(vmax,vmax,0,.02,copperDensity);
+const maxRest=solve(vmax,vmax,vmax,.02,copperDensity);
+function vectorSizes(m){
+ const forceScale=128/Math.abs(maxLab.FB);
+ return {
+  electric:130*m.E/Math.abs(maxRest.E),
+  magnetic:39*m.B/Math.abs(maxRest.B),
+  force:forceScale*(m.FE+m.FB),
+  electricForce:forceScale*m.FE,magneticForce:forceScale*m.FB,
+  pairForce:92*m.forcePerLength/Math.abs(maxLab.forcePerLength),
+  current1:256*m.I/Math.abs(maxLab.I),current2:256*m.I2/Math.abs(maxLab.I2),
+  velocity:96*m.probeSpeed/vmax
+ };
+}
+function approachDistance(current,target,dt){
+ const remaining=(current-target)*Math.exp(-dt/.055);
+ return Math.abs(remaining)<.004?target:target+remaining;
+}
+// t = x/r. Normalise dB for equal lengths to its value directly above P.
+function wireContribution(t){return 1/Math.hypot(1,t)**3}
+function drawingScales({loss,electronPitchChange,properExcess,electronLoss}){
+ // All four lengths share the same origin d0 and the same linear gain.
+ // The loss of the electron row is relative to its own pitch, gamma_u*d0.
  return {lengthScale:1-lengthGain*loss,ionScale:1-pitchGain*loss,
-  electronScale:1+pitchGain*electronPitchChange};
+  electronScale:1+pitchGain*electronPitchChange,
+  electronRestScale:1+pitchGain*properExcess,
+  ionShortening:pitchGain*loss,electronShortening:pitchGain*(1+properExcess)*electronLoss};
 }
-// Positive current is counterclockwise, positive flux points out of the
-// screen. The prescribed total flux drives an inertial, lossless current.
-// Normalized time z runs from 0 to 1. Voltage is scaled to a full reversal.
-function induction(from,to,z){
- const step=to-from;
- const drive=z===1?to:z===.5?(from+to)/2:from+step*(1-Math.cos(Math.PI*z))/2;
- const emf=z===1?0:step*Math.sin(Math.PI*z)/2;
- return {drive,flux:-drive,emf};
+// One shared time slice for both magnifiers. A stationary drawing of the
+// laboratory circle locates the two elements. Particle pitch in each lens
+// comes from the same rationalised solver as the straight conductors.
+const tau=2*Math.PI,mix=(a,b,k)=>a+(b-a)*k;
+const clamp=t=>Math.max(0,Math.min(1,t));
+const ease=t=>(t=clamp(t),t*t*(3-2*t));
+const span=(t,a,b)=>ease((t-a)/(b-a));
+const wrap=t=>t-tau*Math.floor(t/tau);
+const green='#00725e';
+function loopSection(angle,i,U,V,phase){
+ const c=Math.cos(angle);
+ const a=U*mmPerSecond,b=V*mmPerSecond;
+ const w=Math.abs(c)<1e-10?0:b*phase*c*(i?-1:1);
+ const result=solve(a,b,w,.02,copperDensity);
+ return {...drawingScales(result),net:result.net,share:a*b?result.net/(copperDensity*Math.abs(a*b)):0};
 }
-if(typeof module!=='undefined')module.exports=Object.assign(solve,{induction,drawingScales,mmPerSecond});
+// Monotonic inverse of the normalised cumulative count. No symbols are
+// added to a closed loop. A zero phase puts the selected electron at 12 h.
+function azimuth(phi,amp){
+ let t=phi;
+ for(let k=0;k<5;k++)t-=(t-amp*Math.sin(t)-phi)/(1-amp*Math.cos(t));
+ return t;
+}
+function radiusRatio(p){return 2*Math.pow(50,span(p,.45,1))}
+
+function draggedDistance(cm,dy,scale){return cm+dy/scale}
+// Drift is an overlay on the same live lattice. Only the explicit cut
+// command changes the representation, independently of particle time.
+function advanceLatticeView(s,dt,reduced){
+ const toward=(x,target,seconds)=>reduced?target:x+Math.sign(target-x)*Math.min(Math.abs(target-x),dt/seconds);
+ s.reveal=toward(s.reveal,s.stage==='motion'?0:1,.85);
+ s.view=toward(s.view,s.stage==='cut'?1:0,1.9);
+}
+
+// The guided experiment has one source and one point probe. u, v and w
+// below are signed fractions of c. Positive transverse force is upwards.
+const elementary=1.602176634e-19;
+function experiment(step,t,free){
+ const metal=step===9&&free.metal,unit=metal?mmPerSecond:1,L=metal?copperDensity:elementary;
+ const u=step===9?-free.current*unit:step===1?(t===.66667?.6:t===.33333?.3:.9*t):step===2?.6*t:.6;
+ const v=step===9?free.probe*unit:.6;
+ const w=step===9?free.observer*unit:step===8?.6*(1-t):step===7?.6:step>=4?.6*t:0;
+ const r=(step===9?free.radius:2)*(metal?.01:1);
+ const a=solve(u,v,w,r,L);
+ // Evaluate the transformed total directly to avoid subtractive cancellation
+ // for a stationary laboratory probe in a moving frame.
+ const total=solve(u,v,0,r,L).FB*Math.sqrt(1-w*w)/(1-v*w);
+ return {...a,total,u,v,w,L,r,unit,metal,di:Math.sqrt(1-w*w),de:Math.sqrt(1-w*w)/(1-u*w),
+  bodyE:Math.sqrt(1-a.speed*a.speed),bodyI:Math.sqrt(1-w*w)};
+}
+const count=16;
+// Both rows are sampled over the same half-open interval of whole lab
+// pitches. Leave space outside it for the complete end envelopes.
+function wireWindow(width,height){
+ const length=Math.max(width<610?5:9,Math.ceil(width/(height*.235)-.56));
+ return {length,pitch:width/(length+.56)};
+}
+function rowBounds(length,spacing,phase){
+ const half=length/(2*spacing),first=Math.ceil(-half-phase);
+ return [first,spacing===1?first+length:Math.ceil(half-phase)];
+}
+function arcPoint(index,bend,pitch,offset=0){
+ const k=tau*bend/count,a=k*index;
+ if(!k)return [index*pitch,offset,0];
+ const r=pitch/k;
+ return [(r-offset)*Math.sin(a),offset+2*(r-offset)*Math.sin(a/2)**2,a];
+}
+if(typeof module!=='undefined')module.exports=Object.assign(solve,{experiment,arcPoint,count,wireWindow,rowBounds,drawingScales,mmPerSecond,vectorSizes,approachDistance,wireContribution,draggedDistance,loopSection,radiusRatio,azimuth,advanceLatticeView});
 else (()=>{
-const $=id=>document.getElementById(id),tex=s=>katex.renderToString(s,{output:'html'});
-const names=['Mřížka','Drift','Neutralita','Dvě smyčky','Kontrakce','Hustoty','Elektrická síla','Magnetická síla'];
-for(const [id,symbol] of [['flux','\\Phi'],['emf','u_{\\mathrm i}'],['current','I']]){
- $(id).previousElementSibling.innerHTML=tex(symbol);
-}
-const story=[
-'Zapni proud a pak zvol Změnit směr proudu. Tmavá šipka ukazuje dohodnutý směr elektrického proudu. Elektrony mají záporný náboj, proto driftují opačně. Ionty kmitají kolem uzlů mřížky. Okrová stopa patří sledovanému elektronu, modrá šipka ukazuje drift elektronů. V grafu sleduj podélný posun tohoto elektronu a jeho střední složku. Po obrácení proudu se změní sklon modré čáry, okrová dál kolísá. Při průchodu koncem zobrazeného úseku pokračuje záznam bez skoku. Graf používá názorné měřítko, kladný směr je ve výchozím pohledu doprava. Tažením nebo šipkami otáčej mřížku, se Shiftem nebo dvěma prsty ji posunuj. Tlačítkem Výchozí pohled obnovíš původní natočení. Model je schéma, kvantový pohyb v kovu neřeší.',
-'V podélném řezu je nahoře řada kladných iontů a dole řada elektronů. Při oddálení nahrazujeme elektrony pravidelnými značkami. Bez proudu se zastaví jejich střední pohyb. Jednotlivé elektrony se dál pohybují.',
-'Znaménka na horním oblouku představují kladné ionty a elektrony uvnitř hladkého měděného vodiče. Zvol Vyvolat proud indukcí a sleduj posun záporných značek vůči kladným. Přepni na Náboje po celém obvodu a porovnej rozestupy. Počty platí vždy pro celou smyčku. Přepnutím zobrazení měníš pouze viditelnost značek. Modré značky ukazují magnetické pole kolmé ke smyčce. Křížky míří do roviny, tečky z roviny. Při změně toku '+tex('\\Phi')+' vzniká po obvodu stejně silné tečné elektrické pole '+tex('\\mathbf E')+'. Sleduj jantarovou siločáru a průběh indukovaného napětí '+tex('u_{\\mathrm i}')+'. Největší napětí v absolutní hodnotě nastává při nejrychlejší změně toku. Po ustálení toku pole '+tex('\\mathbf E')+' zanikne a proud v tomto bezeztrátovém modelu přetrvá. Změň směr proudu. Záporné elektrony zrychlují proti poli, nejprve tedy zpomalí a pak se rozběhnou opačně. Každým obloukem jich stejně mnoho přitéká a odtéká. Rozestupy v laboratoři se nemění. Skutečný odporový vodič může mít povrchové náboje a vnější elektrické pole.',
-'Na kartě Dvě smyčky sleduj poloměr '+tex('R')+' a nejmenší vzdálenost os vodičů '+tex('r')+'. Zelený rámeček vymezuje šířku '+tex('2r')+'. Nejdřív se přiblíží tento výřez. Pak se při stejném měřítku zvětšuje poloměr obou smyček. Posuvníkem Poloměr smyček porovnej odstupy uprostřed a na kraji. Pro '+tex('R=2r')+' je na kraji odstup asi o polovinu větší, pro '+tex('R=100r')+' jen o jedno procento. Oblouky se tu téměř kryjí se svými rovnoběžnými tečnami. Smyčky zůstávají uzavřené. V dalším modelu nahrazujeme jejich blízké části přímými vodiči a zanedbáváme vzdálené části obvodů. Tlačítkem Celé smyčky se vrať k celku.',
-'Nastav rychlost pozorovatele na '+tex('0{,}8\\,\\mathrm{mm/s}')+' a přepínej mezi laboratoří a pohybujícím se pozorovatelem. V pokusu A porovnej vzdálenost mezi první a desátou částicí. Spojnice přiřazují stejné částice, okrová šipka ukazuje zkrácení. V každé soustavě měříš oba konce současně. Při změně soustavy se mění i to, které okamžiky jsou současné. V pokusu B se do stejně dlouhého okna vejde více značek. Částice nevznikají ani se nedeformují. Kresba zvětšuje jen změnu délky a rozestupů '+tex('10^{23}')+'krát. Procento ve scéně udává skutečné zkrácení. Obrať směr pohybu při stejné velikosti rychlosti. Zkrácení se nezmění. Při nulové rychlosti zmizí.',
-'Nech proběhnout přechod z laboratoře do soustavy zkušebního elektronu. Šedá úsečka je laboratorní rozestup '+tex('d_0')+'. Při stejných kladných rychlostech se fialová řada iontů zahustí, modrá řada elektronů zřídne. Porovnej obě barevné úsečky se šedými. Obrať rychlost zkušebního elektronu. Teď se zkrátí oba rozestupy, více u elektronů. Výsledný náboj je záporný. V kartách 6 až 8 je změna rozestupů v kresbě zvětšená '+tex('5\\cdot10^{22}')+'krát pro oba druhy náboje. Počty značek v okně proto ilustrují změnu hustoty. Skutečné hustoty, pole a síly odečítej v panelu.',
-'V soustavě zkušebního elektronu je elektron v klidu a působí na něj elektrická síla. Zelená šipka značí sílu, jantarová elektrické pole. Při souhlasném pohybu převládá kladný náboj. Pole míří dolů, na záporný elektron působí síla vzhůru. Změň znaménko rychlosti nebo nastav nulu a sleduj směr síly.',
-'V laboratoři je horní vodič neutrální. Při souhlasném pohybu přitahuje zkušební elektron magnetická síla. Přejdi k elektronu. Magnetické pole zůstává, ale na stojící elektron magneticky nepůsobí. V obou soustavách má příčná síla stejný směr. Rozdíl velikostí je při těchto rychlostech tak malý, že po zaokrouhlení vycházejí stejné hodnoty. Zvol Celé vodiče. Teď rychlost určuje drift všech dolních elektronů. Souhlasné proudy se přitahují, opačné odpuzují. Elektrické a magnetické pole jsou složky jediného elektromagnetického pole. Jejich rozdělení závisí na pozorovateli. Magnetické pole nelze vždy odstranit změnou soustavy.'
+
+const $=id=>document.getElementById(id);
+const tex=src=>math(src);
+const math=src=>katex.renderToString(src,{output:'html',throwOnError:true});
+const setMath=(el,s)=>{if(el.dataset.tex!==s){el.innerHTML=math(s);el.dataset.tex=s}};
+const setText=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+const toggle=(el,yes)=>{if(el.getAttribute('aria-pressed')!==String(yes))el.setAttribute('aria-pressed',String(yes))};
+const fmt=x=>x===0?'0':String(+x.toPrecision(4)).replace('.', '{,}').replace(/e\+?(-?\d+)/,'\\cdot10^{$1}');
+const speed=x=>fmt(x)+'\\,\\mathrm{mm/s}';
+
+const lessons=[
+ ['Kontrakce a rozestup','Změnila se také vzdálenost mezi středy?','Zvyš rychlost a pak ji vrať k nule. Porovnej krátkou kótu přes jeden obal s dlouhou kótou mezi tečkami. Každý střed má v laboratoři stejný posun.'],
+ ['Uzavřený vodič','Mohly by se všechny rozestupy elektronů současně zmenšit, když se nezměnil obvod ani počet elektronů?','Rozjeď elektrony a zastav čas. Všechny dostaly stejný úhlový posun. Součet úhlových rozestupů tvoří celý kruh.'],
+ ['Od prstence k přímce','Je narovnaný úsek v laboratoři nabitý?','Přibliž horní úsek. Ionty stojí a elektrony se pohybují. Pořád měříš v laboratoři. Na stejnou délku připadá stejně velký kladný i záporný náboj.'],
+ ['Samostatně elektrony','Co se stane s rozestupem elektronů, když je doženeš?','Posouvej pozorovatele až do soustavy elektronů. Obaly se zakulatí a rozestup středů se zvětší. Při změně soustavy se mění i dvojice událostí, které pokládáš za současné.'],
+ ['Samostatně ionty','Jak se změní rozestup iontů, když se vůči nim pohybuješ?','Začni znovu v laboratoři. Ionty jsou v ní v klidu. Při přechodu do soustavy elektronů se pohybují doleva a jejich rozestupy se zmenšují.'],
+ ['Obě řady','Kterého náboje nyní připadá více na jednotku délky?','Zpomal změnu soustavy, zastav ji nebo obrať. Porovnej obě kóty. V soustavě elektronů jsou kladné ionty hustěji u sebe než elektrony.'],
+ ['Elektrická síla','Proč míří síla na elektron proti elektrickému poli?','Podívej se na jediný elektron pod vodičem. Vůči tobě stojí. Vodič je v této soustavě kladně nabitý. Pole míří od něj, záporný náboj je přitahován.'],
+ ['Návrat do laboratoře','Která složka síly zůstane v laboratoři?','Vrať pozorovatele do laboratoře a sleduj jednotlivé složky i jejich součet. Soustava se mění, pohyb zdroje a sondy v laboratoři zůstává stejný.'],
+ ['Volný experiment','Kdy se elektron k vodiči přitahuje a kdy se odpuzuje?','Změň znaménko proudu, poté rychlosti sondy. Zastav sondu v laboratoři a měň jen pozorovatele. Elektrická a magnetická síla se pak přesně ruší. Přepni na měď a porovnej skutečné hodnoty.']
 ];
-$('story').innerHTML=story.map((s,i)=>'<p><b>'+(i+1)+'. '+names[i]+'</b> '+s+'</p>').join('');
-$('math').innerHTML='Rychlosti driftu '+tex('u')+' a sondy '+tex('v')+' jsou kladné doprava. '+tex('w')+' je rychlost pozorovatele, '+tex('c')+' rychlost světla. Čárka značí jeho soustavu. V kroku 5 je řada v laboratoři v klidu.'+
-['\\gamma_w=(1-w^2/c^2)^{-1/2},\\quad L=L_0/\\gamma_w',
-'\\partial_t\\lambda+\\partial_x I=0,\\quad I=-\\lambda_0 u',
-"\\lambda'=\\gamma_w(\\lambda-wI/c^2),\\quad u'=\\frac{u-w}{1-uw/c^2}",
-"\\lambda'_+=\\gamma_w\\lambda_0,\\quad\\lambda'_-=-\\gamma_w\\lambda_0(1-wu/c^2)",
-"\\lambda'_{\\text{celk}}=\\gamma_w\\lambda_0wu/c^2",
-"E'_r=\\frac{\\lambda'_{\\text{celk}}}{2\\pi\\varepsilon_0r},\\quad B_\\varphi=\\frac{\\mu_0I}{2\\pi r},\\quad B'_\\varphi=\\gamma_w B_\\varphi",
-"\\mathbf F=q(\\mathbf E+\\mathbf v\\times\\mathbf B),\\quad F'_\\perp=\\gamma_v F_\\perp\\ (w=v)",
-'F_{2y}/\\ell=\\mu_0 I I_2/(2\\pi r),\\quad I_2=-\\lambda_0 v'].map(s=>'<p>'+tex(s)+'</p>').join('')+
-'<p>'+tex('u_{\\mathrm i}=\\oint\\mathbf E\\cdot\\mathrm d\\mathbf s=-\\frac{\\mathrm d\\Phi}{\\mathrm dt}')+'</p>'+
-'Kladný směr oběhu je proti směru hodinových ručiček, kladný tok míří z roviny ven. '+tex('\\mathrm d\\mathbf s')+' je orientovaný prvek obvodu. Ve smyčce předepisujeme celkový tok a zanedbáváme odpor. Elektrony mají setrvačnost, proto je změna proudu úměrná časovému integrálu napětí. Grafy používají pro každou veličinu vlastní měřítko. Jas a směrové značky znázorňují velikost a směr pole.'+
-'<p>'+tex('r_{\\text{kraj}}=r+2\\bigl(R-\\sqrt{R^2-r^2}\\bigr)')+'</p>'+
-'Odstup měříme svisle ve vodorovné vzdálenosti '+tex('r')+' od středu výřezu. Každý z oblouků se od své tečny vzdálí o '+tex('R-\\sqrt{R^2-r^2}')+'. Při porovnávání různých poloměrů sledujeme značky v místním výřezu, jejich počet neudává celkový náboj větší smyčky.<br><br>'+
-'<p>'+tex('\\frac{L_0-L}{L_0}=\\frac{(w/c)^2}{1+\\sqrt{1-(w/c)^2}}')+'</p>'+
-'Rozestupy iontů a elektronů měříme v podélném směru. Pro ionty platí '+tex("d'_+=d_0/\\gamma_w")+', pro elektrony '+tex("d'_-=d_0/[\\gamma_w(1-wu/c^2)]")+'. Kresba zvětšuje rozdíl od laboratorního rozestupu '+tex('d_0')+'. Ve výpočtu zůstávají všechny rychlosti i hustoty skutečné. Počítáme středy značek uvnitř okna včetně levé hrany a bez pravé. Při pohybu může počet kolísat o jednu značku.<br><br>'+
-'Vlastní délka je '+tex('L_0')+', čas a poloha jsou '+tex('t,x')+'. Proud je tok náboje, '+tex('\\lambda')+' náboj na délku. Pro měděný vodič průřezu '+tex('1\\,\\mathrm{mm^2}')+' je kladná laboratorní hustota přibližně '+tex('\\lambda_0=13600\\,\\mathrm{C/m}')+'. Vzdálenost os je '+tex('r')+', délka úseku '+tex('\\ell')+'. Počítáme pouze pole horního nekonečného vodiče ve vakuu s permitivitou a permeabilitou '+tex('\\varepsilon_0,\\mu_0')+'. Radiální směr je dole od vodiče, kladná svislá síla nahoru, kladné magnetické pole z obrazovky. Sonda má náboj '+tex('q=-e')+'. Šipky ukazují směr. Rychlost animace je upravena pro pozorování pohybu.';
-let k=0,paused=false,on=false,ringOn=false,zoom=false,moving=false,whole=false;
-let t=0,boost=0,phase=0,drive=0,offset=0,direction=1;
-let view=0,goal=0,pace=1,fade=1,jump=false,autoOpen=0,pairView=0;
-let pulse={from:0,to:0,z:1},growth=0,autoGrow=false,holdPair=false,exposure=+$('exposure').value;
-const loopRatio=()=>2*50**Math.max(0,growth);
-const C=$('scene');
-const scene=createRelativityScene(C,$('marks'),()=>k===0);
+const blue='#135494',purple='#66537e',ink='#1c3645',amber='#b57825',mag='#356ac3',force='#00725e',red='#b64933';
+const defaults=metal=>({metal,current:metal?-.8:-.6,probe:metal?.8:.6,observer:0,radius:2});
+let step=1,unlocked=1,t=0,auto=false,run=false,direction=1,free=defaults(false),moved=false;
+let ei=0,ii=0,probeX=0,last=0,frame=0,drag=null,swap=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let refresh=true;
-const observer=new ResizeObserver(()=>{refresh=true});
-observer.observe(C);
-observer.observe($('trace'));
-observer.observe($('flux'));
-const fmt=x=>x===0?'0':Number(x.toPrecision(4)).toString().replace('.', '{,}').replace(/e\+?(-?\d+)/,'\\cdot10^{$1}');
-const gains={lengthGain:fmt(lengthGain).replace(/^1\\cdot/,''),pitchGain:fmt(pitchGain)};
-function state(h){
- const U=+$('u').value/100,V=+$('v').value/100,R=+$('r').value,L=13600;
- const a=U*mmPerSecond,b=V*mmPerSecond,w=h*b;
- return {U,V,R,L,b,w,...solve(a,b,w,R/100,L)};
-}
-function update(){
- refresh=true;
- const {U,V,R}=state(boost);
- const velocity=x=>tex(fmt(x)+'\\,\\mathrm{mm/s}');
- $('uo').innerHTML=velocity(U);$('vo').innerHTML=velocity(V);$('ro').innerHTML=tex(R+'\\,\\mathrm{cm}');
- $('ul').innerHTML='Drift '+tex('u');$('vl').innerHTML=(whole?'Dolní drift ':k===4?'Pozorovatel ':'Elektron ')+tex('v');
- const running=k===2?ringOn:on;
- const question=[
-  on?'Změň směr proudu. Jak se změní drift?':'Zapni proud. Zmizí neuspořádaný pohyb?',
-  on?'Porovnej směr proudu s driftem elektronů.':'Zapni proud. Kam se posouvá řada elektronů?',
-  ringOn?'Obrať proud. Kdy se tok mění nejrychleji?':'Vyvolej proud indukcí. Změní se rozestupy?',
-  zoom?'Jak se při zvětšení poloměru mění odstup na kraji?':'Porovnej poloměr smyček s jejich odstupem.',
-  moving?'Změň rychlost a sleduj zkrácení řady.':'Přepni se k pohybujícímu se pozorovateli.',
-  moving?'Porovnej nové rozestupy s laboratorními.':'Přejdi do soustavy zkušebního elektronu.',
-  'Změň směr pohybu elektronu. Kam míří síla?',
-  whole?'Změň směr proudu ve spodním vodiči.':'Porovnej síly v obou soustavách.'
- ];
- $('question').textContent=question[k];
- C.classList.toggle('rotate',!k);C.tabIndex=k?-1:0;
- C.setAttribute('aria-label',k?names[k]:'Prostorová mřížka. Tažením nebo šipkami otáčejte.');
- const key='<span><i>+</i>Ionty</span><span><i class="electron">−</i>Elektrony</span>';
- const titles=[key+'<span><i class="trail"></i>Stopa</span>',key,'Elektromagnetická indukce','Dvě proudové smyčky'];
- const head=$('sceneHead');
- if(k===4){
-  if(!head.querySelector('button'))head.replaceChildren();
-  for(const [i,name] of ['Laboratoř','Pohybující se pozorovatel'].entries()){
-   const button=head.children[i]||head.appendChild(document.createElement('button'));
-   button.textContent=name;button.setAttribute('aria-pressed',moving===!!i);
-   button.onclick=()=>{autoFrame=0;moving=!!i;update()};
-  }
- }else head.innerHTML=titles[k]??(whole?'Oba vodiče v laboratoři':moving?'Soustava elektronu':'Laboratoř');
- const visibility={home:!k,travel:k<2,reverse:k<=3||whole,power:k<3,zoom:k===3,pulse:k===2,exposure:k===2,radius:k===3&&zoom,
-  frame:k>=5&&k!==6&&!whole,both:k===7,u:k>=5,v:k>=4,r:k>=6,
-  density:k>=5,field:k>=6&&!whole,force:k>=6&&!whole};
- for(const [id,show] of Object.entries(visibility)){
-  const el=$(id);(el.closest('label')||el).hidden=!show;
+const fmtUnit=(x,unit)=>fmt(x)+'\\,\\mathrm{'+unit+'}';
+const speedLabel=(x,m)=>m.metal?speed(x/m.unit):fmt(x)+'c';
+const notes=[
+ 'Tečka označuje polohu částice. Obal je pomocné těleso s pevnou vlastní velikostí.',
+ 'Při rozjezdu vzniká proud opačného směru, než je pohyb elektronů.',
+ 'Přibližujeme horní úsek. Pozorovatel stojí.',
+ 'Ionty jsou skryté. Měřítko zůstává stejné.',
+ 'Elektrony jsou skryté. Začni opět v laboratoři.',
+ 'Obě vzdálenosti měříš současně ve stejné soustavě.',
+ 'Sonda stojí. Magnetické pole je nenulové, magnetická síla je nulová.',
+ 'Elektrické a magnetické pole jsou dvě vzájemně provázané složky elektromagnetického pole.',
+ 'Kladná síla míří k vodiči. Záporná míří od vodiče.'
+];
+function ranges(){
+ const freeMode=step===9;
+ $('controls').classList.toggle('free',freeMode);
+ document.querySelector('.switch').hidden=!freeMode;
+ toggle($('fast'),!free.metal);toggle($('metal'),free.metal);
+ const list=freeMode?[
+  ['current','Proud vodiče'],['probe','Rychlost sondy'],['observer','Rychlost pozorovatele'],['radius','Vzdálenost od vodiče']
+ ]:step===7?[]:[['progress',['Rychlost společného pohybu','Rozjezd elektronů','Přiblížení výřezu'][step-1]||'Rychlost pozorovatele']];
+ $('ranges').innerHTML=list.map(([id,text])=>{
+  const radius=id==='radius',prog=id==='progress',limit=free.metal?.85:.8;
+  const min=radius?1:prog?0:-limit,max=radius?4:prog?1:limit;
+  const stops=radius?'1 2 3 4':prog?(step===1?'0 0.33333 0.66667 1':'0 0.5 1'):'-0.85 -0.8 -0.6 -0.3 0 0.3 0.6 0.8 0.85';
+  return '<label class="range" for="'+id+'">'+text+'<output id="'+id+'Value"></output><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+(radius?.01:prog?.00001:.001)+'" data-range-ticks data-range-stops="'+stops+'" value="'+(prog?0:free[id])+'"></label>';
+ }).join('');
+ for(const input of $('ranges').querySelectorAll('input')){
+  input.oninput=()=>{
+   auto=false;
+   if(freeMode)free[input.id]=+input.value;
+   else {t=step===8?1-input.value:+input.value;direction=1;run=step===3?!reduced.matches:step<=2&&t>0}
+   request();
+  };
  }
- $('prev').disabled=!k;$('next').disabled=k===7;
- $('power').textContent=k===2?(running?'Zastavit proud indukcí':'Vyvolat proud indukcí'):running?'Vypnout proud':'Zapnout proud';
- $('reverse').disabled=whole?V===0:k!==3&&!running;
- $('reverse').textContent=whole?'Změnit směr dolního proudu':'Změnit směr proudu';
- $('zoom').textContent=zoom?'Celé smyčky':'Přiblížit oblouky';
- $('frame').textContent=moving?'Přejít do laboratoře':'Přejít k elektronu';
- $('both').textContent=whole?'Jeden elektron':'Celé vodiče';
- $('run').textContent=paused?'Spustit':'Pozastavit';
- [...$('chapters').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===k));
- readout();
+ $('action').hidden=freeMode||step===7;
+ $('reverse').hidden=step<3||step===7||freeMode;
+ $('clock').hidden=false;
 }
-function readout(){
- const {L,b,I,ionCorrection,electronCorrection,loss,net,E,B,FE,FB,speed}=state(boost);
+function values(m){
+ const list=[];
+ const row=(name,val,color=ink)=>list.push([name,val,color]);
+ if(step===1){
+  row('Rozměr obalu',fmtUnit(.6*m.bodyE,'m'),blue);
+  row('Vzdálenost středů',fmtUnit(1,'m'),force);
+ }else if(step===2){
+  row('Kladné náboje',String(count),purple);row('Elektrony',String(count),blue);
+  row('Úhlový rozestup',fmt(360/count)+'^\\circ');
+  row('Celkový náboj','0\\,\\mathrm C',force);
+ }else if(step<=6){
+  if(step!==4){row('Rychlost iontů',speedLabel(-m.w,m),purple);row('Rozestup iontů',fmtUnit(m.di,'m'),purple)}
+  if(step!==5){row('Rychlost elektronů',speedLabel(m.speed,m),blue);row('Rozestup elektronů',fmtUnit(m.de,'m'),blue)}
+  if(step===3||step===6)row('Náboj na metr',fmt(m.net/m.L)+'\\,e/\\mathrm m',force);
+ }else{
+  if(step===9)row('Drift v laboratoři',speedLabel(m.u,m),blue);
+  row('Sonda vůči pozorovateli',speedLabel(m.probeSpeed,m));
+  row('Hustota náboje',m.metal?fmtUnit(m.net,'C/m'):fmt(m.net/m.L)+'\\,e/\\mathrm m',purple);
+  row('Elektrické pole',fmtUnit(Math.abs(m.E),'V/m'),amber);
+  if(step>=8)row('Magnetické pole',fmtUnit(m.B,'T'),mag);
+  row('Elektrická síla',fmtUnit(m.FE,'N'),red);
+  row('Magnetická síla',fmtUnit(m.FB,'N'),mag);
+  if(step!==7)row('Výsledná síla',fmtUnit(m.total,'N'),force);
+ }
+ const host=$('values');
+ if(host.children.length!==list.length){
+  host.classList.toggle('dense',list.length>4);
+  host.innerHTML=list.map(()=>'<div class="read"><span></span><b></b></div>').join('');
+ }
+ list.forEach(([name,val,c],i)=>{
+  const el=host.children[i];setText(el.firstChild,name);el.style.setProperty('--t',c);setMath(el.lastChild,val);
+ });
+}
 
- const rows=[],row=(symbol,x,unit='')=>rows.push(tex(symbol+'='+fmt(x)+(unit?'\\,\\mathrm{'+unit+'}':'')));
- if(k===0)rows.push('Tažením otáčej mřížku',tex(on?'\\langle\\mathbf v\\rangle=\\mathbf v_{\\mathrm d}':'\\langle\\mathbf v\\rangle=\\mathbf 0'));
- if(k===1)rows.push('Střední pohyb',tex('\\lambda_++\\lambda_-=0'));
- if(k===2)rows.push(tex('u_{\\mathrm i}=-\\mathrm d\\Phi/\\mathrm dt'),tex('N_+=N_-=32'),tex('\\lambda_++\\lambda_-=0'));
- if(k===3){
-  const ratio=loopRatio(),detail=zoom&&view===4;
-  const title=detail?(ratio>=25?'Téměř rovnoběžné úseky':'Blízké oblouky'):zoom?'Přiblížení výřezu':'Dvě proudové smyčky';
-  const head=$('sceneHead');
-  if(head.dataset.title!==title||!head.textContent.includes(title)){
-   head.innerHTML=title+(detail&&ratio>=25?' '+tex('R\\gg r'):'');head.dataset.title=title;
+const view=makeExperiment($('scene'),math);
+function render(now){
+ const m=experiment(step,t,free);
+ if(step===1&&t>0)moved=true;
+ const goal=step===1?moved:step===7||step===9||t===1;
+ $('next').disabled=!goal;
+ $('prev').disabled=step===1;
+ setText($('next'),step===9?'Od začátku':step===8?'Volný pokus →':'Dále →');
+ const atStart=t===0,atEnd=t===1;
+ setText($('action'),auto?'Zastavit':atEnd?'Zopakovat':!atStart?'Pokračovat':['Zrychlit','Rozjet elektrony','Přiblížit výřez'][step-1]||(step===8?'Do laboratoře':'K elektronům'));
+ setText($('clock'),run?'Zastavit čas':'Spustit čas');
+ setText($('frameName'),m.w===0?'Laboratoř':m.w===m.u?'Soustava elektronů':m.w===m.v?'Soustava sondy':'Pohybující se pozorovatel');
+ setText($('model'),m.metal?'Měď · skutečný drift':'Modelové rychlosti');
+ if(step===9){
+  for(const id of ['current','probe','observer','radius'])$(id).value=free[id];
+  setMath($('currentValue'),m.metal?fmtUnit(m.I,'A'):fmtUnit(m.I*1e12,'pA'));
+  setMath($('probeValue'),speedLabel(m.v,m));setMath($('observerValue'),speedLabel(m.w,m));
+  setMath($('radiusValue'),fmtUnit(free.radius,m.metal?'cm':'m'));
+ }else if(step!==7){
+  $('progress').value=step===8?1-t:t;
+  setMath($('progressValue'),step===3?Math.round(t*100)+'\\,\\%':speedLabel(step<=2?m.u:m.w,m));
+ }
+ values(m);
+ setText($('note'),m.metal?'Skutečné hodnoty v mědi. Změny rozestupů jsou pod rozlišením kresby.':step===8&&!atEnd?'Sleduj součet sil při návratu. Kladná síla míří k vodiči.':notes[step-1]);
+ const fraction=swap?ease((now-swap.start)/580):1;
+ view.draw({step,t,m,ei,ii,probeX,prior:swap?.from,fraction});
+ if(fraction===1)swap=null;
+}
+function enter(n){
+ if(n<1||n>9||n>unlocked)return;
+ const from=step;
+ if(n===1)moved=false;
+ if(n!==step&&!reduced.matches&&(n===1||step===1||Math.abs(n-step)>1)){
+  $('scene').animate([{opacity:0},{opacity:1}],{duration:380,easing:'ease-out'});
+ }
+ if(n!==step&&!reduced.matches)swap={start:performance.now(),from};else swap=null;
+ if(n===2||n===1||n===9){ii=ei=0}
+ if(n===9)free=defaults(false);
+ step=n;t=0;direction=1;auto=false;probeX=0;drag=null;
+ run=!reduced.matches&&(step===3||step===7);
+ if(n===3&&from===4){t=1;run=false}
+ if(n===8&&from===9)t=1;
+ setText($('chapterName'),lessons[n-1][0]);
+ setText($('question'),lessons[n-1][1]);
+ const keys=n===1?[[blue,'Střed částice'],['#80b8e3','Pomocný obal']]:
+  [...(n===4?[]:[[purple,'Ionty']]),...(n===5?[]:[[blue,'Elektrony']]),...(n>=7?[['#bd791d','Zkušební elektron']]:[['#80b8e3','Pomocný obal']])];
+ $('key').innerHTML=keys.map(([c,text])=>'<span><i style="--t:'+c+'"></i>'+text+'</span>').join('');
+ $('scene').setAttribute('aria-label',n===9?'Táhni sondu svisle pro změnu vzdálenosti':'Tažením doprava ovládej průběh pokusu');
+ for(const [i,b] of [...$('steps').children].entries()){
+  b.disabled=i>=unlocked;
+  if(i+1===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+ }
+ ranges();last=0;render(performance.now());request();
+}
+function request(){if(!frame&&!document.hidden&&!$('guide').open)frame=requestAnimationFrame(tick)}
+function tick(now){
+ frame=0;if(document.hidden||$('guide').open)return;
+ const dt=last?Math.min(.045,(now-last)/1000)*+$('rate').value:0;last=now;
+ if(auto){
+  t=clamp(t+direction*dt/(step===2?4:step===1?3.5:5));
+  if(t===1&&direction>0||t===0&&direction<0)auto=false;
+ }
+ if(run&&dt){
+  const m=experiment(step,t,free),factor=dt*.95/m.unit;
+  ii=(ii-factor*m.w/m.di)%count;ei=(ei+factor*m.speed/m.de)%count;
+  if(step>=7){
+   probeX+=factor*m.probeSpeed;
+   if(Math.abs(probeX)>1.5){run=false;probeX=Math.sign(probeX)*1.5}
   }
-  $('radius').disabled=!detail;
-  $('radius').value=Math.round(1000*Math.max(0,growth));
-  $('radiusValue').innerHTML=tex('R='+fmt(ratio)+'r');
-  $('radius').setAttribute('aria-valuetext',ratio.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' násobek odstupu');
-  if(detail){
-   const excess=2/(ratio+Math.sqrt(ratio*ratio-1));
-   rows.push('Odstup uprostřed '+tex('r'),'Na kraji '+tex('r_{\\text{kraj}}\\approx '+fmt(1+excess)+'r'),
-    'Rozdíl '+tex(fmt(Math.round(1000*excess)/10)+'\\,\\%'));
-  }else if(view<=3||ratio===2)rows.push('Poloměr '+tex('R=2r'),'Šířka výřezu '+tex('2r'));
-  rows.push('Souhlasné proudy '+tex('I_1=I_2'));
  }
- if(k===4){
-  rows.push('Skutečné hodnoty');
-  row('\\gamma-1',ionCorrection);
-  row('(L_0-L)/L_0',loss);
- }
- if(k<4){
-  const sign=k===2?Math.sign(drive):k===3||on?direction:0;
-  if(!sign)rows.push('Bez proudu');
-  else if(k===2){
-   rows.push(sign>0?'Proud proti směru hodinových ručiček':'Proud po směru hodinových ručiček',
-    sign>0?'Elektrony po směru hodinových ručiček':'Elektrony proti směru hodinových ručiček');
-  }else if(k!==0){
-   rows.push(sign>0?'Proud doleva · drift doprava':'Proud doprava · drift doleva');
-  }
- }
-
- if(k>=5){
- if($('density').checked){
-  const correction=x=>x?(x>0?'+':'')+fmt(x):'';
-  rows.push(tex('\\lambda_+/\\lambda_0=1'+correction(ionCorrection)),
-   tex('\\lambda_-/\\lambda_0=-1'+correction(electronCorrection)));
-  row('\\lambda_{\\text{celk}}',net,'C/m');
- }
- if(k===5)row("u_{\\text{poz}}",speed/mmPerSecond,'mm/s');
- if(whole){row('I',I,'A');row('I_2',-L*b*lightSpeed,'A');row('F_{2y}/\\ell',B*L*b*lightSpeed,'N/m')}
- else if(k>=6){
- if($('field').checked){row('E_y',E,'V/m');if(k===7)row('B_z',B,'T')}
- if($('force').checked){row('F_{Ey}',FE,'N');if(k===7){row('F_{By}',FB,'N');row("F'_y",state(1).FE,'N');row('F_{y,\\text{lab}}',state(0).FB,'N')}}
- }}
- $('read').innerHTML=rows.join('<br>');
+ render(now);if(run||auto||swap)request();else last=0;
 }
-// Geometric keyframes: crystal, section, ring, two rings, parallel sections,
-// neutral length gauge, transformed densities, electric and magnetic forces.
-const seconds=[1.35,2.7,3.8,3.35,1.15,1.15,1.28,1.25];
-let gaugePhase=0,ionPhase=0,electronPhase=0,probe=0,last=0,raf,autoFrame=0;
-function focusLoops(detail){
- zoom=detail;autoOpen=0;holdPair=false;pace=1;goal=detail?4:3;
- autoGrow=detail&&!reduced.matches;
- if(detail&&view<=3)growth=reduced.matches?1:-.22;
+function play(dir){
+ direction=dir;
+ if(step<=2)run=true;
+ if(step>=4)run=false;
+ auto=true;last=0;request();
 }
-function go(i){
- const from=k;
- if(i<0||i>7||i===k&&last)return;
- k=i;whole=false;
- moving=i===4||i===6||i===5&&from===6;
- // First show the identical laboratory pitches, then change observer.
- autoFrame=i===5&&!moving&&!reduced.matches?1.15:0;
- if(i===2&&from<2){ringOn=false;drive=0;pulse={from:0,to:0,z:1}}
- holdPair=autoGrow=false;zoom=i===3&&from>3;
- autoOpen=i===3&&!zoom&&!reduced.matches?2.8:0;
- if(i===3&&view<=3)growth=0;
- if(zoom&&view>=5)growth=1;
- goal=zoom?4:i>3?i+1:i;
- // Distant jumps dissolve between two live vector renders. Neighbouring
- // steps traverse the same path in reverse when the student goes back.
- pace=from<=3&&i<=3&&Math.abs(i-from)>1?1.7:1;
- if(Math.abs(i-from)>1&&!(from<=3&&i<=3)){
-  jump=true;fade=0;view=goal;boost=i===6?1:0;pairView=0;
- }
- update();
-}
-names.forEach((s,i)=>{
- const el=document.createElement('button');el.textContent=(i+1)+'. '+s;
- el.onclick=()=>go(i);$('chapters').append(el);
+$('action').onclick=()=>{
+ if(auto){auto=false;run=false;request();return}
+ if(t===1){t=0;direction=1}
+ play(t===0?1:direction);
+};
+$('reverse').onclick=()=>play(t===0?1:t===1?-1:-direction);
+$('clock').onclick=()=>{
+ if(Math.abs(probeX)>=1.5)probeX=0;
+ run=!run;if(run)auto=false;last=0;request();
+};
+$('next').onclick=()=>{
+ if(step===9){enter(1);return}
+ if($('next').disabled)return;
+ unlocked=Math.max(unlocked,step+1);enter(step+1);
+};
+$('prev').onclick=()=>enter(step-1);
+$('reset').onclick=()=>{ii=ei=0;enter(step)};
+for(const metal of [false,true])$(metal?'metal':'fast').onclick=()=>{
+ if(free.metal===metal)return;
+ free=defaults(metal);probeX=0;run=false;ranges();request();
+};
+lessons.forEach(([name],i)=>{
+ const b=document.createElement('button');b.id='ch'+(i+1);b.title=name;
+ b.setAttribute('aria-label',(i+1)+'. '+name);b.textContent=i+1;b.onclick=()=>enter(i+1);$('steps').append(b);
 });
-const actions={
- home:()=>scene.reset(),run:()=>{paused=!paused;holdPair=paused&&k===3},
- power:()=>{if(k===2)ringOn=!ringOn;else on=!on},
- zoom:()=>focusLoops(!zoom),
- frame:()=>{autoFrame=0;moving=!moving},
- both:()=>{whole=!whole;moving=false},
- reverse:()=>{if(whole)$('v').value=-Number($('v').value);else direction*=-1}
-};
-for(const [id,action] of Object.entries(actions))$(id).onclick=()=>{action();update()};
-$('next').onclick=()=>go(k+1);$('prev').onclick=()=>go(k-1);
-$('help').onclick=()=>$('guide').showModal();
-document.querySelector('aside').oninput=e=>{
- if(e.target===$('radius')){autoGrow=false;growth=+e.target.value/1000}
- update();
-};
-const approach=(x,target,s)=>x+Math.max(-s,Math.min(s,target-x));
-function draw(now){
- const dt=Math.min(.08,(now-last)/1000),h=paused?0:dt;last=now;
- raf=requestAnimationFrame(draw);
- const motion=reduced.matches?20:dt;
- const reveal=+$('exposure').value;
- if(paused&&!refresh&&!scene.dirty&&exposure===reveal&&(holdPair||view===goal&&boost===+moving&&pairView===+whole&&fade===1))return;
- exposure=approach(exposure,reveal,motion/1.2);
- refresh=false;
- const lastView=view,lastGrowth=growth;
- if(view!==goal&&!holdPair){
-  const leg=view<goal?Math.floor(view):Math.ceil(view)-1;
-  view=approach(view,goal,motion*(leg===2||leg===3?1:pace)/seconds[leg]);
- }else if(autoOpen&&view===3){
-  autoOpen=Math.max(0,autoOpen-h);
-  if(!autoOpen){focusLoops(true);update()}
- }else if(autoGrow&&view===4){
-  growth=approach(growth,1,h/5);
-  if(growth===1)autoGrow=false;
- }
- if(view<=3&&goal<=3)growth=0;
- fade=approach(fade,1,motion/.72);
- if(autoFrame&&view===6&&fade===1&&boost===0){
-  autoFrame=Math.max(0,autoFrame-h);
-  if(!autoFrame){moving=true;update()}
- }
- // Let the reference row appear before the first change of observer.
- const previousBoost=boost,previousDrive=drive;
- const startContraction=k!==4||view===5&&fade===1;
- boost=approach(boost,+(moving&&startContraction),motion/(k===4||k===5&&view===6?2.1:1.04));
- pairView=approach(pairView,+whole,motion/.68);
- const rate=on?43*direction:0;
- if(k<2||view<1){t+=h;offset+=rate*h}
- const ringTarget=ringOn?direction:0;
- if(k===2&&pulse.to!==ringTarget)pulse={from:drive,to:ringTarget,z:0};
- if(k===2&&view===2&&pulse.z<1)pulse={...pulse,z:Math.min(1,pulse.z+h/3.8)};
- const field=induction(pulse.from,pulse.to,pulse.z);
- drive=field.drive;
- if(view<2)phase+=rate*h/60*(1-Math.max(0,view-1));
- else if(view<4.99){
-  const handover=Math.min(1,view-2);
-  phase+=h*(drive+(direction-drive)*handover)*1.6;
- }
- const m=state(boost),scales=drawingScales(m);
- if(view>=4){
-  // Keep the phase at the centre fixed when pitch changes. Applying modulo
-  // to the accumulated travel in pixels would make long-running rows jump.
-  const step=h*135/60;
-  gaugePhase=(gaugePhase-m.V*boost*step/scales.lengthScale)%1;
-  ionPhase=(ionPhase-m.V*boost*step/scales.ionScale)%1;
-  electronPhase=(electronPhase+m.speed/mmPerSecond*step/scales.electronScale)%1;
-  probe+=(m.b-m.w)/(1-m.b*m.w)/mmPerSecond*h*135;
- }
- if(previousBoost!==boost||k===2&&Math.sign(previousDrive)!==Math.sign(drive)||
-    k===3&&(view===4&&lastView!==4||lastGrowth!==growth&&(growth===0||growth===1||Math.floor(growth*100)!==Math.floor(lastGrowth*100))))readout();
- const shrink=fmt(100*m.loss)+'\\,\\%';
- scene.render({...m,...scales,k,t,h,rate,offset,on,direction,...field,pulse,phase,moving,exposure,ratio:loopRatio(),
-  gaugePhase,ionPhase,electronPhase,probe,boost,pairView,view,shrink,jump,fade,...gains,
-  showDensity:$('density').checked,showField:$('field').checked,showForce:$('force').checked});
- jump=false;
+const scene=$('scene');
+function adjust(e){
+ if(!drag)return;
+ const dx=(e.clientX-drag.x)/drag.width,dy=(e.clientY-drag.y)/drag.height;
+ if(step===9)free.radius=Math.max(1,Math.min(4,Math.round((drag.r+dy/.065)*100)/100));
+ else if(step===7){ii=drag.ii+dx*8}
+ else {t=clamp(drag.t+dx*1.65*(step===8?-1:1));if(step<=2)run=t>0}
+ request();
 }
-go(0);
-raf=requestAnimationFrame(draw);
-
-window.HiFyzikoFusionDispose=()=>{observer.disconnect();cancelAnimationFrame(raf)};
+scene.onpointerdown=e=>{
+ if(e.button!==0)return;
+ const b=scene.getBoundingClientRect();scene.setPointerCapture(e.pointerId);
+ drag={x:e.clientX,y:e.clientY,width:b.width,height:b.height,r:free.radius,t,ii};
+ auto=false;run=false;
+};
+scene.onpointermove=adjust;scene.onlostpointercapture=()=>drag=null;
+scene.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();auto=run=false;
+ const sign=['ArrowUp','ArrowRight'].includes(e.key)?1:-1;
+ if(step===9)free.radius=Math.max(1,Math.min(4,free.radius-.05*sign));
+ else if(step===7)ii+=sign*.05;
+ else t=clamp(t+sign*.01*(step===8?-1:1));
+ request();
+};
+const guide=$('guide');
+guide.innerHTML=guide.innerHTML.replace(/\$([^$]+)\$/g,(_,s)=>math(s));
+$('help').onclick=()=>{
+ $('lesson').innerHTML='<h3>'+lessons[step-1][0]+'</h3><p>'+lessons[step-1][2]+'</p><p>Táhni přímo ve scéně nebo použij posuvník. Čísla nahoře tě vrátí do navštívených kroků. Tempo mění rychlost animace. Čas pohybu částic můžeš spustit samostatně.</p>';
+ guide.showModal();
+};
+guide.onclose=()=>{last=0;request()};
+document.addEventListener('visibilitychange',()=>{last=0;request()});
+new ResizeObserver(request).observe($('viewport'));
+enter(1);
 })();

@@ -38,7 +38,7 @@ main.uniform-module-layout:has(#zoomWall)>.layout{grid-row:2;min-height:0;height
 main.uniform-module-layout:has(#zoomWall)>.layout>.card{display:flex;flex-direction:column;gap:8px;min-height:0;height:100%;grid-column:auto;overflow:visible}
 main.uniform-module-layout:has(#zoomWall) .card>svg{flex:1 1 0;min-height:0;height:0;max-height:none;width:100%;display:block;object-fit:contain}
 main.uniform-module-layout:has(#zoomWall) .card>:not(svg){flex-shrink:0;margin-top:0;margin-bottom:0}
-main.uniform-module-layout:has(#zoomWall) .card :is(.desc,.blurb,.pinreadout,.event){font-size:13px;line-height:1.4;min-height:0}
+main.uniform-module-layout:has(#zoomWall) .card :is(.desc,.blurb,.pinreadout,.event){font-size:var(--hf-output-note,13px);line-height:1.4;min-height:0}
 main.uniform-module-layout:has(#zoomWall)>.footer{grid-row:3;margin:0;font-size:13px;line-height:1.4}
 main.uniform-module-layout:has(#zoomWall)>.mathnote{grid-row:4;margin:0;font-size:13px;line-height:1.4}
 
@@ -105,7 +105,7 @@ body:has(>main.uniform-module-layout){margin:0!important;padding:0!important}
 
 /* Energy experiments use the same viewport budget as the other lessons. */
 #app .hf-heading-modes{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-#app .hf-heading-modes button{min-height:34px;font-size:14px;font-weight:650;padding:5px 10px;white-space:nowrap}
+#app .hf-heading-modes button{min-height:34px;font-size:var(--hf-ui-normal,14px);font-weight:var(--hf-emphasis,650);padding:5px 10px;white-space:nowrap}
 #app .hf-heading-modes button[aria-pressed="true"]{background:#007e6c;color:#fff;border-color:#007e6c}
 /* HF modes must not squeeze the title while the frame fits by height. */
 #app .workspace>.modulehead:has(.hf-heading-modes){display:flex!important;flex-wrap:wrap;align-items:center}
@@ -145,6 +145,7 @@ main.uniform-module-layout:has(#zoomWall){grid-template-rows:100px minmax(0,1fr)
 
 /* Native and embedded lessons share one outer frame and a wrapping heading. */
 #app{--module-frame-pad-x:22px;--module-frame-pad-top:14px}
+@media(min-width:851px){#app{--module-frame-pad-x:10px}}
 #app.module-window-host,#app>.workspace.imported-workspace{padding:var(--module-frame-pad-top) var(--module-frame-pad-x) 0!important}
 @media(max-width:650px){#app{--module-frame-pad-x:10px;--module-frame-pad-top:10px}}
 #app :is(.workspace>.modulehead,.module-window-heading.modulehead){display:flex!important;flex-wrap:wrap;align-items:center;min-width:0;max-width:100%;box-sizing:border-box}
@@ -167,7 +168,7 @@ html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>.actions{
 html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>.actions :is(button,select,summary){padding:3px 6px;min-height:28px}
 
 /* Do not draw the field status over the numbered stator circumference. */
-html[data-compact-lesson] #app>.workspace.uniform-module-layout[data-native-viewport]{
+#app.module-window-host>.workspace.uniform-module-layout[data-native-viewport]{
  width:var(--native-compact-width,1600px)!important;
  min-width:var(--native-compact-width,1600px)!important;
  max-width:var(--native-compact-width,1600px)!important;
@@ -253,7 +254,7 @@ html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)>a.back::a
  align-items:center;gap:4px;white-space:nowrap;flex:0 0 auto;flex-wrap:nowrap;max-width:none;
 }
 #app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>:is(.actions,.inrush-switches) :is(button,select,summary,label,output){
- font-size:13px!important;white-space:nowrap;
+ font-size:var(--hf-output-note,13px)!important;white-space:nowrap;
 }
 #app :is(.modulehead,.module-window-heading)[data-laptop-header-row=true]>:is(.actions,.inrush-switches) :is(button,select,summary){
  padding:3px 6px;min-height:28px;line-height:1.15;
@@ -268,7 +269,7 @@ html[data-compact-lesson] #app :is(.modulehead,.module-window-heading)[data-lapt
   flex:1 1 16em;font-size:16px!important;line-height:1.16;
 }
 #app :is(.modulehead,.module-window-heading)[data-laptop-header-row=flow]>.actions :is(button,select,summary){
-  font-size:13px!important;min-height:28px;padding:3px 6px;
+  font-size:var(--hf-ui-note,13px)!important;min-height:28px;padding:3px 6px;
 }
 
 input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding:0}

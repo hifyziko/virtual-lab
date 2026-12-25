@@ -15,7 +15,7 @@ main.torque-derivation.uniform-module-layout{--module-flexible-height:1;height:v
 .torque-derivation .graph-panel :is(h2,h3){margin:0;font-size:16px;line-height:1.35}
 .torque-derivation .graph-panel :is(.plot-wrap,.voltage,.origin-curve svg){display:block;flex:1 1 0;min-height:0;height:0;width:100%}
 .torque-derivation .graph-panel .plot{height:100%;min-height:0}
-.torque-derivation .graph-panel :is(.angle-key,.angle-readouts,.legend){margin:0;font-size:13px;min-height:0;flex-shrink:0}
+.torque-derivation .graph-panel :is(.angle-key,.angle-readouts,.legend){margin:0;font-size:var(--hf-legend-note,13px);min-height:0;flex-shrink:0}
 .torque-derivation .origin-steps{display:contents}
 .torque-derivation .origin-steps>article{min-width:0;padding:10px 12px;border:1px solid #cbded6;border-radius:10px;background:#f5f9f7}
 .torque-derivation .origin-steps .moment-result{background:#eaf5ef}

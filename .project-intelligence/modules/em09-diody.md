@@ -32,6 +32,7 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 4.2.3–4.2.5, o
 - tools/telefon/otoceni.cjs
 - tools/telefon/porovnani.cjs
 - tools/telefon/telefon-pokusy.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/menice/diody.html
 
 ## Stránka aparatury
@@ -76,7 +77,7 @@ V evidenci nedoloženo.
 
 ## Implementační symboly připojených modelů
 
-- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, referencePhase, voltageScale, solve, fastPwm, squareBridge, chopper, simulate, switchNumber, conductingValve, componentVoltages
+- versions/vyvoj/m_files/menice/model.js — bridge, diodeReading, referencePhase, voltageScale, solve, fastPwm, squareFrequency, squareBridge, chopper, simulate, switchNumber, conductingValve, componentVoltages
 - versions/vyvoj/m_files/stridac/model.js — reference, intervals, build, advance, at, conductingDevice
 
 ## Registrace a integrace nativního pokusu

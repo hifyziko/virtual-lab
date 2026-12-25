@@ -61,7 +61,7 @@
  color:#365658;background:transparent;box-shadow:none;
 }
 #lab[data-transformer-lesson="dc23-mereni"] #knife button[aria-pressed=true]{
- color:white;background:#405d68;font-weight:700;box-shadow:0 1px 3px #15373d55;
+ color:white;background:#405d68;font-weight:var(--hf-bold,700);box-shadow:0 1px 3px #15373d55;
 }
 #lab[data-transformer-lesson="dc23-mereni"] #knife #knifeClosed[aria-pressed=true]{background:#007968}
 #lab[data-transformer-lesson="dc23-mereni"] #knife button[aria-pressed=false]:hover{background:white}
@@ -69,7 +69,7 @@
 #lab[data-transformer-lesson="dc23-mereni"] #actions #power{grid-column:1/-1}
 #lab[data-transformer-lesson="dc23-mereni"] #instruments .display>.srow{display:flex;align-items:center;justify-content:space-between}
 @media(max-width:480px){
- #lab[data-transformer-lesson="dc23-mereni"] #station #knife button{padding-inline:3px!important;font-size:12px!important}
+ #lab[data-transformer-lesson="dc23-mereni"] #station #knife button{padding-inline:3px!important;font-size:var(--hf-ui-small,12px)!important}
  #lab[data-transformer-lesson="dc23-mereni"] #station #supply #power{min-width:0;width:auto}
 }
 

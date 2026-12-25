@@ -31,6 +31,7 @@ Entler, Kindl: Jaderná fúze a fúzní elektrárny, kap. 7.9, s. 154–156; kap
 - tools/module-guide.js
 - tools/particle-library-navigation.js
 - tools/telefon/telefon-fuze.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/fusion/equilibrium/princip.html
 
 ## Stránka aparatury

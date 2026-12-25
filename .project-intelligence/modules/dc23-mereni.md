@@ -31,6 +31,7 @@ V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 6.1, s. 94–96
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/direct-current/dynamo.html
 - versions/vyvoj/m_files/Web/direct-current/mereni.css
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 
 ## Stránka aparatury

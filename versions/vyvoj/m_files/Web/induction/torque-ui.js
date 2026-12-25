@@ -23,7 +23,7 @@ function readHarmonics(kind){
  const amplitudes={},included=[];
  for(const pick of document.querySelectorAll('.'+kind+'-pick')){
   const order=+pick.value,button=pick.closest('.harm-order').querySelector('button');
-  button.hidden=!pick.checked;
+  button.hidden=false;button.disabled=!pick.checked;
   if(!pick.checked)button.setAttribute('aria-pressed','false');
   if(pick.checked)amplitudes[order]=100*(kind==='space'?Math.abs(kw(order)/kw1):1/order);
   if(pick.checked&&button.getAttribute('aria-pressed')==='true')included.push(order);
@@ -205,8 +205,19 @@ function fitModule(){
  const scale=Math.min(1,(window.innerHeight-12)/naturalBottom);
  if(Math.abs(current-scale)>.002)document.body.style.zoom=String(scale);
 }
+function measurement(id,value,unit,digits=1){
+ const el=$(id),tex=value==null?'':valueTex(value,digits)+'\\,'+unit;
+ if(el.dataset.reading===tex)return;
+ if(tex)katex.render(tex,el,{throwOnError:true});else el.textContent='—';
+ el.dataset.reading=tex;
+}
 function reading(v){const s=1-p.speed/1500,r=M.rotor(p,Math.abs(s)*50);
- $('torqueRead').textContent=fmt(v.total)+' N·m';$('slipRead').textContent=fmt(s*100)+' %';$('freqRead').textContent=fmt(Math.abs(s)*50)+' Hz';$('resRead').textContent=fmt(r.R,3)+' Ω';$('reactRead').textContent=fmt(2*Math.PI*50*r.L,3)+' Ω';$('startRead').textContent=fmt(startPoint.total)+' N·m';$('maxRead').textContent=breakdownPoint?fmt(breakdownPoint.total)+' N·m':'—';$('speedOut').innerHTML=katex.renderToString(String.raw`s=${s.toFixed(3).replace('.','{,}')}\quad n=${Math.round(p.speed)}\,\mathrm{min}^{-1}`,{throwOnError:true});if(p.rotor==='cage')bar(s);
+ const torque='\\mathrm{N}\\!\\cdot\\!\\mathrm{m}';
+ measurement('torqueRead',v.total,torque);measurement('slipRead',s*100,'\\%');
+ measurement('freqRead',Math.abs(s)*50,'\\mathrm{Hz}');measurement('resRead',r.R,'\\Omega',3);
+ measurement('reactRead',2*Math.PI*50*r.L,'\\Omega',3);measurement('startRead',startPoint.total,torque);
+ measurement('maxRead',breakdownPoint?.total,torque);
+ $('speedOut').innerHTML=katex.renderToString(String.raw`s=${s.toFixed(3).replace('.','{,}')}\quad n=${Math.round(p.speed)}\,\mathrm{min}^{-1}`,{throwOnError:true});if(p.rotor==='cage')bar(s);
 }
 function bar(s){
  const plot=$('barPlot');
@@ -333,8 +344,11 @@ function update(){read();document.querySelectorAll('.cage').forEach(e=>e.hidden=
  spaceOrders=p.spaceOrders;
  viewKind=p.timeOrders.length?'time':spaceOrders.length?'space':'base';
  $('harmonicAction').hidden=viewKind==='base';
- $('timeGain').closest('.time-gain').hidden=!p.timeOrders.length;
- $('spaceGain').closest('.time-gain').hidden=!spaceOrders.length;
+ for(const kind of ['time','space']){
+  const gain=$(kind+'Gain'),inactive=!p[kind+'Orders'].length;
+  gain.closest('.time-gain').hidden=false;
+  gain.disabled=$(kind+'SumGain').disabled=inactive;
+ }
  range=Math.max(1,...p.timeOrders.map(h=>h+2));
  slipMin=-range;
  const overviewMax=spaceOrders.some(order=>!M.slotOrders.includes(order))?1.4:spaceOrders.length?1.2:1;

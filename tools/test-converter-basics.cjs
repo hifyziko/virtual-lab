@@ -6,6 +6,33 @@ const vm = require('node:vm');
 const dir = path.resolve(__dirname,'../versions/vyvoj/m_files/menice');
 const ConverterModel = require(path.join(dir,'model.js'));
 const {simulate} = ConverterModel;
+// Exercise the real record window and load variants independently of the UI.
+for(const mode of ['six','pwm','unipolar'])for(const load of ['r','rl','motor']){
+  for(const refHz of [0,1,50,100]){
+    const state=simulate('jednofazovy',{mode,load,refHz,resistance:5,inductance:80,
+      depth:80,carrier:500,recordFactor:4,startup:true});
+    assert(state.samples.length>1&&Number.isFinite(state.result)&&state.period>0&&
+      Number.isFinite(state.period)&&state.samples.every(s=>s.values.every(Number.isFinite)),
+      [mode,load,refHz].join(' '));
+  }
+}
+// One complete 1 Hz cycle, including both commutations and the closing sample.
+for(const load of ['r','rl','motor']){
+  const square=refHz=>simulate('jednofazovy',{mode:'six',load,refHz,periods:2,recordFactor:25,startup:true});
+  const cycle=square(1);
+  assert.equal(cycle.period,1);
+  assert.equal(cycle.samples.length,2401);
+  assert.equal(cycle.result,0);
+  cycle.samples.forEach(({values},i)=>{
+    assert(values.every(Number.isFinite));
+    assert.equal(Math.sign(values[3]),i<1200||i===2400?1:-1);
+  });
+  for(const hz of [0,-5,0.5,'0','1'])assert.deepEqual(square(hz),cycle);
+}
+const bridge=(refHz,mode='six')=>simulate('jednofazovy',{mode,refHz,load:'rl',startup:true});
+for(const hz of [NaN,Infinity,-Infinity,undefined,null,'','abc'])assert.deepEqual(bridge(hz),bridge(50));
+for(const hz of [101,1e9,'100'])assert.deepEqual(bridge(hz),bridge(100));
+for(const mode of ['pwm','unipolar'])assert.notDeepEqual(bridge(0,mode),bridge(1,mode));
 const katex = require(path.join(dir,'../fusion/particles/vendor/katex.js'));
 const lessons = vm.runInNewContext(fs.readFileSync(path.join(dir,'lessons.js'),'utf8')+';ConverterLessons');
 const pages=fs.readdirSync(dir).filter(name=>name.endsWith('.html')).sort();

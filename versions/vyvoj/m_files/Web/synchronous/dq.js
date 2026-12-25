@@ -47,7 +47,7 @@
     let art=SyncMachineArt(s,false,{axes:false,forces:false,currentScale:state.amp,driveLabel:'F',salientPath:SyncFieldBasis.salientPath},f.paths+f.arrows)+gapOverlay(state.type);
     art=art.replaceAll('lab-iron','comparison-'+index+'-iron');
     const x=index*280;h+=text(x+140,21,index?'Mezi póly · q':'Podél pólu · d',index?colors.q:colors.d,16);
-    h+=`<g transform="translate(${x} 25) scale(.5)">${art}</g>`;
+    h+=`<g class="pole-path-detail" transform="translate(${x} 25) scale(.5)">${art}</g>`;
     const gap=state.type==='smooth'?'Stejná mezera':index?'Delší mezera':'Kratší mezera';
     const reluctance=state.type==='smooth'?'stejná reluktance':index?'větší reluktance':'menší reluktance';
     h+=text(x+140,299,gap+' · '+reluctance,colors.ink,11);

@@ -31,6 +31,7 @@ Průvodce neuvádí samostatný vztah.
 - tools/telefon/druhy.cjs
 - tools/telefon/kontrola.cjs
 - tools/telefon/telefon-fuze.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/fusion/compass-u/index.html
 - versions/vyvoj/m_files/fusion/compass-u/style.css
 

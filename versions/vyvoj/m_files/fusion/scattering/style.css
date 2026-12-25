@@ -15,7 +15,7 @@ h2 { font-size: 17px; }
 h3 { color: #405b68; font-size: 14px; font-weight: 600; }
 button, .back {
   border: 1px solid var(--line, #d4e0e6); border-radius: 6px; background: white; color: inherit;
-  font: inherit; font-size: 14px; line-height: 1.25; padding: 5px 9px; cursor: pointer;
+  font: inherit; font-size:var(--hf-ui-normal,14px); line-height: 1.25; padding: 5px 9px; cursor: pointer;
 }
 .back { text-decoration: none; color: var(--fusion-ink); white-space: nowrap; }
 button:hover, .back:hover { background: #edf5f7; }
@@ -41,7 +41,7 @@ canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%
 canvas.particle-layer { background: transparent; pointer-events: none; }
 .vector-label {
   position: absolute; transform: translate(-50%, -50%); white-space: nowrap; line-height: 1;
-  pointer-events: none; font-size: 16px; text-shadow: 0 0 3px #fff, 0 0 4px #fff, 0 0 2px #fff;
+  pointer-events: none; font-size:var(--hf-ui-lead,16px); text-shadow: 0 0 3px #fff, 0 0 4px #fff, 0 0 2px #fff;
 }
 .vector-label.electric { color: #805116; }
 .vector-label.initial { color: #4b6472; }
@@ -111,13 +111,13 @@ html[data-portrait] .timeline { flex-basis: 100%; padding: 0; border: 0; }
   position: absolute; bottom: 5px; left: 5px; pointer-events: none;
   width: max-content; min-width: 196px; white-space: nowrap;
   padding: 3px 8px 17px; border-radius: 5px;
-  color: #344c55; background: rgba(255,255,255,.92); font-size: 11px;
+  color: #344c55; background: rgba(255,255,255,.92); font-size:var(--hf-tick-tiny,11px);
 }
 .flux-ramp {
   position: relative; margin: 3px 14px 0 4px; height: 6px;
   background: linear-gradient(to right, white, var(--flux-color)); outline: 1px solid #a49c91;
 }
-.flux-tick { position: absolute; top: 7px; transform: translateX(-50%); font-size: 10px; white-space: nowrap; }
+.flux-tick { position: absolute; top: 7px; transform: translateX(-50%); font-size:var(--hf-tick-micro,10px); white-space: nowrap; }
 .flux-tick::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 3px; border-left: 1px solid #574533; }
 html[data-compact-lesson]:not([data-portrait]) .comparison{font-size:var(--lesson-detail,15px)}
 html[data-compact-lesson]:not([data-portrait]) .comparison :is(th,td){padding-inline:3px}

@@ -27,9 +27,11 @@ Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradn�
 ## Místa s odkazem na ID
 
 - tools/module-guide-data.js
+- tools/project/lesson-regression.cjs
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/HiFyziko_TR04_pricna_vetev_v8.html
 - versions/vyvoj/m_files/TR05_rozptylova_reaktance_navrh.html
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/transformator/TR02_magnetizacni_proud.html
 - versions/vyvoj/m_files/Web/transformator/apply-lesson-frame.cjs

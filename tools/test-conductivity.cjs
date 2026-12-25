@@ -176,10 +176,26 @@ function canvasContext(id){
 }
 for(const [,id] of html.matchAll(/id="([^"]+)"/g)){
  const ctx=canvasContext(id);
- nodes.set(id,{dataset:{},style:{setProperty(k,v){this[k]=v;}},checked:id==='metalZones',value:'0',clientWidth:640,clientHeight:240,getContext:()=>ctx,setAttribute(k,v){this[k]=v;},showModal(){this.open=true;}});
+ nodes.set(id,{dataset:{},style:{setProperty(k,v){this[k]=v;}},checked:id==='metalZones',value:'0',clientWidth:640,clientHeight:240,getContext:()=>ctx,setAttribute(k,v){this[k]=v;},getAttribute(k){return this[k]??null;},showModal(){this.open=true;}});
 }
 const formulas=[...html.matchAll(/data-tex="([^"]+)"/g)].map(m=>({dataset:{tex:m[1]}}));
-const c={Conductivity:{...M,Model:class extends M.Model{constructor(){super();liveModel=this;}}},HiFyzikoParticleStyle:require('../versions/vyvoj/m_files/fusion/particles/style.js'),document:{hidden:false,getElementById:id=>nodes.get(id),querySelectorAll:()=>formulas},devicePixelRatio:1,katex:{render:(t,n)=>{n.html=katex.renderToString(t,{throwOnError:true});}},requestAnimationFrame:fn=>{callbacks.push(fn);return callbacks.length;},cancelAnimationFrame:noop};c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(dir+'app.js','utf8'),c);
+// Mirror the resize events consumed by the panels. The VM has no browser layout.
+const measuredPanels=new Set(),windowEvents=new Map();
+let notifyResize;
+class TestResizeObserver{
+ constructor(notify){notifyResize=notify;}
+ observe(node){assert.ok(node);measuredPanels.add(node);}
+ disconnect(){measuredPanels.clear();notifyResize=null;}
+}
+const testWindow={
+ ResizeObserver:TestResizeObserver,
+ addEventListener(type,listener){windowEvents.set(type,listener);},
+ removeEventListener(type,listener){assert.equal(windowEvents.get(type),listener);windowEvents.delete(type);}
+};
+const c={...testWindow,Conductivity:{...M,Model:class extends M.Model{constructor(){super();liveModel=this;}}},HiFyzikoParticleStyle:require('../versions/vyvoj/m_files/fusion/particles/style.js'),document:{hidden:false,getElementById:id=>nodes.get(id),querySelectorAll:()=>formulas},devicePixelRatio:1,katex:{render:(t,n)=>{n.html=katex.renderToString(t,{throwOnError:true});}},requestAnimationFrame:fn=>{callbacks.push(fn);return callbacks.length;},cancelAnimationFrame:noop};c.window=c;vm.createContext(c);vm.runInContext(fs.readFileSync(dir+'app.js','utf8'),c);
+
+assert.deepEqual([...measuredPanels],['metal','plasma','metalDetail','flight'].map(id=>nodes.get(id)));
+assert.equal(typeof windowEvents.get('resize'),'function');
 function verifyProjection(kind){
  const node=nodes.get(kind),markup=node.innerHTML;
  const points=id=>[...markup.matchAll(new RegExp('<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)" fill="url\\(#'+kind+'-'+id+'\\)"','g'))]
@@ -297,5 +313,24 @@ assert.equal(probe.e,electron);
 assert.notDeepEqual([electron.x,electron.y],previousPosition);
 assert(electron.x>=0&&electron.x<metalWidth&&electron.y>=0&&electron.y<metalHeight);
 nodes.get('reset').onclick();
-assert(draws>100);assert(nodes.get('metal').innerHTML.includes('<clipPath'));assert(nodes.get('metal').innerHTML.includes('<radialGradient'));assert(nodes.get('metal').innerHTML.includes('#187767'),'velocity arrow exists between scattering events');assert(nodes.get('plasma').innerHTML.includes('#b57825'),'force direction is continuously rendered');assert(!nodes.get('metal').innerHTML.includes('fill-opacity=".12"'),'no blinking cell');assert(!html.includes('Změna hybnosti v kmitající mřížce; bez odrazu od kuličky.'));nodes.get('heating').value='100';nodes.get('heating').oninput();assert(nodes.get('plasmaR').dataset.rendered.includes('0{,}0316'));nodes.get('play').onclick();assert.equal(nodes.get('play').textContent,'Pokračovat');nodes.get('help').onclick();assert(nodes.get('guide').open);nodes.get('reset').onclick();assert.equal(nodes.get('heating').value,'0');for(let i=1;i<=10;i++)callbacks.shift()(i*16);assert.equal(nodes.get('heating').style['--heating-progress'],'0%');assert(nodes.get('metalDrift').dataset.rendered.includes('v_{d0}'));if(process.env.HIFYZIKO_CONDUCTIVITY_PREVIEW){nodes.get('heating').value='65';nodes.get('heating').oninput();for(let i=11;i<=240;i++)callbacks.shift()(i*16);fs.mkdirSync('tmp/conductivity-review',{recursive:true});for(const kind of ['metal','plasma'])fs.writeFileSync('tmp/conductivity-review/'+kind+'.svg','<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240"><rect width="640" height="240" fill="#f9faf6"/>'+nodes.get(kind).innerHTML+'</svg>');}c.HiFyzikoFusionDispose();const before=draws;callbacks.shift()(500);assert.equal(draws,before);
+assert(draws>100);assert(nodes.get('metal').innerHTML.includes('<clipPath'));assert(nodes.get('metal').innerHTML.includes('<radialGradient'));assert(nodes.get('metal').innerHTML.includes('#187767'),'velocity arrow exists between scattering events');assert(nodes.get('plasma').innerHTML.includes('#b57825'),'force direction is continuously rendered');assert(!nodes.get('metal').innerHTML.includes('fill-opacity=".12"'),'no blinking cell');assert(!html.includes('Změna hybnosti v kmitající mřížce; bez odrazu od kuličky.'));nodes.get('heating').value='100';nodes.get('heating').oninput();assert(nodes.get('plasmaR').dataset.rendered.includes('0{,}0316'));nodes.get('play').onclick();assert.equal(nodes.get('play').textContent,'Pokračovat');nodes.get('help').onclick();assert(nodes.get('guide').open);nodes.get('reset').onclick();assert.equal(nodes.get('heating').value,'0');for(let i=1;i<=10;i++)callbacks.shift()(i*16);assert.equal(nodes.get('heating').style['--heating-progress'],'0%');assert(nodes.get('metalDrift').dataset.rendered.includes('v_{d0}'));if(process.env.HIFYZIKO_CONDUCTIVITY_PREVIEW){nodes.get('heating').value='65';nodes.get('heating').oninput();for(let i=11;i<=240;i++)callbacks.shift()(i*16);fs.mkdirSync('tmp/conductivity-review',{recursive:true});for(const kind of ['metal','plasma'])fs.writeFileSync('tmp/conductivity-review/'+kind+'.svg','<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240"><rect width="640" height="240" fill="#f9faf6"/>'+nodes.get(kind).innerHTML+'</svg>');}
+// While paused, invalidate once for an actual resize, then keep the rendered frame.
+nodes.get('play').onclick();
+callbacks.shift()(405);
+const atRest=draws;
+callbacks.shift()(420);
+assert.equal(draws,atRest);
+notifyResize([{target:nodes.get('flight')}]);
+callbacks.shift()(435);
+assert(draws>atRest);
+const afterResize=draws;
+callbacks.shift()(450);
+assert.equal(draws,afterResize);
+windowEvents.get('resize')();
+callbacks.shift()(470);
+assert(draws>afterResize);
+c.HiFyzikoFusionDispose();
+assert.equal(measuredPanels.size,0);
+assert.equal(windowEvents.size,0);
+const before=draws;callbacks.shift()(500);assert.equal(draws,before);
 console.log('PASS conductivity: force signs, momentum, endpoint scattering, separate transport, rendered positions and velocity match the numerical model, UI and KaTeX. Browser appearance not tested.');

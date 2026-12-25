@@ -514,7 +514,11 @@
   $('fitAxes').classList.toggle('out-of-view',warn);
   $('fitAxes').title=warn?'Část průběhu leží mimo pevné osy. Přizpůsobit rozsah obou grafů.':'Jednorázově nastavit měřítko obou grafů podle pokusu';
  }
- function draw(){const q=M.at(run,t),lost=run.lossTime!==null&&t>=run.lossTime;machine(q);power(q);history(q);
+ function draw(){
+  const panel=$('power');
+  // Keep the two linked plots together until the axes fit. ResizeObserver retries.
+  if(panel.clientWidth<=148||panel.clientHeight<=74)return;
+  const q=M.at(run,t),lost=run.lossTime!==null&&t>=run.lossTime;machine(q);power(q);history(q);
   tex('betaValue',fmt(q.b*deg,1)+'^{\\circ}');tex('speedValue',fmt(Math.abs(q.v*nSync)<.05?0:q.v*nSync,1)+'\\,\\mathrm{min}^{-1}');tex('pmValue',fmt(q.pm,3)+'\\,S_{\\mathrm N}');tex('peValue',fmt(q.pe,3)+'\\,S_{\\mathrm N}');tex('timeOut',fmt(t)+'\\,\\mathrm{s}');$('time').value=t;
   $('pause').disabled=(!playing&&t===0)||t>=run.end;$('pause').textContent=playing?'Pozastavit':'Pokračovat';$('start').textContent=t>0?'Opakovat skok':'Provést skok';
   let status,explanation;if(t<M.stepTime){status=t===0?'Připraveno · ustálený chod':'Ustálený chod před skokem';explanation='Rotor má synchronní rychlost. Mechanický a elektrický výkon jsou stejné.';}

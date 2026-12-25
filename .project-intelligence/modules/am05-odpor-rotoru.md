@@ -28,6 +28,7 @@ Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor roto
 
 - tools/machine-construction-links.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/induction/resistance-template.html
 - versions/vyvoj/m_files/Web/induction/resistance.html
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs

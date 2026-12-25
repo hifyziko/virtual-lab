@@ -31,6 +31,7 @@ Chmelík: Stejnosměrné a komutátorové elektrické stroje, teorie obecného e
 - tools/telefon/porovnani.cjs
 - tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Stránka aparatury
@@ -71,6 +72,7 @@ V evidenci nedoloženo.
 ## Registrace a integrace nativního pokusu
 
 - versions/vyvoj/m_files/Web/direct-current/lessons.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Výuková videa

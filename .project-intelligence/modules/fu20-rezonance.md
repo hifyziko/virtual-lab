@@ -29,6 +29,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 7.17.3, s. 169. 
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
 - tools/telefon/telefon-fuze.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/fusion/resonance/index.html
 
 ## Stránka aparatury

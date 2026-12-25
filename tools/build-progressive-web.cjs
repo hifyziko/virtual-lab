@@ -106,7 +106,7 @@ function addFusionPages(output,web){
  const pages=[...navigation.matchAll(/id:'(fu\d+-[a-z]+)'[^\n]+?page:'([^']+)'/g)];
  const ids=new Set(pages.map(p=>p[1]));if(ids.size!==pages.length||!['fu01-reakce','fu02-galerie','fu03-drift','fu04-udrzeni','fu06-divertor'].every(id=>ids.has(id)))throw Error('Incomplete or duplicate fusion module routes');
  const waveNavigation=fs.readFileSync(path.join(__dirname,'em-wave-navigation.js'),'utf8');
- pages.push(...waveNavigation.matchAll(/id:'(em\d+-[a-z]+)'[^\n]+?page:'([^']+)'/g));
+ pages.push(...waveNavigation.matchAll(/id:'(em\d+-[a-z]+|mat-vektorove-pole)'[^\n]+?page:'([^']+)'/g));
  const published=new Set(require('./project/common.cjs').policy().webFiles);
  output.preserved=output.preserved.filter(item=>!item.key.startsWith('fusion-'));
  for(const key of Object.keys(output.assets))if(key.startsWith('fusion-'))delete output.assets[key];
@@ -157,7 +157,14 @@ function build(directory){
   for(const rel of manifest.progressiveFiles||[]){const expected=manifest.files.find(f=>f.path===rel);if(!expected||sha(fs.readFileSync(path.join(web,rel)))!==expected.sha256)throw Error('Lazy asset mismatch: '+rel);}
   const p=manifest.progressive;output={html:original,chunks:new Map(),assets:{...p.assets},dependencies:{...p.dependencies},preserved:[...p.preserved],originalBytes:p.originalBytes};
  }else output=transform(original);
- addFusionPages(output,web);const shell=Buffer.from(output.html);
+ addFusionPages(output,web);
+ // Keep the shared display standard in the offline shell. Lazy payloads retain their original numerical code.
+ if(!output.html.includes('id="lab-graphics-standard"')){
+  const standard=["graphics-tokens.js","graphics-standard.js"].map(file=>fs.readFileSync(path.join(source,file),"utf8")).join("\n");
+  if(!output.html.includes("</head>")||standard.includes("</script>"))throw Error("Graphics entry point");
+  output.html=output.html.replace("</head>",()=>'<script id="lab-graphics-standard">'+standard+"</script></head>");
+ }
+ const shell=Buffer.from(output.html);
  for(const [rel,bytes] of output.chunks){
   const dest=path.join(web,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});
   if(fs.existsSync(dest)){if(sha(fs.readFileSync(dest))!==sha(bytes))throw Error('Existing lazy asset differs: '+rel);}else fs.writeFileSync(dest,bytes,{flag:'wx'});

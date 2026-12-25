@@ -32,8 +32,11 @@ Václav Kůs, Elektrické pohony a výkonová elektronika, kap. 6.2–6.4, s. 65
 - tools/telefon/druhy.cjs
 - tools/telefon/porovnani.cjs
 - tools/telefon/telefon-pokusy.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/fusion/confinement/layout.js
+- versions/vyvoj/m_files/fusion/navigation/page.js
 - versions/vyvoj/m_files/fusion/navigation/style.css
+- versions/vyvoj/m_files/relativity/index.html
 - versions/vyvoj/m_files/stridac/index.html
 - versions/vyvoj/m_files/stridac/style.css
 

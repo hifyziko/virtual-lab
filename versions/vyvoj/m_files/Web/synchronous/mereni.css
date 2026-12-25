@@ -45,7 +45,7 @@
 #checks .bad{color:#ac431b}
 #construction{padding:10px;text-align:center}
 #construction p{font-size:1.28em}
-#lab .answers input[readonly]{width:5.2em;text-align:center;background:#e7f6f1;color:#075b50;font-weight:600;border:1px solid #9dbbb5;border-radius:5px;font-variant-numeric:tabular-nums}
+#lab .answers input[readonly]{width:5.2em;text-align:center;background:#e7f6f1;color:#075b50;font-weight:var(--hf-strong,600);border:1px solid #9dbbb5;border-radius:5px;font-variant-numeric:tabular-nums}
 .answers{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:8px}
 #lab .answers label{display:flex;align-items:center;gap:4px}
 #lab #station[hidden],#lab #bench[hidden],#lab #station [hidden],#lab #bench [hidden],#lab #method[hidden]{display:none!important}
@@ -122,7 +122,7 @@
 #lab #protocol>.srow:first-child{flex-wrap:nowrap}
 #lab #protocol>.srow:first-child :is(h2,button){font-size:.9em!important;white-space:nowrap;padding-inline:3px}
 #lab #station #controls .row{flex-wrap:nowrap}
-#lab #station #controls .row strong{font-weight:500;white-space:nowrap}
+#lab #station #controls .row strong{font-weight:var(--hf-action,500);white-space:nowrap}
 #lab #instruments .totals{font-size:.92em}
 #lab #station #protocol #instruments .display :is(td,th){height:auto!important;font-size:.92em!important}
 #lab #station #protocol #instruments .display .katex{font-size:1em!important}
@@ -189,7 +189,7 @@
 /* Přepnutí etapy ani značka dokončení nemění velikost ovládací lišty. */
 #lab .setting-bar #viewSwitch #acGraphs.suggested{background:#fff3cb;color:#67460c;box-shadow:inset 0 0 0 2px #db9a27}
 #lab .setting-bar #viewSwitch #acGraphs.suggested::after{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#c5770b}
-#lab .setting-bar #chooseMode button,#lab .setting-bar #viewSwitch button{font-weight:600;position:relative;text-align:center}
+#lab .setting-bar #chooseMode button,#lab .setting-bar #viewSwitch button{font-weight:var(--hf-strong,600);position:relative;text-align:center}
 #lab .setting-bar #chooseMode button{padding-inline:calc(.5em + 3px)}
 #lab .setting-bar #chooseMode button[data-done="true"]::before{content:"✓";position:absolute;left:1px;top:50%;transform:translateY(-50%);font-size:.64em;line-height:1}
 #lab #station #wireHint{height:2.25em;flex:none;display:flex;align-items:center;font-size:.95em}
@@ -329,7 +329,7 @@
 #lab #fieldKey span+span{color:#b43e1d}
 #lab #machineViews{display:flex;flex:none;gap:1px;background:#a6c4c0;border:1px solid #a6c4c0;border-radius:7px;overflow:hidden}
 #lab #machineViews button,#lab #rotorTools #pulseField{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
-#lab #machineViews button{flex:1;min-width:0;padding:4px 2px;background:#eff7f6;color:#195465;border:none;border-radius:0;font-weight:600}
+#lab #machineViews button{flex:1;min-width:0;padding:4px 2px;background:#eff7f6;color:#195465;border:none;border-radius:0;font-weight:var(--hf-strong,600)}
 #lab #machineViews button:hover{background:#d6ebe6}
 #lab #machineViews button:focus-visible{outline-offset:-3px}
 #lab :is(#machineViews,#pulseField) svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -387,4 +387,13 @@
  #lab #rigMain #meters #instruments .display .katex{font-size:1em!important}
  #lab #rigMain #meters #instruments .totals strong{font-size:.89em}
  #lab #rigMain #settings #benchDials{flex-basis:9em;min-height:4.7em}
+}
+
+#lab #schemeDialog>div.schemeZoom{display:none!important}
+@media(max-width:850px){
+ #lab #schemeDialog>div.schemeZoom{display:flex!important;flex:0 0 auto!important;justify-content:center;margin:4px 0}
+ #lab #schemeDialog #stationDiagram{display:block;max-height:68dvh;min-width:0;width:100%;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
+ #lab #schemeDialog #stationDiagram svg.station-circuit{height:auto!important;max-width:none;touch-action:pan-x pan-y pinch-zoom}
+ #lab #schemeDialog #stationDiagram.magnified svg.station-circuit{width:max(200%,710px)!important;min-width:710px!important;max-width:none!important}
+ #lab #schemeDialog #stationDiagram [data-autotrafo]{touch-action:none}
 }

@@ -10,10 +10,11 @@
 <script src="../fusion/confinement/layout.js"></script>
 <script defer src="../fusion/particles/vendor/katex.js"></script>
 <script defer src="model.js"></script>
+<script defer src="palette.js"></script>
 <script defer src="app.js"></script>
 <script defer src="../fusion/navigation/page.js"></script>
 </head>
-<body class="gauss" data-fusion-page="em17-naboje">
+<body data-fusion-page="em17-naboje">
 <main>
 <header data-fusion-heading>
 <a class="back" href="../index.html#group-electrostatics" target="_top"><span aria-hidden="true">←</span> Zpět</a>
@@ -22,26 +23,6 @@
 </header>
 <div class="workspace desk">
 <aside class="controlRail">
-<select id="experiment" aria-label="Pokus"><option value="gauss">Gaussův zákon</option><option value="forces">Silové účinky</option></select>
-<div id="gaussControls">
-<h2>Gaussova koule</h2>
-<label>Poloměr <output id="radiusValue"></output><input id="radius" type="range" min=".15" max="2" step=".01" value="1"></label>
-<div class="measurement">
-<div>Uvnitř <output id="inside"></output></div>
-<output id="totalQ"></output><output id="totalFlux"></output>
-</div>
-<h2>Mapa elektrického pole</h2>
-<select id="scaleE" aria-label="Stupnice"><option>Potenciál (V)</option><option>Intenzita (V/m) · log.</option><option>Intenzita (V/m) · lin.</option><option>Bez mapy</option></select>
-<label><input id="sphere" type="checkbox" checked> Gaussova plocha</label>
-<label><input id="linesE" type="checkbox" checked> Siločáry</label>
-<label><input id="animateE" type="checkbox" checked> Pohyblivé šipky</label>
-<label>Hustota <output id="densityValue"></output><input type="range" id="density" min="6" max="30" step="2" value="14"></label>
-<label>Rychlost <output id="speedValue"></output><input type="range" id="speedE" min=".25" max="2" step=".25" value="1"></label>
-<label><input id="crossE" type="checkbox" checked> <b style="color:#007751">● Výstup</b> · <b style="color:#b24b00">● Vstup</b></label>
-<label><input id="normals" type="checkbox"> Vnější normály</label>
-<label><input id="fieldE" type="checkbox"> Vektory intenzity</label>
-<button id="resetE">Od začátku</button>
-</div>
 <div class="controls">
 <fieldset class="mode">
 <legend>Rychlost šíření pole</legend>
@@ -74,7 +55,7 @@
 </section>
 </aside>
 <section class="scene" aria-label="Rovinný řez pole a projekce nábojů">
-<canvas id="gaussCanvas" aria-label="Tažením přesuň náboj nebo střed koule"></canvas><canvas id="scene" aria-label="Mapa pole a silové šipky. Náboje lze přesunout tažením nebo souřadnicovými ovladači."></canvas>
+<canvas id="scene" aria-label="Mapa pole a silové šipky. Náboje lze přesunout tažením nebo souřadnicovými ovladači."></canvas>
 <div class="overlay" id="overlay"></div>
 <div class="legend">
 <div><span class="force-key">➝</span> Síla na náboj</div>
@@ -89,12 +70,6 @@
 <dialog id="explanation">
 <form method="dialog"><button>Zavřít</button></form>
 <h2>Ovládání a výklad</h2>
-<h3>Gaussův zákon</h3>
-<p>Na kartě Gaussův zákon přetáhni všechny náboje mimo kružnici. Přibliž jeden k okraji. Pole na povrchu zesílí, ale celkový tok zůstane nulový. Přesuň dovnitř kladný náboj a potom záporný. Tok se vrátí na nulu, i když pole nezmizí.</p>
-<p>Táhni křížkem ve středu koule nebo změň poloměr. Dokud žádný náboj nepřejde přes povrch, tok se nezmění. Na bodovém náboji je pole singulární. Leží-li na povrchu, tok neuvádíme.</p>
-<p data-tex="\Phi_E=\oint_S \mathbf{E}\cdot\mathbf{n}\,\mathrm{d}S=Q_{\text{uvnitř}}/\varepsilon_0"></p>
-<p>Kružnice je řez kulovou plochou <span data-tex="S"></span> ve vakuu. Do toku přispívá složka intenzity ve směru vnější jednotkové normály <span data-tex="\mathbf n"></span> na každém plošném prvku. Tok počítáme ze součtu nábojů uvnitř a permitivity vakua. Počet průsečíků v řezu tok neurčuje.</p>
-<p>Každá poloha představuje nový elektrostatický stav. Šipky ukazují směr pole, jejich pohyb je pouze názorný. Výchozí mapa znázorňuje elektrický potenciál vzhledem k nekonečnu. Modrá označuje záporný potenciál, červená kladný a bílá nulový. Siločáry míří k nižšímu potenciálu. Přepni na velikost intenzity a všimni si, že u obou znamének náboje je pole silné. Mimo rozsah stupnice zůstává krajní barva. Kladné náboje mají každý <span data-tex="1\,\mathrm{nC}"></span>, záporný má <span data-tex="-1\,\mathrm{nC}"></span>.</p>
 <h3>Pokus: Za jak dlouho se změna dostane k sousedním nábojům?</h3>
 <ol>
 <li>Zapni konečnou rychlost světla a klikni na <strong>Připravit měření</strong>. Dva pravé náboje se zafixují. Podle vzdáleností v tabulce předpověz, který zaznamená změnu dřív.</li>

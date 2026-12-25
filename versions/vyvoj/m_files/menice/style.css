@@ -20,8 +20,8 @@ body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-l
 body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings input[type=range]{width:100%;min-width:0}
 body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings output{width:8ch;min-width:0;text-align:left;white-space:nowrap}
 body:is([data-lesson=pwm],[data-lesson=pulzni],[data-lesson=jednofazovy],[data-lesson=stridavy]) #settings #carrierOut{min-width:0}
-.control{gap:5px;font-size:14px;flex-wrap:wrap}
-.control>span{font-weight:600}
+.control{gap:5px;font-size:var(--hf-ui-normal,14px);flex-wrap:wrap}
+.control>span{font-weight:var(--hf-strong,600)}
 .control:has(:disabled){opacity:.48}
 .control input[type=range]{width:95px}
 .control output{min-width:46px}
@@ -53,7 +53,7 @@ body:is([data-lesson=diody],[data-lesson=tyristory]) #channelMenu summary{white-
 .bridgeHead label{margin-left:auto}
 @media(max-width:1100px){.bridgeHead:has(label:not([hidden])) h2{flex:0 0 100%}}
 .bridgeHead h2{font-size:18px}
-.bridgeHead label,.bridgeHead select{font-size:13px}
+.bridgeHead label,.bridgeHead select{font-size:var(--hf-ui-note,13px)}
 #loadSetup{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin:5px 0;border-block:1px solid #d5e2df;padding:7px 0}
 #loadSetup .control{display:grid;grid-template-columns:max-content minmax(0,1fr) 8ch;gap:5px;align-items:center;min-width:0}
 #loadSetup .control:has(input[type=radio]){display:flex;grid-column:1/-1}
@@ -100,7 +100,7 @@ body[data-lesson=pulzni] #settings #carrierOut{flex:0 0 8ch;min-width:0;text-ali
 .on path,.diode-on path{stroke:#00796b;stroke-width:4}
 .diode-on path{stroke:#b35c0c}
 .command{stroke:#456ca7;stroke-width:2;stroke-dasharray:3 3;fill:none}
-.axis,.eq{text-align:center;color:#264551;font-size:14px}
+.axis,.eq{text-align:center;color:#264551;font-size:var(--hf-tick-normal,14px)}
 #readings{padding:12px 2px 5px;border-top:1px solid #cadad8;font-size:23px;text-align:left;color:#086b60}
 #readings small{float:right;margin-top:5px;font-size:15px;color:#425d66}
 body:is([data-lesson=diody],[data-lesson=tyristory]) #readings{display:flex;flex-wrap:wrap;gap:5px 24px;padding:7px 2px 3px;font-size:19px}
@@ -109,7 +109,7 @@ body:is([data-lesson=diody],[data-lesson=tyristory]) #readings{display:flex;flex
 .diodePicker{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:14px}
 .diodePicker select{padding:3px 6px}
 #signals{min-height:36px;flex-wrap:wrap}
-.verticalScale{display:flex;gap:4px;align-items:center;font-size:13px}
+.verticalScale{display:flex;gap:4px;align-items:center;font-size:var(--hf-tick-note,13px)}
 .verticalScale label{display:flex;align-items:center;gap:6px}
 .verticalScale :is(select,button){padding:3px 8px}
 .workspace .scope{display:grid;grid-template-rows:auto minmax(0,1fr);gap:3px}
@@ -124,14 +124,14 @@ body:is([data-lesson=diody],[data-lesson=tyristory]) #readings{display:flex;flex
 .scopeScale button[aria-pressed=true]{background:#126b60;color:white;border-color:#105d54}
 #plot{height:100%;display:block}
 #channelMenu{position:relative}
-#channelMenu summary{cursor:pointer;border:1px solid #afc4c6;background:white;border-radius:5px;padding:3px 8px;font-size:14px}
+#channelMenu summary{cursor:pointer;border:1px solid #afc4c6;background:white;border-radius:5px;padding:3px 8px;font-size:var(--hf-ui-normal,14px)}
 .channelPanel{position:absolute;z-index:3;top:calc(100% + 4px);left:0;width:350px;padding:10px;border:1px solid #afc4c6;background:white;border-radius:6px;box-shadow:0 4px 12px #25475020}
 .channelPanel{max-height:62vh;overflow-y:auto}
 .channelPanel #signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:13px}
 body:is([data-lesson=diody],[data-lesson=tyristory]) .channelPanel{width:460px}
 .channelPanel button{margin-top:8px}
 .plotLegend,.plotLegend>span{display:flex;align-items:center}
-.plotLegend{height:22px;gap:12px;font-size:13px;color:#25424e}
+.plotLegend{height:22px;gap:12px;font-size:var(--hf-legend-note,13px);color:#25424e}
 .plotLegend>span{gap:3px}
 .plotLegend i{display:inline-block;width:18px}
 #signals label{display:flex;align-items:center;gap:3px}
@@ -188,8 +188,8 @@ body[data-lesson=pwm] #settings{grid-template-columns:none;grid-auto-flow:column
 html[data-compact-lesson] body[data-lesson] #readings{font-size:var(--lesson-text,22px);line-height:1.28}
 html[data-compact-lesson] body[data-lesson] #readings .katex{font-size:1em}
 
-html[data-compact-lesson] #plot .axis{font-size:var(--small-scope-ink,19px);line-height:1.13;white-space:nowrap}
-html[data-compact-lesson] #plot .plotLegend{font-size:var(--small-scope-ink,19px);height:27px;gap:8px;line-height:1.08}
+html[data-compact-lesson] #plot .axis{font-size:calc(var(--small-scope-ink,19px) * var(--hf-tick-ratio,1));line-height:1.13;white-space:nowrap}
+html[data-compact-lesson] #plot .plotLegend{font-size:calc(var(--small-scope-ink,19px) * var(--hf-legend-ratio,1));height:27px;gap:8px;line-height:1.08}
 html[data-compact-lesson] #plot :is(.axis,.plotLegend) .katex{font-size:1em}
 
 html[data-compact-frame] body[data-lesson] header [data-header-control] select{width:max-content;margin:0}
@@ -205,12 +205,12 @@ html[data-compact-frame] body[data-lesson] header [data-header-control]>.control
 body[data-lesson] main :is(#settings,#loadSetup) .control:has(input[type=range]),
 body[data-lesson] main :is(#settings,#loadSetup) .control:has(input[type=range]) > span{
   font-size:var(--lesson-control-size,14px)!important;
-  font-weight:500;
+  font-weight:var(--hf-action,500);
 }
 #diagram .device-name{transform:scale(.8);transform-origin:center}
 .channelPanel #signals{display:block}
 #signals fieldset{display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;margin:0;padding:3px 0 6px;border:0;border-top:1px solid #d5e2df}
-#signals legend,.channelSection legend{padding:0 6px 0 0;color:#315b57;font-weight:650;font-size:.95em}
+#signals legend,.channelSection legend{padding:0 6px 0 0;color:#315b57;font-weight:var(--hf-emphasis,650);font-size:.95em}
 #signals fieldset label{white-space:nowrap}
 body[data-lesson] #settings>.control:has(#stepMs)[hidden]{display:none}
 body:is([data-lesson=jednofazovy]) #settings:has(#stepMs){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
@@ -254,7 +254,7 @@ body[data-lesson=jednofazovy] .scope.fft-active{grid-template-rows:auto minmax(0
 #fftPanel,#fftPoles{font-size:var(--lesson-text,16px);font-variant-numeric:tabular-nums}
 #fftPanel .katex,#fftPoles .katex{font-size:1.05em}
 #fftGraph{display:block;width:100%;height:100%;min-height:0;cursor:crosshair;touch-action:pan-y;user-select:none;overflow:visible}
-#fftGraph .axis{font-size:var(--fft-ink,15px);height:100%;display:flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
+#fftGraph .axis{font-size:calc(var(--fft-ink,15px) * var(--hf-tick-ratio,1));height:100%;display:flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
 #fftGraph foreignObject{overflow:visible}
 .scope-label-layer{pointer-events:none;position:absolute;inset:0;contain:paint}
 .scope-label-layer :is(.plotLegend,.axis) .katex{font-size:1em}
@@ -280,4 +280,30 @@ html.telefon .scope-label-layer{display:none}
   #fftPoles>div{gap:3px 6px}
   .scope.fft-active .scopeScale{grid-column:1/-1;margin:0}
   .scope.fft-active #fftChannel{max-width:44vw}
+}
+
+/* Keep carrier, depth and frequency in their own tracks across step modes. */
+html:not(.telefon) body:is([data-lesson=jednofazovy],[data-lesson=pwm]) main #settings:has(#stepMs){
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(1.8em,auto));gap:2px 14px;grid-auto-flow:row;
+ &>.control:has(input){display:grid;grid-template-columns:max-content minmax(0,1fr) 7ch;gap:5px;align-items:center}
+ &>.control:has(:is(#level,#refHz)){grid-area:1/1}
+ &>.control:has(:is(#levelAfter,#afterHz)){grid-area:2/1}
+ &>.control:has(#depth){grid-area:1/2}
+ &>.control:has(#afterDepth){grid-area:2/2}
+ &>.control:has(#stepMs){grid-area:2/3}
+ &>.control:has(#carrier){grid-area:1/3}
+ &>.control:has(:is(#refHz,#afterHz,#depth,#afterDepth))>span{inline-size:12.3em;white-space:nowrap}
+}
+html:not(.telefon) body[data-lesson=pulzni] #loadSetup{
+ &>.control:has(#inductance){grid-area:2/2;grid-template-columns:10.45em minmax(0,1fr) 8ch;white-space:nowrap}
+ grid-template-rows:2em 1.8em 1.8em;align-content:start;
+ &>.control:has(#outputVoltage){grid-area:2/1}
+ &>.control:has(#resistance){grid-area:2/1}
+ &>.control:has(#emf){grid-row:3}
+ &>.control:has(#inductance)>span{white-space:nowrap}
+}
+
+html:not(.telefon) body[data-lesson=pulzni] main #settings:has(#stepMs){
+ &>.control:has(#stepMs){grid-area:2/2}
+ &>.control:has(#band){grid-area:1/3}
 }

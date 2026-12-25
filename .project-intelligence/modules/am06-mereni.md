@@ -26,6 +26,7 @@ Zdroj v průvodci neurčen.
 
 - tools/module-guide-data.js
 - tools/telefon/telefon-import.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/induction/mereni.html
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 

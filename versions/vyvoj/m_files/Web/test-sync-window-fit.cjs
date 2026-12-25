@@ -18,19 +18,21 @@ for(const id of ['am01-princip','sm01-princip','sm02-schema','sm03-torque','sm04
   width=w;height=h;main.scrollWidth=extent;let prior;
   for(let i=0;i<20;i++){
    ctx.prepareImportedViewport(frame,doc,h);ctx.fitImportedModule(frame,main,1000);
-   assert.equal(parseFloat(frame.style.width),extent);
+   const logical=parseFloat(frame.style.width);
+   assert(logical>=extent,'all intrinsic content fits inside the logical viewport');
    const scale=+frame.style.transform.match(/scale\(([^)]+)/)[1];enlarged ||= scale>1;
    assert(Math.abs(+main.style.getPropertyValue('--module-scene-scale')-scale)<.00011,'Text correction uses the fitted scene scale');
-   assert(extent*scale<=w-44+.01,'no right clipping');
+   assert(logical*scale<=w-44+.01,'no right clipping');
+   assert(w-44-logical*scale<1.1,'use all width inside the simulated host padding');
    const headZoom=Number(heading.style.zoom),headHeight=heading.offsetHeight+12;
    assert.equal(headZoom,1,'all module headings use the shared screen text size');
    assert(1000*scale+headHeight*headZoom<=h-80-4+.1,'navigation, lesson and credit fit vertically');
-   assert(Math.abs(parseFloat(heading.style.width)*Number(heading.style.zoom)-extent*scale)<.01,'heading follows complete lesson width');
+   assert(Math.abs(parseFloat(heading.style.width)*Number(heading.style.zoom)-logical*scale)<.01,'heading follows complete lesson width');
    assert(Math.abs(parseFloat(stage.style.height)-1000*scale)<.01,'stage reserves only the displayed height');
    assert.equal(frame.style.position,'absolute','unscaled iframe does not enlarge page layout');
    const available=h-80-4;
    const heightLimit=(available-headHeight)/1000;
-   const ideal=Math.min((w-44)/extent,heightLimit);
+   const ideal=Math.min((w-44)/logical,heightLimit);
    assert(Math.abs(scale-ideal)<.0002,'scale uses the actual lesson width and wrapped heading height');
    const snapshot=JSON.stringify([frame.style,heading.style]);if(prior)assert.equal(snapshot,prior,'repeated fitting stable');prior=snapshot;count++;
   }

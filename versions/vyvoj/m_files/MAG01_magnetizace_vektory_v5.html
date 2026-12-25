@@ -240,7 +240,7 @@ function drawGraph(){
  $('bAxisLabel').firstChild.textContent=$('slopeBoost').checked?'B* ':'B ';
  $('graphScaleNote').textContent=$('slopeBoost').checked?'B* v grafu: příspěvek pole × 1000. Odečet B je skutečný.':'Skutečné měřítko B. Křivka bez materiálu téměř splývá s osou H.';
  const g=$('graphGrid'),tg=$('graphTicks');g.replaceChildren();tg.replaceChildren();
- for(let h=-300;h<=300;h+=100){S('line',{x1:gx(h),x2:gx(h),y1:44,y2:544,stroke:'#dbe5e4','stroke-width':h===0?1.2:.8},g);S('text',{x:gx(h),y:542,'text-anchor':'middle','font-size':13,fill:'#61767d'},tg).textContent=String(h);}
+ for(let h=-300;h<=300;h+=100){S('line',{x1:gx(h),x2:gx(h),y1:44,y2:544,stroke:'#dbe5e4','stroke-width':h===0?1.2:.8},g);S('text',{x:gx(h),y:542,'data-ink':'horizontal-tick','text-anchor':'middle','font-size':13,fill:'#61767d'},tg).textContent=String(h);}
  for(let b=-2;b<=2;b+=.5){S('line',{x1:75,x2:582,y1:gy(b),y2:gy(b),stroke:'#dbe5e4','stroke-width':b===0?1.2:.8},g);S('text',{x:60,y:gy(b)+5,'text-anchor':'end','font-size':13,fill:'#61767d'},tg).textContent=fmt(b,1);}
  const pts=[];const air=[];
  for(let h=-320;h<=320;h+=1){pts.push(`${h===-320?'M':'L'}${gx(h).toFixed(2)} ${gy(graphB(h)).toFixed(2)}`);air.push(`${h===-320?'M':'L'}${gx(h).toFixed(2)} ${gy(graphGain()*MU0*h).toFixed(2)}`)}

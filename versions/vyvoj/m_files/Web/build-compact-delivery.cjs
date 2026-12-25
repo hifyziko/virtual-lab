@@ -37,7 +37,13 @@ const credit='sources/VEJKON_auta_zdroje.txt';if(fs.existsSync(path.join(root,cr
 function files(dir){return fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).flatMap(f=>f.isDirectory()?files(path.join(dir,f.name)):[path.join(dir,f.name)]):[];}
 for(const file of stale){if(!path.resolve(file).startsWith(path.resolve(dest)+path.sep))throw Error('Unsafe delivery path');fs.unlinkSync(file);}
 const loadingTools=path.resolve(root,'../../../../tools'),loadingStyle=fs.readFileSync(path.join(loadingTools,'progressive-loader.css'),'utf8'),loadingScript=fs.readFileSync(path.join(loadingTools,'scene-loading.js'),'utf8');
-for(const a of assets){const target=path.join(dest,a.relative);fs.mkdirSync(path.dirname(target),{recursive:true});if(/\/(index|fallback)\.html$/.test(a.relative)){const source=fs.readFileSync(a.source,'utf8'),addition='<style id="scene-loading-style">'+loadingStyle+'</style><script id="scene-loading-runtime">'+loadingScript+'</script>';fs.writeFileSync(target,source.replace('</html>',addition+'</html>'));}else fs.copyFileSync(a.source,target);}
+// The normal and fallback viewers share one offline KaTeX distribution.
+const readoutScript=fs.readFileSync(path.join(root,'machines/speed-reading.js'),'utf8');
+const readoutHead='<link rel="stylesheet" href="../../shared/particles/vendor/katex.css"><script src="../../shared/particles/vendor/katex.js"></script><script>'+readoutScript+'</script>';
+for(const a of assets){const target=path.join(dest,a.relative);fs.mkdirSync(path.dirname(target),{recursive:true});if(/\/(index|fallback)\.html$/.test(a.relative)){const source=fs.readFileSync(a.source,'utf8'),addition='<style id="scene-loading-style">'+loadingStyle+'</style><script id="scene-loading-runtime">'+loadingScript+'</script>';const field=/^machines\/(startup|sync-(pm|smooth|salient))-compact-live\//.test(a.relative);
+ if(field&&(!source.includes('</title>')||!source.includes('id="readout"')))throw Error(a.relative);
+ const page=field?source.replace('</title>',()=>'</title>'+readoutHead):source;
+ fs.writeFileSync(target,page.replace('</html>',()=>addition+'</html>'));}else fs.copyFileSync(a.source,target);}
 fs.writeFileSync(path.join(dest,'index.html'),html);
 const report={bytes:0,limit_bytes:null,entry:'index.html',frames:reports.startup.frames,time_step_ms:.2,end_ms:reports.startup.end_ms,compact_synchronous:readySync,compact_direct_current:models.filter(s=>s==='dc'||s==='bldc'),pending_synchronous:['salient','pm','smooth'].filter(s=>!readySync.includes(s)||reports['sync-'+s]?.complete_period===false),ansys_included:false};
 const size=()=>files(dest).reduce((sum,f)=>sum+fs.statSync(f).size,0);fs.writeFileSync(path.join(dest,'velikost.json'),JSON.stringify(report,null,2));report.bytes=size();fs.writeFileSync(path.join(dest,'velikost.json'),JSON.stringify(report,null,2));report.bytes=size();

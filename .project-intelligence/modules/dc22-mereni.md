@@ -30,6 +30,7 @@ V. Bartoš, B. Skala, Měření na elektrických strojích, kap. 1.4, s. 20–21
 - tools/module-guide-data.js
 - tools/telefon/telefon-import.js
 - versions/vyvoj/m_files/Web/direct-current/mereni.html
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 
 ## Stránka aparatury

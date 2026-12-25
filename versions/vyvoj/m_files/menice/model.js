@@ -214,8 +214,13 @@ const ConverterModel = (() => {
     }
     return {samples,period,result:(ud*onTime-dropArea)/period};
   }
+  // The square bridge represents periodic operation only. PWM may stop its reference.
+  function squareFrequency(value){
+    const hz=typeof value==='string'&&value.trim()?Number(value):value;
+    return Number.isFinite(hz)?Math.max(1,Math.min(100,hz)):50;
+  }
   function squareBridge(p){
-    const frequency=p.refHz??50, cycle=1/frequency, samplesPerCycle=2400;
+    const frequency=squareFrequency(p.refHz), cycle=1/frequency, samplesPerCycle=2400;
     const period=(p.periods===2?.04:.02)*(p.recordFactor??1);
     const count=Math.ceil(period*frequency*samplesPerCycle), omega=tau*frequency;
     const u=30*voltageScale('jednofazovy',p.supply);
@@ -419,6 +424,6 @@ const ConverterModel = (() => {
     }
     return probes;
   }
-  return {simulate,diodeReading,switchNumber,conductingValve,componentVoltages,bridge,voltageScale,diodeGroups,diodeForwardDrop,thyristorForwardDrop,switchResistance};
+  return {simulate,squareFrequency,diodeReading,switchNumber,conductingValve,componentVoltages,bridge,voltageScale,diodeGroups,diodeForwardDrop,thyristorForwardDrop,switchResistance};
 })();
 if (typeof module !== 'undefined') module.exports = ConverterModel;

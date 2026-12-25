@@ -31,6 +31,7 @@ Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovni
 - tools/module-guide-data.js
 - tools/module-guide.js
 - versions/vyvoj/m_files/Web/energy-experiments/ui.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Stránka aparatury
@@ -44,6 +45,7 @@ V evidenci nedoloženo.
 ## Testy odkazující na ID
 
 - tools/test-progressive.cjs
+- versions/vyvoj/m_files/Web/energy-experiments/test-ui-contract.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -71,6 +73,7 @@ V evidenci nedoloženo.
 ## Registrace a integrace nativního pokusu
 
 - versions/vyvoj/m_files/Web/energy-experiments/ui.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 
 ## Výuková videa

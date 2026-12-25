@@ -28,6 +28,7 @@ Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové v
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/module-window-fit.js
@@ -69,6 +70,7 @@ V evidenci nedoloženo.
 
 ## Registrace a integrace nativního pokusu
 
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/module-window-fit.js

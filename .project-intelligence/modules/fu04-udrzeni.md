@@ -35,6 +35,7 @@ Entler, Kindl: Jaderná fúze a fúzní elektrárny, kap. 2.2, s. 32–35; kap. 
 - tools/telefon/otoceni.cjs
 - tools/telefon/porovnani.cjs
 - tools/telefon/telefon-fuze.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/fusion/confinement/index.html
 - versions/vyvoj/m_files/fusion/confinement/style.css
 

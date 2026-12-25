@@ -667,7 +667,7 @@ function graph(){
 
  gc.save();gc.setLineDash([3,5]);line(gc,[mx,bottom],[mx,my],'rgba(190,128,34,.65)',1.1);gc.setLineDash([]);line(gc,[mx,bottom-5],[mx,bottom+1],'#b57825',2);gc.restore();
  gc.beginPath();gc.arc(Math.max(left+6,Math.min(right-6,mx)),Math.max(top+6,Math.min(bottom-6,my)),6,0,Math.PI*2);gc.fillStyle='#efaa3e';gc.fill();gc.strokeStyle='#603e18';gc.stroke();gc.restore();
- tex($('surroundingValue'),String.raw`U_{\mathrm{okolí}}=`+(background(q)*energyUnit).toFixed(3).replace('.', '{,}')+String.raw`\,\mathrm{keV}`);
+ tex($('surroundingValue'),String.raw`U_{\text{okolí}}=`+(background(q)*energyUnit).toFixed(3).replace('.', '{,}')+String.raw`\,\mathrm{keV}`);
  label($('graphLabels'),'well',String.raw`\text{Potenciálová jáma}`,sx(3.8),zero+(bottom-zero)*.6).hidden=!gp.C;
 
 }

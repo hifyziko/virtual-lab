@@ -32,6 +32,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 1.8, rámeček 1
 - tools/module-guide.js
 - tools/particle-library-navigation.js
 - tools/telefon/telefon-fuze.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/fusion/lawson/index.html
 
 ## Stránka aparatury

@@ -69,7 +69,7 @@ body:is([data-fusion-page="em23-fazory"],[data-fusion-page^="mat-"]) main label{
   :is(#planeEquations,#complexForms):not([hidden]){gap:4px}
   :is(#planeEquations,#complexForms)>div{grid-template-columns:2fr 3fr;align-items:center;min-height:1.6em}
   :is(#drawing,#plot){--lesson-text:12px;--lesson-heading:14px}
-  :is(#drawing,#plot) .scale-value{font-size:10px}
+  :is(#drawing,#plot) .scale-value{font-size:var(--hf-tick-micro,10px)}
 }
 :is(#drawing,#plot) .pair-title{font:600 var(--lesson-heading,16px) var(--lesson-control-font);fill:#29444a;text-anchor:middle}
 dialog details,dialog form{margin-top:12px}

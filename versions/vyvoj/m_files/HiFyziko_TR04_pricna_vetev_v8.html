@@ -339,7 +339,7 @@ function showMagneticCause(s){
 
 function update(){
  const s=state(), coreLoaded=s.load>0, finite=s.grade>0;scaleMagArrows(s);updateReadouts({u1:U1,u2:U1*N2/N1,e1:U1,e2:U1*N2/N1,i1:s.i1,i2:s.i2,im:s.im,xm:s.X,d1:0,d2:0,x1:0,x2:0});updateSceneVoltages(Math.SQRT2*U1*Math.cos(s.th),Math.SQRT2*U1*N2/N1*Math.cos(s.th));showMagneticCause(s);
- latex($('muValue'),finite?'\\mu_r = '+fmt(s.muR,0):'\\mu_r \\to \\infty');
+ latex($('muValue'),finite?'\\mu_r = '+fmt(s.muR,0).replace(/\s/g,'\\,'):'\\mu_r \\to \\infty');
  $('loadValue').textContent=coreLoaded?fmt(s.load*100,0)+' %':'naprázdno';
  latex($('phaseValue'),phaseSlider.value+'^{\\circ}');
  $('fluxMeter').textContent=fmt(PHIMAX*1e3)+' mWb';

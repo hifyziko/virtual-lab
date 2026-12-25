@@ -120,7 +120,8 @@ function frame(now){
   gl.uniform1f(uniforms.uYaw,v.yaw);gl.uniform1f(uniforms.uPitch,v.pitch);gl.uniform1f(uniforms.uZoom,v.zoom);gl.uniform1f(uniforms.uVib,S.connected.vibration);
   const leptonColor=v.id==='positron'?S.colors.positron:S.colors.e;gl.uniform3f(uniforms.uElectron,(leptonColor>>16&255)/255,(leptonColor>>8&255)/255,(leptonColor&255)/255);gl.uniform1i(uniforms.uElectronCount,v.electrons);
   buffer.fill(0);v.atoms.forEach((a,i)=>buffer.set(a,i*4));gl.uniform1i(uniforms.uCount,v.atoms.length);gl.uniform4fv(uniforms['uAtoms[0]'],buffer);gl.drawArrays(gl.TRIANGLES,0,6);
-  if(dirty||v.electrons)labels(v,r.width,r.height);
+  // DOM labels use the local size before the whole lesson is scaled.
+  if(dirty||v.electrons)labels(v,v.el.clientWidth,v.el.clientHeight);
  });
  fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
  dirty=false;

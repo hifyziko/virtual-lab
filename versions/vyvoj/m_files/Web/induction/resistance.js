@@ -52,9 +52,13 @@ function fitCoilPhasors(){
  }
  phasors.style.width=Math.floor(low)+'px';
 }
+function axisLabel(x,y,t,size){return window.HiFyzikoPlot&&innerWidth>=HiFyzikoTokens.spec.desktop?HiFyzikoPlot.label(x,y,t,size>=14?'axis':'tick'):plotLabel(x,y,t,size)}
 function wavePlot(r,slip,relative,flux){
  const plot=$('wavePlot'),width=Math.max(180,plot.clientWidth||340),height=Math.max(110,plot.clientHeight||160);
- const left=36,right=width-18,top=12,bottom=height-28;
+ const style=window.HiFyzikoPlot&&innerWidth>=HiFyzikoTokens.spec.desktop;
+ const unit=style?1/(parseFloat(getComputedStyle(plot).getPropertyValue('--module-scene-scale'))||1):1;
+ const em=unit*HiFyzikoTokens.scale(innerWidth/unit);
+ const [left,right,top,bottom]=style?[48*em,width-75*em,18*em,height-38*em]:[36,width-18,12,height-28];
  const X=t=>left+(right-left)*t/turn,Y=v=>(top+bottom)/2-v*(bottom-top)/(flux?2.3:4);
  const key=[r,slip,flux,width,height].join('|');
  if(plot.dataset.last!==key){
@@ -70,13 +74,16 @@ function wavePlot(r,slip,relative,flux){
    ['Střední moment','#007e6c',()=>AMCoil.response(r,slip,0).meanTorque]
   ];
   $('waveLegend').innerHTML=curves.map(([name,color])=>'<span style="--curve:'+color+'">'+name+'</span>').join('');
-  let h='<path d="M'+left+' '+top+'V'+bottom+'M'+left+' '+Y(0)+'H'+right+'" fill="none" stroke="#849791"/>';
-  for(const v of [-1,0,1])h+=plotLabel(16,Y(v),String(v),12);
-  for(const deg of [0,90,180,270,360])h+=plotLabel(X(deg*Math.PI/180),bottom+12,deg+'^{\\circ}',12);
+  const standard=window.HiFyzikoPlot&&innerWidth>=HiFyzikoTokens.spec.desktop;
+  if(standard)HiFyzikoPlot.attach(plot,true);
+  let h=standard?[90,180,270,360].map(deg=>'<path class="hf-grid" d="M'+X(deg*Math.PI/180)+' '+top+'V'+bottom+'"/>').join('')+[-1,1].map(v=>'<path class="hf-grid" d="M'+left+' '+Y(v)+'H'+right+'"/>').join(''):'';
+  h+='<path class="hf-zero" d="M'+left+' '+top+'V'+bottom+'M'+left+' '+Y(0)+'H'+right+'" fill="none" stroke="#849791"/>';
+  for(const v of [-1,0,1])h+=axisLabel(style?left-24*em:16,Y(v),String(v),12);
+  for(const deg of [0,90,180,270,360])h+=axisLabel(X(deg*Math.PI/180),bottom+(style?17*em:12),deg+'^{\\circ}',12);
   for(const [,color,value] of curves){
    let d='';
    for(let k=0;k<=180;k++){const t=turn*k/180;d+=(k?'L':'M')+X(t).toFixed(2)+' '+Y(value(t)).toFixed(2);}
-   h+='<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2"/>';
+   h+='<path class="hf-trace" d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2"/>';
   }
   plot.innerHTML=h+'<path data-cursor stroke="#526a70" stroke-dasharray="3 3"/>';
  }
@@ -85,7 +92,10 @@ function wavePlot(r,slip,relative,flux){
 }
 function forcePlot(r,slip,relative,response){
  const plot=$('forcePlot'),width=Math.max(180,plot.clientWidth||340),height=Math.max(110,plot.clientHeight||160);
- const left=39,right=width-23,top=21,bottom=height-37;
+ const style=window.HiFyzikoPlot&&innerWidth>=HiFyzikoTokens.spec.desktop;
+ const unit=style?1/(parseFloat(getComputedStyle(plot).getPropertyValue('--module-scene-scale'))||1):1;
+ const em=unit*HiFyzikoTokens.scale(innerWidth/unit);
+ const [left,right,top,bottom]=style?[48*em,width-75*em,32*em,height-38*em]:[39,width-23,21,height-37];
  const X=angle=>left+(right-left)*angle/turn;
  const Y=force=>bottom-(bottom-top)*(force+1)/2;
  const key=[r,slip,width,height].join(':');
@@ -93,13 +103,14 @@ function forcePlot(r,slip,relative,response){
   plot.dataset.last=key;
   plot.setAttribute('viewBox',`0 0 ${width} ${height}`);
   let h='';
+  if(window.HiFyzikoPlot&&innerWidth>=HiFyzikoTokens.spec.desktop)HiFyzikoPlot.attach(plot,true);
   for(const degrees of [0,90,180,270,360]){
    const x=X(degrees*Math.PI/180);
-   h+=`<path d="M${x} ${top}V${bottom}" stroke="#e1e9e5"/>`+plotLabel(x,bottom+13,degrees+String.raw`^{\circ}`,12);
+   h+=`<path d="M${x} ${top}V${bottom}" class="hf-grid" stroke="#e1e9e5"/>`+axisLabel(x,bottom+(style?17*em:13),degrees+String.raw`^{\circ}`,12);
   }
-  for(const force of [-1,0,1])h+=plotLabel(20,Y(force),String(force),13);
+  for(const force of [-1,0,1])h+=axisLabel(style?left-24*em:20,Y(force),String(force),13);
   h+=`<path d="M${left} ${top}V${bottom}H${right}" fill="none" stroke="#829991"/>`
-    +plotLabel(47,10,'F/F_b',14)+plotLabel(right-4,height-9,String.raw`\beta`,14);
+    +axisLabel(style?left+24*em:47,style?15*em:10,'F/F_b',14)+axisLabel(style?right+52*em:right-4,style?bottom+17*em:height-9,String.raw`\beta`,14).replace('<foreignObject ','<foreignObject data-ink-role="angle-axis" ');
   let tangentialCurve='',magnitudeCurve='';
   for(let k=0;k<=180;k++){
    const angle=turn*k/180,current=AMCoil.response(r,slip,angle).i;
@@ -108,8 +119,8 @@ function forcePlot(r,slip,relative,response){
    tangentialCurve+=segment+Y(tangential).toFixed(2);
    magnitudeCurve+=segment+Y(Math.hypot(radial,tangential)).toFixed(2);
   }
-  h+=`<path data-bar-force-magnitude d="${magnitudeCurve}" fill="none" stroke="#356ac3" stroke-width="1.8"/>`
-    +`<path data-bar-force d="${tangentialCurve}" fill="none" stroke="#ad365d" stroke-width="2"/>`
+  h+=`<path class="hf-trace" data-bar-force-magnitude d="${magnitudeCurve}" fill="none" stroke="#356ac3" stroke-width="1.8"/>`
+    +`<path class="hf-trace" data-bar-force d="${tangentialCurve}" fill="none" stroke="#ad365d" stroke-width="2"/>`
     +`<path data-net-force d="M${left} ${Y(0)}H${right}" stroke="#496764" stroke-width="1.5" stroke-dasharray="4 3"/>`
     +`<path data-force-cursor stroke="#829991" stroke-dasharray="3 3"/>`
     +`<circle data-force-magnitude-point r="4" fill="#356ac3" stroke="white"/><circle data-force-point r="4" fill="#ad365d" stroke="white"/>`;

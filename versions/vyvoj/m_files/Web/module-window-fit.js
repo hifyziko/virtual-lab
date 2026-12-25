@@ -18,8 +18,9 @@
   function compactModuleFrame(){
     if(!desktop.matches||innerWidth>1440||innerHeight>650)return null;
     const credit=document.getElementById('app-project-credit')?.getBoundingClientRect().height||26;
-    const scale=boundedScale(innerWidth-20,DESIGN_HEIGHT,innerHeight-credit-60,LAPTOP_LOGICAL_WIDTH);
-    return {width:LAPTOP_LOGICAL_WIDTH,scale,pixels:LAPTOP_LOGICAL_WIDTH*scale};
+    const pixels=innerWidth-20;
+    const width=Math.max(LAPTOP_LOGICAL_WIDTH,Math.ceil(pixels*DESIGN_HEIGHT/Math.max(1,innerHeight-credit-60)));
+    return {width,scale:pixels/width,pixels};
   }
   window.compactModuleFrame=compactModuleFrame;
   function compactHeight(profile,heading,fallback){
@@ -289,7 +290,7 @@
       const expected=layoutScale(available,DESIGN_HEIGHT,availableHeight(heading||frame),heading).scale;
       setModuleTextScale(main,expected);
       // Compact layouts can use the unused width at the same text and scene scale.
-      if(getComputedStyle(main).getPropertyValue?.('--module-compact-fill-width')?.trim()==='1'){
+      if(desktop.matches||getComputedStyle(main).getPropertyValue?.('--module-compact-fill-width')?.trim()==='1'){
         minimumWidth=Math.max(DESIGN_WIDTH,Math.floor(widthOf(host)/expected));
       }
     }
@@ -545,7 +546,7 @@
         scale=layoutScale(availableWidth,height,available,heading,designWidth).scale;
         // A tall panel must reflow at the final text size. Use available horizontal
         // space before shrinking the diagram, and remeasure whenever type changes.
-        if(!root.style||pass===5||scale>=measuredScale*.98||scale<.12)break;
+        if(!root.style||pass===5||designWidth*scale>=availableWidth-1||scale<.12)break;
         measuredScale=scale;
         setModuleTextScale(content,measuredScale);
         designWidth=Math.max(DESIGN_WIDTH,Math.floor(availableWidth/measuredScale));
@@ -628,7 +629,7 @@
     // Inflating text before measurement can add wrapping/overflow that later
     // disappears, leaving a narrower canvas and an unused strip at the bottom.
     const initialHeading=nativeHeadings.get(native)||native.querySelector?.(':scope > .modulehead');
-    const expectedScale=layoutScale(widthOf(app),DESIGN_HEIGHT,availableHeight(initialHeading||native),initialHeading).scale;
+    let expectedScale=layoutScale(widthOf(app),DESIGN_HEIGHT,availableHeight(initialHeading||native),initialHeading).scale;
     setModuleTextScale(native,expectedScale);
     native.dataset.nativeViewport='true';
     prepareExplanations(native);
@@ -638,6 +639,11 @@
       nativeHeadings.set(native,heading);
       if(heading.parentElement===native){heading.classList.add('module-window-heading');native.before(heading);}
       heading.style.removeProperty('zoom');
+      // A replacement workspace may initially contain an unprepared heading. Use its final height in the very first frame.
+      if(native.matches?.('.energy-workspace,.sp-transition,.dc-drive,.op-details-workspace')){
+        expectedScale=layoutScale(widthOf(app),DESIGN_HEIGHT,availableHeight(heading),heading).scale;
+        setModuleTextScale(native,expectedScale);
+      }
       if(observedHeading!==heading){headingObserver.disconnect();headingObserver.observe(heading,{childList:true,subtree:true});observedHeading=heading;}
     }
     if(window.Lab?.catalog?.some(m=>m.id===location.hash.slice(1)&&['common','induction','sync'].includes(m.group))){
@@ -650,8 +656,7 @@
     if(!native.style.getPropertyValue('--native-viewport-height')){
       native.style.setProperty('--native-viewport-height',viewportHeight);
     }
-    const transformer=!!native.querySelector?.(':scope > .gridplots.transformer');
-    const width=transformer?transformerWidth(app):widthOf(app);
+    const width=widthOf(app);
     const available=availableHeight(native);
     if(heading){
       // Native and embedded lessons use the same heading size and scene fitting.
@@ -680,7 +685,7 @@
         for(const key of ['width','min-width','max-width','height','--native-viewport-height'])native.style.removeProperty(key);
         native.style.setProperty('--native-viewport-height',viewportHeight);
       }
-      if(compactViewport()&&getComputedStyle(native).getPropertyValue?.('--module-compact-fill-width')?.trim()==='1'){
+      if(desktop.matches||compactViewport()&&getComputedStyle(native).getPropertyValue?.('--module-compact-fill-width')?.trim()==='1'){
         native.style.setProperty('--native-compact-width',Math.max(DESIGN_WIDTH,Math.floor(width/expectedScale))+'px');
       }else native.style.removeProperty('--native-compact-width');
       const naturalWidth=Math.max(1,native.offsetWidth);
@@ -738,7 +743,20 @@
     },{once:true});
   }
   watchDisplayDensity();
-  for(const event of ['input','change','click','toggle'])app.addEventListener?.(event,schedule,true);
+  // Range changes in these fixed panels change the drawing, not the host.
+  // Keep the final change, observer, viewport and fullscreen notifications.
+  app.addEventListener?.('input',event=>{
+    if(desktop.matches && event.target?.type==='range' &&
+       ['#10-asynchronni','#dc15-bldc'].includes(location.hash))return;
+    schedule();
+  },true);
+  app.addEventListener?.('change',event=>{
+    // The load slider also mirrors each input into the numeric field.
+    if(desktop.matches && location.hash==='#10-asynchronni' &&
+       !event.isTrusted && event.target?.id==='load' && event.target.type==='number')return;
+    schedule();
+  },true);
+  for(const event of ['click','toggle'])app.addEventListener?.(event,schedule,true);
   let browserFullscreen=false;
   document.addEventListener('fullscreenchange',()=>{
     if(document.fullscreenElement)browserFullscreen=true;

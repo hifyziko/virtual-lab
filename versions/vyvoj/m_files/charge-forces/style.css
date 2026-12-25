@@ -10,9 +10,9 @@ button,select{cursor:pointer}button[aria-pressed=true],button:hover{background:#
 .controls select{width:100%;min-width:0;padding-inline:5px}
 .controls .mode label,.controls label:has(#vectors){display:flex;align-items:center;gap:5px}
 .mode{min-width:0;margin:0 0 3px;padding:5px;border:1px solid #b6cdd9;border-radius:7px;background:#f1f7fa}
-.mode legend{font-weight:600;padding:0 3px}
+.mode legend{font-weight:var(--hf-strong,600);padding:0 3px}
 .mode label{min-height:28px;cursor:pointer}
-.mode label:has(input:checked){font-weight:600;color:#164c69}
+.mode label:has(input:checked){font-weight:var(--hf-strong,600);color:#164c69}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.actions button{min-width:0;padding-inline:3px}
 .front-key{border-top:2px dashed #225993;width:14px;display:inline-block;vertical-align:middle;margin-right:4px}
 .controls,.scene,aside{background:#fff;border:1px solid #c9d8dc;border-radius:9px}
@@ -30,7 +30,7 @@ aside{min-width:0;padding:7px;display:flex;flex-direction:column;gap:5px;min-hei
 #coordinates input{width:100%;min-width:0}
 #coordinates output{min-width:38px;text-align:right}
 .legend{margin-top:0;display:grid;gap:5px}.force-key{font-size:19px;font-weight:bold}
-#ramp{height:10px;border-radius:3px;margin-top:4px}.ticks{display:flex;justify-content:space-between;font-size:12px}
+#ramp{height:10px;border-radius:3px;margin-top:4px}.ticks{display:flex;justify-content:space-between;font-size:var(--hf-tick-small,12px)}
 dialog{max-width:min(850px,92vw);max-height:88vh;border:1px solid #c9d8dc;border-radius:10px;padding:20px;color:inherit;line-height:1.55}
 dialog::backdrop{background:#17384766}dialog form{float:right}dialog a{color:#245e70}
 
@@ -42,10 +42,10 @@ dialog::backdrop{background:#17384766}dialog form{float:right}dialog a{color:#24
 .measurement tr>:nth-child(n+3){width:31%}
 .measurement th,.measurement td{border-bottom:1px solid #e6eef0;padding:2px 0}
 .measurement thead{font-size:var(--lesson-detail,12px);white-space:nowrap}
-output.arrived{color:#15578a;font-weight:650}
+output.arrived{color:#15578a;font-weight:var(--hf-emphasis,650)}
 button:disabled{opacity:.55;cursor:default}
 
-.scene > .legend{position:absolute;left:9px;bottom:9px;display:flex;align-items:center;gap:10px;padding:3px 7px;background:#fffffff2;border:1px solid #d3dedc;border-radius:7px;font-size:var(--lesson-detail,12px);pointer-events:none}
+.scene > .legend{position:absolute;left:9px;bottom:9px;display:flex;align-items:center;gap:10px;padding:3px 7px;background:#fffffff2;border:1px solid #d3dedc;border-radius:7px;font-size:calc(var(--lesson-detail,12px) * var(--hf-legend-ratio,1));pointer-events:none}
 .map-legend{min-width:88px}
 
 #ramp.radiation{background:linear-gradient(90deg,#fbfbfb,#6843a7)}
@@ -69,13 +69,3 @@ html[data-compact-frame] .desk{grid-template-columns:minmax(310px,.29fr) minmax(
 html[data-compact-frame] .controlRail{gap:4px}
 html[data-compact-frame] .measurement thead{white-space:normal;line-height:1.16}
 html[data-compact-frame] .measurement :is(th,td){padding-inline:3px}
-
-#gaussControls,#gaussCanvas,body.gauss .controlRail>:not(#experiment,#gaussControls),body.gauss .scene>:not(#gaussCanvas,.gaussLabel){display:none!important}
-body.gauss #gaussControls{display:grid!important;gap:6px}
-body.gauss #gaussCanvas{display:block!important;background:#f4f8fc}
-#gaussControls input[type=range]{display:block;width:98%}
-#gaussControls label output{float:right}
-#gaussControls .measurement output{font-weight:600;color:#145279}
-#experiment{font-weight:600}
-.gaussLabel{display:none;pointer-events:none;position:absolute;transform:translate(-50%,-50%);color:white;font-size:12px;text-shadow:0 1px 2px #122445}
-body.gauss .gaussLabel{display:block}

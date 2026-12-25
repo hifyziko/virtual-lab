@@ -17,6 +17,7 @@
 - Výklady fúzních modulů čerpat primárně z uživatelovy knihy Entler–Kindl, Jaderná fúze a fúzní elektrárny (poskytnutý finální rukopis). Respektovat její terminologii a uvádět kapitoly, rámečky a strany. Ve společném výkladu vysvětlit všechny použité značky, vztahy a omezení modelu. Veřejné odborné zdroje používat jako doplněk s odkazy; neveřejné podklady přesně citovat. Vlastní rozšíření modelu zřetelně odlišit od výkladu knihy. Soukromý rukopis nepublikovat.
 
 - Vektorové šipky kreslit tak, aby dřík končil u základny trojúhelníkového hrotu a nevyčníval z něj. Upřednostnit společnou vyplněnou siluetu dříku a hrotu; zohlednit i krátké šipky.
+- Ve všech modulech se všechny posuvníky při tažení myší i dotykem přichytávají k typickým hodnotám dané veličiny, zejména k výchozí hodnotě, fyzikálně významným mezím a hodnotám použitým v úlohách. Zachovat jemné nastavení klávesnicí i volbu mezilehlých hodnot. Ověřit přichycení a uvolnění na PC a telefonu.
 - Ovládání má být vždy malé a kompaktní při zachování čitelnosti; většinu dostupné plochy věnovat větším grafům a scéně. Uvolněné místo po zmenšení ovládání přidělit grafům, nikoli výplním panelu.
 
 - Načítání a blokující přípravu dat zobrazovat velkým pruhem uprostřed hlavního okna/scény, nikoli drobným ukazatelem v ovládání. Známý průběh zobrazit skutečným naplněním; při neznámém použít neurčitý pohyblivý pruh bez smyšlených procent. Po dokončení překryv zmizí; chyba nabídne opakování. Krátké čekání mezi snímky potlačit malou prodlevou, aby překryv neblikal.
@@ -82,3 +83,7 @@ Na začátku úkolu přečti .project-intelligence/PROJECT_CONTEXT.md. Při pře
 - Pro skupinu Výkonové měniče je závazným grafickým vzorem první schválený pokus Diodové usměrňovače (em09-diody). Velikosti písma a prvky osciloskopu přebírat přímo ze společných stylů a vykreslování. Při každé úpravě měniče použít postup „Výkonové měniče a referenční osciloskop“ ve versions/PRAVIDLA_LADENI_MODULU.md.
 
 - Použitelná zlepšení z jednoho modulu nejdřív předložit uživateli s náhledem a seznamem vhodných modulů. Po schválení je uplatnit napříč všemi místy, kde mají stejný výukový smysl.
+
+## Povinná přejímka budoucích modulů
+
+Před založením pokusu nebo rozšířením karet otevři [standard modulu](versions/STANDARD_MODULU.md). Dodrž společné grafické role, ovládání, přesnost modelu, životní cyklus podle 2B.1 a výkon podle 2B.2. Začni vzorem rodiny nebo příkazem `node tools/project/lesson-check.cjs create muj-pokus` mimo katalog. Nové ID vyžaduje měřicí plán a vlastní test v `config/lesson-standards.json`. Nepřidávej je mezi výchozích 106. Ověř v každém rozlišení skutečnou změnu hodnoty, stabilitu v průběhu i po návratu, model, odezvu, pauzu a uvolnění zdrojů. Po sestavení obnov telefon, ověř shodu a spusť `node tools/project/check.cjs --lesson-browser`. Zapiš výsledky včetně neověřených stavů, aktualizuj a zkontroluj projektovou paměť. Bez dokladů neoznačuj modul za ověřený.

@@ -1,5 +1,13 @@
 # Jednofázový napěťový střídač a spektrum průběhů
 
+## Regresní kontrola 21. 12. 2026
+
+NUM-01. Autor zvolil variantu 2. Obdélníkové řízení ukazuje periodický provoz v rozsahu 1–100 Hz. Stejnosměrný přechodný děj do tohoto režimu nepatří. Původní nula způsobila dělení nulovým počtem intervalů. Nyní se před výpočtem periody i při návratu z PWM použije nejbližší přípustná mez. Pro chybějící nebo nečíselnou frekvenci model použije výchozích 50 Hz. Nula v obou PWM včetně skoku zůstává platná. Společný osciloskop čeká na prostor pro legendu i průběh.
+
+Test `node tools/test-converter-basics.cjs` před opravou selhal pro obdélníkové řízení s odporem při 0 Hz. Po opravě prošlo všech 36 kombinací včetně původních nul. Při 1 Hz je v celé sekundě 2 400 intervalů a polarita se obrací po 0,5 s. Pro odpor, RL i motor vyšel v ideálním můstku průměr napětí za periodu nulový. Další doklady jsou v místním audit/stage-01. MEM-01 zůstává otevřené bez zásahu do architektury.
+
+Chrome 159 a WebKit 26.5 při 1366 × 768 a 390 × 844 ověřily nové meze, mezilehlou hodnotu, krok klávesnicí, návrat na 50 Hz a otevření výkladu. Při změně frekvence se zachovává výřez. Pro ukázku celé periody při 1 Hz posuňte Časovou základnu doleva. V záznamu 0–1 080 ms jsou změny polarity v 500 a 1 000 ms. Zkouška v Chromu navíc ověřila návrat z nulové reference obou PWM včetně skoků a simulovanou obnovu formuláře.
+
 ## Volba řízení a skok zadání
 
 Nabídka Způsob řízení přepíná obdélníkové řízení a bipolární či unipolární PWM. U skoku zadání vycházejí obě táhla výstupní frekvence ze společného rozsahu 0–100 Hz po 1 Hz, obě táhla hloubky modulace ze společného rozsahu 0–100 % po 1 procentním bodu. Při nulové frekvenci fáze stojí a osciloskop používá konečné časové okno i při nulové frekvenci na obou stranách skoku.

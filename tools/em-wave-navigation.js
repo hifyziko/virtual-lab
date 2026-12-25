@@ -12,8 +12,9 @@
   {id:'em22-tok',group:'obvody',num:'07',title:'Spřažený magnetický tok',description:'Posouvejte a natáčejte tři cívky, měňte jejich proudy a sledujte na mapách snímače, jak se příspěvky ke spřaženému toku sčítají nebo ruší.',page:'teorie/tok.html',kind:'Interaktivní experiment'},
   {id:'em06-vlna',group:'electromagnetism',num:'12',title:'Anténa a elektromagnetická vlna',description:'Od střídavého proudu v anténě k vyzařování a prostorové elektromagnetické vlně.',page:'em-vlna/index.html',kind:'Interaktivní experiment'},
   {id:'em07-elektron',group:'electromagnetism',num:'13',title:'Příběh elektronu',description:'Od katodové trubice ke kvantovému poli. Prostorové modely a pokusy, které měnily představu o elektronu.',page:'pribeh-elektronu/index.html',kind:'Interaktivní experiment'},
-  {id:'em25-relativita',group:'electromagnetism',num:'07',title:'Magnetismus očima relativity',description:'Přejdi z laboratoře do soustavy elektronu. Jak se změní hustota náboje a síla mezi vodiči?',page:'relativity/index.html',unlisted:true,kind:'Interaktivní experiment'},
-  {id:'em24-maxwell',group:'obvody',num:'03',title:'Maxwellovy rovnice',description:'Čtyři zákony elektromagnetického pole: náboj, magnet, závit a kondenzátor. Pak si vyzkoušej princip bezdrátového nabíjení.',page:'maxwell/index.html',kind:'Interaktivní experiment'},
+  {id:'em25-relativita',group:'electromagnetism',num:'07',title:'Elektromagnetismus očima relativity',description:'Jak se při změně pozorovatele změní rozestupy částic a síla na elektron pod vodičem?',page:'relativity/index.html',kind:'Interaktivní experiment'},
+  {id:'mat-vektorove-pole',group:'obvody',num:'03',title:'Vektorové pole',description:'Rozpracováno · Porovnejte pole nabitého válce a vodiče s proudem. Pohybujte sondou, měřte tok a sledujte otáčení kola.',page:'vector-field/index.html',kind:'Interaktivní experiment'},
+  {id:'em24-maxwell',group:'obvody',num:'04',title:'Maxwellovy rovnice',description:'Čtyři zákony elektromagnetického pole: náboj, magnet, závit a kondenzátor. Pak si vyzkoušej princip bezdrátového nabíjení.',page:'maxwell/index.html',kind:'Interaktivní experiment'},
   {id:'em17-naboje',group:'electrostatics',num:'01',title:'Silové účinky na náboj',description:'Pohybujte třemi náboji a porovnejte okamžitou Coulombovu sílu se zpožděnou odezvou a vyzařováním.',page:'silove-ucinky/index.html',kind:'Interaktivní experiment'},
   {id:'em09-diody',group:'converters',num:'01',title:'Diodové usměrňovače',description:'Uzlové a můstkové spojení, komutace proudu a usměrněné napětí.',page:'menice/diody.html',kind:'Interaktivní experiment'},
   {id:'em10-tyristory',group:'converters',num:'02',title:'Řízený tyristorový usměrňovač',description:'Vliv úhlu řízení na střední hodnotu usměrněného napětí v trojfázovém uzlovém spojení.',page:'menice/tyristory.html',kind:'Interaktivní experiment'},
@@ -27,12 +28,13 @@
  Lab.register({...entry,mount(app){
   const shell=document.createElement('section');shell.className='fusion-module-shell imported-workspace';
   const loading=document.createElement('div');loading.className='lab-loading fusion-module-loading';loading.innerHTML='<h1>'+entry.title+'</h1><p role="status">Načítání modulu…</p><progress aria-label="Načítání modulu"></progress>';
-  const frame=document.createElement('iframe');frame.className='fusion-module-frame';frame.title=entry.title;frame.setAttribute('allow','fullscreen');frame.setAttribute('allowfullscreen','');shell.append(loading,frame);app.classList.add('fusion-module-host');app.replaceChildren(shell);
+  const frame=document.createElement('iframe');frame.className='fusion-module-frame';frame.title=entry.title;frame.setAttribute('allow','fullscreen');shell.append(loading,frame);app.classList.add('fusion-module-host');app.replaceChildren(shell);
   let disposed=false,loaded=false;const fail=()=>{if(disposed||loaded)return;loading.querySelector('p').textContent='Modul se nepodařilo načíst.';loading.querySelector('progress')?.remove();if(!loading.querySelector('button')){const b=document.createElement('button');b.textContent='Zkusit znovu';b.onclick=()=>Lab.route();loading.append(b);}};
   const syncCompact=()=>{if(entry.directPage&&loaded&&!disposed)frame.contentWindow?.postMessage({type:'virtual-lab:compact-frame',width:window.compactModuleFrame?.()?.pixels??null},'*');};
   const ready=e=>{if(e.source!==frame.contentWindow||e.data?.type!=='virtual-lab:fusion-ready'||e.data.id!==entry.id||disposed)return;loaded=true;syncCompact();clearTimeout(timer);loading.remove();frame.classList.add('is-ready');};
   if(entry.directPage)window.addEventListener('resize',syncCompact);
   const timer=setTimeout(fail,30000);window.addEventListener('message',ready);frame.onerror=fail;
+  if(entry.id==='mat-vektorove-pole'&&new URLSearchParams(location.search).has('cviceni'))frame.contentWindow.name='vector-exercises';
   if(entry.directPage)frame.src=entry.page;else frame.srcdoc=LabProgress.value('fusion-'+entry.id);
   Lab.dispose=()=>{disposed=true;clearTimeout(timer);window.removeEventListener('message',ready);window.removeEventListener('resize',syncCompact);try{frame.contentWindow.HiFyzikoFusionDispose?.();}catch{}frame.remove();app.classList.remove('fusion-module-host');};
  }});
@@ -46,7 +48,8 @@
   Lab.catalog.splice(Lab.catalog.findIndex(entry=>entry.id==='mat-slozky')+1,0,park);
  }
  // Keep catalog order and the visible cards aligned, including the phone menu.
- const placements=[['obvody','em24-maxwell','mat-diferencial'],['obvody','em22-tok','em24-maxwell']];
+ const placements=[['obvody','mat-vektorove-pole','mat-diferencial'],['obvody','em24-maxwell','mat-vektorove-pole'],['obvody','em22-tok','em24-maxwell'],
+  ['electromagnetism','em25-relativita','em03-silove-ucinky']];
  for(const [,id,after] of placements){
   const item=Lab.catalog.find(entry=>entry.id===id);
   if(!item||!Lab.catalog.some(entry=>entry.id===after))continue;

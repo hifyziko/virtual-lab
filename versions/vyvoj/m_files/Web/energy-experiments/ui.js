@@ -13,15 +13,17 @@ function mount(app,kind){
  let s=rotor?M.rotor():M.rod(),paused=false,drag=null,last=0,raf=0,drawAt=0,fieldKey='',fieldArt='',elapsed=0,history=[];
  app.innerHTML=`<div class="learning-workspace energy-workspace ${rotor?'':'energy-conversion'}"><div class="modulehead"><a class="back" href="#group-electromagnetism">← Základní elektromagnetické principy</a><h1>${title}</h1></div><div class="learning-controls">${rotor?slider('ee-current','Proud statorové cívky',-3,3,.05,s.I)+slider('ee-damping','Mechanické tlumení',0,.16,.005,s.b)+'<button id="ee-off">Vypnout proud</button><button id="ee-left">Postrčit ↻</button><button id="ee-right">Postrčit ↺</button>':slider('ee-field','Magnetická indukce',-1.5,1.5,.05,s.B)+slider('ee-resistance','Odpor zátěže',.1,10,.05,s.R)+'<button id="ee-circuit" class="energy-toggle" aria-pressed="false">Zavřít obvod</button><button id="ee-left">Pustit ←</button><button id="ee-right">Pustit →</button>'}<button id="ee-pause">Pozastavit</button><button id="ee-reset">Obnovit</button>${!rotor?'<button id="ee-voltage" class="energy-next">Pohybové napětí →</button>':''}</div><div class="energy-grid"><section class="learning-panel"><h2>${rotor?'Železná kotvička v pevném poli':'Vodič, kolejnice a zátěž'}</h2><svg data-plain-svg preserveAspectRatio="xMidYMin meet" id="ee-scene" class="energy-scene" viewBox="0 0 ${rotor?'560 575':'900 835'}" tabindex="0" role="img" aria-label="${rotor?'Kotvičku vychylte tažením nebo šipkami klávesnice':'Vodič posuňte tažením nebo šipkami klávesnice'}"></svg><p class="energy-caption">${rotor?'Uchopte kotvičku, vychylte ji a pusťte. Znaménko proudu obrací pole, nikoli vratný moment.':'Uchopte vodič a táhněte. Po uzavření zátěže vodič znatelně zaostává za rukou.'}</p><p id="ee-interaction" class="energy-caption"></p>${!rotor?'<p class="energy-section-note">Společná poloha vodiče; průřez je lokálně zvětšený. Vlastní pole je v obou kresbách 1000× zesílené; hodnoty jsou skutečné.</p>':''}</section><section class="learning-panel"><h2>${rotor?'Moment a pohyb':'Síla, proud a energie'}</h2><div class="learning-equation">${tex(rotor?String.raw`M=-I^2L_2\sin(2\vartheta)`:String.raw`u_i=B_0\ell v,\quad F_\mathrm{em}=-B_0\ell i`)}</div><div class="learning-stats">${rotor?stat('Úhel kotvičky','ee-a')+stat('Úhlová rychlost','ee-w')+stat('Elektromagnetický moment','ee-m',purple)+stat('Teplo z tlumení','ee-q'):stat('Indukované napětí','ee-e')+stat('Proud zátěží','ee-i',orange)+stat('Elektromagnetická síla','ee-f',green)+stat('Rychlost vodiče','ee-v',blue)+stat('Elektrický výkon vodiče','ee-p')+stat('Výkon ruky','ee-ext')}</div><p class="learning-note" id="ee-note"></p>${rotor?'<div class="energy-chart"><canvas id="ee-chart"></canvas><span class="energy-chart-label energy-y-label">'+tex(String.raw`M\,[\mathrm{N\,m}]`)+'</span><span class="energy-x-label">'+tex(String.raw`\vartheta\,[{}^\circ]`)+'</span></div>':'<div class="learning-equation" id="ee-energy"></div><p class="energy-caption" id="ee-stop"></p><div class="energy-graph-legend"><span id="ee-graph-primary-legend" style="color:#2a6ab3">'+tex('v')+'</span><span id="ee-graph-legend"></span><span id="ee-graph-status">Pevné osy</span></div><div class="energy-chart"><canvas id="ee-chart"></canvas><span id="ee-graph-left-unit" class="energy-chart-label energy-y-label">'+tex(String.raw`v\,[\mathrm{m/s}]`)+'</span><span id="ee-graph-unit" class="energy-right-label"></span><span class="energy-x-label">'+tex(String.raw`t\,[\mathrm s]`)+'</span></div>'}</section></div><div class="energy-bottom"><button id="ee-help">Jak model funguje</button>${rotor?'<p>Bez vinutí rotoru · bez permanentního magnetu</p>':''}</div><dialog class="energy-help"><h2>Předpoklady a ovládání</h2>${explanation(kind)}<form method="dialog"><button>Zavřít</button></form></dialog></div>`;
  const $=id=>app.querySelector('#'+id),scene=$('ee-scene'),workspace=app.firstElementChild;
+ const disposePair=!rotor&&Lab.pairEnergy?Lab.pairEnergy(workspace):()=>{};
+ const plain=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
  const math=(id,value)=>{const el=$(id);if(el.dataset.texValue!==value){el.innerHTML=tex(value);el.dataset.texValue=value;}};
  const fit=()=>{const top=workspace.getBoundingClientRect().top,credit=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--project-credit-space'))||30;workspace.style.setProperty('--energy-height',Math.max(540,innerHeight-top-credit-6)+'px');};
- const ro=new ResizeObserver(()=>{fit();drawChart();});ro.observe(workspace);window.addEventListener('resize',fit);fit();
+ const ro=new ResizeObserver(()=>{fit();if(paused&&workspace.classList?.contains("paired"))drawRod();drawChart();});ro.observe(workspace);if(workspace.classList?.contains("paired"))ro.observe(workspace.querySelector(".energy-chart"));window.addEventListener('resize',fit);fit();
  const help=app.querySelector('dialog');$('ee-help').onclick=()=>help.showModal();
  if(!rotor)$('ee-voltage').onclick=()=>{location.hash='em04-pohybove-napeti';};
  function redraw(){
   if(rotor){math('ee-current-out',num(s.I)+String.raw`\,\mathrm A`);math('ee-damping-out',num(s.b,3)+String.raw`\,\mathrm{N\,m\,s}`);drawRotor();}
-  else {math('ee-field-out',num(s.B)+String.raw`\,\mathrm T`);math('ee-resistance-out',num(s.R,2)+String.raw`\,\Omega`);$('ee-circuit').textContent=s.closed?'Otevřít obvod':'Zavřít obvod';$('ee-circuit').setAttribute('aria-pressed',String(s.closed));drawRod();}
-  $('ee-interaction').textContent=drag?(rotor?'Tažení: polohu předepisuje ruka.':'Pružné uchopení: ruce odpovídá kroužek, vodič reaguje na sílu.'):paused?'Pohyb je pozastaven.':rotor?'Volný pohyb: působí magnetický moment a zvolené tlumení.':'Volný pohyb: vnější hnací síla je nulová.';drawChart();
+  else {math('ee-field-out',num(s.B)+String.raw`\,\mathrm T`);math('ee-resistance-out',num(s.R,2)+String.raw`\,\Omega`);plain($('ee-circuit'),s.closed?'Otevřít obvod':'Zavřít obvod');if($('ee-circuit').getAttribute('aria-pressed')!==String(s.closed))$('ee-circuit').setAttribute('aria-pressed',String(s.closed));drawRod();}
+  plain($('ee-interaction'),drag?(rotor?'Tažení: polohu předepisuje ruka.':'Pružné uchopení: ruce odpovídá kroužek, vodič reaguje na sílu.'):paused?'Pohyb je pozastaven.':rotor?'Volný pohyb: působí magnetický moment a zvolené tlumení.':'Volný pohyb: vnější hnací síla je nulová.');drawChart();
  }
  function drawRotor(){
   if(scene.dataset.current!==String(s.I)){
@@ -34,7 +36,7 @@ function mount(app,kind){
   if(Math.abs(t)>1e-7){const sign=Math.sign(t),r=110,a=s.theta+Math.PI/2,span=Math.min(1.4,Math.abs(t)*1.25),end=a+sign*span,x=cx+r*Math.cos(a),y=cy-r*Math.sin(a),ex=cx+r*Math.cos(end),ey=cy-r*Math.sin(end);moment='<path d="M'+x+' '+y+'A'+r+' '+r+' 0 0 '+(sign>0?0:1)+' '+(cx+r*Math.cos(end-sign*Math.min(.18,span*.7)))+' '+(cy-r*Math.sin(end-sign*Math.min(.18,span*.7)))+'" fill="none" stroke="'+purple+'" stroke-width="4"/>';const dx=-sign*Math.sin(end),dy=-sign*Math.cos(end);moment+='<path d="M'+ex+' '+ey+'L'+(ex-20*dx+10*dy)+' '+(ey-20*dy-10*dx)+'L'+(ex-20*dx-10*dy)+' '+(ey-20*dy+10*dx)+'Z" fill="'+purple+'"/>';}
   scene.querySelector('#ee-torque').innerHTML=moment;
   math('ee-a',num(Math.atan2(Math.sin(s.theta),Math.cos(s.theta))*180/Math.PI,1)+String.raw`^\circ`);math('ee-w',num(s.omega)+String.raw`\,\mathrm{rad/s}`);math('ee-m',num(t)+String.raw`\,\mathrm{N\,m}`);math('ee-q',num(s.heat)+String.raw`\,\mathrm J`);
-  $('ee-note').textContent=s.I===0?'Proud je nulový: pole i magnetický moment zanikají.':s.b===0?'Tlumení je vypnuté: kotvička může bez ustávání kmitat kolem osy pole.':'Moment natáčí kotvičku k ose pole. Tlumení odebírá energii pohybu.';
+  plain($('ee-note'),s.I===0?'Proud je nulový: pole i magnetický moment zanikají.':s.b===0?'Tlumení je vypnuté: kotvička může bez ustávání kmitat kolem osy pole.':'Moment natáčí kotvičku k ose pole. Tlumení odebírá energii pohybu.');
  }
  function poseRotor(){
   const arm=scene.querySelector('#ee-armature');if(!arm)return;
@@ -46,19 +48,30 @@ function mount(app,kind){
   field.setAttribute('opacity',Math.min(1,Math.abs(s.I)/1.5));
  }
  function drawRod(){
-  const d=M.electrical(s),diagramLabel=(...args)=>label(...args).replace('font-size:17px','font-size:25px;line-height:1');scene.innerHTML=EnergyRodSection.guides(s)+EnergyRodScene(s,{drag,arrow,label:diagramLabel,num})+EnergyRodSection(s,{arrow,label:diagramLabel,num});
+  const d=M.electrical(s),unit=scene.getScreenCTM()?.a||1;
+  const px=workspace.classList?.contains('paired')?Math.min(29,HiFyzikoPlot.tickSize()/unit/1.21):25;
+  const diagramLabel=(...args)=>label(...args).replace('font-size:17px','font-size:'+px+'px;line-height:1');const markup=EnergyRodSection.guides(s)+EnergyRodScene(s,{drag,arrow,label:diagramLabel,num})+EnergyRodSection(s,{arrow,label:diagramLabel,num});if(scene.__rodMarkup!==markup){scene.innerHTML=markup;scene.__rodMarkup=markup;}
   math('ee-e',num(d.e)+String.raw`\,\mathrm V`);math('ee-i',num(d.I)+String.raw`\,\mathrm A`);math('ee-f',num(d.F)+String.raw`\,\mathrm N`);math('ee-v',num(s.v)+String.raw`\,\mathrm{m/s}`);math('ee-p',num(d.power)+String.raw`\,\mathrm W`);math('ee-ext',(String.raw`p_\mathrm{ruka}=`+num(drag?s.handForce*s.v:0))+String.raw`\,\mathrm W`);
-  math('ee-energy',String.raw`E_k=`+num(d.kinetic)+String.raw`\,\mathrm J,\quad Q_R=`+num(s.heat)+String.raw`\,\mathrm J`);$('ee-stop').textContent='Ztráta na dorazech: '+s.stopHeat.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' J';
-  $('ee-note').textContent=!s.closed?'Rozpojeno: napětí může vznikat, proud a elektromagnetická brzdná síla jsou nulové.':!s.B?'Pole je nulové: nevzniká indukované napětí ani elektromagnetické brzdění.':drag?'Zátěž brzdí vodič: spojení s rukou se natahuje. Nižší odpor znamená silnější brzdění.':'Uzavřeno: pohybová energie vodiče se mění na teplo v odporové zátěži.';
+  math('ee-energy',String.raw`E_k=`+num(d.kinetic)+String.raw`\,\mathrm J,\quad Q_R=`+num(s.heat)+String.raw`\,\mathrm J`);plain($('ee-stop'),'Ztráta na dorazech: '+s.stopHeat.toLocaleString('cs-CZ',{maximumFractionDigits:2})+' J');
+  plain($('ee-note'),!s.closed?'Rozpojeno: napětí může vznikat, proud a elektromagnetická brzdná síla jsou nulové.':!s.B?'Pole je nulové: nevzniká indukované napětí ani elektromagnetické brzdění.':drag?'Zátěž brzdí vodič: spojení s rukou se natahuje. Nižší odpor znamená silnější brzdění.':'Uzavřeno: pohybová energie vodiče se mění na teplo v odporové zátěži.');
  }
- function chartLabels(p){if(!p?.pad)return;const x=app.querySelector('.energy-x-label'),y=app.querySelector('.energy-y-label');x.style.left=((p.pad.l+p.w-p.pad.r)/2)+'px';y.style.left=(12*p.textScale)+'px';y.style.top=((p.pad.t+p.h-p.pad.b)/2)+'px';const right=app.querySelector('.energy-right-label');if(right)right.style.top=y.style.top;}
- function drawChart(){const canvas=$('ee-chart');if(!canvas||!window.Lab?.chart)return;
+ function chartLabels(p){
+  if(!p?.pad)return;
+  const x=app.querySelector('.energy-x-label'),y=app.querySelector('.energy-y-label'),right=app.querySelector('.energy-right-label');
+  const surface=p.c.canvas,svg=surface.localName==='svg',k=svg?surface.clientWidth/p.w:1;
+  x.style.left=((p.pad.l+p.w-p.pad.r)/2*k)+'px';
+  y.style.left=(12*p.textScale*k)+'px';y.style.top=((p.pad.t+p.h-p.pad.b)/2*k)+'px';
+  if(right)right.style.top=y.style.top;
+  if(svg)for(const node of [x,y,right])node?.querySelector('.katex')?.style.setProperty('font-size',21*p.textScale*k+'px','important');
+ }
+ function drawChart(){let canvas=$('ee-chart');if(!canvas||!window.Lab?.chart)return;
+  if(canvas.localName==='canvas'&&Lab.energySVG)canvas=Lab.energySVG(canvas);
   if(rotor){const lim=1.2,p=Lab.chart(canvas,[-180,180],[-lim,lim],'','',{externalYLabel:true});if(!p)return;chartLabels(p);const xs=Array.from({length:181},(_,i)=>-180+2*i);p.line(xs,xs.map(a=>M.torque(a*Math.PI/180,s.I)),purple,2.4);const a=Math.atan2(Math.sin(s.theta),Math.cos(s.theta))*180/Math.PI;p.dot(a,M.torque(s.theta,s.I),purple,6);}
   else {const range=s.closed?50:2,color=s.closed?purple:orange,p=Lab.chart(canvas,[Math.max(0,elapsed-8),Math.max(8,elapsed)],[-range,range],'','',s.closed?{externalYLabel:true}:{externalYLabel:true,rightAxis:[-2,2],rightColor:color});
    if(p){chartLabels(p);p.line(history.map(p=>p.t),history.map(p=>s.closed?p.handPower:p.v),blue,2.4);const line=s.closed?p.line:p.lineRight;line.call(p,history.map(p=>p.t),history.map(p=>s.closed?p.power:p.e),color,2.4);}
    math('ee-graph-left-unit',s.closed?String.raw`p\,[\mathrm W]`:String.raw`v\,[\mathrm{m/s}]`);math('ee-graph-primary-legend',s.closed?String.raw`p_\text{ruka}`:'v');
    math('ee-graph-unit',s.closed?'':String.raw`u_i\,[\mathrm V]`);math('ee-graph-legend',s.closed?String.raw`p_\text{vodič}=u_i i`:'u_i');$('ee-graph-legend').style.color=color;$('ee-graph-unit').style.color=color;
-   const out=history.some(p=>s.closed?Math.abs(p.handPower)>range||Math.abs(p.power)>range:Math.abs(p.v)>2||Math.abs(p.e)>2);$('ee-graph-status').textContent=out?'Špička mimo pevný rozsah':'Pevné osy';
+   const out=history.some(p=>s.closed?Math.abs(p.handPower)>range||Math.abs(p.power)>range:Math.abs(p.v)>2||Math.abs(p.e)>2);plain($('ee-graph-status'),out?'Špička mimo pevný rozsah':'Pevné osy');
   }
  }
  function resume(){paused=false;$('ee-pause').textContent='Pozastavit';}
@@ -77,7 +90,7 @@ function mount(app,kind){
  scene.onkeydown=e=>{if(!rotor&&['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)toggleCircuit();return;}if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const sign=e.key==='ArrowLeft'?-1:1;if(rotor){s.theta+=sign*Math.PI/36;s.omega=0;}else{s.x=Math.max(.15,Math.min(1.85,s.x+sign*.05));s.v=0;}redraw();};
  function tick(now){const dt=last?Math.min(.04,(now-last)/1000):0;last=now;if(!paused&&!document.hidden){if(drag){if(rotor){if(now-drag.time>100)s.omega=0;}else if(dt){M.rodDrag(s,dt,drag.target,now-drag.time<100?drag.handV:0);}}else if(dt){if(rotor)M.rotorStep(s,dt);else M.rodStep(s,dt);}elapsed+=dt;if(rotor)poseRotor();if(!rotor&&now-drawAt>32){history.push({t:elapsed,handPower:drag?s.handForce*s.v:0,v:s.v,e:M.electrical(s).e,power:M.electrical(s).power});history=history.filter(p=>p.t>=elapsed-8);}if(now-drawAt>32){redraw();drawAt=now;}}raf=requestAnimationFrame(tick);}
  window.energyExperimentState=()=>({kind,...s,paused,dragging:!!drag,...(!rotor?M.electrical(s):{moment:M.torque(s.theta,s.I),energy:M.energy(s)})});
- redraw();raf=requestAnimationFrame(tick);Lab.dispose=()=>{cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('resize',fit);help.close();delete window.energyExperimentState;};
+ redraw();raf=requestAnimationFrame(tick);Lab.dispose=()=>{disposePair();cancelAnimationFrame(raf);ro.disconnect();window.removeEventListener('resize',fit);help.close();delete window.energyExperimentState;};
 }
 // Preserve the complete existing explanation under a secondary route.
 const previous=Lab.modules.get('em04-premena');

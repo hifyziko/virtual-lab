@@ -34,6 +34,8 @@ Fitzgerald: Electric Machinery, kap. 4.3–4.6 (rozložené vinutí, točivé po
 - tools/telefon/porovnani.cjs
 - tools/telefon/telefon-native.js
 - versions/vyvoj/m_files/Web/build-learning-release.cjs
+- versions/vyvoj/m_files/Web/cartesian-svg.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/mmf-module.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
@@ -78,6 +80,8 @@ V evidenci nedoloženo.
 ## Registrace a integrace nativního pokusu
 
 - versions/vyvoj/m_files/Web/build-learning-release.cjs
+- versions/vyvoj/m_files/Web/cartesian-svg.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/lab-shell.html
 - versions/vyvoj/m_files/Web/mmf-module.js
 - versions/vyvoj/m_files/Web/module-window-fit.js

@@ -61,8 +61,34 @@ window.PowerLabMath={rich,latex,richQuantities:transformerRich};
 const excluded='[data-plain-text],[data-plain-svg],script,style,textarea,input,select,option,code,pre,.katex,.pl-math,[data-tex],.pl-svg-math,.pl-canvas-math';
 const svgPairs=new WeakMap(),svgFontSizes=new WeakMap(),measureCache=new Map();let measure;
 function dimensions(html,size){const key=size+html;if(measureCache.has(key))return measureCache.get(key);if(!measure){measure=document.createElement('span');measure.className='pl-canvas-math';measure.style.cssText='position:fixed;left:-10000px;top:0;white-space:nowrap;visibility:hidden;pointer-events:none';document.body.appendChild(measure);}measure.style.fontSize=size+'px';measure.innerHTML=html;const r=measure.getBoundingClientRect(),v={w:r.width,h:r.height};measureCache.set(key,v);if(measureCache.size>1500)measureCache.delete(measureCache.keys().next().value);return v;}
-function svgText(el){if(!el.isConnected||el.closest('[data-plain-svg]')||el.closest('.pl-svg-math')||el.querySelector('textPath'))return;let original=svgFontSizes.get(el);if(!original){original=parseFloat(getComputedStyle(el).fontSize)||12;svgFontSizes.set(el,original);}const matrix=el.getScreenCTM(),scale=matrix?Math.hypot(matrix.a,matrix.b):1;if(scale>0)el.style.fontSize=Math.max(original,14/scale)+'px';const text=el.textContent,html=rich(text,false,!!el.closest("[data-vector]"));let fo=svgPairs.get(el);if(!html){if(fo){fo.remove();svgPairs.delete(el);el.style.removeProperty('opacity');}return;}
- const style=getComputedStyle(el),size=parseFloat(style.fontSize)||12;let box;try{box=el.getBBox();}catch{return;}if(!box.width&&!box.height)return;
+// Keep only this flush's nodes. Read transforms before changing any fonts,
+ // then read all boxes before inserting KaTeX overlays.
+const labels=new Set();
+function svgText(el){labels.add(el);}
+function flushLabels(){
+ const items=[];
+ for(const el of labels){
+  if(!el.isConnected||el.closest('[data-plain-svg],.pl-svg-math')||el.querySelector('textPath'))continue;
+  let original=svgFontSizes.get(el);
+  if(!original){original=parseFloat(getComputedStyle(el).fontSize)||12;svgFontSizes.set(el,original);}
+  const matrix=el.getScreenCTM(),scale=matrix?Math.hypot(matrix.a,matrix.b):1;
+  items.push({el,original,scale});
+ }
+ labels.clear();
+ for(const {el,original,scale} of items)if(scale>0)el.style.fontSize=Math.max(original,14/scale)+'px';
+ const writes=[];
+ for(const {el} of items){
+  const html=rich(el.textContent,false,!!el.closest('[data-vector]'));
+  if(!html){writes.push({el});continue;}
+  const style=getComputedStyle(el),size=parseFloat(style.fontSize)||12;
+  let box;try{box=el.getBBox();}catch{continue;}
+  if(box.width||box.height)writes.push({el,html,size,box,style:{textAnchor:style.textAnchor,fill:style.fill,fontWeight:style.fontWeight}});
+ }
+ for(const item of writes)writeLabel(item);
+}
+function writeLabel({el,html,size,box,style}){
+ let fo=svgPairs.get(el);
+ if(!html){if(fo){fo.remove();svgPairs.delete(el);el.style.removeProperty('opacity');}return;}
  const dim=dimensions(html,size),anchor=style.textAnchor,extra=dim.w-box.width;
  if(!fo){fo=document.createElementNS('http://www.w3.org/2000/svg','foreignObject');fo.classList.add('pl-svg-math');fo.setAttribute('pointer-events','none');const div=document.createElement('div');div.setAttribute('xmlns','http://www.w3.org/1999/xhtml');fo.appendChild(div);el.after(fo);svgPairs.set(el,fo);}
  const x=box.x-(anchor==='middle'?extra/2:anchor==='end'?extra:0),y=box.y+(box.height-dim.h)/2;
@@ -73,7 +99,7 @@ function visit(root){if(!root||!root.isConnected)return;if(root.nodeType===3){co
  if(root.nodeType!==1||root.closest(excluded))return;if(root.matches('svg text')){svgText(root);return;}
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n,items=[];while(n=walker.nextNode())items.push(n);for(const item of items)visit(item);
 }
-let pending=new Set(),scheduled=false;function flush(){scheduled=false;observer.disconnect();const nodes=[...pending];pending.clear();for(const node of nodes)visit(node);observer.observe(document.body,{subtree:true,childList:true,characterData:true});}
+let pending=new Set(),scheduled=false;function flush(){scheduled=false;observer.disconnect();const nodes=[...pending];pending.clear();for(const node of nodes)visit(node);flushLabels();observer.observe(document.body,{subtree:true,childList:true,characterData:true});}
 const observer=new MutationObserver(records=>{for(const r of records){if(r.target.parentElement?.closest(excluded)||r.target.nodeType===1&&r.target.closest(excluded))continue;if(r.type==='characterData')pending.add(r.target);else{if(r.target instanceof SVGTextElement)pending.add(r.target);else for(const n of r.addedNodes)pending.add(n);}}if(pending.size&&!scheduled){scheduled=true;queueMicrotask(flush);}});
 // Canvas labels are real KaTeX DOM overlays in the canvas coordinate system.
 if(typeof CanvasRenderingContext2D!=='undefined'){
@@ -109,7 +135,7 @@ if(typeof CanvasRenderingContext2D!=='undefined'){
  const scale=maxWidth&&dim.w>maxWidth?maxWidth/dim.w:1;node.style.display='block';node.style.fontSize=size+'px';node.style.color=typeof this.fillStyle==='string'?this.fillStyle:'#193741';node.style.opacity=this.globalAlpha;node.style.left=box.offsetLeft+'px';node.style.top=box.offsetTop+'px';node.style.transform='matrix('+[m.a*sx,m.b*sy,m.c*sx,m.d*sy,m.e*sx,m.f*sy].join(',')+') translate('+x+'px,'+y+'px) translate('+dx+unit+','+dy+unit+') scaleX('+scale+')';
  };
 }
-window.addEventListener('resize',()=>{requestAnimationFrame(()=>{for(const text of document.querySelectorAll('svg text'))svgText(text);});});
-function start(){pending.add(document.body);flush();document.fonts?.ready.then(()=>{for(const text of document.querySelectorAll('svg text'))svgText(text);});}
+window.addEventListener('resize',()=>{requestAnimationFrame(()=>{for(const text of document.querySelectorAll('svg text'))svgText(text);flushLabels();});});
+function start(){pending.add(document.body);flush();document.fonts?.ready.then(()=>{for(const text of document.querySelectorAll('svg text'))svgText(text);flushLabels();});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

@@ -5,7 +5,7 @@ header{margin-bottom:3px}
 button,select,.back{min-height:32px;border:1px solid #bfd1d6;border-radius:6px;color:inherit;background:white;padding:4px 8px;font:inherit;cursor:pointer;text-decoration:none}
 button:hover,button[aria-pressed=true]{color:#145373;background:#e1f1f7;border-color:#76a9bf}
 #chapters,.pair,.mxDesk{display:grid;gap:5px;grid-template-columns:repeat(4,1fr)}
-#chapters button{font-weight:600;min-height:36px}
+#chapters button{font-weight:var(--hf-strong,600);min-height:36px}
 .mxDesk{grid-template-columns:296px minmax(0,1fr);min-height:0}
 .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 aside,#stage,#electric,#plot,dialog{border:1px solid #c9d8dc;border-radius:8px;background:white;min-width:0;min-height:0}
@@ -21,7 +21,7 @@ aside{padding:7px;font-size:var(--lesson-text,15px)}
 @media(max-width:365px){#equation{font-size:23px}.mxLaw{font-size:19px}}
 #meter,.measurement{background:#f1f7f9;border:1px solid #d5e5ea;border-radius:6px;padding:7px;display:grid;gap:5px}
 #meter>div{display:flex;justify-content:space-between;align-items:center}
-output,#meter strong{color:#145579;font-weight:600;font-variant-numeric:tabular-nums}
+output,#meter strong{color:#145579;font-weight:var(--hf-strong,600);font-variant-numeric:tabular-nums}
 input{accent-color:#21647b}
 input[type=range]{display:block;width:98%;margin:6px 0 0}
 label output{float:right}h2{font-size:16px;margin:2px 0}
@@ -31,11 +31,11 @@ label output{float:right}h2{font-size:16px;margin:2px 0}
 #stage{background:#eef4f3}
 #stage canvas,#electric canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #stage canvas:active,#electric canvas:active{cursor:grabbing}
-.gaussLabel{pointer-events:none;position:absolute;transform:translate(-50%,-50%);color:white;font-size:12px;text-shadow:0 1px 2px #122445}
+.gaussLabel{pointer-events:none;position:absolute;transform:translate(-50%,-50%);color:white;font-size:var(--hf-ui-small,12px);text-shadow:0 1px 2px #122445}
 #views,#badge{position:absolute;top:8px;font-size:14px}
 #views{right:8px;display:grid;gap:4px}
 #dimension{display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:88px}
-#dimension button{font-weight:700}
+#dimension button{font-weight:var(--hf-bold,700)}
 #dimension button[aria-pressed=true]{background:#145579;color:white;border-color:#145579}#badge{left:8px;background:#ffffffed;border:1px solid #ccdcdf;padding:6px 9px;border-radius:6px;max-width:62%}
 #plot{width:100%;height:192px;flex:none}
 dialog{max-width:min(810px,94vw);max-height:88vh;line-height:1.55;padding:22px;color:inherit}
@@ -46,7 +46,7 @@ dialog form{float:right}dialog::backdrop{background:#112e4266}#loading{position:
  #chapters{grid-template-columns:1fr 1fr;font-size:13px}
  .mxDesk{display:flex;flex-direction:column}#view{order:-1}
  #stage,#electric{height:clamp(335px,106vw,480px);flex:none}
- #plot{height:167px}#badge,#views button{font-size:11px;top:4px;padding:4px}#badge{left:4px}#views{right:4px;top:4px;gap:2px}#views button{min-height:27px}
+ #plot{height:167px}#badge,#views button{font-size:var(--hf-ui-tiny,11px);top:4px;padding:4px}#badge{left:4px}#views{right:4px;top:4px;gap:2px}#views button{min-height:27px}
  aside{font-size:15px}#question{font-size:16px}
 }
 #badge{display:flex;flex-direction:column;gap:4px;pointer-events:none}
@@ -64,7 +64,7 @@ dialog form{float:right}dialog::backdrop{background:#112e4266}#loading{position:
 
 #chapters{grid-template-columns:repeat(5,minmax(0,1fr))}
 #mxAppControls{display:flex;flex-direction:column;gap:8px}
-#mxAppControls .measurement output{display:block;font-size:23px}
+#mxAppControls .measurement output{display:block;font-size:var(--hf-output-panel,23px)}
 #mxApplication{display:grid;place-items:center;min-height:0;flex:1;background:#fff;border:1px solid #c9d8dc;border-radius:8px;padding:8px}
 #mxApplication svg{display:block;width:min(100%,850px);height:100%;min-height:0}
 .mxDiagramLabel{font:650 22px "Segoe UI",sans-serif;fill:#21445a}.mxDiagramValue{font:600 19px "Segoe UI",sans-serif;fill:#326991}
@@ -164,7 +164,7 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-rows:minmax(0
 .mxLawExplanation{font-size:13px;line-height:1.2;color:#234957;border-left:3px solid #08768a;padding:3px 6px;background:#edf6f8}
 @media(max-width:700px),(max-width:980px) and (max-height:540px) and (pointer:coarse){body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-rows:auto auto auto auto}}
 
-#mxAppControls .ddMeasurements{display:grid;gap:4px} #mxAppControls .ddMeasurements .mxFieldRead{font-size:.87em} #mxAppControls .ddMeasurements output{white-space:nowrap} #mxApplication .mxCaption{font-size:17px} #mxApplication .mxDiagramLabel{font-size:22px}
+#mxAppControls .ddMeasurements{display:grid;gap:4px} #mxAppControls .ddMeasurements .mxFieldRead{font-size:.87em} #mxAppControls .ddMeasurements output{white-space:nowrap} #mxApplication .mxCaption{font-size:17px} #mxApplication .mxDiagramLabel{font-size:var(--hf-ui-hero,22px)}
 
 
 #mxApplication .ddStudio{position:relative;display:block;width:100%;height:100%;min-height:188px;background:radial-gradient(ellipse at 47% 50%,#284657,#101f2a);border-color:#28434e}
@@ -174,16 +174,16 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-rows:minmax(0
 .ddCurrents div{display:grid;gap:1px;background:#142a36d9;padding:5px 8px;border-radius:6px}
 .ddCurrents span{color:#b9daef;font-variant-numeric:tabular-nums}
 .ddViewTools{position:absolute;top:8px;right:9px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;max-width:76%}
-.ddViewTools button{border:1px solid #6c929e;background:#17323f;color:#e8f4fc;border-radius:5px;line-height:1;font-size:12px;padding:5px 7px;min-height:27px}
+.ddViewTools button{border:1px solid #6c929e;background:#17323f;color:#e8f4fc;border-radius:5px;line-height:1;font-size:var(--hf-ui-small,12px);padding:5px 7px;min-height:27px}
 .ddViewTools button:hover,.ddViewTools button:focus-visible{background:#315c6b}
-.ddLegend{position:absolute;bottom:7px;left:10px;color:#c2d8e6;font-size:12px;background:#142a36bb;padding:3px 6px;border-radius:5px;pointer-events:none}
+.ddLegend{position:absolute;bottom:7px;left:10px;color:#c2d8e6;font-size:var(--hf-legend-small,12px);background:#142a36bb;padding:3px 6px;border-radius:5px;pointer-events:none}
 .ddZones{position:absolute;inset:0;pointer-events:none}
 .ddZones>span{position:absolute;transform:translate(-50%,-50%);background:#143041;color:white;display:grid;place-items:center;width:22px;height:22px;border:1px solid #82a6b1;border-radius:50%;font-size:12px;opacity:.48}
 .ddZones>span[hidden]{display:none}
 .ddZones .is-current{opacity:1;background:#0b7895;border-color:#a1efff;box-shadow:0 0 0 3px #68daf348;font-weight:700}
 .ddRenderError{position:absolute;inset:32% 12%;align-content:center;color:white;background:#193744;text-align:center;border-radius:6px}
 @media(min-width:701px){#mxApplication .ddStudio{min-height:0}}
-@media(max-width:700px){#mxApplication .ddStudio{height:238px;min-height:238px}.ddViewTools button{font-size:11px;padding:4px;min-height:26px}.ddCurrents{top:42px;font-size:11px}.ddCurrents div{padding:3px 5px}}
+@media(max-width:700px){#mxApplication .ddStudio{height:238px;min-height:238px}.ddViewTools button{font-size:var(--hf-ui-tiny,11px);padding:4px;min-height:26px}.ddCurrents{top:42px;font-size:11px}.ddCurrents div{padding:3px 5px}}
 
 #mxApplication .ddStudio{-webkit-text-size-adjust:none;text-size-adjust:none} #mxApplication .ddViewTools{pointer-events:none;flex-wrap:nowrap;max-width:calc(100% - 14px)} #mxApplication .ddViewTools button{pointer-events:auto;white-space:nowrap;flex:0 0 auto} @media(max-width:700px){#mxApplication .ddViewTools button{font:600 11px/1 system-ui!important;min-height:26px!important;padding:4px 5px!important}}
 
@@ -201,7 +201,7 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-rows:minmax(0
 .ddZones .is-current{background:#246e89;color:#fff;border-color:#fff;box-shadow:0 0 0 3px #8cc6db7d;opacity:1}
 #mxApplication .mxSignal.is-law-current{border-color:#98b9c9;background:#f0f7fa}
 #mxApplication .mxLawExplanation b{color:#124d66;margin-right:.35em}
-#mxApplication .mxLawExplanation output{display:inline;font-variant-numeric:tabular-nums;color:#8c431d;font-weight:650;white-space:nowrap;margin-left:.45em}
+#mxApplication .mxLawExplanation output{display:inline;font-variant-numeric:tabular-nums;color:#8c431d;font-weight:var(--hf-emphasis,650);white-space:nowrap;margin-left:.45em}
 #mxLaws button{text-align:left;line-height:1.13}
 @media(max-width:700px){#mxApplication .mxLawExplanation output{white-space:normal}}
 
@@ -214,19 +214,19 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-rows:minmax(0
 .mxTrial{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
 .mxTrial h2{color:#193d53;font-size:17px;line-height:1.13;margin:0}
 #mxTrialButtons{display:flex;flex-wrap:wrap;gap:4px;flex-shrink:0;justify-content:flex-end}
-#mxTrialButtons button{min-height:27px;font-size:13px;font-weight:600;padding:3px 8px;line-height:1.15}
+#mxTrialButtons button{min-height:27px;font-size:var(--hf-ui-note,13px);font-weight:var(--hf-strong,600);padding:3px 8px;line-height:1.15}
 .mxEvidence{display:flex;gap:6px;align-items:stretch}
 .mxSignalGrid,.mxNumbers{flex:1;min-width:0}
 .mxInstrument .mxSignal{display:grid;grid-template-columns:1fr auto;align-items:baseline;color:#275773}
 .mxInstrument .mxSignal:nth-child(2){color:#965020}
 .mxInstrument h3{margin:0;font:650 14px/1.1 "Segoe UI",sans-serif}
-.mxInstrument .mxSignal output{margin-left:4px;color:inherit;white-space:nowrap;font-size:15px}
+.mxInstrument .mxSignal output{margin-left:4px;color:inherit;white-space:nowrap;font-size:var(--hf-output-medium,15px)}
 #mxApplication .mxInstrument .mxSignal svg{height:34px;grid-column:span 2;display:block;overflow:visible}
 .mxZero{stroke:#adbdc5;stroke-width:1;fill:none}.mxTrace{stroke:currentColor;stroke-width:2;fill:none;vector-effect:non-scaling-stroke}
 .mxInstrument .mxDot{fill:currentColor}.mxInstrument .mxCursor{stroke:#7897a9;stroke-width:1;stroke-dasharray:3 2}
 .mxNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 .mxNumbers div{display:grid;align-content:center;gap:3px;padding:4px 8px;border:1px solid #d5e5ea;background:#f6fafb;border-radius:6px;line-height:1.1;font-size:14px}
-.mxNumbers output{font-size:19px;white-space:nowrap;color:#204e69}
+.mxNumbers output{font-size:var(--hf-output-major,19px);white-space:nowrap;color:#204e69}
 #mxApplication[data-law="1"] .mxNumbers div:nth-child(1) output{color:#a4491b}
 #mxApplication[data-law="1"] .mxNumbers div:nth-child(2) output{color:#027358}
 #mxApplication .mxLawExplanation{margin:6px 0 0;padding:3px 6px;font-size:14px;line-height:1.22}
@@ -236,13 +236,13 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-rows:minmax(0
  .mxInstrument .mxSignal{grid-template-columns:1fr}.mxInstrument h3{font-size:12px}
  #mxApplication .mxInstrument .mxSignal svg{grid-column:1;height:27px}
 
- .mxNumbers div{font-size:11px;padding:4px}.mxNumbers output{font-size:15px}
+ .mxNumbers div{font-size:11px;padding:4px}.mxNumbers output{font-size:var(--hf-output-medium,15px)}
   #mxApplication .mxLawExplanation{font-size:12px}
 }
 
 #mxGaussCf[data-sign="minus"] #mxCfSign{fill:#1d6e9a} #mxGaussCf[data-sign="plus"] #mxCfSign{fill:#a45224}
 
-#forms{margin-top:4px} #forms button{min-height:25px;padding:2px;font-size:14px;font-weight:600} #forms[hidden]{display:none} #question.local{font-size:15px;line-height:1.2}
+#forms{margin-top:4px} #forms button{min-height:25px;padding:2px;font-size:var(--hf-ui-normal,14px);font-weight:var(--hf-strong,600)} #forms[hidden]{display:none} #question.local{font-size:15px;line-height:1.2}
 
 #mxProbePin{position:absolute;z-index:5;transform:translate(-50%,-50%);width:44px;height:44px;min-height:0;padding:0;border:0;background:transparent;cursor:grab;touch-action:none;line-height:0;border-radius:50%}
 #mxProbePin:active{cursor:grabbing}
@@ -255,13 +255,13 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-rows:minmax(0
 #mxBalance output{font-variant-numeric:tabular-nums}
 body[data-maxwell-tab="3"] #question:not(.local){font-size:19px;text-align:center}
 body[data-maxwell-tab="3"] #layers>button{grid-column:2;grid-row:2}
-body[data-maxwell-tab="3"] #settings label{font-size:14px}
+body[data-maxwell-tab="3"] #settings label{font-size:var(--hf-ui-normal,14px)}
 
 #mxSurfaceTag{position:absolute;transform:translate(-50%,-50%);pointer-events:none;background:#fffefaed;border:1px solid #977bb5;border-radius:5px;padding:2px 6px;font-size:13px;font-weight:600;color:#694291}
 body[data-maxwell-tab="3"] #handle{color:#006e57;border-color:#33947f}
 /* Double-D scene and two synchronized phase plots. */
 #ddEquation{position:absolute;bottom:40px;left:8px;right:8px;text-align:center;pointer-events:none;color:#15475b;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
-#mxApplication .ddLegend{bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:14px}
+#mxApplication .ddLegend{bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:var(--hf-legend-normal,14px)}
 #mxApplication .ddZones>span:empty{display:none}
 body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:5px}
 #mxApplication .mxInstrument{padding:0;border:0;background:transparent;display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;min-height:0}
@@ -272,7 +272,7 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-columns:minma
 #mxApplication .mxInstrument .mxSignal{grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr);padding:10px 8px 4px;min-height:0;align-items:center}
 #mxApplication .mxInstrument .mxSignal svg{grid-column:1/-1;width:100%;height:100%;max-height:none;min-height:0;cursor:crosshair;touch-action:none;overflow:hidden}
 #mxApplication .mxInstrument .mxSignal h3{font-size:15px}
-#mxApplication .mxInstrument .mxSignal output{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums}
+#mxApplication .mxInstrument .mxSignal output{font-size:var(--hf-output-lead,16px);font-weight:var(--hf-emphasis,650);font-variant-numeric:tabular-nums}
 #mxApplication .ddGrid path{stroke:#829ea9;stroke-width:1;fill:none;vector-effect:non-scaling-stroke}
 #mxApplication .ddGrid text{fill:#4c6572;font:13px "Segoe UI",sans-serif}
 #mxApplication .mxTrace{stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round}
@@ -284,10 +284,10 @@ body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-columns:minma
  body[data-fusion-page="em24-maxwell"] #mxApplication{grid-template-columns:1fr;grid-template-rows:auto auto}
  #mxApplication .ddStudio{height:365px}
  #mxApplication .ddStudio .ddCurrents{top:40px;display:flex;gap:3px}
- #mxApplication .ddLegend{font-size:11px}
+ #mxApplication .ddLegend{font-size:var(--hf-legend-tiny,11px)}
  #ddEquation{bottom:34px;font-size:15px}
  #mxApplication #mxGraphPair{grid-template-rows:repeat(2,212px)}
- #mxApplication .mxInstrument .mxSignal h3,#mxApplication .mxInstrument .mxSignal output{font-size:13px}
+ #mxApplication .mxInstrument .mxSignal h3,#mxApplication .mxInstrument .mxSignal output{font-size:var(--hf-output-note,13px)}
 }
 body[data-maxwell-tab="3"] #question:not(.local){font-size:15px}
 
@@ -302,12 +302,12 @@ body[data-maxwell-tab="4"] #question{text-align:center}
 
 
 
-#mxApplication .mxTick{font-size:13px;line-height:20px;color:#405f70}
+#mxApplication .mxTick{font-size:var(--hf-tick-note,13px);line-height:20px;color:#405f70}
 #mxApplication :is(.mxTick,.mxSignal,.ddCurrents,.ddLegend,.ddZones,.mxTrial) .katex,
 #meter .katex,#settings .katex,#mxBalance .katex,.ddMeasurements .katex,#mxFreqRead .katex,#mxPhaseRead .katex{font-size:1em}
 
 #view{position:relative}
-.mxPlotMath,.mxScaleMath{position:absolute;pointer-events:none;white-space:nowrap;line-height:1;font-size:13px;color:#23455b}
+.mxPlotMath,.mxScaleMath{position:absolute;pointer-events:none;white-space:nowrap;line-height:1;font-size:var(--hf-tick-note,13px);color:#23455b}
 #plot[hidden]~.mxPlotMath{display:none}
 .mxPlotMath .katex,.mxScaleMath .katex,#question.local .katex{font-size:1em}
 
@@ -318,7 +318,7 @@ body[data-maxwell-tab="4"] #question{text-align:center}
 #mxSkin h3{font-size:17px}
 #mxSkin label{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
 #mxSkin input{width:100%}
-#mxSkinResult{font-size:19px;color:#006551}
+#mxSkinResult{font-size:var(--hf-output-major,19px);color:#006551}
 @media(max-width:700px){#mxSkin svg{min-height:235px}}
 
 #mxSkin svg foreignObject div{text-align:center;font-size:15px}
@@ -326,4 +326,4 @@ body[data-maxwell-tab="4"] #question{text-align:center}
 #mxSkin #mxVoltageRead{font-size:15px}
 @media(max-width:700px){#mxSkin svg{min-height:clamp(280px,94vw,410px)}}
 
-#mxApplication #mxGraphPair output{font-size:12px;color:#516c7a;font-weight:400}
+#mxApplication #mxGraphPair output{font-size:var(--hf-output-small,12px);color:#516c7a;font-weight:var(--hf-regular,400)}

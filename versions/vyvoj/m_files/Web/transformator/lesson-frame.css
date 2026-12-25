@@ -19,7 +19,7 @@ main[data-transformer-lesson] .meter strong{font-size:20px;line-height:1.4}
 main[data-transformer-lesson] :is(.linked-equation,.mmf){margin:0;padding:6px;min-height:0}
 main[data-transformer-lesson] #fluxSplit{height:120px;width:100%;display:block}
 main[data-transformer-lesson] :is(.lead,.intro){min-height:2.8em}
-main[data-transformer-lesson] .controlunit small{display:block;font-size:13px;line-height:1.4;min-height:2.8em}
+main[data-transformer-lesson] .controlunit small{display:block;font-size:var(--hf-ui-note,13px);line-height:1.4;min-height:2.8em}
 main[data-transformer-lesson] #sceneSub{min-height:2.8em}
 main[data-transformer-lesson] .link-detail{display:block;min-height:2.8em}
 main[data-transformer-lesson] #magneticCause{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:8px!important;margin-top:0!important}
@@ -49,7 +49,7 @@ main[data-transformer-lesson="tr04-pricna-vetev"] #muValue{display:flex;align-it
 main[data-transformer-lesson="tr04-pricna-vetev"] :is(#phaseValue,#sceneSub,#sceneI,#sceneI2) .katex{font-size:1.08em}
 /* Reserve the closed summary; expanded explanations are handled by a dialog. */
 main[data-transformer-lesson]>details{flex:none;margin:0;padding:0;min-height:36px}
-main[data-transformer-lesson]>details>summary{box-sizing:border-box;padding:8px 12px;font-size:14px;line-height:20px;cursor:pointer}
+main[data-transformer-lesson]>details>summary{box-sizing:border-box;padding:8px 12px;font-size:var(--hf-ui-normal,14px);line-height:20px;cursor:pointer}
 .transformer-explanation{box-sizing:border-box;width:min(1100px,92vw);max-height:88vh;border:1px solid #cbdcd6;border-radius:12px;padding:20px;background:#fff;color:#19313b;overflow:auto;font:14px/1.5 system-ui}
 .transformer-explanation::backdrop{background:#19313b55}
 .transformer-explanation .explanation-close{display:block;margin:0 0 12px auto;padding:6px 12px}
@@ -85,7 +85,7 @@ main[data-transformer-lesson="tr03-schema"]>.controls{height:105px}
 main[data-transformer-lesson="tr03-schema"]>section.card:not(.controls){height:100%;min-height:0;display:flex;flex-direction:column}
 main[data-transformer-lesson="tr03-schema"] .diagram{flex:1;min-height:0;display:flex}
 main[data-transformer-lesson="tr03-schema"] #diagram{height:100%;width:100%;min-width:0!important}
-main[data-transformer-lesson="tr03-schema"]>.grid{flex:1;min-height:0;grid-template-columns:1fr 1fr}
+main[data-transformer-lesson="tr03-schema"]>.grid{flex:0 0 auto;min-height:0;grid-template-columns:1fr 1fr}
 main[data-transformer-lesson="tr03-schema"] .grid .eq{font-size:18px;line-height:1.4;padding:3px 0;margin:4px 0}
 main[data-transformer-lesson="tr06-hodinove-cislo"] .toolbar{margin:0}
 main[data-transformer-lesson="tr06-hodinove-cislo"] .guide{padding:10px 12px;min-height:max(88px,calc(6 * var(--lesson-text)))}
@@ -240,7 +240,7 @@ main[data-transformer-lesson="tr04-pricna-vetev"] :is(.tr04-cause .katex-display
  font-size:var(--lesson-heading);
 }
 
-main[data-transformer-lesson="tr05-rozptylova-reaktance"] #mmfValue{min-height:70px;font-size:18px;display:flex;align-items:center}
+main[data-transformer-lesson="tr05-rozptylova-reaktance"] #mmfValue{min-height:70px;font-size:var(--hf-output-title,18px);display:flex;align-items:center}
 main[data-transformer-lesson="tr05-rozptylova-reaktance"] #fluxSplit{height:150px}
 
 /* Equivalent-circuit chapter: one navigation heading and compact controls. */
@@ -274,9 +274,9 @@ main[data-transformer-lesson="tr03-schema"] .grid :is(td,th),main[data-transform
 main[data-transformer-lesson="tr03-schema"] .grid .katex{font-size:1em}
 main[data-transformer-lesson="tr03-schema"] .schema-parameters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
 main[data-transformer-lesson="tr03-schema"] .schema-parameters [data-tex]{font-size:16px;line-height:1.4}
-main[data-transformer-lesson="tr03-schema"] .schema-summary #change{font-size:21px;min-height:48px;display:flex;align-items:center;margin:4px 0 8px}
-main[data-transformer-lesson="tr03-schema"] .schema-summary table{table-layout:fixed;font-size:16px}
-main[data-transformer-lesson="tr03-schema"] .schema-summary :is(td,th),main[data-transformer-lesson="tr03-schema"] .schema-summary #values td{font-size:16px;padding:5px 6px;text-align:center;white-space:nowrap}
+main[data-transformer-lesson="tr03-schema"] .schema-summary #change{font-size:var(--hf-ui-axis,21px);min-height:48px;display:flex;align-items:center;margin:4px 0 8px}
+main[data-transformer-lesson="tr03-schema"] .schema-summary table{table-layout:fixed;font-size:var(--hf-ui-lead,16px)}
+main[data-transformer-lesson="tr03-schema"] .schema-summary :is(td,th),main[data-transformer-lesson="tr03-schema"] .schema-summary #values td{font-size:var(--hf-output-lead,16px);padding:5px 6px;text-align:center;white-space:nowrap}
 main[data-transformer-lesson="tr03-schema"] .schema-summary tr>th:first-child{width:134px;text-align:left;font:500 14px/1.35 system-ui}
 main[data-transformer-lesson="tr03-schema"] .schema-summary tr:first-child th{font:500 14px/1.35 system-ui}
 main[data-transformer-lesson="tr03-schema"] .schema-summary tr:last-child>:is(td,th){border-bottom:0}
@@ -431,3 +431,8 @@ html[data-compact-lesson] main[data-transformer-lesson="tr03-schema"]{
 }
 html[data-header-transport] .select-time>.actions:has(>#play[hidden]):has(>#reset[hidden]){display:none}
 html[data-compact-lesson][data-header-transport] .select-time .control{margin-top:0!important}
+
+main[data-transformer-lesson="tr08-zkratovy-proud"] .canvas-window #timeMsOut{
+ display:inline-block;inline-size:14ch;flex:none;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums
+}
+

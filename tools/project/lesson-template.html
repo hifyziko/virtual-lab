@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Průmět úsečky</title>
+<link rel="stylesheet" href="../../versions/vyvoj/m_files/fusion/particles/vendor/katex.css">
+<script src="../../versions/vyvoj/m_files/fusion/particles/vendor/katex.js"></script>
+<script src="../../versions/vyvoj/m_files/Web/graphics-tokens.js"></script>
+<script src="../../versions/vyvoj/m_files/Web/graphics-standard.js"></script>
+<script defer src="../../versions/vyvoj/m_files/Web/range-stops.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163642;background:#eef5f5;font:14px system-ui}
+main{width:min(100%,100rem);height:100vh;height:100dvh;min-height:320px;margin:auto;padding:10px;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:8px}
+header,section{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{font-size:1.16em;margin:0 auto 0 0}
+button,section,figure,dialog{background:white;border:1px solid #aac2c6;border-radius:8px;padding:8px;color:inherit;margin:0}
+button{cursor:pointer;font:inherit;min-height:36px}
+button:focus-visible,input:focus-visible{outline:3px solid #356ac3}
+button:hover{background:#e2f5f1}
+section{display:grid;grid-template-columns:auto minmax(0,1fr) 6em 7.6em auto}
+input{margin:0;width:100%;height:34px}
+output{text-align:center;font-variant-numeric:tabular-nums}
+article{display:grid;min-height:0;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}figure{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr)}figcaption{font-weight:600}svg{display:block;width:100%;height:100%}
+dialog{margin:auto;max-width:min(95vw,34em);padding:16px;font-size:1.15em}
+dialog::backdrop{background:#16364280}
+@media(max-aspect-ratio:6/5){article{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){h1{width:100%}section{grid-template-columns:auto minmax(0,1fr) 6em}#toggle{grid-column:1/3}}
+</style>
+<body>
+<template id="lesson">
+<header><h1>Průmět úsečky</h1><button id="guide">Ovládání a výklad</button><button id="full">Celá obrazovka</button></header>
+<section><label for="angle">Úhel</label><input id="angle" type="range" min="0" max="180" step="1" value="90" data-range-stops="30 45 60 90 120 135 150"><output for="angle"></output>
+<button id="toggle">Spustit</button><button id="reset">Reset</button></section>
+<article><figure><figcaption>Úsečka a její vodorovný průmět</figcaption><svg id="plot" viewBox="-130 -124 260 155" role="img" aria-label="Otáčející se úsečka a její vodorovný průmět">
+<path d="M-120 0H120 M0 -110V18" stroke="#69838a" fill="none"/>
+<path d="M-100 0 A100 100 0 0 1 100 0" fill="none" stroke="#c1d5d9"/>
+<line id="guideLine" stroke="#476469" stroke-dasharray="2 2"/>
+<line id="projection" stroke="#b57825" stroke-width="4"/>
+<line id="arm" stroke="#356ac3" stroke-width="2.5"/>
+<circle id="tip" fill="#163642" r="3"/></svg></figure>
+<figure><figcaption id="chartLabel">Poměr průmětu k délce úsečky podle úhlu</figcaption>
+<svg id="curve" role="img" aria-labelledby="chartLabel" viewBox="0 0 280 195">
+<path stroke="#d0dfdf" fill="none" d="M35 21H255V165H35 M145 21V165"/>
+<path stroke="#657f85" fill="none" d="M35 15V170 M30 93H260"/>
+<g fill="#163642" text-anchor="middle" font-size="10">
+<text x="18" y="24">1</text><text x="18" y="96">0</text><text x="18" y="168">−1</text>
+<text x="35" y="182">0°</text><text x="145" y="182">90°</text><text x="255" y="182">180°</text>
+</g>
+<path id="cosine" stroke="#356ac3" stroke-width="1.6" fill="none"/>
+<line id="sample" stroke="#b57825" stroke-width="3" y1="93"/>
+<circle id="point" r="3" fill="#163642"/></svg></figure></article>
+<dialog><h2>Vodorovný průmět</h2><p>Táhni jezdcem od nuly k pravému úhlu a dál. Sleduj zlatou úsečku. Při pravém úhlu se zkrátí na nulu. Pak její konec přejde doleva, protože kosinus úhlu změní znaménko. Na druhém grafu odečti poměr průmětu k délce úsečky. Porovnej hodnoty při 60 a 120 stupních.</p><p id="formula"></p><form method="dialog"><button>Zavřít</button></form></dialog>
+</template>
+<main></main>
+<script>
+'use strict';
+function mount(root){
+ const owner=new AbortController(),on=(node,event,action)=>node.addEventListener(event,action,{signal:owner.signal});
+ root.replaceChildren(document.querySelector('#lesson').content.cloneNode(true));
+ const get=s=>root.querySelector(s),input=get('#angle'),play=get('#toggle'),dialog=get('dialog');
+ const arm=get('#arm'),tip=get('#tip'),guide=get('#guideLine'),projection=get('#projection'),out=get('output');
+ katex.render('x=l\\cos\\alpha',get('#formula'));
+ const sample=get('#sample'),point=get('#point');
+ get('#cosine').setAttribute('d',Array.from({length:181},(_,a)=>(a?'L':'M')+(35+a*220/180)+' '+(93-72*Math.cos(a*Math.PI/180))).join(' '));
+ let running=false,frame=0,last=null,position=90,drawn=null;
+ function paint(){
+  const a=input.valueAsNumber;
+  if(a===drawn)return;
+  drawn=a;
+  const x=100*Math.cos(a*Math.PI/180),y=-100*Math.sin(a*Math.PI/180);
+  arm.setAttribute('x2',x);arm.setAttribute('y2',y);
+  tip.setAttribute('cx',x);tip.setAttribute('cy',y);
+  guide.setAttribute('x1',x);guide.setAttribute('x2',x);guide.setAttribute('y1',y);
+  projection.setAttribute('x2',x);
+  const sx=35+a*220/180,sy=93-.72*x;
+  sample.setAttribute('x1',sx);sample.setAttribute('x2',sx);sample.setAttribute('y2',sy);
+  point.setAttribute('cx',sx);point.setAttribute('cy',sy);
+  katex.render(a+'^\\circ',out,{output:'html'});
+ }
+ function schedule(){
+  if(!frame&&!document.hidden&&!owner.signal.aborted)frame=requestAnimationFrame(tick);
+ }
+ function tick(t){
+  frame=0;
+  if(running){
+   if(last!==null)position=(position+(t-last)*.03)%180;
+   last=t;input.value=Math.round(position);schedule();
+  }
+  paint();
+ }
+ function stop(){
+  cancelAnimationFrame(frame);frame=0;last=null;
+ }
+ function playback(enable){
+  stop();running=enable;play.textContent=enable?'Pozastavit':'Spustit';
+  if(enable)schedule();
+ }
+ on(input,'input',()=>{position=input.valueAsNumber;last=null;schedule()});
+ on(play,'click',()=>playback(!running));
+ on(get('#reset'),'click',()=>{playback(false);input.value=input.defaultValue;position=input.valueAsNumber;paint()});
+ on(get('#guide'),'click',()=>dialog.showModal());
+ on(get('#full'),'click',()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen());
+ on(document,'visibilitychange',()=>document.hidden?stop():schedule());
+ const observer=new ResizeObserver(()=>{
+  const metrics=HiFyzikoGraphics.screen(innerWidth);
+  const unit=get('#curve').getScreenCTM()?.a;
+  root.style.fontSize=metrics.ui+'px';
+  if(unit>0)get('#curve g').setAttribute('font-size',metrics.tick/unit);
+ });
+ observer.observe(root);
+ paint();
+ return function dispose(){
+  owner.abort();stop();observer.disconnect();
+  if(dialog.open)dialog.close();
+  root.replaceChildren();
+ };
+}
+let dispose;
+function enter(){dispose?.();dispose=mount(document.querySelector('main'))}
+addEventListener('pagehide',()=>{dispose?.();dispose=null});
+addEventListener('pageshow',()=>{if(!dispose)enter()});
+enter();
+</script>
+</body></html>

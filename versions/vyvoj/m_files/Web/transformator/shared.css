@@ -20,8 +20,8 @@ main>.card:first-of-type{margin-top:0}
 /* Match the compact synchronous lessons without changing control grids or diagrams. */
 .layout,.lab,.plotrow,.gridplots{gap:9px}
 .card h2{margin-top:0;margin-bottom:6px}
-button,.button,select{font-size:12px}
+button,.button,select{font-size:var(--hf-ui-small,12px)}
 button,.button{padding:5px 9px}
 main>details{margin-top:8px}
-main>details>summary{padding:8px 12px;font-size:12px}
+main>details>summary{padding:8px 12px;font-size:var(--hf-ui-small,12px)}
 @media(max-width:650px){main{max-width:100%}.layout,.lab,.plotrow,.gridplots{gap:8px}}

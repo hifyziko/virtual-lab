@@ -180,7 +180,14 @@
  };
  $('endCircuit').onclick=()=>$('schemeDialog').close();
  const overview=$('stationOverview'), enlarged=$('stationDiagram');
- $('schemeDialog').addEventListener('close',()=>enlarged.replaceChildren());
+ function schemeScale(zoom){
+  enlarged.classList.toggle('magnified',zoom);
+  $('schemeScale').setAttribute('aria-pressed',String(zoom));
+  $('schemeScale').textContent=zoom?'Celé schéma':'Přiblížit 2×';
+  enlarged.scrollTop=0;enlarged.scrollLeft=0;
+ }
+ $('schemeScale').onclick=()=>schemeScale(!enlarged.classList.contains('magnified'));
+ $('schemeDialog').addEventListener('close',()=>{schemeScale(false);enlarged.replaceChildren()});
  const tapInput=()=>$(['slip','dual'].includes(mode)?'feed':'excitation');
  function setTap(){
   const input=tapInput();

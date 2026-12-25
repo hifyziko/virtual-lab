@@ -93,13 +93,13 @@ main[data-machine-viewport="sm03-torque"] .settings{gap:7px;height:100%;min-heig
 main[data-machine-viewport="sm03-torque"] .settings>.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:2px 0}
 main[data-machine-viewport="sm03-torque"] .settings>.preset-row{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:5px;align-items:center}
 main[data-machine-viewport="sm03-torque"] .torque-resistance{display:flex;align-items:center;gap:4px;padding-right:5px;white-space:nowrap}
-main[data-machine-viewport="sm03-torque"] .preset-row button{min-height:34px;padding:5px 4px;font-size:14px}
+main[data-machine-viewport="sm03-torque"] .preset-row button{min-height:34px;padding:5px 4px;font-size:var(--hf-ui-normal,14px)}
 main[data-machine-viewport="sm03-torque"] .settings>.voltage-box{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,9fr) minmax(0,11fr);flex:1 1 0;min-height:300px;gap:8px;margin-top:0;padding-top:7px}
 main[data-machine-viewport="sm03-torque"] .voltage-box>:is(.torque-angles,.torque-rotor){display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:6px 8px;border:1px solid #e1e9e5;border-radius:8px}
 main[data-machine-viewport="sm03-torque"] .settings #voltage{flex:1 1 0;width:100%;height:0;min-height:0;contain:size}
 main[data-machine-viewport="sm03-torque"] .torque-diagram-text{display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;min-width:0;flex-shrink:0}
 main[data-machine-viewport="sm03-torque"] .torque-diagram-text h3{margin:0;font-size:14px}
-main[data-machine-viewport="sm03-torque"] .torque-diagram-text .angle-readouts{display:flex;flex-wrap:wrap;gap:3px 10px;margin:0;font-size:14px}
+main[data-machine-viewport="sm03-torque"] .torque-diagram-text .angle-readouts{display:flex;flex-wrap:wrap;gap:3px 10px;margin:0;font-size:var(--hf-output-normal,14px)}
 main[data-machine-viewport="sm03-torque"] .torque-rotor .rotor-example-heading{justify-content:flex-start;flex-wrap:wrap;gap:3px 12px}
 main[data-machine-viewport="sm03-torque"] .torque-rotor svg{flex:1 1 0;width:100%;height:0;min-height:0;max-width:none;aspect-ratio:auto;contain:size}
 main[data-machine-viewport="sm03-torque"] .graph-panel{height:100%;min-height:0}
@@ -108,11 +108,11 @@ main[data-machine-viewport="sm03-torque"] .graph-panel .equations article .formu
 /* Traction: square main plot needs less width; the right data band gets fewer rows. */
 main[data-machine-viewport="am04-trakcni"] .traction-layout{grid-template-columns:minmax(0,min(46%,calc(var(--module-host-height,1000px) - 300px))) minmax(0,1fr)}
 main[data-machine-viewport="am04-trakcni"] .fitted .readouts{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-main[data-machine-viewport="am04-trakcni"] .fitted .readouts b{font-size:15px;margin-top:2px}
+main[data-machine-viewport="am04-trakcni"] .fitted .readouts b{font-size:var(--hf-output-medium,15px);margin-top:2px}
 main[data-machine-viewport="am04-trakcni"] .fitted aside>.card:first-child{font-size:12px;padding:8px}
 main[data-machine-viewport="am04-trakcni"] .fitted aside>.card:first-child h2{font-size:14px;margin:0 0 4px}
 main[data-machine-viewport="am04-trakcni"] .fitted .readouts>div{padding:4px 6px}
-main[data-machine-viewport="am04-trakcni"] .fitted .readouts small{font-size:11px;line-height:1.2}
+main[data-machine-viewport="am04-trakcni"] .fitted .readouts small{font-size:var(--hf-output-tiny,11px);line-height:1.2}
 main[data-machine-viewport="am04-trakcni"] .fitted .status{font-size:12px;line-height:1.3;padding:5px 7px}
 main[data-machine-viewport="am04-trakcni"] .fitted aside>.card:first-child .note{font-size:11px;line-height:1.3;margin:4px 0}
 main[data-machine-viewport="am04-trakcni"] .fitted .warning-slot .warning{font-size:11px;line-height:1.3}
@@ -218,8 +218,9 @@ main[data-machine-viewport="am02-momentova-charakteristika"] .schema-pane>:not(.
 main[data-machine-viewport="am02-momentova-charakteristika"] .schema-pane>.schema-scroll{flex:1 1 0;min-height:140px;display:flex;overflow:visible}
 main[data-machine-viewport="am02-momentova-charakteristika"] .schema-pane #schema{width:100%;height:100%;min-width:0;max-height:none;align-self:stretch}
 main[data-machine-viewport="am02-momentova-charakteristika"] .schema-pane #schemaInfo{
- display:grid;grid-template-rows:repeat(2,calc(var(--lesson-heading) * 1.4));
- align-items:center;height:auto;min-height:0;line-height:1.35;white-space:nowrap;
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;
+ min-height:calc(var(--lesson-heading) * 5);height:auto;line-height:1.35;white-space:normal;
+ & .schema-caption{white-space:normal;overflow-wrap:anywhere}
 }
 main[data-machine-viewport="am02-momentova-charakteristika"] .layout>aside>.operating-panel{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;height:auto;min-height:0;padding:9px 11px;overflow:visible}
 main[data-machine-viewport="am02-momentova-charakteristika"] .operating-panel>section{height:auto;min-height:0;margin:0;padding:0;align-content:start;overflow:visible}
@@ -286,7 +287,7 @@ main[data-machine-viewport="sm08-rotor-dq"]>.theory{grid-column:1/-1;grid-row:5}
 main[data-machine-viewport="sm08-rotor-dq"] .views .scene-head{display:block}
 main[data-machine-viewport="sm08-rotor-dq"] .views .scene-head span{display:none}
 main[data-machine-viewport="sm08-rotor-dq"] .views .drag-hint{font-size:13px;margin:3px 0 0}
-main[data-machine-viewport="sm08-rotor-dq"] .charts .legend{font-size:17px;gap:18px;margin:7px 0}
+main[data-machine-viewport="sm08-rotor-dq"] .charts .legend{font-size:var(--hf-legend-large,17px);gap:18px;margin:7px 0}
 main[data-machine-viewport="sm08-rotor-dq"] .charts h2{font-size:19px}
 
 /* One experiment view; explanation and calculations live in its disclosure. */
@@ -346,6 +347,22 @@ main.uniform-module-layout[data-machine-viewport="sm01-princip"] > :not(.workspa
  flex-shrink:0;
 }
 main[data-machine-viewport="sm01-princip"] :is(.inspector .status,.energy-flow){min-height:0}
+/* A short readings panel must not paint the load controls over the legend.
+   Size the compact mode in lines of the actual scaled lesson text. */
+@media (min-width:1150px){
+html:not([data-telefon]) main[data-machine-viewport="sm01-princip"] .workspace>.inspector{
+ container:princip-readings / size;
+ overflow-y:auto;
+ scrollbar-width:thin;
+}
+@container princip-readings (height < 30em){
+ .inspector :is(.angle-reading,.torques,.status,.energy-flow){line-height:1.24}
+ .inspector .torque-row{margin-bottom:1px}
+ .inspector .angle-reading p{margin-block:2px}
+ .inspector .load-step-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inspector .load-step-actions button{padding-inline:1px}
+}
+}
 main[data-machine-viewport="sm01-princip"] .range-labels{display:none}
 main[data-machine-viewport="sm01-princip"] .workspace>.charts{
  grid-template-rows:minmax(0,55fr) minmax(0,45fr);
@@ -537,7 +554,7 @@ html[data-compact-lesson] main[data-machine-viewport="sm08-rotor-dq"] .transform
 }
 html[data-compact-lesson] main[data-machine-viewport="sm04-transients"]{
  --module-compact-fill-width:1;
- .history-label{font-size:23px!important}
+ .history-label{font-size:var(--hf-ui-panel,23px)!important}
  .history-label .katex{font-size:1em}
  svg foreignObject:has(.history-label){overflow:visible}
 }
@@ -563,6 +580,10 @@ html[data-compact-lesson] main[data-machine-viewport="sm08-rotor-dq"] .transform
  grid-template-rows:minmax(0,1fr) max-content;
  .insight{height:max-content;grid-template-rows:max-content max-content}
  .insight>div:first-child{min-height:0}
+}
+/* The circular field is height-limited. Share the extra width with both traces. */
+main.uniform-module-layout[data-machine-viewport="am05-odpor-rotoru"]>.views{
+ grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)
 }
 html[data-compact-lesson] main.uniform-module-layout[data-machine-viewport="am05-odpor-rotoru"]{
  --module-compact-fill-width:1;
@@ -730,3 +751,21 @@ html[data-compact-lesson] main[data-pmsm=phasor]>.parameter-panel{grid-template-
 html[data-compact-lesson] main[data-pmsm=phasor]>.parameter-panel .mode-options{min-height:0;border-top:1px solid var(--line);padding-top:2px}
 html[data-compact-lesson] main[data-pmsm=phasor]>.parameter-panel .layerbar{display:flex;justify-content:start;min-height:0;gap:5px 16px}
 html[data-compact-lesson] main[data-pmsm=drive][data-run-controls=true] .parameter-panel .control>span{min-height:0}
+/* Reserve space for the actual legends and the two readout columns in short windows. */
+html[data-laptop-frame] main[data-machine-viewport="am02-momentova-charakteristika"]>.layout{
+ grid-template-columns:minmax(0,1fr) min(31%,710px)
+}
+html[data-laptop-frame] main[data-machine-viewport="sm12-synchronizing"] .chart-head{
+ flex:none;height:auto;min-height:max-content
+}
+html[data-laptop-frame] main[data-machine-viewport="sm12-synchronizing"] #chartNote{
+ height:auto;min-height:1.4em
+}
+
+/* Size the formula rows to the fraction and underbrace in the lossless case. */
+main[data-machine-viewport="sm03-torque"] .graph-panel .equations{
+ grid-template-rows:max(165px,calc(7.75 * var(--lesson-text))) max(94px,calc(4.4 * var(--lesson-text)));
+}
+main[data-machine-viewport="am02-momentova-charakteristika"] .harmonics .harm-include{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+main[data-machine-viewport="am02-momentova-charakteristika"] .time-gain:has(input:disabled){opacity:.65}
+

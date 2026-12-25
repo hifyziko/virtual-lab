@@ -8,6 +8,7 @@
   const unit = s => s==='1'?'':s;
   const controlled=id==='tyristory',isRectifier=id==='diody'||controlled;
   let showSwitchingStrip=true;
+  let plottedCompact;
   let stepTimeInitialized=false;
   const fixedLimits=lesson.axisLimits;
   const probeStart=lesson.signals.length;
@@ -128,6 +129,12 @@
     pwm:'3f napěťový střídač – Teorie (KEV FEL ZČU), závěrečný snímek PWM.',
   };
   const recording=lesson.recording||recordings[id];
+  if(id==='jednofazovy')$('story').insertAdjacentHTML('beforeend',
+    '<p>Při obdélníkovém řízení nastavte nejnižší frekvenci '+tex('1\\,\\mathrm{Hz}')+
+    '. Můstek přepíná polaritu po půlperiodě, tedy po '+tex('0{,}5\\,\\mathrm{s}')+
+    '. Vraťte se na '+tex('50\\,\\mathrm{Hz}')+' a porovnejte čas mezi přepnutími. Klesne na '+
+    tex('10\\,\\mathrm{ms}')+', protože perioda je převrácená hodnota frekvence. U PWM můžete nastavit i '+
+    tex('0\\,\\mathrm{Hz}')+'. Pak se zastaví fáze řídicí sinusovky.</p>');
   if(recording)$('story').insertAdjacentHTML('beforeend','<h3>Výukové video KEV</h3><p>'+recording+'</p>');
   if(id==='diody'){
     const description=document.createElement('p');
@@ -186,6 +193,26 @@
         update();
       };
       el.oninput=['mode','wave','controlMode'].includes(c.key)?()=>ConverterDiagram.changeMode(applyControl):applyControl;
+      if(id==='jednofazovy'&&c.key==='mode'){
+        let pending=false;
+        el.oninput=()=>{
+          pending=true;
+          ConverterDiagram.changeMode(()=>{pending=false;applyControl();});
+        };
+        el.onchange=()=>{if(!pending&&el.value!==bridgeMode())applyControl();};
+        // History navigation can restore form values without an input event.
+        window.addEventListener('pageshow',()=>setTimeout(()=>{
+          if(el.value===bridgeMode()&&$('refHz').valueAsNumber===p.refHz&&
+            $('afterHz').valueAsNumber===p.afterHz)return;
+          p.refHz=$('refHz').valueAsNumber;
+          p.afterHz=$('afterHz').valueAsNumber;
+          applyControl();
+        },0));
+      }else if(id==='jednofazovy'&&['refHz','afterHz'].includes(c.key)){
+        el.onchange=()=>{
+          if(el.valueAsNumber!==p[c.key])applyControl();
+        };
+      }
     }
     const isLoad=(id==='tyristory'&&c.key==='angle')||['load','resistance','inductance','emf','lag','phi','inputVoltage','outputVoltage'].includes(c.key);
     if(['mode','wave'].includes(c.key)){
@@ -316,9 +343,20 @@
     Object.assign(input,{min:0,max:Math.max(p.stepMs+40,40*(p.recordFactor??1)),value:p.stepMs});
     stepTimeInitialized=true;
   }
+  function bridgeMode(){
+    return p.mode+(p.frequencyStep?'Step':'');
+  }
   function update(){
     settings.classList.toggle('paired-settings',pulse||(id==='pwm'&&p.wave==='step')||(id==='jednofazovy'&&p.frequencyStep));
     if(id==='jednofazovy'){
+      const input=$('refHz'),square=p.mode==='six';
+      const min=square?String(ConverterModel.squareFrequency(0)):'0';
+      if(input.min!==min){
+        input.min=min;
+        input.list.options[0].value=min;
+      }
+      if(square)p.refHz=ConverterModel.squareFrequency(p.refHz);
+      if(input.valueAsNumber!==p.refHz)input.value=p.refHz;
       if(p.frequencyStep&&!stepTimeInitialized){
         const settleMs=p.load==='r'?0:5*p.inductance/p.resistance;
         initializeStepTime(Math.max(settleMs,1000*referenceWindow(p.refHz)));
@@ -403,7 +441,7 @@
       if(id==='pwm'&&['depth','level','levelAfter'].includes(c.key)){
         const visible=c.key==='depth'?['sine','triangle'].includes(p.wave):
           p.wave==='step';
-        $(c.key).parentElement.style.display=visible?'':'none';
+        $(c.key).parentElement.hidden=!visible;
       }
       const inactive=(c.key==='duty'&&id==='pwm'&&p.mode!=='fixed')||
         (c.key==='depth'&&['fixed','six'].includes(p.mode))||(c.key==='carrier'&&p.mode==='six')||
@@ -651,6 +689,8 @@
     const bands=keysByBand.map((_,band)=>band).filter(band=>keysByBand[band].length);
     const strip=fft?{height:0,markup:''}:conductionStrip(bands.length?0:chartBottom);
     const pitch=(chartBottom-strip.height)/Math.max(1,bands.length);
+    // ResizeObserver retries when each band has room below its legend.
+    if(bands.some(b=>pitch<=8+legendHeight*(isRectifier?Math.ceil(keysByBand[b].length/5):1)))return;
     const stripAfterSignals=(pulse||id==='pwm')&&bands[0]===0;
     const stripY=stripAfterSignals?pitch:0;
     markup+='<g transform="translate(0 '+stripY+')">'+strip.markup+'</g>';
@@ -735,20 +775,7 @@
           }
           data+='H'+x(end);
         }else{
-          data='M'+x(start)+' '+y(value(start)).toFixed(3);
-          // Preserve the endpoints and extrema in chronological order in every pixel column.
-          const columns=Math.max(1,Math.round(svg.clientWidth*740/840*(window.devicePixelRatio||1)));
-          for(let col=0;col<Math.min(columns,span);col++){
-            const total=Math.min(columns,span);
-            const first=start+1+Math.floor(col*span/total),last=start+Math.floor((col+1)*span/total);
-            let low=first,high=first;
-            for(let i=first+1;i<=last;i++){
-              if(value(i)<value(low))low=i;
-              if(value(i)>value(high))high=i;
-            }
-            for(const i of [...new Set([first,low,high,last])].sort((a,b)=>a-b))
-              data+='L'+x(i)+' '+y(value(i)).toFixed(3);
-          }
+          data=ConverterDiagram.sampledCurve(svg,start,end,x,y,value);
         }
         if(k==='fft'){
           markup+='<path id="fftWave" class="trace" clip-path="url(#bandClip'+band+')" stroke="'+fft.color+'" d="'+data+'"/>';
@@ -776,6 +803,7 @@
     const xUnit=isRectifier?'\\omega t\\;[{}^\\circ]':microseconds?'t\\,/\\,\\mu\\mathrm{s}':'t\\,/\\,\\mathrm{ms}';
 
     svg.innerHTML=markup+label(709,height-24,xUnit,110,axisHeight)+'<path id="marker" class="marker" d="'+cursorPath+'"/>'+markerMarkup;
+    plottedCompact=compact;
     const eventTime=p.stepMs/1000;
     if(eventTime>=timeAt(start)&&eventTime<=timeAt(end)){
       const stepX=76+740*(eventTime-timeAt(start))/(timeAt(end)-timeAt(start));
@@ -933,11 +961,24 @@
   if(id==='jednofazovy')spectrum=ConverterSpectrum.mount({
     $,tex,decimal,p,signals:lesson.signals,probes,available,signalColor,plot,lastCycle
   });
+  // A new same-origin frame can be populated after the host has chosen
+  // its viewport mode. Use the existing host decision on the first plot.
+  if(window.frameElement && window.parent.document.documentElement.hasAttribute('data-compact-lesson')){
+    document.documentElement.setAttribute('data-compact-lesson','');
+  }
   update();
   const sizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>plot()):null;
   sizeObserver?.observe($('plot'));
+  // The host can select compact mode after the initial plot without resizing
+  // the SVG. Each converter keeps its own time base and scale in plot().
+  const compactObserver=typeof MutationObserver==='function'
+    ?new MutationObserver(()=>{
+      const compact=document.documentElement.hasAttribute('data-compact-lesson');
+      if(compact!==plottedCompact)plot();
+    }):null;
+  compactObserver?.observe(document.documentElement,{attributes:true,attributeFilter:['data-compact-lesson']});
   const headerObserver=typeof ResizeObserver==='function'?new ResizeObserver(fitSettings):null;
   headerObserver?.observe(header);
   document.fonts?.ready.then(fitSettings);
-  window.HiFyzikoFusionDispose=()=>{stop();sizeObserver?.disconnect();headerObserver?.disconnect();};
+  window.HiFyzikoFusionDispose=()=>{stop();sizeObserver?.disconnect();compactObserver?.disconnect();headerObserver?.disconnect();};
 })();

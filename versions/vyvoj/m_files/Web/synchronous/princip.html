@@ -1,13 +1,13 @@
-<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Princip synchronního stroje · pole a rotor</title><style>:root{--green:#007e6c;--gold:#a76914;--purple:#8661b1;--blue:#346fc0;--ink:#19313b;--muted:#60747b;--line:#d9e2e1;--bg:#eef2f1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,'Segoe UI',sans-serif}main{max-width:1600px;margin:auto;padding:10px 16px}.hero{margin:0 0 10px}.hero>span{font-size:10px;letter-spacing:1.5px;color:var(--green)}h1{font-size:25px;margin:0}h2{font-size:14px;margin:0}p{margin:5px 0;color:var(--muted)}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}button,select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:white;padding:5px 9px}button{cursor:pointer;white-space:nowrap;font-size:12px}button:hover{background:#edf6f3;border-color:#8eb7aa}button[aria-pressed=true]{background:var(--green);color:white}button:disabled{opacity:.5;cursor:default}input{accent-color:var(--green)}input[type=range]{min-width:0;cursor:pointer}input[type=checkbox]{margin:0;width:14px;height:14px}select{font-size:12px}.drive-row{display:grid;grid-template-columns:minmax(250px,1fr) auto;gap:24px;align-items:center}.angle-control{display:block}.angle-control>span:first-child{display:flex;justify-content:space-between;color:var(--green);font-size:13px;font-weight:600}.angle-control output{font-size:19px;font-variant-numeric:tabular-nums}.angle-control input{width:100%;display:block;margin:3px 0;height:21px}.range-labels{display:flex;justify-content:space-between;font-size:10px;color:#81928f}.drive-tools{display:grid;gap:7px}.button-row{display:flex;gap:6px;justify-content:flex-end}.machine-controls{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;border-top:1px solid #e8eeeb;margin-top:8px;padding-top:8px}.machine-controls label{display:flex;align-items:center;gap:7px;font-size:12px}.machine-controls .inertia{margin-left:auto}.inertia input{width:110px}.inertia output{min-width:24px}.toggle{padding:4px 0}.toggle.gold input{accent-color:var(--gold)}.toggle.purple input{accent-color:var(--purple)}.toggle.blue input{accent-color:var(--blue)}.disabled{opacity:.42}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 265px;gap:9px;margin-top:9px;align-items:stretch}.scene-card{padding:10px;display:flex;flex-direction:column}.scene-head{min-height:41px}.view-tag{font-size:11px;color:var(--muted);display:block;margin-top:2px}.machine{display:block;width:100%;flex:1;height:clamp(320px,calc(var(--window-height,100dvh) - 400px),540px);min-height:300px}.machine text{font-family:system-ui;fill:var(--ink)}.machine.draggable{cursor:grab;touch-action:none}.machine.draggable.dragging{cursor:grabbing}.scene-footer{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;border-top:1px solid #edf1ef;padding-top:7px;flex-wrap:wrap}.scene-footer b{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;display:inline-block;min-width:45px}.unit{font-size:10px;color:var(--muted)}.green{color:var(--green)}.gold{color:var(--gold)}.purple{color:var(--purple)}.blue{color:var(--blue)}.inspector{display:flex;flex-direction:column;gap:9px}.angle-reading{border-bottom:1px solid var(--line);padding-bottom:9px}.angle-reading>span{font-size:12px;color:var(--muted)}.angle-reading strong{display:block;font-size:30px;color:var(--gold);font-weight:400;line-height:1.3}.angle-reading b{font-weight:500;font-variant-numeric:tabular-nums}.angle-reading p{font-size:11px;min-height:16px}.status{display:flex;align-items:center;gap:7px;font-size:13px}.status-dot{width:7px;height:7px;background:var(--green);border-radius:50%;flex:none}.status-dot.slip{background:#ba6a34}.explanation{font-size:12px;line-height:1.55;min-height:57px;margin:0}.torques h2{margin:4px 0 9px;font-size:13px}.torque-row{display:grid;grid-template-columns:1fr auto;gap:3px 9px;font-size:12px;margin-bottom:7px}.torque-row b{font-weight:500;font-variant-numeric:tabular-nums}.torque-track{grid-column:1/-1;height:6px;background:#eef2f0;border-radius:4px;position:relative}.torque-track:after{content:'';position:absolute;left:50%;top:-2px;width:1px;height:10px;background:#b7c8c2}.torque-track i{position:absolute;height:6px;left:50%;background:currentColor;border-radius:4px}.torque-total{border-top:1px solid var(--line);margin-top:12px;padding-top:9px;display:flex;gap:8px;align-items:center}.torque-total>span{font-size:11px;color:var(--muted)}.torque-total b{font-size:24px;color:var(--green);font-weight:500;min-width:57px}.torques small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.construction-note{font-size:11px;margin-top:auto;padding:7px 8px;background:#f3f6f4;border-radius:6px}.view-controls{display:flex;align-items:center;gap:9px 18px;flex-wrap:wrap;padding:8px 2px;font-size:11px}.view-controls label{display:flex;gap:6px;align-items:center}.legend{margin-left:auto;color:var(--muted);font-size:11px}.legend i{font-style:normal;margin-left:7px}.advanced,.theory{margin-top:8px;padding:0}summary{padding:10px 12px;cursor:pointer;font-size:12px;color:var(--green);font-weight:650}.advanced-grid,.theory-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:8px 14px 14px}.advanced-grid label{display:flex;align-items:center;gap:10px;font-size:12px;margin-bottom:10px}.advanced-grid label input{flex:1}.advanced-grid output{min-width:35px}.advanced p,.theory p{font-size:12px;line-height:1.6}.advanced svg{width:100%;height:150px}.theory h2{margin:5px 0}a{color:var(--green)}:focus-visible{outline:3px solid #d2a43f;outline-offset:2px}[hidden]{display:none!important}@media(max-width:1100px){.workspace{grid-template-columns:1fr 1fr}.inspector{grid-column:1/-1;display:grid;grid-template-columns:170px 1fr 1fr;gap:7px 16px}.angle-reading{grid-row:1/4;border-bottom:0;border-right:1px solid var(--line)}.torques{grid-column:3;grid-row:1/4}.construction-note{grid-column:1/-1}.explanation{min-height:0}.machine{height:380px}.machine-controls .inertia{margin-left:0}.legend{margin-left:0}}@media(max-width:650px){main{padding:8px}.drive-row{grid-template-columns:1fr;gap:8px}.drive-tools{display:flex;flex-wrap:wrap;gap:6px}.button-row{justify-content:flex-start;flex-wrap:wrap}.machine-controls{gap:6px 13px}.workspace{grid-template-columns:1fr}.machine{height:370px}.inspector{grid-column:auto;grid-template-columns:1fr 1fr}.angle-reading{grid-row:auto;border-right:0}.status{grid-column:2;grid-row:1;align-self:start}.explanation{grid-column:2;grid-row:1;align-self:end;padding-top:28px}.torques{grid-column:1/-1;grid-row:auto}.construction-note{grid-column:1/-1}.advanced-grid,.theory-grid{grid-template-columns:1fr;gap:12px}.legend{display:block}.scene-footer{gap:9px}h1{font-size:22px}}
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Princip synchronního stroje · pole a rotor</title><style>:root{--green:#007e6c;--gold:#a76914;--purple:#8661b1;--blue:#346fc0;--ink:#19313b;--muted:#60747b;--line:#d9e2e1;--bg:#eef2f1}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,'Segoe UI',sans-serif}main{max-width:1600px;margin:auto;padding:10px 16px}.hero{margin:0 0 10px}.hero>span{font-size:10px;letter-spacing:1.5px;color:var(--green)}h1{font-size:25px;margin:0}h2{font-size:14px;margin:0}p{margin:5px 0;color:var(--muted)}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}button,select{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:6px;background:white;padding:5px 9px}button{cursor:pointer;white-space:nowrap;font-size:var(--hf-ui-small,12px)}button:hover{background:#edf6f3;border-color:#8eb7aa}button[aria-pressed=true]{background:var(--green);color:white}button:disabled{opacity:.5;cursor:default}input{accent-color:var(--green)}input[type=range]{min-width:0;cursor:pointer}input[type=checkbox]{margin:0;width:14px;height:14px}select{font-size:var(--hf-ui-small,12px)}.drive-row{display:grid;grid-template-columns:minmax(250px,1fr) auto;gap:24px;align-items:center}.angle-control{display:block}.angle-control>span:first-child{display:flex;justify-content:space-between;color:var(--green);font-size:var(--hf-ui-note,13px);font-weight:var(--hf-strong,600)}.angle-control output{font-size:var(--hf-output-major,19px);font-variant-numeric:tabular-nums}.angle-control input{width:100%;display:block;margin:3px 0;height:21px}.range-labels{display:flex;justify-content:space-between;font-size:var(--hf-ui-micro,10px);color:#81928f}.drive-tools{display:grid;gap:7px}.button-row{display:flex;gap:6px;justify-content:flex-end}.machine-controls{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;border-top:1px solid #e8eeeb;margin-top:8px;padding-top:8px}.machine-controls label{display:flex;align-items:center;gap:7px;font-size:var(--hf-ui-small,12px)}.machine-controls .inertia{margin-left:auto}.inertia input{width:110px}.inertia output{min-width:24px}.toggle{padding:4px 0}.toggle.gold input{accent-color:var(--gold)}.toggle.purple input{accent-color:var(--purple)}.toggle.blue input{accent-color:var(--blue)}.disabled{opacity:.42}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 265px;gap:9px;margin-top:9px;align-items:stretch}.scene-card{padding:10px;display:flex;flex-direction:column}.scene-head{min-height:41px}.view-tag{font-size:11px;color:var(--muted);display:block;margin-top:2px}.machine{display:block;width:100%;flex:1;height:clamp(320px,calc(var(--window-height,100dvh) - 400px),540px);min-height:300px}.machine text{font-family:system-ui;fill:var(--ink)}.machine.draggable{cursor:grab;touch-action:none}.machine.draggable.dragging{cursor:grabbing}.scene-footer{display:flex;justify-content:center;align-items:center;gap:10px;font-size:13px;border-top:1px solid #edf1ef;padding-top:7px;flex-wrap:wrap}.scene-footer b{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;display:inline-block;min-width:45px}.unit{font-size:10px;color:var(--muted)}.green{color:var(--green)}.gold{color:var(--gold)}.purple{color:var(--purple)}.blue{color:var(--blue)}.inspector{display:flex;flex-direction:column;gap:9px}.angle-reading{border-bottom:1px solid var(--line);padding-bottom:9px}.angle-reading>span{font-size:12px;color:var(--muted)}.angle-reading strong{display:block;font-size:30px;color:var(--gold);font-weight:400;line-height:1.3}.angle-reading b{font-weight:500;font-variant-numeric:tabular-nums}.angle-reading p{font-size:11px;min-height:16px}.status{display:flex;align-items:center;gap:7px;font-size:13px}.status-dot{width:7px;height:7px;background:var(--green);border-radius:50%;flex:none}.status-dot.slip{background:#ba6a34}.explanation{font-size:12px;line-height:1.55;min-height:57px;margin:0}.torques h2{margin:4px 0 9px;font-size:13px}.torque-row{display:grid;grid-template-columns:1fr auto;gap:3px 9px;font-size:12px;margin-bottom:7px}.torque-row b{font-weight:500;font-variant-numeric:tabular-nums}.torque-track{grid-column:1/-1;height:6px;background:#eef2f0;border-radius:4px;position:relative}.torque-track:after{content:'';position:absolute;left:50%;top:-2px;width:1px;height:10px;background:#b7c8c2}.torque-track i{position:absolute;height:6px;left:50%;background:currentColor;border-radius:4px}.torque-total{border-top:1px solid var(--line);margin-top:12px;padding-top:9px;display:flex;gap:8px;align-items:center}.torque-total>span{font-size:11px;color:var(--muted)}.torque-total b{font-size:24px;color:var(--green);font-weight:500;min-width:57px}.torques small{font-size:10px;color:var(--muted);display:block;margin-top:3px}.construction-note{font-size:11px;margin-top:auto;padding:7px 8px;background:#f3f6f4;border-radius:6px}.view-controls{display:flex;align-items:center;gap:9px 18px;flex-wrap:wrap;padding:8px 2px;font-size:var(--hf-ui-tiny,11px)}.view-controls label{display:flex;gap:6px;align-items:center}.legend{margin-left:auto;color:var(--muted);font-size:var(--hf-legend-tiny,11px)}.legend i{font-style:normal;margin-left:7px}.advanced,.theory{margin-top:8px;padding:0}summary{padding:10px 12px;cursor:pointer;font-size:var(--hf-ui-small,12px);color:var(--green);font-weight:var(--hf-emphasis,650)}.advanced-grid,.theory-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:8px 14px 14px}.advanced-grid label{display:flex;align-items:center;gap:10px;font-size:var(--hf-ui-small,12px);margin-bottom:10px}.advanced-grid label input{flex:1}.advanced-grid output{min-width:35px}.advanced p,.theory p{font-size:12px;line-height:1.6}.advanced svg{width:100%;height:150px}.theory h2{margin:5px 0}a{color:var(--green)}:focus-visible{outline:3px solid #d2a43f;outline-offset:2px}[hidden]{display:none!important}@media(max-width:1100px){.workspace{grid-template-columns:1fr 1fr}.inspector{grid-column:1/-1;display:grid;grid-template-columns:170px 1fr 1fr;gap:7px 16px}.angle-reading{grid-row:1/4;border-bottom:0;border-right:1px solid var(--line)}.torques{grid-column:3;grid-row:1/4}.construction-note{grid-column:1/-1}.explanation{min-height:0}.machine{height:380px}.machine-controls .inertia{margin-left:0}.legend{margin-left:0}}@media(max-width:650px){main{padding:8px}.drive-row{grid-template-columns:1fr;gap:8px}.drive-tools{display:flex;flex-wrap:wrap;gap:6px}.button-row{justify-content:flex-start;flex-wrap:wrap}.machine-controls{gap:6px 13px}.workspace{grid-template-columns:1fr}.machine{height:370px}.inspector{grid-column:auto;grid-template-columns:1fr 1fr}.angle-reading{grid-row:auto;border-right:0}.status{grid-column:2;grid-row:1;align-self:start}.explanation{grid-column:2;grid-row:1;align-self:end;padding-top:28px}.torques{grid-column:1/-1;grid-row:auto}.construction-note{grid-column:1/-1}.advanced-grid,.theory-grid{grid-template-columns:1fr;gap:12px}.legend{display:block}.scene-footer{gap:9px}h1{font-size:22px}}
 
 .workspace{grid-template-columns:minmax(0,1fr) 300px}.machine{height:clamp(390px,calc(var(--window-height,100dvh) - 330px),650px)}.inspector{display:flex;grid-column:auto}.angle-reading{border-right:0;border-bottom:1px solid var(--line)}@media(max-width:700px){.workspace{grid-template-columns:1fr}.machine{height:390px}.inspector{grid-column:auto}}
 .machine{flex:none;min-height:0;max-height:650px}.scene-card{justify-content:space-between}
 
-.operating-controls{display:grid;grid-template-columns:1fr 1.3fr auto;align-items:center;gap:18px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.operating-controls label{display:grid;grid-template-columns:auto 1fr 45px;gap:6px;align-items:center;font-size:12px}.operating-controls small{grid-column:1/-1;color:var(--muted);font-size:10px}.operating-controls output{text-align:right;color:var(--green)}.charts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.charts svg{width:100%;display:block}.charts p{font-size:11px}.chart-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:10px;min-height:36px;margin-top:5px}.chart-title{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:8px}.energy-flow{font-size:13px;padding:9px;background:#eaf4ef;color:var(--green);border-radius:7px}.charts text{font-family:system-ui;fill:#60747b}@media(max-width:800px){.operating-controls,.charts{grid-template-columns:1fr}.operating-controls{gap:9px}.chart-title{flex-wrap:wrap}}
+.operating-controls{display:grid;grid-template-columns:1fr 1.3fr auto;align-items:center;gap:18px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.operating-controls label{display:grid;grid-template-columns:auto 1fr 45px;gap:6px;align-items:center;font-size:var(--hf-ui-small,12px)}.operating-controls small{grid-column:1/-1;color:var(--muted);font-size:var(--hf-ui-micro,10px)}.operating-controls output{text-align:right;color:var(--green)}.charts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}.charts svg{width:100%;display:block}.charts p{font-size:11px}.chart-legend{display:flex;gap:8px;flex-wrap:wrap;font-size:var(--hf-legend-micro,10px);min-height:36px;margin-top:5px}.chart-title{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:8px}.energy-flow{font-size:13px;padding:9px;background:#eaf4ef;color:var(--green);border-radius:7px}.charts text{font-family:system-ui;fill:#60747b}@media(max-width:800px){.operating-controls,.charts{grid-template-columns:1fr}.operating-controls{gap:9px}.chart-title{flex-wrap:wrap}}
 
 /* Desktop teaching layout: machine, live charts and readings share one viewport. */
-.hero>span,.hero>p{display:none}.hero{margin-bottom:6px}.hero h1{font-size:22px}h2{font-size:14px}.machine-controls label,.view-controls,.operating-controls label,button,select{font-size:12px}.chart-legend,.charts p,.view-tag,.construction-note,.angle-reading p,.torques small{font-size:12px}.chart-title{min-height:24px}.chart-legend{min-height:0;gap:2px 10px;margin:3px 0}.charts p{line-height:1.3;margin:2px 0}.chart-title{flex-wrap:wrap}.chart-title select{max-width:100%;min-width:0}.charts .card{padding:8px}.view-controls{padding-block:5px}.operating-controls{gap:10px}.controls{padding:9px 11px}.machine-controls,.operating-controls{margin-top:5px;padding-top:5px}
-@media(min-width:1150px){.workspace{grid-template-columns:minmax(380px,1.45fr) minmax(330px,.85fr) 220px;height:clamp(410px,calc(var(--window-height,100dvh) - 285px),690px);align-items:stretch}.workspace>.charts{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:8px;margin:0;min-height:0}.charts>.card{display:flex;flex-direction:column;min-height:0}.charts svg{flex:1;min-height:0;height:0;width:100%}.machine{height:0;flex:1;min-height:0;max-height:none}.scene-head{min-height:36px}.inspector{gap:6px;padding:9px}.angle-reading{padding-bottom:5px}.angle-reading strong{font-size:27px}.explanation{min-height:0;line-height:1.35}.torques h2{margin:2px 0 5px}.torque-row{margin-bottom:5px}.construction-note{display:none}.torque-total{margin-top:7px;padding-top:6px}.energy-flow{padding:6px}.chart-legend{font-size:11px}.charts p{font-size:11px}.scene-footer b{font-size:16px}}
+.hero>span,.hero>p{display:none}.hero{margin-bottom:6px}.hero h1{font-size:22px}h2{font-size:14px}.machine-controls label,.view-controls,.operating-controls label,button,select{font-size:var(--hf-ui-small,12px)}.chart-legend,.charts p,.view-tag,.construction-note,.angle-reading p,.torques small{font-size:var(--hf-legend-small,12px)}.chart-title{min-height:24px}.chart-legend{min-height:0;gap:2px 10px;margin:3px 0}.charts p{line-height:1.3;margin:2px 0}.chart-title{flex-wrap:wrap}.chart-title select{max-width:100%;min-width:0}.charts .card{padding:8px}.view-controls{padding-block:5px}.operating-controls{gap:10px}.controls{padding:9px 11px}.machine-controls,.operating-controls{margin-top:5px;padding-top:5px}
+@media(min-width:1150px){.workspace{grid-template-columns:minmax(380px,1.45fr) minmax(330px,.85fr) 220px;height:clamp(410px,calc(var(--window-height,100dvh) - 285px),690px);align-items:stretch}.workspace>.charts{display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:8px;margin:0;min-height:0}.charts>.card{display:flex;flex-direction:column;min-height:0}.charts svg{flex:1;min-height:0;height:0;width:100%}.machine{height:0;flex:1;min-height:0;max-height:none}.scene-head{min-height:36px}.inspector{gap:6px;padding:9px}.angle-reading{padding-bottom:5px}.angle-reading strong{font-size:27px}.explanation{min-height:0;line-height:1.35}.torques h2{margin:2px 0 5px}.torque-row{margin-bottom:5px}.construction-note{display:none}.torque-total{margin-top:7px;padding-top:6px}.energy-flow{padding:6px}.chart-legend{font-size:var(--hf-legend-tiny,11px)}.charts p{font-size:11px}.scene-footer b{font-size:16px}}
 @media(max-width:1149px){.workspace{grid-template-columns:minmax(0,1fr) 250px}.workspace>.charts{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr;margin:0}.inspector{grid-column:2;grid-row:1}.machine{height:390px}.charts svg{height:auto}}
 @media(max-width:700px){.workspace{grid-template-columns:1fr}.inspector{grid-column:1;grid-row:2}.workspace>.charts{grid-column:1;grid-row:3;grid-template-columns:1fr}.chart-title{flex-wrap:wrap}.machine{height:340px}}
 
@@ -29,7 +29,7 @@
 
 /* Keep motion controls together in the readings panel. */
 .inspector .field-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-self:stretch;gap:5px;flex:none}
-.field-actions button{min-width:0;min-height:30px;padding:4px;line-height:1.25;white-space:normal;background:#e5effb;border-color:#a8c3e7;color:#234a77;font-weight:600}
+.field-actions button{min-width:0;min-height:30px;padding:4px;line-height:1.25;white-space:normal;background:#e5effb;border-color:#a8c3e7;color:#234a77;font-weight:var(--hf-strong,600)}
 .load-step-actions{display:grid;gap:4px}.load-step-actions button{padding:2px 6px}
 .field-actions button:hover{background:#d1e3f8}
 .field-actions button[aria-pressed=true]{background:#315f9c;border-color:#315f9c;color:white}
@@ -52,7 +52,7 @@
  main .controls .operating-controls>label:nth-child(2){grid-column:3;grid-row:2}
  main .controls .operating-controls input{grid-column:1/-1;grid-row:2;width:100%;margin:0}
  main .controls .operating-controls output{grid-column:2;grid-row:1}
- main .controls .angle-control output{font-size:14px}
+ main .controls .angle-control output{font-size:var(--hf-output-normal,14px)}
  main .controls .angle-control input{height:18px;margin:0}
 }
 
@@ -157,7 +157,7 @@ const contours=(a,color)=>window.MagneticContours(a,N,R,color);
 window.SyncFieldLines=function(s,source){if(source==='none'||(source==='rotor'&&!s.type.startsWith('ipm')&&(!s.excitation||s.excitationLevel===0)))return '';const beta=window.SyncPrinciple.polePairs(s)*(s.field-s.rotor),ex=s.type.startsWith('ipm')?1:s.excitation?s.excitationLevel:0,k=[s.type,source,Math.round(beta*180),ex].join(':');if(k!==cacheKey){const f=basis[s.type].fields,a=new Float32Array(N*N),st=source!=='rotor',rot=source!=='stator',c=Math.cos(beta),sn=Math.sin(beta);for(let i=0;i<a.length;i++)a[i]=(st?c*f[0][i]+sn*f[1][i]:0)+(rot?ex*f[2][i]:0);cached=contours(a,source==='rotor'?'#a76914':source==='stator'?'#007e6c':'#267e76');cacheKey=k;}return cached.paths+cached.arrows;};
 })();
 </script><script>(()=>{'use strict';const C=280,Y=267,radToDeg=180/Math.PI,pt=(r,a)=>[C+r*Math.cos(a),Y-r*Math.sin(a)];
-function arrow(x,y,u,v,color,width=2){const length=Math.hypot(u,v);if(length<.5)return '';const head=Math.min(8,length*.4),nx=u/length,ny=v/length,ex=x+u,ey=y+v;return `<path d="M${x},${y}L${ex-head*.7*nx},${ey-head*.7*ny}" fill="none" stroke="${color}" stroke-width="${width}"/><path d="M${ex},${ey}L${ex-head*nx+head*.45*ny},${ey-head*ny-head*.45*nx}L${ex-head*nx-head*.45*ny},${ey-head*ny+head*.45*nx}Z" fill="${color}"/>`;}
+function arrow(x,y,u,v,color,width=globalThis.HiFyzikoTokens?.spec.shaft??2){const length=Math.hypot(u,v);if(length<.5)return '';const pen=globalThis.HiFyzikoTokens,head=pen?pen.head(length):Math.min(8,length*.4),half=head*(pen?.spec.headWidth??.45),nx=u/length,ny=v/length,ex=x+u,ey=y+v;return `<path d="M${x},${y}L${ex-head*.7*nx},${ey-head*.7*ny}" fill="none" stroke="${color}" stroke-width="${width}"/><path d="M${ex},${ey}L${ex-head*nx+half*ny},${ey-head*ny-half*nx}L${ex-head*nx-half*ny},${ey-head*ny+half*nx}Z" fill="${color}"/>`;}
 const salient='M100 -35L100 -81L122.7 -81A147 147 0 0 1 122.7 81L100 81L100 35L42.43 35A55 55 0 0 1 -42.43 35L-100 35L-100 81L-122.7 81A147 147 0 0 1 -122.7 -81L-100 -81L-100 -35L-42.43 -35A55 55 0 0 1 42.43 -35Z';
 function current(x,y,i,color,r=4){if(Math.abs(i)<.04)return '';return i>0?`<circle cx="${x}" cy="${y}" r="${r*.45}" fill="${color}"/>`:`<path d="M${x-r*.55} ${y-r*.55}l${r*1.1} ${r*1.1}m${-r*1.1} 0l${r*1.1} ${-r*1.1}" stroke="${color}" stroke-width="1.1"/>`;}
 function excitationMark(x,y,i,r=4.8){if(Math.abs(i)<1e-6)return '';const d=r*.48;return '<g class="excitation-current" transform="translate('+x+' '+y+')"><circle r="'+r+'" fill="#fffdf7" stroke="${ink}" stroke-width="${r>=5?1.9:1.1}"/>'+(i>0?'<circle r="'+r*.42+'" fill="#684313"/>':'<path d="M'+(-d)+' '+(-d)+'L'+d+' '+d+'M'+(-d)+' '+d+'L'+d+' '+(-d)+'" fill="none" stroke="#684313" stroke-width="1.6" stroke-linecap="round"/>')+'</g>';}
@@ -192,7 +192,7 @@ if(opts.axes){const [fx,fy]=pt(164,fv),[rx,ry]=pt(113,rv);if(Math.abs(a.beta)>.0
 h+=`<circle cx="${C}" cy="${Y}" r="${s.type.startsWith('ipm')?147*13/37:24}" fill="#d6dedb" stroke="#8caaa3"/><circle cx="${C}" cy="${Y}" r="8" fill="#fff"/><path d="M${C-4} ${Y-22}h8v8h-8Z" fill="#b9c9c3"/>`;
 if(opts.forces&&Math.abs(a.total)>.02){for(const t of [rv,rv+Math.PI]){const [x,y]=pt(130,t),length=38*Math.max(-1.6,Math.min(1.6,a.total));h+=arrow(x,y,-length*Math.sin(t),-length*Math.cos(t),'#ad365d',2.3);}}
 const [px,py]=pt(232,fv);h+=`<circle cx="${C}" cy="${Y}" r="232" fill="none" stroke="#cfdfd7" stroke-width="1" stroke-dasharray="2 6"/><g class="drive-marker"><circle cx="${px}" cy="${py}" r="14" fill="#007e6c" stroke="white" stroke-width="2"/>`;if(label&&!opts.driveLabel) label("field",px,py+4,"Bₛ","white",11);else h+=`<text x="${px}" y="${py+4}" text-anchor="middle" font-size="11" style="fill:white">${opts.driveLabel||'Bₛ'}</text>`;h+="</g>";
-h+=`<text x="${C}" y="523" text-anchor="middle" font-size="11" style="fill:#6b807a">${s.type.startsWith('ipm')?(poles===2?'IPM · 4 póly · dvojité V':'IPM · 2 póly · dvojité V'):s.type.startsWith('spm')?'Povrchové permanentní magnety':s.type==='salient'?'Vyniklé póly · budicí vinutí kolem pólů':'Hladký rotor · rozložené budicí vinutí'}${s.damper?' · tlumicí klec':''}</text>`;h+=`<g transform="translate(${C} ${Y}) rotate(${-rv*radToDeg})">${windingMarks}</g>`;layer("details");return h;};
+h+=`<text x="${C}" y="523" data-ink="rotor-caption" text-anchor="middle" font-size="11" style="fill:#6b807a">${s.type.startsWith('ipm')?(poles===2?'IPM · 4 póly · dvojité V':'IPM · 2 póly · dvojité V'):s.type.startsWith('spm')?'Povrchové permanentní magnety':s.type==='salient'?'Vyniklé póly · budicí vinutí kolem pólů':'Hladký rotor · rozložené budicí vinutí'}${s.damper?' · tlumicí klec':''}</text>`;h+=`<g transform="translate(${C} ${Y}) rotate(${-rv*radToDeg})">${windingMarks}</g>`;layer("details");return h;};
 // The same semi-closed stator-slot construction, with arbitrary winding occupancy.
 window.SlottedWindingArt=function(W,d,colors,field,{statorOnly=false}={}){
  const pitch=2*Math.PI/W.Q,neck=Math.min(3,153*.16*pitch),body=Math.min(10,172*.32*pitch),f=n=>n.toFixed(3);
@@ -213,9 +213,9 @@ window.SlottedWindingArt=function(W,d,colors,field,{statorOnly=false}={}){
 const statorPath='M173 -3 L179 -3 L179 -8 Q179 -10 182 -10 L199 -10 Q202 -10 202 -7 L202 7 Q202 10 199 10 L182 10 Q179 10 179 8 L179 3 L173 3';
 const rotorPath='M147 -2.5 L141 -2.5 L141 -7 Q141 -11 137 -11 L122 -11 Q116 -11 116 -5 L116 5 Q116 11 122 11 L137 11 Q141 11 141 7 L141 2.5 L147 2.5';
 const phaseColors=['#cf5d4c','#527fb8','#aba044'];
-function svg(rotor,stator=0){let h='<circle cx="320" cy="260" r="211" fill="#e7eeec" stroke="#8caaa3" stroke-width="2"/><circle cx="320" cy="260" r="173" fill="#fafcfb" stroke="#c4d3ce"/><circle cx="320" cy="260" r="147" fill="#f3eee3" stroke="#b9781c" stroke-width="3"/>';
+function svg(rotor,stator=0,showBars=true){let h='<circle cx="320" cy="260" r="211" fill="#e7eeec" stroke="#8caaa3" stroke-width="2"/><circle cx="320" cy="260" r="173" fill="#fafcfb" stroke="#c4d3ce"/><circle cx="320" cy="260" r="147" fill="#f3eee3" stroke="#b9781c" stroke-width="3"/>';
 for(const [count,angle,path,fill,stroke,cls]of [[24,stator,statorPath,'#f8faf9','#a9bdb6','stator-slots'],[20,rotor,rotorPath,'#ebe4d6','#c3ae88','rotor-slots']]){h+='<g class="'+cls+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1">';for(let k=0;k<count;k++)h+='<path transform="translate(320 260) rotate('+(-(angle+k*2*Math.PI/count)*180/Math.PI)+')" d="'+path+'"/>';h+='</g>';}
-for(let k=0;k<24;k++){const t=stator+k*Math.PI/12,x=320+194*Math.cos(t),y=260-194*Math.sin(t);h+='<rect x="'+(x-8)+'" y="'+(y-6)+'" width="16" height="12" rx="4" fill="'+phaseColors[k%3]+'" transform="rotate('+(-t*180/Math.PI)+' '+x+' '+y+')"/>';}
+if(showBars)for(let k=0;k<24;k++){const t=stator+k*Math.PI/12,x=320+194*Math.cos(t),y=260-194*Math.sin(t);h+='<rect x="'+(x-8)+'" y="'+(y-6)+'" width="16" height="12" rx="4" fill="'+phaseColors[k%3]+'" transform="rotate('+(-t*180/Math.PI)+' '+x+' '+y+')"/>';}
 return h;}
 let paths;
 function canvas(plot,rotor,statorSlots=24){const c=plot.c,scale=Math.min(Math.abs(plot.X(1)-plot.X(0)),Math.abs(plot.Y(1)-plot.Y(0)))/211;c.save();c.translate(plot.X(0),plot.Y(0));c.scale(scale,scale);
@@ -301,7 +301,7 @@ window.DCMachineArt={
  h+='<text x="310" y="308" text-anchor="middle" font-size="18" fill="white">Kartáč</text>';
  for(const [x,v,c,label]of [[(220+edge)/2,s.i2,C2,'i_2'],[(edge+400)/2,s.i1,C1,'i_1']]){if(Math.abs(v)>1e-5)h+=a(x,v>=0?185:216,0,v>=0?31:-31,c);h+=m(x,351,label,c,19,85);}
  h+=a(310,379,0,23,'#284747')+m(405,390,'I=2i_a','#284747',19,145);
- h+=a(465,315,85,0,'#718780')+'<text x="505" y="347" text-anchor="middle" font-size="14" fill="#718780">Pohyb lamel</text>';
+ h+=a(465,315,85,0,'#718780')+'<text x="505" y="347" data-ink="commutator-motion" text-anchor="middle" font-size="14" fill="#718780">Pohyb lamel</text>';
  h+='<path d="M400 260V285" stroke="#bf5849" stroke-width="2"/>';
  if(t>.8&&Math.abs(s.i1)>.05)h+='<circle cx="400" cy="266" r="14" fill="#e99a32" opacity=".22"/>';
  return '<svg x="0" y="0" width="640" height="430" viewBox="0 0 640 430" overflow="hidden">'+h+'</svg>';
@@ -395,12 +395,78 @@ window.DCMachineArt={
   return out+'</g>';
  };
 })();
-</script><script>(()=>{'use strict';const colors={exc:'#a76914',rel:'#8661b1',cage:'#346fc0',total:'#007e6c'},$=id=>document.getElementById(id);
-function frame(limit,xlabels,ytitle,angular=false){let h='<rect x="48" y="34" width="572" height="96" fill="#f2f9f6"/><rect x="48" y="130" width="572" height="96" fill="#f3f6fc"/>';if(angular)h='<rect data-regime="motor" x="48" y="34" width="286" height="192" fill="#f2f9f6"/><rect data-regime="generator" x="334" y="34" width="286" height="192" fill="#f3f6fc"/>';for(let i=-2;i<=2;i++){const y=130-i*48;h+=`<path d="M48 ${y}H620" stroke="${i===0?'#a7bdb4':'#e7eeea'}"/><text x="40" y="${y+4}" text-anchor="end" font-size="11">${(i*limit/2).toLocaleString('cs-CZ')}</text>`;}h+=`<text x="610" y="51" text-anchor="end" font-size="13" style="fill:#257e68">Motorický · +M</text><text x="610" y="218" text-anchor="end" font-size="13" style="fill:#4f6b9c">Generátorický · −M</text><text x="48" y="16" font-size="11">${ytitle} · p. j.</text>`;if(angular)h=h.replace(/<text x="610" y="51"[\s\S]*?<\/text><text x="610" y="218"[\s\S]*?<\/text>/,'<text x="60" y="51" font-size="13" style="fill:#257e68">Motor · β &lt; 0</text><text x="608" y="51" text-anchor="end" font-size="13" style="fill:#4f6b9c">Generátor · β &gt; 0</text>');for(const [x,label]of xlabels)h+=`<text x="${x}" y="249" text-anchor="middle" font-size="11">${label}</text>`;return h;}
-// Rebuild the axes only when dimensions or chart settings change.
-const plots=new Map();
-function preparePlot(id,key,background){
- const svg=$(id);
+</script><script>(()=>{'use strict';
+const colors={exc:'#a76914',rel:'#8661b1',cage:'#346fc0',total:'#007e6c'},$=id=>document.getElementById(id);
+const plots=new Map(),W=640;
+
+// The same scale maps the curves, the shaft-load line and both operating points.
+// Only an actual cage transient can extend the steady-state envelope. Hold the
+// wider range until the cage settles, rather than following every oscillation.
+let transient=0,quietSince=null;
+function momentLimit(s,a,capacity,A,B){
+ const peak=Math.max(capacity,Math.abs(A),Math.abs(B),Math.abs(s.load));
+ if(!s.damper||s.type.startsWith('ipm')){
+  transient=0;quietSince=null;
+ }else if(Math.abs(a.cage)>.02){
+  quietSince=null;
+ }else{
+  quietSince??=s.t;
+  if(s.t-quietSince>.6)transient=0;
+ }
+ if(s.damper&&Math.abs(a.total)>Math.max(peak,transient)*1.04){
+  transient=Math.min(peak+2.25,Math.ceil(Math.abs(a.total)*4)/4);
+ }
+ const extent=Math.max(peak,transient);
+ if(!extent)return 1;
+ // Keep the half ticks readable also at low excitation.
+ const step=extent<.4?.02:extent<1?.1:.2;
+ return +(Math.ceil(extent*1.065/step)*step).toFixed(2);
+}
+function frame(plot,angular,force){
+ const {left,right,top,bottom,unit,limit,y}=plot;
+ const mid=(left+right)/2,zero=y(0),narrow=W<28*unit;
+ const text=(x,Y,title,anchor='middle',fill='#60747b')=>
+  `<text x="${x}" y="${Y}" text-anchor="${anchor}" style="font-size:var(--hf-plot-tick,var(--hf-tick-note,13px));fill:${fill}">${title}</text>`;
+ const region=(x,Y,w,h,c,tag='')=>`<rect ${tag} x="${x}" y="${Y}" width="${w}" height="${h}" fill="${c}"/>`;
+ let h=angular?
+  region(left,top,mid-left,bottom-top,'#f2f9f6','data-regime="motor"')+
+  region(mid,top,right-mid,bottom-top,'#f3f6fc','data-regime="generator"'):
+  region(left,top,right-left,zero-top,'#f2f9f6')+region(left,zero,right-left,bottom-zero,'#f3f6fc');
+ const count=bottom-top>=5.6*unit?2:1;
+ for(let i=-count;i<=count;i++){
+  const value=i*limit/count,Y=y(value);
+  h+=`<path d="M${left} ${Y}H${right}" stroke="${i===0?'#a7bdb4':'#e7eeea'}"/>`;
+  h+=text(left-.4*unit,Y+(narrow&&i===-count?-.48:.15)*unit,value.toLocaleString('cs-CZ'),'end');
+ }
+ const labels=angular?[-180,-90,0,90,180]:[0,3,6,9,12];
+ labels.forEach((v,i)=>{
+  const anchor=narrow?'middle':i===0?'start':i===4?'end':'middle';
+  h+=text(left+i*(right-left)/4,bottom+1.09*unit,v+(angular?'°':' s'),anchor);
+ });
+ const titleY=.91*unit;
+ h+=text(angular&&narrow?.12*unit:left,titleY,force?'Fₜ · p. j.':'M · p. j.','start','#19313b');
+ if(angular){
+  const row=narrow?top-1.6*unit:titleY;
+  const motor=narrow?W*.25:Math.max((left+mid)/2,12.5*unit);
+  const generator=narrow?W*.71:Math.min((mid+right)/2,W-6.1*unit);
+  h+=text(motor,row,'Motor · β &lt; 0','middle','#257e68');
+  h+=text(generator,row,'Generátor · β &gt; 0','middle','#4f6b9c');
+  h+=text(W-.2*unit,titleY,'β','end','#19313b');
+ }else{
+  h+=text(right-.4*unit,top+unit,'Kladný moment / síla','end','#257e68');
+  h+=text(right-.4*unit,bottom-.4*unit,'Záporný moment / síla','end','#4f6b9c');
+  if(!force){
+   const sample=right-8.3*unit;
+   h+=`<line x1="${sample-1.6*unit}" x2="${sample}" y1="${.64*unit}" y2="${.64*unit}" stroke="#9c6143" stroke-width="2" stroke-dasharray="6 4"/>`;
+   h+=text(right,1.05*unit,'Moment zátěže','end','#9c6143');
+  }
+ }
+ return h;
+}
+// Map the available rectangle directly. The SVG stays isotropic even in a
+// short notebook window. Margins depend on typography, never on a live value.
+function preparePlot(id,limit,key,background){
+ const svg=$(id),angular=id==='characteristic';
  let plot=plots.get(id);
  if(!plot){
   svg.innerHTML='<g></g><g></g>';
@@ -408,76 +474,45 @@ function preparePlot(id,key,background){
   plots.set(id,plot);
  }
  const {width,height}=svg.getBoundingClientRect();
- const fitted=Boolean(width&&height),H=fitted?Math.max(140,640*height/width):270;
- // The host scales the iframe after its SVG has been laid out.
  const sceneScale=parseFloat(getComputedStyle(svg).getPropertyValue('--module-scene-scale'))||1;
- const labelSize=fitted?Math.max(13,Math.ceil(12*640/(width*sceneScale))):13;
- if(plot.H!==H||plot.labelSize!==labelSize||plot.fitted!==fitted||plot.key!==key){
-  const top=fitted?Math.max(26,labelSize*1.6):34,bottom=fitted?H-Math.max(34,labelSize*1.8):226,scale=(bottom-top)/192;
-  plot.y=v=>v<34?v:v>226?bottom+(v-226)*(fitted?.75:1):top+(v-34)*scale;
-  svg.setAttribute('viewBox','0 0 640 '+H);
-  plot.background.innerHTML=background(plot.y);
-  fitBackground(plot.background,plot.y,scale);
-  if(fitted){
-   for(const label of plot.background.querySelectorAll('text')){
-    label.style.fontSize=labelSize+'px';
-    const x=Number(label.getAttribute('x')), y=Number(label.getAttribute('y'));
-    if(y<top)label.setAttribute('y',labelSize);
-    if(x===40){
-     // Keep the bottom tick on its gridline, above the horizontal scale.
-     label.setAttribute('y',Math.min(bottom+labelSize*.28,y));
-    }else if(y>bottom){
-     label.setAttribute('y',bottom+labelSize*1.25);
-     if(x===48)label.setAttribute('text-anchor','start');
-     if(label.textContent==='β'){label.setAttribute('x',610);label.setAttribute('y',labelSize);}
-     if(x===620)label.setAttribute('text-anchor','end');
-    }
-    if(label.textContent==='Moment zátěže'){
-     label.setAttribute('x',620);label.setAttribute('text-anchor','end');
-     const sample=plot.background.querySelector('line');
-     if(sample){sample.setAttribute('x1',335);sample.setAttribute('x2',360);sample.setAttribute('y1',labelSize*.7);sample.setAttribute('y2',labelSize*.7);}
-    }
-   }
-  }
+ const H=width&&height?W*height/width:270,px=width?W/(width*sceneScale):1;
+ const tick=step=>window.HiFyzikoTokens?.size('tick',step);
+ const unit=Math.max((tick('small')||12)*px,Math.min(tick('note')||13,(tick('lead')||16)*px));
+ if(plot.H!==H||plot.unit!==unit||plot.key!==key||plot.limit!==limit){
+  const left=4.05*unit,right=W-(W<28*unit?1.7:.6)*unit;
+  const top=(angular&&W<28*unit?4.1:1.76)*unit,bottom=Math.max(top+1,H-1.76*unit);
+  const x=fraction=>left+(right-left)*fraction;
+  const y=value=>(top+bottom)/2-value/limit*(bottom-top)/2;
+  Object.assign(plot,{H,unit,key,limit,left,right,top,bottom,x,y});
+  svg.style.setProperty('--hf-plot-tick',unit+'px');
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);
+  plot.background.innerHTML=frame(plot,angular,key==='force')+background(plot);
   SyncMath.svg(plot.background);
-  plot.H=H;plot.labelSize=labelSize;plot.fitted=fitted;plot.key=key;
  }
  return plot;
-}
-function fitBackground(root,y,scale){
- for(const node of root.querySelectorAll(':scope > path')){
-  node.setAttribute('d',node.getAttribute('d').replace(/^(M48 )(-?[\d.]+)/,(_,prefix,value)=>prefix+y(Number(value))));
- }
- for(const node of root.querySelectorAll('text,rect')){
-  node.setAttribute('y',y(Number(node.getAttribute('y'))));
-  if(node.hasAttribute('height'))node.setAttribute('height',Number(node.getAttribute('height'))*scale);
- }
 }
 function path(points,color,width=1.7,dash=''){return `<path d="${points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+','+y.toFixed(2)).join('')}" fill="none" stroke="${color}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;}
 window.SyncCharts=function(s,a){
  const request=s.load,{capacity}=SyncPrinciple.loadLimits(s),{A,B}=SyncPrinciple.coefficients(s);
- const limit=Math.max(4,Math.ceil(capacity+2.25),Math.ceil(Math.abs(request)));
- const x=b=>48+(Math.PI+b)/(2*Math.PI)*572;
- const characteristic=preparePlot('characteristic',[A,B,limit,request].join(':'),fit=>{
-  let markup=frame(limit,[-180,-90,0,90,180].map(d=>[x(d*Math.PI/180),d+'°']),'M',true);
-  markup+='<path data-reference="shaft-load" d="M48 '+(130-request/limit*96)+'H620" stroke="#9c6143" stroke-width="1.7" stroke-dasharray="7 4"><title>Zadaný moment na hřídeli Mz</title></path><text x="620" y="265" text-anchor="end" font-size="11">β</text>';
-  const y=v=>fit(130-v/limit*96),series={exc:[],rel:[],total:[]};
+ const limit=momentLimit(s,a,capacity,A,B);
+ const characteristic=preparePlot('characteristic',limit,[A,B,request].join(':'),({x,y,left,right})=>{
+  const markup=`<path data-reference="shaft-load" d="M${left} ${y(request)}H${right}" stroke="#9c6143" stroke-width="1.7" stroke-dasharray="7 4"><title>Zadaný moment na hřídeli Mz</title></path>`;
+  const series={exc:[],rel:[],total:[]};
   for(let i=0;i<=240;i++){
-   const b=-Math.PI+i/240*2*Math.PI,e=-A*Math.sin(b),r=-B*Math.sin(2*b);
-   series.exc.push([x(b),y(e)]);series.rel.push([x(b),y(r)]);series.total.push([x(b),y(e+r)]);
+   const b=-Math.PI+i/240*2*Math.PI,e=-A*Math.sin(b),r=-B*Math.sin(2*b),X=x(i/240);
+   series.exc.push([X,y(e)]);series.rel.push([X,y(r)]);series.total.push([X,y(e+r)]);
   }
   return markup+'<g class="moment-curves">'+Object.keys(series).map(k=>path(series[k],colors[k],k==='total'?2.8:1.7)).join('')+'</g>';
  });
- const xc=x(a.beta),yc=characteristic.y(130-(a.exc+a.rel)/limit*96),yt=characteristic.y(130-a.total/limit*96);
- characteristic.series.innerHTML=`<path d="M${xc} 30V${characteristic.y(226)}" stroke="#b4c7c0"/><circle cx="${xc}" cy="${yc}" r="5" fill="white" stroke="#007e6c" stroke-width="2"/><path d="M${xc} ${yc}V${yt}" stroke="#346fc0" stroke-width="3"/><circle cx="${xc}" cy="${yt}" r="3.5" fill="#346fc0"/>`;
+ const xc=characteristic.x((Math.PI+a.beta)/(2*Math.PI)),yc=characteristic.y(a.exc+a.rel),yt=characteristic.y(a.total);
+ characteristic.series.innerHTML=`<path d="M${xc} ${characteristic.top}V${characteristic.bottom}" stroke="#b4c7c0"/><circle cx="${xc}" cy="${yc}" r="5" fill="white" stroke="#007e6c" stroke-width="2"/><path d="M${xc} ${yc}V${yt}" stroke="#346fc0" stroke-width="3"/><circle cx="${xc}" cy="${yt}" r="3.5" fill="#346fc0"/>`;
  const force=$('traceType').value==='force',lim=force?3:6,scale=force?.5:1;
- const trace=preparePlot('timeTrace',force,()=>frame(lim,[0,3,6,9,12].map(t=>[48+t/12*572,t+' s']),force?'Fₜ':'M')
-  .replace('Motorický · +M','Kladný moment / síla').replace('Generátorický · −M','Záporný moment / síla')+
-  (force?'':'<line x1="430" x2="457" y1="12" y2="12" stroke="#9c6143" stroke-width="2" stroke-dasharray="6 4"/><text x="464" y="16" font-size="13" style="fill:#9c6143">Moment zátěže</text>'));
+ const trace=preparePlot('timeTrace',lim,force?'force':'moment',()=>'');
  const start=Math.max(0,s.t-12);
  const series=force?['exc','rel','cage','total']:['exc','rel','cage','total','load'];
- trace.series.innerHTML=series.map(k=>path(s.history.map(p=>[48+(p.t-start)/12*572,trace.y(130-p[k]*scale/lim*96)]),k==='load'?'#9c6143':colors[k],k==='total'?2.6:k==='load'?2:1.3,k==='total'?'':k==='load'?'6 4':'4 3')).join('');
+ trace.series.innerHTML=series.map(k=>path(s.history.map(p=>[trace.x((p.t-start)/12),trace.y(p[k]*scale)]),k==='load'?'#9c6143':colors[k],k==='total'?2.6:k==='load'?2:1.3,k==='total'?'':k==='load'?'6 4':'4 3')).join('');
 };})();
+
 </script><script>(()=>{'use strict';const cache=new Map(),$=id=>document.getElementById(id),number=(x,n=1)=>Number(x).toFixed(n).replace('.', '{,}');
 function html(tex){if(!cache.has(tex)){if(cache.size>1800)cache.clear();cache.set(tex,katex.renderToString(tex,{throwOnError:false,output:'html'}));}return cache.get(tex);}
 function set(el,tex){if(!el)return;if(el.dataset.mathTex===tex&&el.querySelector('.katex'))return;el.dataset.mathTex=tex;el.innerHTML=html(tex);}

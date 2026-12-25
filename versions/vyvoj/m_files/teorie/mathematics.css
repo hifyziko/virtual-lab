@@ -43,7 +43,7 @@ body[data-fusion-page="mat-slozky"] .stage:has(#phaseScope:not([hidden])){grid-t
  body[data-fusion-page="mat-slozky"] .stage:has(#phaseScope:not([hidden])){grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)}
  .stage>.side:has(#phaseScope:not([hidden])){display:flex;max-height:none;padding:4px 0}
  #phaseWaves{--lesson-text:12px}
- #phaseWaves .scope-tick{font-size:10px}
+ #phaseWaves .scope-tick{font-size:var(--hf-tick-micro,10px)}
  .side:has(#phaseScope:not([hidden])) #values{display:flex;flex-wrap:wrap;justify-content:space-between}
 }
 #phaseWaves foreignObject div{font:15px/1.2 var(--lesson-control-font)}
@@ -52,6 +52,9 @@ body[data-fusion-page] #phaseWaves foreignObject .katex{font-size:1em!important}
  #phaseWaves foreignObject div{font-size:12px}
 }
 body[data-fusion-page="mat-operace"] main .instruments.stage{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+@media(min-width:851px){
+ body[data-fusion-page="mat-operace"] main .instruments.stage{grid-template-columns:minmax(0,1fr) min(40%,535px)}
+}
 body[data-fusion-page="mat-operace"] .stage>.side{padding:8px 18px;gap:10px}
 #complexForms:not([hidden]){width:100%;padding:0 6px;gap:0;--lesson-equation:calc(21px / var(--lesson-ui-scale))}
 #complexForms>div{padding:.7em 0;gap:5px}
@@ -123,8 +126,7 @@ body[data-fusion-page^="mat-"] #controls select option{
 .side .math-readout{flex:none}.side .math-readout h2{margin:0 0 .15em;font-size:var(--lesson-heading);line-height:1.2}
 body[data-fusion-page^="mat-"] main{--math-tab-text:var(--lesson-text,14px)}
 body[data-fusion-page^="mat-"] #controls :is(#play,#wavePlay,.fit-axes,#matrix-fit){
- font-size:var(--math-tab-text)!important;font-weight:500
-}
+ font-size:var(--math-tab-text)!important;font-weight:var(--hf-action,500)}
 body[data-fusion-page^="mat-"] #controls :is(#play,#wavePlay){background:#ffdfcd;color:#642b23;border:1px solid #c17a68}
 body[data-fusion-page^="mat-"] #controls :is(#play,#wavePlay):hover{background:#ffceba}
 body[data-fusion-page^="mat-"] #controls :is(#play,#wavePlay)[aria-pressed="true"]{background:#a7493a;color:white}
@@ -203,9 +205,9 @@ body[data-fusion-page="mat-slozky"] .stage>.side #formula .matrix-action{font-si
 .sequence-readings>.math-readout{overflow:visible;margin-block-end:0;padding-block-end:.35em}
 
 #formula .matrix-selection{grid-template-columns:1.55fr repeat(3,minmax(0,1fr));font-size:max(calc(.82 * var(--readout-size)),2.55cqi);align-items:stretch}
-#formula .matrix-selection strong{align-self:end;font-weight:600;white-space:nowrap}
+#formula .matrix-selection strong{align-self:end;font-weight:var(--hf-strong,600);white-space:nowrap}
 #formula .matrix-selection button{font-size:inherit!important;min-width:0;padding:.15em 0;line-height:1.15}
-#formula .matrix-selection button[data-col="-1"]{font-weight:600}
+#formula .matrix-selection button[data-col="-1"]{font-weight:var(--hf-strong,600)}
 #formula .matrix-selection button svg{display:block;width:1.55em;height:1.55em;margin:0 auto}
 #formula .matrix-selection button span{display:block;font-variant-numeric:tabular-nums}
 #formula .matrix-selection button[data-col="-1"]{white-space:normal}
@@ -350,11 +352,15 @@ body[data-fusion-page="mat-operace"] #controls{
  grid-template-columns:var(--operand) var(--actions)
 }
 body[data-fusion-page="mat-operace"] #controls:has(#range-u){
- grid-template-columns:repeat(2,var(--operand)) minmax(0,.65fr) var(--actions)
+ grid-template-columns:repeat(2,var(--operand)) minmax(7.5em,.35fr) minmax(11.5em,.52fr) var(--actions)
 }
-body[data-fusion-page="mat-operace"] #controls:has(#range-u):has(.factor-presets){
- grid-template-columns:repeat(2,var(--operand)) minmax(0,.65fr) min(14%,9.5em) var(--actions)
+body[data-fusion-page="mat-operace"] #controls:has(#range-u) .construction-tools{display:contents}
+body[data-fusion-page="mat-operace"] #controls:has(#range-u) .construction-tools label{grid-area:1/3/2/5}
+body[data-fusion-page="mat-operace"] #controls:has(#range-u) #play{grid-area:2/3}
+body[data-fusion-page="mat-operace"] #controls:has(#range-u) .factor-presets{
+ grid-area:2/4;display:flex;gap:.22em
 }
+body[data-fusion-page="mat-operace"] #controls .factor-presets button{flex:1 1 auto;padding-inline:.15em;white-space:nowrap}
 body[data-fusion-page="mat-operace"] #controls:has(#range-n){grid-template-columns:var(--operand) minmax(0,.65fr) var(--actions)}
 body[data-fusion-page="mat-operace"] #controls:has(#range-n):has(.construction){grid-template-columns:var(--operand) minmax(0,.65fr) minmax(0,.85fr) var(--actions)}
 body[data-fusion-page="mat-operace"] #controls :is(.fit-axes,#reset-experiment){grid-column:-2}

@@ -28,6 +28,8 @@ Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor roto
 
 - tools/module-guide-data.js
 - tools/telefon/telefon-native.js
+- versions/vyvoj/m_files/Web/cartesian-svg.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/induction/loupe-build.cjs
 - versions/vyvoj/m_files/Web/induction/teaching-build.cjs
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
@@ -35,6 +37,7 @@ Fitzgerald: Electric Machinery, kap. 6.2–6.5 a 6.7 (skluz, moment a odpor roto
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/motor-controls-layout.cjs
 - versions/vyvoj/m_files/Web/motor-controls-layout.css
+- versions/vyvoj/m_files/Web/pair-layout.css
 - versions/vyvoj/m_files/Web/powerlab-math.js
 - versions/vyvoj/m_files/Web/uniform-module-layout.css
 - versions/vyvoj/m_files/Web/winding-window-layout.css
@@ -76,6 +79,8 @@ V evidenci nedoloženo.
 
 ## Registrace a integrace nativního pokusu
 
+- versions/vyvoj/m_files/Web/cartesian-svg.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/induction/loupe-build.cjs
 - versions/vyvoj/m_files/Web/induction/teaching-build.cjs
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs

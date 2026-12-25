@@ -6,7 +6,7 @@ window.CompassUData={
   ['Proud plazmatem','I_{\\mathrm p}=2\\,\\mathrm{MA}'],
   ['Hlavní poloměr','R=0{,}894\\,\\mathrm m'],
   ['Vedlejší poloměr','a=0{,}27\\,\\mathrm m'],
-  ['Prodloužení','\\kappa=1{,}8'],
+  ['Elongace plazmatu','\\kappa=1{,}8'],
   ['Triangularita','\\delta=0{,}3\\text{–}0{,}6'],
   ['Ustálená část výboje','1\\text{–}3\\,\\mathrm s'],
   ['Při nižších parametrech','\\text{až }11\\,\\mathrm s'],

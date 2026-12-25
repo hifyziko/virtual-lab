@@ -467,7 +467,7 @@ function benchScale(max,point,radius){
   const fraction=signed?.5+.5*value/range:value/range;
   return 'rotate('+((Math.max(0,Math.min(1,fraction))-.5)*110)+' 77 66)';
  }
- function dial(name,{value:val,scale:range,unit,signed=false,showScaleUnit=false,faceOnly=false},readout,origin=''){
+ function dial(name,{value:val,scale:range,unit,signed=false,showScaleUnit=false,faceOnly=false,projector=false},readout,origin=''){
   const kind=unit==='V'?'voltage':unit==='A'?'current':'power';
   const c=unit==='V'?blue:unit==='A'?red:green;
   const scale=range>=1e6?1e6:range>=1000?1000:range<1?.001:1;
@@ -476,14 +476,16 @@ function benchScale(max,point,radius){
   const text=n=>Number(n.toPrecision(4)).toLocaleString('cs-CZ',{maximumSignificantDigits:4}).replace('-','−');
   let ticks='';
   for(let i=0;i<=20;i++)ticks+=trace('M77 18v'+(i%5?4:8),lead,1.3,'transform="rotate('+(i*5.5-55)+' 77 66)"');
-  const limits=caption(29,31,text(signed?-range:0),lead,10.5)+caption(77,13,text(signed?0:range/2),lead,10.5)+caption(125,31,text(range),lead,10.5);
+  const limits=projector?
+   caption(28,25,text(signed?-range:0),lead,24)+caption(77,8,text(signed?0:range/2),lead,24)+caption(126,25,text(range),lead,24):
+   caption(29,31,text(signed?-range:0),lead,10.5)+caption(77,13,text(signed?0:range/2),lead,10.5)+caption(125,31,text(range),lead,10.5);
   const scaleUnit=showScaleUnit
    ? '<foreignObject data-scale-unit="'+unit+'" x="108" y="46" width="38" height="22"><div xmlns="http://www.w3.org/1999/xhtml" style="color:'+c+';font-size:14px;text-align:center">'+
     (window.katex?katex.renderToString('\\mathrm{'+unit+'}',{output:'html'}):unit)+'</div></foreignObject>'
    : '';
   const face=ticks+limits+scaleUnit+trace('M77 66V18',c,2.4,'data-needle="" transform="'+needleTransform(val,range,signed)+'"')+dot(77,66,4,lead);
   if(faceOnly)return face;
-  return '<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="0 0 154 76">'+face+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>';
+  return '<div data-meter-kind="'+kind+'" style="color:'+c+'"'+(origin?' title="'+origin+'" data-phase-origin="'+origin+'"':'')+'><b>'+name+'</b><svg data-plain-svg viewBox="'+(projector?'0 -18 154 94':'0 0 154 76')+'">'+face+'</svg><strong>'+ (readout??(text(val)+' '+unit))+'</strong></div>';
 
  }
  function large(label,val,max,unit,readout){
@@ -898,7 +900,7 @@ function measurementAudio(button,kind){
 // Stejné světlo a odrazy pro všechna čtyři měření. Rozměry stínové kamery odpovídají měřítku scény.
 function measurementLighting(gl,scene,scale=1,reflectors=[]){
  const T=THREE;
- gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.setClearColor(0xeef4f3);
+ gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;gl.setClearColor(0xeef4f3);
  gl.outputColorSpace=T.SRGBColorSpace;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=.97;
  scene.add(new T.HemisphereLight(0xe7f2ff,0x647581,1.15));
  const key=new T.DirectionalLight(0xffefd7,2.7);key.position.set(-2,6,3);key.position.multiplyScalar(scale);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-3.6*scale,right:3.6*scale,top:3.7*scale,bottom:-3.4*scale,near:.1*scale,far:12*scale});key.shadow.normalBias=.018*scale;scene.add(key);

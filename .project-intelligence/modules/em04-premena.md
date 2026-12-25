@@ -32,6 +32,7 @@ Chmelík: kap. 33–34, tištěné str. 110 a 113 (napěťová a pohybová rovni
 - tools/module-guide.js
 - versions/vyvoj/m_files/Web/conversion-module.js
 - versions/vyvoj/m_files/Web/energy-experiments/ui.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/single-phase-conversion.js
 
@@ -45,7 +46,7 @@ V evidenci nedoloženo.
 
 ## Testy odkazující na ID
 
-V evidenci nedoloženo.
+- versions/vyvoj/m_files/Web/energy-experiments/test-ui-contract.cjs
 
 Přítomnost testu nedokládá výsledek jeho posledního běhu.
 
@@ -74,6 +75,7 @@ V evidenci nedoloženo.
 
 - versions/vyvoj/m_files/Web/conversion-module.js
 - versions/vyvoj/m_files/Web/energy-experiments/ui.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
 - versions/vyvoj/m_files/Web/single-phase-conversion.js
 

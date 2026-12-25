@@ -39,6 +39,7 @@ window.ChartUnderlight=(()=>{
   }
   function canvas(plot,xs,ys,color){
     if(xs.length<2)return;
+    if(plot.underlight)return plot.underlight(xs,ys,color);
     const {c,X,Y}=plot,line=new Path2D();
     line.moveTo(X(xs[0]),Y(ys[0]));
     for(let i=1;i<xs.length;i++)line.lineTo(X(xs[i]),Y(ys[i]));

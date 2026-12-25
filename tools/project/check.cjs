@@ -1,6 +1,7 @@
 'use strict';
 const C=require('./common.cjs'),{cp,root}=C;
 const commands=[
+ ['tools/project/lesson-check.cjs',...(process.argv.includes('--lesson-browser')?['--browser']:[])],
  ['tools/telefon/pripravit.cjs','kontrola'],
  ['tools/test-converter-basics.cjs'],
  ['tools/test-converter-fft.cjs'],
@@ -18,6 +19,7 @@ const commands=[
  ['tools/project/test-search-pages.cjs'],
  ['tools/test-em-wave.cjs'],
  ['tools/test-charge-forces.cjs'],
+ ['tools/test-vector-field.cjs'],
  ['tools/test-maxwell.cjs'],
  ['tools/test-relativity.cjs'],
  ['tools/test-phasors.cjs'],
@@ -63,4 +65,7 @@ const commands=[
  ['tools/project/files.cjs','audit']
 ];
 for(const args of commands)cp.execFileSync(process.execPath,args,{cwd:root,stdio:'inherit'});
-console.log('PASS: build navigation, models, public sources. No browser was opened.');
+console.log('PASS: build navigation, models, public sources. Lesson checks completed.');
+// Optional local browser suite uses the private reference measurements.
+if(process.argv.includes('--stage-01'))
+ cp.execFileSync(process.execPath,['audit/stage-01/run.cjs'],{cwd:root,stdio:'inherit'});

@@ -44,3 +44,12 @@ for(const mode of [5,6]){
  }
 }
 console.log('PASS: cylindrical fields, both polarities, boundary limits and partial overlap');
+
+const model=require('../versions/vyvoj/m_files/vector-field/model.js');
+for(const x of [0,.45,1.15,2.4,3]){
+ for(const r of [.25,1,1.55,2]){
+  near(model.overlap(x,r),overlap(x,r));
+  const state={tab:2,mode:6,g:1,x,y:0,r,angle:0};
+  near(sample({...state,clockwise:true}).sum,-sample(state).sum);
+ }
+}

@@ -332,7 +332,10 @@ function stationCircuit(mode,mixed,auxiliary){
  const ink='#203e4a',ac='#22558a',dc='#a24920',green='#006957';
  let svg='<svg class="station-circuit" viewBox="0 0 1000 640" role="img" aria-label="Zapojení soustrojí a analyzátoru" shape-rendering="geometricPrecision">';
  const path=(d,c=ink,w=4)=>svg+='<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" stroke-linejoin="round" stroke-linecap="round"/>';
- const text=(x,y,t,c=ink,size=26)=>svg+=measurementCaption(x,y,t,c,size);
+ const text=(x,y,t,c=ink,size=26,role='')=>{
+  const label=measurementCaption(x,y,t,c,size);
+  svg+=role?label.replace('<text ','<text data-terminal="'+role+'" '):label;
+ };
  const circle=(x,y,r,fill='white',stroke=ink)=>svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="3"/>';
  // Uzly kreslit nad všemi vodiči, včetně odboček žárovek. Zachovat stav větve.
  const junctions=[];
@@ -366,10 +369,10 @@ function stationCircuit(mode,mixed,auxiliary){
   const x=280+i*40,labelX=x-20;
   begin(i<channels,'stator-'+i);
   path('M'+x+' 390V'+y+'H408',ac);
-  text(labelX,324,'UVW'[i],ac,22);
+  text(labelX,329,'UVW'[i],ac,22,'phase');
   if(auxiliary&&i<channels){
    circle(x,297,6,'white',ac);
-   text(labelX,290,'X'+(i+1),green,18);
+   text(labelX+3,274,'X'+(i+1),green,18,'strip');
   }
   end();
  });
@@ -399,8 +402,8 @@ function stationCircuit(mode,mixed,auxiliary){
  if(field){
  begin(grid,'sync');
  // GS a K13 jsou zobrazeny po jednotlivých pólech. Síť končí na L1, L2, L3.
- text(639,82,'GS',ink,22);text(719,82,'Žárovky',ink,21);
- text(864,82,'K13',ink,22);text(930,82,'Síť',ac,22);
+ text(639,82,'GS',ink,22,'aux');text(719,82,'Žárovky',ink,21);
+ text(864,82,'K13',ink,22,'aux');text(930,82,'Síť',ac,22,'aux');
  for(const x of [586,815])path('M'+x+' 120V280',ac);
  for(const x of [639,719,864]){
   svg+='<path d="M'+x+' 120V280" stroke="#71878e" stroke-dasharray="7 7" stroke-width="2.5"/>';
@@ -409,7 +412,7 @@ function stationCircuit(mode,mixed,auxiliary){
   path('M'+(grid?552:568)+' '+y+'H622M656 '+y+'H700M738 '+y+'H847M881 '+y+'H904',ac);
   path('M622 '+y+'h34M700 '+y+'l38 '+(closed?0:-20)+'M847 '+y+'h34');
   for(const x of [622,656,700,738,847,881])circle(x,y,4);
-  circle(904,y,4,'white',ac);text(932,y+7,['L₁','L₂','L₃'][i],ac,22);
+  circle(904,y,4,'white',ac);text(932,y+7,['L₁','L₂','L₃'][i],ac,22,'aux');
   for(const x of [586,675,815])dot(x,y);
   const target=mixed&&i?lines[3-i]:y;
   const right=mixed&&i===1?783:771;
@@ -437,7 +440,7 @@ function stationCircuit(mode,mixed,auxiliary){
   path('M584 120V280',ink,7);
   lines.forEach((y,i)=>{
    path('M552 '+y+'H584',ac);dot(584,y,ink);
-   text(610,y-10,['K₁','K₂','K₃'][i],ink,22);
+   text(620,y-10,['K₁','K₂','K₃'][i],ink,22,'aux');
   });
  }else if(slip||dual){
   begin(true,'supply');
@@ -446,17 +449,17 @@ function stationCircuit(mode,mixed,auxiliary){
   box(742,96,194,208,'#eef7fc');
   text(759,82,'Autotrafo 3~',green,23);
   path('M850 96V140'+('a10 10 0 0 1 0 20').repeat(6)+'V280H936',ac);
-  circle(936,280,6,'white',ac);text(912,268,'N',ac,22);
+  circle(936,280,6,'white',ac);text(912,268,'N',ac,22,'aux');
   svg+='<path data-contact="" d="M804 200h24" fill="none" stroke="'+ac+'" stroke-width="4"/><g data-tap=""><path d="M826 198H834V192L848 200L834 208V202H826Z" fill="'+ac+'"/></g>';
   path('M742 200H804',ac);
   svg+='<text x="795" y="288" text-anchor="middle" fill="'+green+'" font-size="23" font-family="Arial" data-percent=""></text><rect data-autotrafo="" x="760" y="130" width="124" height="134" rx="8" fill="transparent"><title>Tažením nebo kolečkem nastav napětí statoru</title></rect>';
   lines.forEach((y,i)=>{
-   text(709,y-12,'L'+(i+1),ac,22);
+   text(709,y-12,'L'+(i+1),ac,22,'aux');
    if(dual&&i===2){
     path('M552 280H600','#899ba5');
     path('M742 280H674L615 245',ac);
     for(const x of [600,674])circle(x,280,6,'white',ac);
-    text(636,323,'L3 odpojena',dc,22);
+    text(636,323,'L3 odpojena',dc,22,'aux');
    }else path('M552 '+y+'H742',ac);
    circle(742,y,4,'white',ac);
   });
@@ -484,7 +487,7 @@ function stationCircuit(mode,mixed,auxiliary){
  if(dual)path('M516 480V580',dc);
  end();
  for(const [y,t,baseline] of [[480,'F1',466],[580,'F2',610]]){
-  circle(360,y,5,'white',dc);text(360,baseline,t,dc,22);
+  circle(360,y,5,'white',dc);text(360,baseline,t,dc,22,'field');
  }
  begin(field,'exciter');
  path('M516 440V480M564 440V580',dc);

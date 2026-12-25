@@ -33,6 +33,7 @@ Feynman, Leighton, Sands: The Feynman Lectures on Physics, I, kap. 28; II, kap. 
 - tools/telefon/otoceni.cjs
 - tools/telefon/porovnani.cjs
 - tools/telefon/telefon-pokusy.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/electromagnetic-wave/index.html
 - versions/vyvoj/m_files/electromagnetic-wave/style.css
 

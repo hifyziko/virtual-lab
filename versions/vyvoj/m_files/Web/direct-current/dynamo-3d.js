@@ -764,7 +764,7 @@ function mountDynamoStand(canvas,pick,loadControl){
   box(handle,cream,.018,.006,.224,0,.162,0);
   return {parent,id,x,travel,z,handle};
  }
- const slides=[slide(rheostat,'rb',rbX,.8,enamel(0x008164)),slide(rack,'load',2.51,1.38,red)];
+ const slides=[slide(rheostat,'rb',rbX,.8,enamel(0x008164,0,1,0)),slide(rack,'load',2.51,1.38,red)];
 
  // Pákový vypínač. Živý je středový čep a pravá čelist, levá je volná.
  casing(rack,3.18,.478,1.04,0,4.39);

@@ -31,9 +31,9 @@ dialog::backdrop{background:#25324559}
 #plant .boiling-bubble{transform:translateY(var(--still));animation:bubble-rise var(--period) ease-in infinite;animation-delay:var(--phase)}
 @keyframes bubble-rise{0%{transform:translateY(0);opacity:0}15%,82%{opacity:1}100%{transform:translateY(var(--rise));opacity:0}}
 figure:not(:has(#details:checked)) #labels .note,figure:not(:has(#details:checked)) #labels>path,figure:not(:has(#details:checked)) #labels>circle{display:none}
-figcaption label{display:inline-flex;align-items:center;gap:5px;font-size:14px;cursor:pointer}
+figcaption label{display:inline-flex;align-items:center;gap:5px;font-size:var(--hf-ui-normal,14px);cursor:pointer}
 figcaption input{accent-color:#326e60}
-@media(max-width:600px){figcaption strong{font-size:14px}.milestones{gap:3px}.milestones div{gap:4px;padding:5px;font-size:12px}figcaption{gap:5px}figcaption label{font-size:12px}}
+@media(max-width:600px){figcaption strong{font-size:14px}.milestones{gap:3px}.milestones div{gap:4px;padding:5px;font-size:12px}figcaption{gap:5px}figcaption label{font-size:var(--hf-ui-small,12px)}}
 @keyframes neutron-flight{0%{transform:translate(0,0);opacity:0}8%{opacity:1}68%{transform:translate(var(--dx),var(--dy));opacity:1}69%,100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 @keyframes blanket-heat{0%,64%,100%{opacity:.18}69%{opacity:.96}}
 #plant .plasma-volume{opacity:var(--plasma-opacity,1)}
@@ -50,7 +50,7 @@ figcaption input{accent-color:#326e60}
 .experiment{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;flex:1;min-height:0;padding-bottom:8px}
 #controls{padding:7px 9px;background:#f9fbfa;border:1px solid #cbd9d8;border-radius:10px;overflow:auto;display:flex;flex-direction:column;gap:5px}
 #controls fieldset{border:1px solid #d5e0df;border-radius:6px;margin:0;padding:3px 7px 4px;min-width:0}
-#controls legend{font-weight:650}
+#controls legend{font-weight:var(--hf-emphasis,650)}
 
 .range{display:grid;grid-template-columns:1fr auto;column-gap:6px;align-items:center;margin-top:1px;font-size:14px}
 .range output{font-variant-numeric:tabular-nums;color:#356253}
@@ -70,7 +70,7 @@ figcaption input{accent-color:#326e60}
 #power-reading dt{font-size:12px;color:#496372}
 #power-reading dd{margin:1px 0 0;font-weight:650;font-size:16px;font-variant-numeric:tabular-nums}
 #power-reading #result-temperature,#power-reading #result-kelvin{display:inline-block}
-#power-reading #result-kelvin{margin-left:6px;font-size:13px;color:#496372}
+#power-reading #result-kelvin{margin-left:6px;font-size:var(--hf-output-note,13px);color:#496372}
 #status{margin:0;min-height:20px;font-size:13px;color:#496372}
 .milestones small{margin-left:auto;font-size:12px;color:#496372}
 #plant.paused *{animation-play-state:paused!important}

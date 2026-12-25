@@ -38,7 +38,7 @@
   const shell=document.createElement('section');shell.className='fusion-module-shell imported-workspace';shell.setAttribute('data-fusion-lesson',entry.id);
   const loading=document.createElement('div');loading.className='lab-loading fusion-module-loading';loading.setAttribute('role','status');
   loading.innerHTML='<a class="back" href="#group-area-plasma">← Jaderná fúze a tokamaky</a><h1>'+entry.title+'</h1><p>Načítání modulu…</p><progress aria-label="Načítání modulu"></progress>';
-  const frame=document.createElement('iframe');frame.className='fusion-module-frame';frame.title=entry.title;frame.setAttribute('allow','fullscreen');frame.setAttribute('allowfullscreen','');
+  const frame=document.createElement('iframe');frame.className='fusion-module-frame';frame.title=entry.title;frame.setAttribute('allow','fullscreen');
   shell.append(loading,frame);app.classList.add('fusion-module-host');app.replaceChildren(shell);
   let disposed=false,loaded=false;
   const finish=()=>{if(disposed||loaded)return;loaded=true;clearTimeout(timer);loading.remove();frame.classList.add('is-ready');

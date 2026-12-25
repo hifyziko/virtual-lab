@@ -28,7 +28,9 @@ Bartoš: Teorie elektrických strojů, str. 6–7 (magnetický obvod a tokové v
 
 - tools/em-wave-navigation.js
 - tools/module-guide-data.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/module-window-fit.js
+- versions/vyvoj/m_files/teorie/style.css
 - versions/vyvoj/m_files/teorie/tok.html
 
 ## Stránka aparatury

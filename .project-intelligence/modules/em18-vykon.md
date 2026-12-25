@@ -33,6 +33,7 @@ Hi! Fyziko, autorský scénář o práci pole a driftu elektronů (AC_2_UI).
 - tools/telefon/overit.cjs
 - tools/telefon/porovnani.cjs
 - tools/telefon/telefon-pokusy.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/teorie/style.css
 - versions/vyvoj/m_files/teorie/vykon.html
 
@@ -46,6 +47,7 @@ Hi! Fyziko, autorský scénář o práci pole a driftu elektronů (AC_2_UI).
 - versions/vyvoj/m_files/fusion/confinement/layout.js
 - versions/vyvoj/m_files/fusion/navigation/page.js
 - versions/vyvoj/m_files/fusion/navigation/style.css
+- versions/vyvoj/m_files/teorie/conductor.js
 - versions/vyvoj/m_files/teorie/lesson.js
 - versions/vyvoj/m_files/teorie/style.css
 

@@ -29,6 +29,7 @@ Fitzgerald: Electric Machinery, kap. 2.2–2.5 a 2.7 (transformátor a náhradn�
 
 - tools/module-guide-data.js
 - tools/telefon/telefon-import.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/Web/integrate-transformers.cjs
 - versions/vyvoj/m_files/Web/transformator/naprazdno.html
 

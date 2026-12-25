@@ -7,16 +7,16 @@
 :root{
  --lesson-gap:5px;
  --lesson-header-gap:8px;
- --lesson-module-title-size:24px;
+ --lesson-module-title-size:var(--hf-ui-section,24px);
  --lesson-module-number-font:13px/1 ui-monospace,monospace;
  --lesson-module-number-color:#006c5e;
- --lesson-panel-title-size:16px;
- --lesson-equation-size:20px;
- --lesson-control-size:14px;
- --lesson-control-font:system-ui,"Segoe UI",sans-serif;
- --lesson-control-label-weight:400;
- --lesson-control-action-weight:500;
- --lesson-detail-size:12px;
+ --lesson-panel-title-size:var(--hf-heading,16px);
+ --lesson-equation-size:var(--hf-equation,20px);
+ --lesson-control-size:var(--hf-ui-normal,14px);
+ --lesson-control-font:var(--hf-family,system-ui,"Segoe UI",sans-serif);
+ --lesson-control-label-weight:var(--hf-regular,400);
+ --lesson-control-action-weight:var(--hf-action,500);
+ --lesson-detail-size:var(--hf-body-small,12px);
  --lesson-control-padding:4px 7px;
 }
 body[data-fusion-page]{
@@ -85,13 +85,13 @@ body[data-fusion-page] :is(.controls,.controlbox,.toolbar,.experiment-controls) 
  font-size:1em;
 }
 .uniform-module-layout [data-lesson-plot] :is(.legend,.note,.cursor .control>span){
- font-size:var(--lesson-text);
+ font-size:calc(var(--lesson-text) * var(--hf-legend-ratio,1));
 }
 .uniform-module-layout [data-lesson-plot] .plot-math.axis{
- font-size:var(--lesson-text);
+ font-size:calc(var(--lesson-text) * var(--hf-tick-ratio,1));
 }
 .uniform-module-layout [data-lesson-plot] .plot-math:is(.tick,.start-tick){
- font-size:var(--lesson-detail);
+ font-size:calc(var(--lesson-detail) * var(--hf-tick-ratio,1));
 }
 .uniform-module-layout [data-lesson-plot] :is(.legend,.note,.plot-math:is(.axis,.tick,.start-tick)) .katex{
  font-size:1em;
@@ -138,11 +138,11 @@ body[data-fusion-page] header[data-fusion-heading] :is(button,select,summary){
 }
 body[data-fusion-page] :is(.legend,.trace-key,.scenefoot,.coil-key,.geometry-bar):not(dialog *,svg *){
  font-family:var(--lesson-control-font);
- font-size:var(--lesson-text)!important;
+ font-size:calc(var(--lesson-text) * var(--hf-legend-ratio,1))!important;
 }
 body[data-fusion-page] :is(.toolbar,.controls) > :is(span,p,b,strong):not(dialog *,svg *, .katex *, .katex),
 body[data-fusion-page] .scenefoot > :is(div,span):not(.katex, .katex *){
- font-size:inherit!important;
+ font-size:calc(1em * var(--hf-role-factor,1))!important;
 }
 
 /* Explicit roles also cover plain text nodes and dynamic captions in custom bars. */
@@ -153,7 +153,7 @@ body[data-fusion-page] .scenefoot > :is(div,span):not(.katex, .katex *){
 }
 :is(.uniform-module-layout,body[data-fusion-page]) [data-lesson-controls] :is(span,p,b,strong,div):not(.katex,.katex *){
  font-family:inherit;
- font-size:inherit!important;
+ font-size:calc(1em * var(--hf-role-factor,1))!important;
 }
 :is(.uniform-module-layout,body[data-fusion-page]) [data-lesson-panel-title]:not(svg *,dialog *){
  font-family:var(--lesson-control-font)!important;
@@ -174,7 +174,7 @@ body[data-fusion-page] :is(p,span,small,div,b,strong):not(
  .sceneLoading,.sceneLoading *,.sceneLoadingCard,.sceneLoadingCard *,
  [data-guide-source],[data-guide-source] *
 ){
- font-size:inherit!important;
+ font-size:calc(1em * var(--hf-role-factor,1))!important;
 }
 body[data-fusion-page] :is(.equation,.formula,#relation):not(svg *,dialog *){
  font-size:var(--lesson-equation)!important;
@@ -208,7 +208,7 @@ body[data-fusion-page],body[data-fusion-page] main{
  [data-lesson-panel-title],[data-lesson-readout],[data-lesson-readouts] *,
  [data-guide-source],[data-guide-source] *,.equation,.formula
 ){
- font-size:inherit!important;
+ font-size:calc(1em * var(--hf-role-factor,1))!important;
 }
 body[data-fusion-page] main > header[data-fusion-heading]{
  zoom:calc(1 / var(--module-scene-scale,1));
@@ -276,7 +276,17 @@ html[data-compact-frame] body[data-fusion-page] main > header[data-fusion-headin
   font-size:16px!important;line-height:1.16;
 }
 html[data-compact-frame] body[data-fusion-page] main > header[data-fusion-heading] :is(button,select,summary){
-  font-size:13px!important;min-height:28px;padding:3px 6px;
+  font-size:var(--hf-ui-note,13px)!important;min-height:28px;padding:3px 6px;
 }
 
 input[type=range][data-lesson-detents]{background:var(--lesson-detent-ink,none);padding-block:2px}
+
+/* Change inherited type only at the role boundary. Descendants inherit the
+   resulting font size and never accumulate the multiplier. */
+@property --hf-role-factor{syntax:"<number>";inherits:false;initial-value:1}
+:where([class*="legend" i],[id*="legend" i],.trace-key,.coil-key):not(:where([class*="legend" i] *,[id*="legend" i] *,svg *,dialog *)){
+ --hf-role-factor:var(--hf-legend-ratio,1);
+}
+:where(.axis,.ticks,.tick,.scope-tick,.tick-label,.chart-tick,.axis-tick):not(:where(.axis *,.ticks *,svg *,dialog *)){
+ --hf-role-factor:var(--hf-tick-ratio,1);
+}

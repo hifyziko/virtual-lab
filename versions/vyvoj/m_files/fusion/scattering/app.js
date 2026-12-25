@@ -284,7 +284,7 @@
       const y = height * (i === 0 ? 0.17 : 0.67), dx = orbit.speed * scale, dy = impulse * scale;
       ctx.fillStyle = series[i] + '0c';
       ctx.fillRect(0, i * height / 2, width, height / 2);
-      ctx.font = '600 13px "Segoe UI", sans-serif';
+      ctx.font = (globalThis.HiFyzikoTokens?.font('body','note','strong','caption')??'600 13px "Segoe UI", sans-serif');
       ctx.fillStyle = series[i];
       ctx.fillText(i === 0 ? 'Pomalejší' : 'Rychlejší', 7, y + 4);
       line(ctx, x, y, width - 8, y, '#c5d4dc', 1, [4, 4]);

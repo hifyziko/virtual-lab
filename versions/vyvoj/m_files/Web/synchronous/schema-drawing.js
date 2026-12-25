@@ -90,7 +90,7 @@ function phasor(a,{merged=false,twoReaction=false,step=4,showDQ=false,showMMF=tr
  const state=SyncPrinciple.create();Object.assign(state,{type:a.type,rotor:Math.atan2(v.d[0],-v.d[1]),field:0,excitation:a.e>0,excitationLevel:a.e,damper:false});state.field=state.rotor;
  const art=SyncMachineArt(state,false,{axes:false,forces:false},'').replaceAll('lab-','phasor-art-').replaceAll('r="10" fill="#fffaf0"','r="17" fill="#ffffff"').replaceAll('font-size="12" font-weight="600" style="fill:#976318"','font-size="25" font-weight="800" dominant-baseline="middle" style="fill:#593600;paint-order:stroke;stroke:white;stroke-width:1.5"');
  const visibleArt=rotorLetterSize===25?art:art.replaceAll('font-size="25"','font-size="'+rotorLetterSize+'"').replaceAll('r="17" fill="#ffffff"','r="24" fill="#ffffff"').replaceAll('fill:#593600','fill:#302400');
- h=`<svg x="${dc[0]-rotorHalf}" y="${dc[1]-rotorHalf}" width="${rotorSize}" height="${rotorSize}" viewBox="125 112 310 310"><defs><clipPath id="phasor-rotor-crop"><circle cx="280" cy="267" r="149"/></clipPath></defs><g clip-path="url(#phasor-rotor-crop)">${visibleArt}</g></svg>`+h;
+ h=`<svg x="${dc[0]-rotorHalf}" y="${dc[1]-rotorHalf}" width="${rotorSize}" height="${rotorSize}" class="rotor-inset" viewBox="125 112 310 310"><defs><clipPath id="phasor-rotor-crop"><circle cx="280" cy="267" r="149"/></clipPath></defs><g clip-path="url(#phasor-rotor-crop)">${visibleArt}</g></svg>`+h;
 
  const E=pos(v.E),Ui=pos(v.Ui),U=pos(v.U);
  h+=vec(o,E,'e',3,'','Uib');pl(E,a.e>1e-10?'\\overline U_{ib}':'\\overline U_{ib}=0','e',a.e>1e-10?75:100,a.e>1e-10?[-22,-18]:[-55,30]);

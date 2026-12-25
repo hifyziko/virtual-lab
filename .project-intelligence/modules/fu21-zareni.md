@@ -29,6 +29,7 @@ S. Entler, V. Kindl, Jaderná fúze a fúzní elektrárny, kap. 8.2, s. 175–17
 - tools/module-guide-data.js
 - tools/particle-library-navigation.js
 - tools/telefon/telefon-fuze.js
+- versions/vyvoj/m_files/Web/graphics-standard.js
 - versions/vyvoj/m_files/fusion/bremsstrahlung/index.html
 
 ## Stránka aparatury

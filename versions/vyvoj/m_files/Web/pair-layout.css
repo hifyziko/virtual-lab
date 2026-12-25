@@ -1,0 +1,51 @@
+/* Shared two-column desktop experiment. Keep the telephone layout separate. */
+@media(min-width:851px){
+html:not(.telefon) #app>.workspace[data-module="10-asynchronni"] .plotlegend .katex,
+html:not(.telefon) #app>.energy-conversion.paired .energy-graph-legend .katex{
+ font-size:calc(clamp(15.2px,.989583vw,23.18px) / var(--module-scene-scale,1))!important;
+}
+html:not(.telefon) #app>.workspace[data-module="10-asynchronni"]>.induction-faithful,
+html:not(.telefon) #app>.energy-conversion>.energy-grid{
+ grid-template-columns:minmax(0,40fr) minmax(0,60fr)!important;
+ gap:var(--pair-gap,6px)!important;
+}
+html:not(.telefon) #app>.workspace[data-module="10-asynchronni"]>.induction-faithful:not(.no-phasor){
+ grid-template-rows:minmax(0,1.56fr) minmax(0,1fr)!important;
+}
+#app>.energy-conversion.paired .learning-controls label{
+ display:grid!important;grid-template-columns:1fr max-content;align-items:center;gap:2px 6px!important;
+}
+#app>.energy-conversion.paired .learning-controls label :is(input,.parameter-slider){grid-column:1/-1;width:100%!important}
+#app>.energy-conversion.paired>.learning-stats{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;margin:0!important;
+}
+#app>.energy-conversion.paired>.learning-stats>.learning-stat{
+ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;
+ background:white!important;border:1px solid #d5e2dd;border-radius:8px;
+ padding:5px 9px!important;min-width:0;
+}
+#app>.energy-conversion.paired .energy-grid>.learning-panel{padding:9px!important;min-width:0}
+#app>.energy-conversion.paired .energy-grid h2{margin:0 0 4px!important;line-height:1.25}
+#app>.energy-conversion.paired .energy-graph-legend{min-height:1.5em;margin:0 0 2px;gap:1em}
+#app>.energy-conversion.paired .energy-graph-legend>span:not(:last-child){display:flex;align-items:center;gap:5px}
+#app>.energy-conversion.paired .energy-graph-legend>span:not(:last-child)::before{
+ content:"";width:1em;height:2px;background:currentColor;display:inline-block
+}
+#app>.energy-conversion.paired .energy-scene{min-height:0!important}
+#app>.energy-conversion.paired .energy-chart{min-height:90px}
+#app>.energy-conversion.paired .pair-balance{
+ display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;
+ background:#f3f7f6;border-radius:6px;padding:5px 8px;
+}
+#app>.energy-conversion.paired .pair-balance :is(.learning-equation,#ee-stop){
+ padding:0!important;margin:0!important;min-height:0!important;background:none!important;
+}
+#app>.energy-conversion.paired #ee-note{min-height:0!important;margin:4px 0!important;padding:5px 8px!important}
+#app>.energy-conversion.paired #ee-interaction{margin:4px 0!important}
+#app>.energy-conversion.paired .pair-title{display:flex;align-items:center;justify-content:space-between}
+#app>.energy-conversion.paired .pair-title button{
+ color:#62747a;background:transparent;border:0;padding:0 4px;line-height:1;min-height:1em;font-size:1.12em;
+}
+#app>.energy-conversion.paired .energy-grid:has(.pair-open){grid-template-columns:minmax(0,1fr)!important}
+#app>.energy-conversion.paired .energy-grid:has(.pair-open)>section:not(.pair-open){display:none!important}
+}

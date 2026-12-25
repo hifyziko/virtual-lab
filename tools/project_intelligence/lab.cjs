@@ -58,11 +58,14 @@ function build(){
  // Source registrations supply the independent baseline for detecting omissions.
  const releaseDir=process.env.HIFYZIKO_RELEASE_STAGE?path.join(process.env.HIFYZIKO_RELEASE_STAGE,'current'):path.join(root,'versions/aktualni');
  const hub=path.join(releaseDir,'web/index.html');
+ let actualRoutes;
 
  if(fs.existsSync(hub)||process.env.HIFYZIKO_RELEASE_STAGE){
   const built=read(hub);
   const {Lab:runtime}=require('../project/search-pages.cjs').readCatalog(built,'http://localhost/');
   const runtimeCatalog=new Set(runtime.catalog.map(item=>item.id));
+  actualRoutes=Array.from(runtime.catalog,({id,title,group})=>({id,title,group}));
+  require('../project/lesson-check.cjs').registrations(actualRoutes.map(m=>m.id));
   const expectedCatalog=new Set([...Lab.catalog.map(item=>item.id),...Object.keys(entries).filter(id=>!meta.get(id)?.unlisted)]);
   for(const id of expectedCatalog)if(!runtimeCatalog.has(id))throw Error('Chybí položka v místním rozcestníku: '+id);
   for(const id of new Set([...meta.keys(),...Object.keys(aliases),...Object.keys(subpages),...runtimeCatalog])){
@@ -150,6 +153,7 @@ function build(){
    'Další zásady a stav odborného ověření viz docs/LITERATURA-MODULY.md.'].join('\n\n')+'\n');
  }
  outputs.set(index,JSON.stringify({version:3,fingerprint,modules,files})+'\n');
+ if(actualRoutes)outputs.set(dir+'/catalog-routes.json',JSON.stringify(actualRoutes,null,2)+'\n');
  const stale=[];
  for(const [f,s] of outputs)if(!fs.existsSync(f)||read(f)!==s){stale.push(f);if(cmd==='update'){fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f+'.tmp',s);fs.renameSync(f+'.tmp',f);}}
  const obsolete=fs.readdirSync(dir+'/modules').filter(f=>f.endsWith('.md')&&!outputs.has(dir+'/modules/'+f));

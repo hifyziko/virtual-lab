@@ -1,15 +1,5 @@
 [
   {
-    "id": "mat-derivace",
-    "title": "Derivace a integrál",
-    "group": "obvody"
-  },
-  {
-    "id": "mat-diferencial",
-    "title": "Totální diferenciál",
-    "group": "obvody"
-  },
-  {
     "id": "mag01-magnetizace",
     "title": "Magnetizace feromagnetika",
     "group": "electromagnetism"
@@ -37,6 +27,11 @@
   {
     "id": "em03-silove-ucinky",
     "title": "Silové účinky mezi vodiči",
+    "group": "electromagnetism"
+  },
+  {
+    "id": "em25-relativita",
+    "title": "Elektromagnetismus očima relativity",
     "group": "electromagnetism"
   },
   {
@@ -106,7 +101,7 @@
   },
   {
     "id": "sm09-pmsm-phasor",
-    "title": "PMSM: proud, tok a moment",
+    "title": "PMSM – MTPA",
     "group": "sync"
   },
   {
@@ -145,23 +140,53 @@
     "group": "transformer"
   },
   {
-    "id": "tr02-magnetizacni",
-    "title": "Magnetizační proud",
-    "group": "transformer"
-  },
-  {
-    "id": "tr06-hodinove-cislo",
-    "title": "Hodinové číslo transformátoru",
-    "group": "transformer"
-  },
-  {
     "id": "tr03-schema",
     "title": "Náhradní schéma transformátoru",
     "group": "transformer"
   },
   {
+    "id": "tr09-mereni",
+    "title": "Měření transformátoru naprázdno a nakrátko",
+    "group": "measurement-machines"
+  },
+  {
+    "id": "tr10-naprazdno",
+    "title": "Zapínací a magnetizační proud transformátoru",
+    "group": "measurement-machines"
+  },
+  {
+    "id": "am06-mereni",
+    "title": "Měření asynchronního motoru",
+    "group": "measurement-machines"
+  },
+  {
+    "id": "sm13-mereni",
+    "title": "Měření na synchronním stroji",
+    "group": "measurement-machines"
+  },
+  {
+    "id": "dc22-mereni",
+    "title": "Měření účinnosti stejnosměrného motoru",
+    "group": "measurement-machines"
+  },
+  {
+    "id": "dc23-mereni",
+    "title": "Zatěžování dynama",
+    "group": "measurement-machines"
+  },
+  {
+    "id": "tr02-magnetizacni",
+    "title": "Magnetizační proud",
+    "group": "transformer"
+  },
+  {
     "id": "tr08-zkratovy-proud",
     "title": "Zkratový proud transformátoru",
+    "group": "transformer"
+  },
+  {
+    "id": "tr06-hodinove-cislo",
+    "title": "Hodinové číslo transformátoru",
     "group": "transformer"
   },
   {
@@ -246,12 +271,12 @@
   },
   {
     "id": "dc18-dve-pole",
-    "title": "Dvě pole a princip komutace",
+    "title": "Princip stejnosměrného stroje",
     "group": "dc"
   },
   {
     "id": "dc01-princip",
-    "title": "Princip stejnosměrného stroje",
+    "title": "Síla a moment v kotvě",
     "group": "dc"
   },
   {
@@ -276,7 +301,7 @@
   },
   {
     "id": "dc03-schema",
-    "title": "Náhradní schéma a řízení otáček",
+    "title": "DC motor s cizím buzením",
     "group": "dc"
   },
   {
@@ -390,6 +415,31 @@
     "group": "fusion"
   },
   {
+    "id": "mat-derivace",
+    "title": "Derivace a integrál",
+    "group": "obvody"
+  },
+  {
+    "id": "mat-diferencial",
+    "title": "Totální diferenciál",
+    "group": "obvody"
+  },
+  {
+    "id": "mat-vektorove-pole",
+    "title": "Vektorové pole",
+    "group": "obvody"
+  },
+  {
+    "id": "em24-maxwell",
+    "title": "Maxwellovy rovnice",
+    "group": "obvody"
+  },
+  {
+    "id": "em22-tok",
+    "title": "Spřažený magnetický tok",
+    "group": "obvody"
+  },
+  {
     "id": "em18-vykon",
     "title": "Proč je výkon součinem napětí a proudu?",
     "group": "obvody"
@@ -410,6 +460,16 @@
     "group": "obvody"
   },
   {
+    "id": "mat-operace",
+    "title": "Geometrie komplexních operací",
+    "group": "obvody"
+  },
+  {
+    "id": "mat-slozky",
+    "title": "Souměrné složky",
+    "group": "obvody"
+  },
+  {
     "id": "sm08-rotor-dq",
     "title": "Parkova transformace statorových proudů",
     "group": "obvody"
@@ -417,11 +477,6 @@
   {
     "id": "em21-fft",
     "title": "FFT · Rozklad a skládání signálu",
-    "group": "obvody"
-  },
-  {
-    "id": "em22-tok",
-    "title": "Spřažený magnetický tok",
     "group": "obvody"
   },
   {

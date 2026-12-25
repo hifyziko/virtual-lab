@@ -40,3 +40,5 @@ h2{font-size:1.03rem;letter-spacing:-.016em;margin:3px 0;color:#ebf3f7;line-heig
 @media(max-width:540px){.filters .shortcut{margin-left:0}}
 
 .filters .shortcut + .shortcut{margin-left:0}
+
+.machine-body .tag{font-size:max(12px,.65vw)}

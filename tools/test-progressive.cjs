@@ -61,6 +61,7 @@ for(const record of p.preserved){
 assert.deepEqual(p.dependencies['dc18-dve-pole'],['dc-simple-fields']);
 assert.deepEqual(p.dependencies['em05-reluktance'],['armature-fields']);
 assert.deepEqual(p.dependencies['em07-elektron'],['fusion-em07-elektron']);
+assert.deepEqual(p.dependencies['mat-vektorove-pole'],['fusion-mat-vektorove-pole']);
 assert.deepEqual(p.dependencies['fu15-vodivost'],['fusion-fu15-vodivost']);
 assert.deepEqual(p.dependencies['tr09-mereni'],['lesson-tr09-mereni']);
 assert(!html.includes('function relaxPlasma('),'Plasma trajectories load only on opening the lesson');

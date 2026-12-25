@@ -22,8 +22,9 @@ function gallery(){
  swap();active=null;$('jump').hidden=true;$('doneCount').hidden=false;
  $('back').href=link;apply('back','← Laboratoř');$('workbench').hidden=true;$('contents').hidden=false;
  apply('name','Cvičení');$('no').hidden=true;document.title='Cvičení · Virtuální laboratoř';document.body.classList.remove('machine');
- const complete=suite.filter(completed).length;
- apply('doneCount',complete?'Splněno '+complete+' z '+suite.length:suite.length+' témat · '+total+' zadání');
+ const score=Array.from({length:7},(_,i)=>{try{return !!localStorage.getItem('vl-vector-'+i)}catch{return false}}).filter(Boolean).length;
+ const complete=suite.filter(completed).length+Number(score===7);
+ apply('doneCount',complete?'Splněno '+complete+' z '+(suite.length+1):(suite.length+1)+' témat · '+(total+7)+' zadání');
  $('contents').innerHTML=suite.map((s,i)=>{
   const flag=completed(s)?'✓ Splněno':s.alternate&&(progress.has(s.id)||progress.has(s.alternate.id))?'1 ze 2':s.variants+(s.variants>=5?' variant':' varianty');
   return '<article class="lessonCard">'+
@@ -34,6 +35,9 @@ function gallery(){
     '<div class="short"><span>'+s.intro+'</span><i aria-hidden="true">→</i></div></article>';
  }).join('');
  $('contents').querySelectorAll('.theoryLink').forEach((anchor,i)=>theoryLink(anchor,suite[i]));
+ const rays=Array.from({length:12},(_,i)=>'<path transform="rotate('+30*i+')" d="M32 -2H65V-7L80 0 65 7V2H32Z"/>').join('');
+ $('contents').insertAdjacentHTML('beforeend','<article class="lessonCard"><div class="upper"><span class="num">'+number(suite.length)+'</span><h2><a class="lessonLink" href="index.html?cviceni=1#mat-vektorove-pole">Vektorové pole <small>· Rozpracováno</small></a></h2><span class="doneFlag">'+(score===7?'✓ Splněno':score+' ze 7')+'</span></div><a class="theoryLink" target="_blank" rel="noopener"></a><svg class="thumb" viewBox="-110 -85 220 170" aria-hidden="true"><circle r="26" fill="#ffebbc" stroke="#b57825" stroke-width="2"/><path d="M-12 0H12M0 -12V12" stroke="#965116" stroke-width="5"/><g fill="#205878">'+rays+'</g><circle r="51" fill="none" stroke="#00806a" stroke-dasharray="5 4" stroke-width="2"/></svg><div class="short"><span>Porovnejte pole v bodě s tokem plochou a integrálem po křivce.</span><i aria-hidden="true">→</i></div></article>');
+ theoryLink($('contents').lastElementChild.querySelector('.theoryLink'),{source:'mat-vektorove-pole',topic:'Vektorové pole'});
 }
 function update(p){
  if(p!==visible)return;
