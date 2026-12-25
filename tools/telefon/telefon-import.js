@@ -115,8 +115,8 @@ main[data-machine-viewport="sm12-synchronizing"] #circuit{width:100%!important;h
 /* This history renderer sets its viewBox to clientWidth/clientHeight, so its
    labels are already expressed in displayed CSS px. Do not scale them twice
    using a temporarily stale shared SVG ink gain. */
-main[data-machine-viewport="sm12-synchronizing"] #history foreignObject>div>.katex{font-size:11px!important}
-main[data-machine-viewport="sm12-synchronizing"] #history #chart-empty text{font-size:12px!important}
+main[data-machine-viewport="sm12-synchronizing"] #history foreignObject>div>.katex{font-size:var(--hf-body-tiny)!important}
+main[data-machine-viewport="sm12-synchronizing"] #history #chart-empty text{font-size:var(--hf-body-small)!important}
 main[data-machine-viewport="sm12-synchronizing"] #circuit{max-width:440px!important;margin-inline:auto!important}
 
 main[data-machine-viewport="sm-stability"] #power, main[data-machine-viewport="sm-stability"] #history,main #torquePlot,main #tractionPlot,main #map,main #chartU,main #chartI,main #currentPlot,main #voltagePlot,main #momentCurve,main #abcChart,main #dqChart,main #timeTrace,main :is(svg,canvas)#characteristic,main #envelopePlot,main #wavePlot,main #forcePlot,main #lower,main #upper,main #barPlot,main #profile,main #crossPlot,main #history,main #plot.plot,main #power:not(button),main #phasors.diagram{height:clamp(210px,67vw,355px)!important}
