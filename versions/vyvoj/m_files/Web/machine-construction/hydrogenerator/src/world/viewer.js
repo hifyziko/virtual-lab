@@ -50,7 +50,7 @@ export function study(asset){
   const state={view:0,opening:.85,opacity:0,visual:0,mode:'section',lift:0,running:true,water:true,paused:false,}
   let model,studio,caseCopy,labels=true,pins=[],selected
   let az=0,elv=0,zoom=1,center=0,rotation=0,height=0,actualZoom=1,size=0
-  let shadowLamp
+  let shadowLamp,shadowAge=0,lastLayout=''
   let intended=.85,previousOpacity=100,coverTransparency=100,bandTransparency=0,drag,rect,invalid=true
   const perspective=new T.PerspectiveCamera(31,1,.04,130)
   const parallel=new T.OrthographicCamera(-1,1,1,-1,.04,130)
@@ -218,7 +218,7 @@ export function study(asset){
     select(which)
   }
   function layoutPins(){
-    const {width:w,height:h}=rect
+    const w=area.clientWidth,h=area.clientHeight
     const narrow=w<460
     const gap=h<350?30:37
     for(const o of pins){
@@ -257,7 +257,15 @@ export function study(asset){
   function render(renderer,dt){
     if(invalid){
       rect=area.getBoundingClientRect()
-      for(const pin of pins){pin.tag.hidden=false;pin.w=pin.tag.offsetWidth}
+      // Only the viewport needs a 3D buffer. Keep the controls in DOM pixels.
+      const canvas=renderer.domElement,w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height))
+      Object.assign(canvas.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:w+'px',height:h+'px'})
+      const ratio=Math.min(window.HiFyzikoGraphics.density(canvas),4096/w,4096/h,Math.sqrt(8847360/(w*h)))
+      if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)||renderer.getPixelRatio()!==ratio)
+        renderer.setDrawingBufferSize(w,h,ratio)
+      for(const pin of pins)pin.tag.hidden=false
+      for(const pin of pins)pin.w=pin.tag.offsetWidth
+      lastLayout='';shadowAge=1
       invalid=false
     }
     transition(dt)
@@ -281,15 +289,14 @@ export function study(asset){
     state.opening=damp(state.opening,state.running?intended:0,8,dt)
     model.update(dt,state)
     shadowLamp.castShadow=innerWidth>680
-    const scale=renderer.getPixelRatio()
+    shadowLamp.shadow.autoUpdate=false
+    shadowAge+=dt
+    if(shadowAge>=1/25||state.paused){shadowLamp.shadow.needsUpdate=true;shadowAge=0}
     renderer.info.reset()
     renderer.setRenderTarget(null)
-    renderer.setViewport(0,0,renderer.domElement.width/scale,renderer.domElement.height/scale)
-    renderer.clear()
-    renderer.setViewport(rect.left,innerHeight-rect.bottom,w,h)
     renderer.render(studio,lens)
-    renderer.setViewport(0,0,renderer.domElement.width/scale,renderer.domElement.height/scale)
-    layoutPins()
+    const layoutKey=[center,rotation,height,actualZoom,size,panX,panY,state.lift,selected,labels,state.top,lens.id].join('|')
+    if(layoutKey!==lastLayout){layoutPins();lastLayout=layoutKey}
   }
   const observer=new ResizeObserver(()=>invalid=true)
   observer.observe(area)
@@ -394,7 +401,7 @@ export function study(asset){
   if(first<=1){initial=state.visual=1;elapsed=0;duration=1020}
   if(params.get('labels')==='off'){labels=false;controls()}
   return {render,invalidate:()=>invalid=true,
-    get still(){return state.paused||state.view===1&&['pole','stator'].includes(state.mode)},
+    get still(){return !invalid&&!duration&&(state.paused||state.view===1&&['pole','stator'].includes(state.mode))},
     dispose(){
       observer.disconnect()
       studio.environment.dispose();shadowLamp.shadow.dispose()

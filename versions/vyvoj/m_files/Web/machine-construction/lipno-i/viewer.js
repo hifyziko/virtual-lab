@@ -6,8 +6,8 @@ import {lightRig,finish} from './finish.js'
 import {GLTFExporter} from './vendor/GLTFExporter.js'
 import {assembly,names,moving} from './model.js'
 const $=s=>document.getElementById(s), stage=$('stage'),canvas=document.querySelector('canvas'),scene=new T.Scene()
-const r=new T.WebGLRenderer({canvas,alpha:true,antialias:true,stencil:true,preserveDrawingBuffer:true})
-r.setPixelRatio(Math.min(1.6,window.HiFyzikoGraphics.density(canvas)))
+// Geometry uses the multisampled target in studioPass, the final pass is a quad.
+const r=new T.WebGLRenderer({canvas,alpha:true,preserveDrawingBuffer:true})
 r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.88
 const ao=studioPass(r),leftPass=studioPass(r)
 r.localClippingEnabled=true
@@ -98,9 +98,18 @@ function flowTools(){
  }
 }
 
+let uiScale=1
 function fit(){
+ uiScale=Math.max(1,Math.min(1.8,innerWidth/1920,innerHeight/1080))
+ document.documentElement.style.setProperty('--model-ui',uiScale)
  w=stage.clientWidth/(split?2:1);h=stage.clientHeight
- r.setSize(stage.clientWidth,h,false);persp.aspect=w/h;persp.updateProjectionMatrix()
+ const width=stage.clientWidth
+ if(!width||!h)return
+ const ratio=Math.min(window.HiFyzikoGraphics.density(canvas),4096/width,4096/h,Math.sqrt(8847360/(width*h)))
+ if(canvas.width!==Math.floor(width*ratio)||canvas.height!==Math.floor(h*ratio)||r.getPixelRatio()!==ratio)
+  r.setDrawingBufferSize(width,h,ratio)
+ $('labels').setAttribute('viewBox','0 0 '+width/uiScale+' '+h/uiScale)
+ persp.aspect=w/h;persp.updateProjectionMatrix()
  ortho.left=-ortHeight*w/h/2;ortho.right=-ortho.left;ortho.top=ortHeight/2;ortho.bottom=-ortho.top;ortho.updateProjectionMatrix()
  invalidate()
 }
@@ -239,6 +248,7 @@ function section(value){
  invalidate()
 }
 function drawTags(){
+ const w=stage.clientWidth/uiScale,h=stage.clientHeight/uiScale
  let svg=''
  if(labels&&!split&&w>535){
  const rows=[[],[]]
@@ -499,7 +509,7 @@ $('glb').onclick=async()=>{
  try{const data=await exportGLB(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'model/gltf-binary'}));a.download='Lipno-'+$('unit').value+'-'+(preset+1)+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
  catch(e){$('status').textContent=e.message}finally{$('glb').disabled=false}
 }
-new ResizeObserver(fit).observe(stage);fit()
+new ResizeObserver(fit).observe(stage);window.addEventListener('resize',fit);fit()
 const opts=new URLSearchParams(location.search);const requested=Number(location.hash.slice(1));if(requested>=1&&requested<=views.length)preset=requested-1
 recreate()
 window.tg={get model(){return model},get other(){return other},mode,get water(){return water},get camera(){return cam},get target(){return ctrl.target},views,select,gate,explode,render,section,show,orbit,exportGLB,r,scene,play,recreate,get preset(){return preset}}

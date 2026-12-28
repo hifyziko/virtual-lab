@@ -304,7 +304,13 @@ let active=null, mode=initialMode, view='iso', explode=0, wanted=0, angle=0, pla
 const hidden=new Set(),uncoverOverride=new Set(), target=home.clone(), ptrs=new Map();
 let fitBase=global, fitExploded=explodedBox, fitRadius=radius;
 const fitCenter=home.clone(), previousCenter=home.clone();
-let width=0,height=0, gesture=false;
+let width=0,height=0, gesture=false,uiScale=1;
+function monitorSize(){
+ uiScale=Math.max(1,Math.min(1.8,innerWidth/1920,innerHeight/1080));
+ document.documentElement.style.setProperty('--model-ui',uiScale);
+ width=0;
+}
+monitorSize();
 const reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
 let spinRequested=!reduce.matches;
 let runFlow=!reduce.matches,flowTime=0;
@@ -701,8 +707,10 @@ function frameDraw(now){
  }
  const w=Math.max(1,canvas.clientWidth), h=Math.max(1,canvas.clientHeight);
  if(w!==width||h!==height){
-  width=w;height=h;renderer.setPixelRatio(Math.min(Math.max(window.devicePixelRatio||1,data.transparentStage?1.6:1),2,Math.sqrt(4e6/(w*h))));
-  renderer.setSize(w,h,false);camera.aspect=w/h;
+  width=w;height=h;
+  const density=Math.max((window.devicePixelRatio||1)*uiScale,data.transparentStage?1.6:1);
+  renderer.setDrawingBufferSize(w,h,Math.min(density,3,4096/w,4096/h,Math.sqrt(8847360/(w*h))));
+  camera.aspect=w/h;
  }
  const dist=cameraDistance(), cp=Math.cos(elev);
  const span=Math.max(1e-7,fitRadius*1.35+explode*maxOffset*.62);
@@ -734,7 +742,7 @@ function queue(){if(!frame)frame=requestAnimationFrame(frameDraw);}
 function scale(f){zoom=clamp(zoom*f,.53,5);queue();}
 function orbit(dx,dy){az+=dx*.009;elev=clamp(elev+dy*.009,-Math.PI/2+.008,Math.PI/2-.008);queue();}
 function pan(dx,dy){
- const unit=2*cameraDistance()*Math.tan(T.MathUtils.degToRad(camera.fov/2))/Math.max(1,height);
+ const unit=2*cameraDistance()*Math.tan(T.MathUtils.degToRad(camera.fov/2))/Math.max(1,height*uiScale);
  const right=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,0), localUp=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1);
  target.addScaledVector(right,-dx*unit).addScaledVector(localUp,dy*unit);queue();
 }
@@ -816,6 +824,7 @@ $('reset').addEventListener('click',()=>{section?.close();if(torqueControl)torqu
 $('zoom-in')?.addEventListener('click',()=>scale(1.22));$('zoom-out')?.addEventListener('click',()=>scale(1/1.22));
 $('language').addEventListener('click',()=>{lang=lang==='cs'?'en':'cs';updateLabels();});
 new ResizeObserver(queue).observe(canvas);
+window.addEventListener('resize',()=>{monitorSize();queue()});
 mobile.addEventListener?.('change',updateLabels);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();error();});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());

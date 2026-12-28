@@ -167,3 +167,7 @@ body.machine-studio{
 .machine-studio .mc-torque:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;margin:5px 0;gap:3px;font-size:.86rem}
 .mc-torque input{grid-column:1/-1;width:100%;margin:0;accent-color:#76d4b0;touch-action:pan-y}
 .mc-torque output{font-variant-numeric:tabular-nums;color:#a8f4dc}
+@media(min-width:1920px) and (min-height:1080px){
+ .machine-studio .machine-workspace{zoom:var(--model-ui,1);height:calc(100dvh / var(--model-ui,1));max-width:100%}
+ .mc-lesson{max-height:calc(90dvh / var(--model-ui,1))}
+}

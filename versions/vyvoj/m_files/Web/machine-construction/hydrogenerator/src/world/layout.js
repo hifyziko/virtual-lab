@@ -87,6 +87,7 @@ export const extra=`
 #sectionView .intro{min-width:0}
 #sectionView dialog{background:#142c39;border:1px solid #47707f;color:white;max-width:min(660px,94vw);max-height:88dvh;border-radius:10px;padding:20px 24px;user-select:text}
 #sectionView dialog::backdrop{background:#030b11b9}
+#sectionView dialog{max-height:calc(88dvh / var(--model-ui,1))}
 #sectionView dialog form{float:right}#sectionView dialog button{font-size:var(--hf-ui-section);padding:1px 9px}
 #sectionView dialog p{margin:12px 0}
 #sectionView h3{margin-top:16px;color:#99ead5;font-size:var(--hf-ui-lead)}

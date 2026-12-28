@@ -41,6 +41,11 @@ footer label{flex:1;padding:0 12px;border-left:1px solid #dce5e3;font-size:var(-
  #stage:has(#flowViews:not([hidden])) #splitLabels{bottom:36px}
 }
 @media(max-width:650px) and (max-height:500px){#waterLegend{bottom:37px}}
+@media(min-width:1920px) and (min-height:1080px){
+ #desk{grid-template-columns:calc(255px * var(--model-ui,1)) 1fr}
+ main>header,main>footer,aside,#stage .tool,#stage .bottom,#waterLegend,#splitLabels,#flowViews,dialog{zoom:var(--model-ui,1)}
+ dialog{max-height:calc(90dvh / var(--model-ui,1))}
+}
 </style>
 <main><header><a class="back" href="../index.html#sync">← 3D prohlídky</a>
 <h1>Lipno I · TG1 a TG2</h1><button id="menu">Nástroje</button>

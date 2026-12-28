@@ -11,11 +11,13 @@ export async function boot(data){
   const runner=(await new GLTFLoader().parseAsync(data,'')).scene
   const view=study(runner)
   let prev=0,awake=0
-  const wake=()=>{awake=performance.now()+1700}
+  const wake=e=>{
+    if(e?.type==='pointermove'&&!e.buttons)return
+    awake=performance.now()+1700
+  }
   for(const name of ['pointermove','pointerdown','input','change','click','keydown','wheel'])window.addEventListener(name,wake,{passive:true})
   function resize(){
-    renderer.setPixelRatio(Math.min(window.HiFyzikoGraphics.density(canvas),2,2180/innerWidth,1440/innerHeight))
-    renderer.setSize(innerWidth,innerHeight)
+    document.documentElement.style.setProperty('--model-ui',Math.max(1,Math.min(1.8,innerWidth/1920,innerHeight/1080)))
     wake();view.invalidate()
   }
   resize()

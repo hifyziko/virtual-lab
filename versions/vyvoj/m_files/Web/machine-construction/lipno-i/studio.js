@@ -47,8 +47,9 @@ export function studioPass(renderer){
     float pixel=max(.00001,min(length(u),length(d)));
     float occ=0.;
     float a=6.28*fract(dot(floor(v*res),vec2(.25,.5)));
-    for(int i=0;i<20;i++){
-     float k=(float(i)+1.)*.05;
+    int taps=res.x*res.y>3100000.?12:20;
+    for(int i=0;i<taps;i++){
+     float k=(float(i)+1.)/float(taps);
      float radius=2.+k*k*min(48.,.45/pixel);
      a+=2.399963;
      vec3 q=readPos(v+vec2(cos(a),sin(a))*radius/res)-p;
@@ -56,7 +57,7 @@ export function studioPass(renderer){
      occ+=max(0.,dot(n,q)/max(.00001,l)-.055)*(1.-smoothstep(0.,pixel*68.,l));
     }
     vec3 rgb=c.rgb/max(.001,c.a);
-    rgb*=max(.17,1.-occ*.127);
+    rgb*=max(.17,1.-occ*(2.54/float(taps)));
     gl_FragColor=vec4(rgb,c.a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -66,7 +67,13 @@ export function studioPass(renderer){
  const s=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,2)
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),material);quad.frustumCulled=false;s.add(quad)
  return {
-  depth,res,begin(split){renderer.getDrawingBufferSize(res);if(split)res.x=Math.floor(res.x/2);target.setSize(res.x,res.y);renderer.setRenderTarget(target)},
+  depth,res,begin(split){
+   renderer.getDrawingBufferSize(res)
+   if(split)res.x=Math.floor(res.x/2)
+   target.samples=res.x*res.y>3100000?0:4
+   target.setSize(res.x,res.y)
+   renderer.setRenderTarget(target)
+  },
   stationary(version,draw){
    if(!fixed){
     const z=new T.DepthTexture(2,2,T.UnsignedInt248Type)
@@ -76,6 +83,7 @@ export function studioPass(renderer){
     restore.uniforms.baseDepth.value=z
    }
    if(stamp!==version||fixed.width!==res.x||fixed.height!==res.y){
+    fixed.samples=target.samples
     fixed.setSize(res.x,res.y)
     renderer.setRenderTarget(fixed);renderer.clear()
     draw()

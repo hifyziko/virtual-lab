@@ -1,6 +1,7 @@
 export const styles=`#sectionView,#sectionView *{box-sizing:border-box}
 #sectionView{position:fixed;inset:0;z-index:40;color:#e9f1f3;display:grid;grid-template-rows:68px 1fr 72px;grid-template-columns:1fr clamp(298px,23vw,358px);font:var(--hf-ui-medium)/1.4 var(--hf-family);text-align:left;--cyan:#76dfeb;--gold:#ffbf78;--line:#b8dcec30;--muted:#a8bec8;user-select:none;pointer-events:auto}
 #sectionView[hidden],#sectionView [hidden]{display:none!important}
+#sectionView{zoom:var(--model-ui,1)}
 #sectionView :is(h2,h3,p,aside,nav,header,section,footer){padding:0;margin:0;text-shadow:none;font-family:var(--hf-family);position:static;width:auto;max-width:none;transform:none;letter-spacing:normal}
 #sectionView button{background:transparent;cursor:pointer;color:#c3d6dd;border:1px solid transparent;letter-spacing:0;font:var(--hf-strong) var(--hf-ui-normal)/1.3 var(--hf-family);margin:0;min-height:36px;border-radius:5px;padding:7px 12px;transition:background .16s;white-space:nowrap;box-shadow:none}
 #sectionView button:hover{background:#234451;color:white}

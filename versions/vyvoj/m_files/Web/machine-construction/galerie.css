@@ -1,6 +1,10 @@
 
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#0d1720;color:#eaf2f7;font:15px/1.45 system-ui,sans-serif}
 main{width:min(1190px,100% - 48px);margin:0 auto 36px}a{color:inherit;text-decoration:none}
+@media(min-width:2100px) and (min-height:1100px){main{zoom:1.18}}
+@media(min-width:2500px) and (min-height:1330px){main{zoom:1.32}}
+@media(min-width:3100px) and (min-height:1650px){main{zoom:1.55}}
+@media(min-width:3600px) and (min-height:1900px){main{zoom:1.8}}
 header{height:61px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #293d4b}
 .brand{font-size:.92rem;font-weight:650;color:#d4e4eb}.brand span{margin-right:7px;color:#8ce4c5}
 .help{position:relative;z-index:3}.help summary{list-style:none;padding:6px 11px;border:1px solid #3c5262;border-radius:6px;color:#d6e5ec;cursor:pointer;font-size:.81rem}
