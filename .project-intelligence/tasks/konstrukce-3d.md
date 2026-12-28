@@ -136,3 +136,11 @@ U 05 a SM13 je izolační vložka pouze mezi jádrem a závity. V galerii se ode
 19. 12. 2026 – TVV‑200‑2. Detail Buzení používá spinTarget pro kroužky, izolaci a přívody. Kartáče a držáky jsou pevné. Světlé značky slouží ke sledování pohybu. Chrome PC a emulace 390 px ověřily rotaci, pauzu a pokračování.
 
 19. 12. 2026 – TVV‑200‑2, Vodík. Ventilátory, výkovek, klíny a bandáže sdílejí spinTarget. Chrome PC i 390 px ověřil shodný pohyb ventilátorů a rotoru, pevný vodicí prstenec i nezávislé pauzy toku a rotoru.
+
+## Hydrogenerátor s Francisovou turbínou · 27. 12. 2026
+
+Samostatná obecná prohlídka v kategorii Synchronní. Je nezávislá na hrách a neznázorňuje konkrétní elektrárnu. Vstup web/konstrukce/hydrogenerator/index.html. Zdroje v versions/vyvoj/m_files/Web/machine-construction/hydrogenerator včetně vlastního balení pro otevření přes file://, sdílené sazby KaTeX a společných grafických rolí. Karta i obrázek se přidávají ve standardním sestavení. Poloha dílů při rozložení a dráhy proudění jsou názorné. Úplná zapojení, výrobní rozměry a hydraulické výpočty model nezahrnuje.
+
+Při výkladu postup od přítoku přes oběžné kolo po hřídeli k buzenému rotoru. V řezu generátorem rozložit sestavu a srovnat nárys. Osm pólových dvojic při frekvenci sítě 50 Hz odpovídá 375 otáčkám za minutu. V půdorysu turbíny porovnat polohy pístnic, kruhu a táhel při změně otevření rozváděcích lopatek. Otáčky při synchronním chodu zůstávají stejné.
+
+Ověřeno přes node tools/test-hydrogenerator.cjs pro aktualni i unikovky-nahled v Chrome offline při 1440 × 900 a 390 × 844 s dotykem. Průchod kartou, ovládání a výklad, přichycení a uvolnění posuvníku, rozložení, pól, turbína, změna otevření, pauza, průhlednost věnce, pohled zdola, anglické rozhraní a návrat do skupiny. Sestavení a kontrola shody telefonní kopie pro 613 souborů prošly. Dotyk ověřen v emulaci, fyzický telefon netestován.
