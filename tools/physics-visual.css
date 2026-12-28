@@ -307,3 +307,21 @@ html[data-tone] body{background:var(--tone-paper)}
 .wow-home .physics-area-link.area-machine-gallery{background:#edf5f5;border-color:#cddfe3}
 .area-machine-gallery .wow-card-art{background:radial-gradient(ellipse at 50% 34%,#466475,#243a49 58%,#152632)}
 .area-machine-gallery .wow-card-art img{width:93%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 10px 12px #0005)}
+
+/* Vstup do únikových her na hlavním rozcestníku. */
+.wow-home .wow-worlds-heading{display:grid;grid-template-columns: minmax(0,1fr) calc(50% - 11px);align-items:center;gap:22px;margin-inline:0}
+.wow-worlds-heading .hry-card{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;isolation:isolate;border-radius:22px;background:#0d2f34;color:#fffaf0;text-decoration:none;padding:10px 24px;min-height:98px;box-sizing:border-box;box-shadow:0 6px 16px #0e373014;transition:box-shadow .25s}
+.hry-card img,.hry-card::before{position:absolute;height:100%;inset:0 0 0 auto;z-index:-2;width:71%;object-fit:cover;object-position:55% 52%;transition:transform .35s}
+.hry-card::before{content:"";z-index:-1;width:100%;background:linear-gradient(90deg,#0d3035 10%,#0d3035 29%,#0b2a30da 42%,#0c252941 69%,#04161d33)}
+.hry-card .hry-copy{display:grid;gap:2px;text-align:left}
+.hry-card .hry-info{font:var(--hf-bold) var(--hf-body-tiny)/1.4 var(--hf-family);letter-spacing:1.55px;color:#ffca81}
+.hry-card .hry-title{font:var(--hf-emphasis) clamp(26px,2.2vw,32px)/1.1 var(--hf-family);letter-spacing:-.8px;color:#fffaf0}
+.hry-card .hry-link{font:var(--hf-action) var(--hf-ui-medium)/1.45 var(--hf-family);color:#e3f2ef}
+.hry-card .hry-play{display:grid;place-items:center;flex:none;width:52px;height:52px;color:#0b3035;background:#ffca81;border-radius:50%;box-shadow:0 3px 20px #0005}
+.hry-card .hry-play svg{width:24px;height:24px;margin-left:3px}
+.wow-worlds-heading .hry-card:hover,.wow-worlds-heading .hry-card:focus-visible{box-shadow:0 8px 24px #0e373040}
+.hry-card:hover img,.hry-card:focus-visible img{transform:scale(1.055)}
+.hry-card:focus-visible{outline:3px solid #08786d;outline-offset:4px}
+@media(max-width:900px){.wow-home .wow-worlds-heading{grid-template-columns:1fr;gap:15px}.wow-worlds-heading .hry-card{grid-row:1;min-height:96px;padding:10px 18px}}
+@media(max-width:550px){.hry-card .hry-info{font-size:var(--hf-body-micro);letter-spacing:1px}.hry-card .hry-play{width:42px;height:42px}.hry-card::before{background:linear-gradient(90deg,#0d3035 30%,#0b2a30bb 60%,#04161d30)}}
+@media(prefers-reduced-motion:reduce){.hry-card img{transition:none}}

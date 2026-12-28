@@ -21,6 +21,7 @@ if(fs.existsSync(path.join(activeSource,'m_files','Web','mmf-module.js'))){
  fs.cpSync(release.mirror(version),dest,{recursive:true});
  if(working)execFileSync(process.execPath,['tools/build-physics-preview.cjs','--visual','--activate'],{cwd:root,stdio:'inherit'});
  if(working)execFileSync(process.execPath,['tools/build-particle-library.cjs'],{cwd:root,stdio:'inherit'});
+ if(working)require('./project/games.cjs')(dest);
  if(working)execFileSync(process.execPath,['tools/build-progressive-web.cjs'],{cwd:root,stdio:'inherit'});
  if(working)execFileSync(process.execPath,['tools/build-visual-proposal.cjs'],{cwd:root,stdio:'inherit'});
  if(working){

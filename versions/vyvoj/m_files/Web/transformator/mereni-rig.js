@@ -492,7 +492,7 @@ function benchScale(max,point,radius){
   const current=unit==='A',ink=current?red:blue;
   const angle=116*val/max-58;
   const point=(a,r)=>[140+r*Math.sin(a*Math.PI/180),122-r*Math.cos(a*Math.PI/180)];
-  let face=benchScale(max,point,97);
+  let face='<g class="scale-labels">'+benchScale(max,point,97)+'</g>';
   face+=caption(140,75,unit,ink,24)+caption(140,92,'~',lead,18)+
    '<path transform="rotate('+angle+' 140 122)" d="M137 124L139 27H141L143 124Z" fill="'+ink+'"/>'+dot(140,122,6,lead);
   return '<div data-meter-kind="'+(current?'current':'voltage')+'"><b>'+label+'</b><svg data-plain-svg viewBox="0 -3 280 137">'+face+'</svg><strong>'+readout+'</strong></div>';

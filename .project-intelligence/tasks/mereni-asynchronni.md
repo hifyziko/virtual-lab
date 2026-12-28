@@ -1,5 +1,15 @@
 # Měření na asynchronním motoru s vinutým rotorem
 
+## 28. 12. 2026 · Čitelnost pravého panelu
+
+Původní test sledoval jen velikost písma při odpojeném zdroji. Při plynulé změně napětí se po nahrazení SVG přepínalo písmo podle přítomnosti data-lab-ink a měnila se velikost jednotky kW. Rodinu písma i velikost jednotky proto nastavovat hned, nezávisle na dodatečném přepočtu grafiky. Aktualizovaný test zapíná zdroj v AM06 a TR09 a vedle velikosti porovnává rodinu písma, tučnost i vykreslenou výšku. V Chromu při tažení posuvníku tam a zpět přes 56 hodnot v obou úlohách bylo po opravě písmo stabilní. Při zapnutém zdroji prošla i mobilní emulace v Chromu a WebKitu.
+
+Při zapojování a změně napětí se v AM06 a TR09 znovu vytvářejí stupnice. Velikost popisků schémat a stupnic v protokolu určuje společný styl v graphics-standard.js od prvního vykreslení v souřadnicích dané kresby. Nečekat na další přepočet data-lab-ink. SM13, DC22 a DC23 rezervují vpravo místo pro celou tabulku včetně řádku pod ní. Zachovat možnost zvětšit schéma.
+
+Při kontrole připojit vodiče a měnit posuvník v rozlišeních 1366 × 620, 1920 × 1080 a na telefonu 390 × 844. Sledovat i jednotlivé snímky po výměně SVG. Pro zkoušku naprázdno ukázat změnu svorkového napětí při změně buzení synchronního generátoru. Při stejných otáčkách větší budicí proud zesílí magnetický tok, a tím vzroste indukované napětí. Při nasycení se přírůstky napětí zmenšují.
+
+Kontrola `node tools/project/test-measurement-type.cjs` s PLAYWRIGHT_CHANNEL=chrome prošla na obou velikostech PC pro všech pět stanovišť. V testované sekvenci se popisky ani stupnice při překreslení nezmenšily. V nízkém okně zůstává u SM13 a DC23 náhled s nejmenším písmem okolo 8 px, podrobnosti ukazuje tlačítko Zvětšit. V mobilní emulaci 390 × 844 na lokálním HTTP v Chromu a WebKitu se šířka protokolu ve všech pěti úlohách vešla do 370 px. Kontrolovány základní režimy a převod, nikoli všechny kombinace zapojení ani fyzický telefon.
+
 ## 17. 12. 2026 · Konstrukce stroje
 
 Podélný řez vychází z poslední fotografie skutečného vinutého AM od autora. Zachovat společnou modrou skříň a svorkovnici se dvěma trojicemi. Vlevo od vinutí jsou tři hladké kroužky, pevné kartáče, ložisko a výstupní hřídel. Na opačném konci je hlavní černé kolo s osmi rovnými lopatkami a modrým krytem s děrovanou mřížkou. Šest krátkých vnitřních lopatek na čele rotoru, uložení a proporce jsou názorné. Srovnávací provedení FLSB-FLSLB v návodu Leroy-Somer 3770, oddíl 11.2, má odlišné uspořádání. Pro polohu kroužků je rozhodující autorova fotografie. Tlačítko Řez zaměří motor, Celek vrací zapojovací pracoviště.

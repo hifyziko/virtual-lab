@@ -3,7 +3,7 @@
 #lab #practiceMachine{padding:3px 8px;white-space:nowrap}
 #lab.practice .setting-bar #practiceMachine{display:block}
 #lab #station #acFaces [data-meter-kind]{container-type:inline-size;min-width:0}
-#lab #station #protocol:not(.ratioPanel) #acFaces strong{font-size:min(.92em,15cqi)!important}
+#lab #station #protocol:not(.ratioPanel) #acFaces strong{font-size:clamp(0px,18cqi,var(--lesson-text))!important}
 #lab #station .ratioPanel #acFaces{grid-template-columns:repeat(3,minmax(0,1fr))}
 #lab #station .ratioPanel #acFaces strong{font-size:min(1.2em,15cqi)!important}
 #lab #station .ratioPanel #acFaces [data-meter-kind=current] strong{color:#b54529}
@@ -110,7 +110,7 @@
 #lab #ledger #pageNumber{white-space:nowrap}
 @media (max-width:850px){#lab #station #protocol .motor-diagram{flex:none;height:clamp(225px,65vw,305px)}#lab #station #acFaces{flex:none}}
 
-#lab #station #protocol:not(.ratioPanel) #acFaces [data-meter-kind] svg text{font-size:24px!important;font-weight:500}
+#lab #station #protocol:not(.ratioPanel) #acFaces [data-meter-kind] svg text{font-weight:500}
 @media(min-width:851px){
  #lab #station #protocol:not(.ratioPanel) #meterBlock{flex-basis:34%}
 }

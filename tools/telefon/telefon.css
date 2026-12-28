@@ -22,6 +22,8 @@ html.telefon #module-guide-dialog .katex-display{white-space:normal}
 /* Rozcestník. Ilustrace je součást odkazu, přehled témat začíná hned pod ním. */
 html.telefon body #app .home {width:100%!important;max-width:620px!important;margin:0 auto!important;padding:9px!important;box-sizing:border-box}
 html.telefon #app .home :is(.physics-shortcuts,.sectionline,.wow-worlds-heading,.homefooter,.physics-section-hero,.hero>div>p,.wow-hero-links,.hero>div>h1,.hero::after){display:none!important}
+html.telefon body #app .home .wow-worlds-heading:has(.hry-card){display:block!important;margin:0 0 8px}
+html.telefon #app .home .wow-worlds-heading>h2{display:none}
 html.telefon body #app .home .hero:not(.physics-section-hero){display:block!important;min-height:0!important;height:auto!important;margin:0 0 10px!important;background:transparent!important;box-shadow:none!important;border:none!important;padding:8px 4px!important}
 html.telefon #app .home .hero .eyebrow{font:750 22px/1.2 system-ui!important;text-transform:none!important;color:#163f38!important;letter-spacing:-.4px!important}
 html.telefon body #app .home nav.physics-areas {display:grid!important;grid-template-columns:100%!important;gap:8px!important;margin:0!important}

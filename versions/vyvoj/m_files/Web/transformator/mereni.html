@@ -351,7 +351,7 @@ input[type=range]{width:100%;margin:0;cursor:pointer;min-width:0;accent-color:#0
 #lab #station #acSave{flex:none;white-space:nowrap!important}
 #lab #station #acValue{min-width:6.7em;text-align:right;font-variant-numeric:tabular-nums}
 #lab #station #acSave::after,#lab .graph-controls #record::after{
- content:"Nahradit ukázku";display:block;height:0;visibility:hidden;white-space:nowrap
+ content:"Nahradit ukázku";display:block;height:0;overflow:hidden;visibility:hidden;white-space:nowrap
 }
 #lab #station #protocol:not(.ratioPanel) :is(#acNominal,#acReview,#acSave){
  font-size:min(var(--lesson-text),4cqi)!important;padding-inline:min(9px,1cqi);white-space:nowrap!important
@@ -1612,7 +1612,7 @@ function benchReadings(){
  function meter(name,val,range,unit,signed=false,origin='',key){
   readings[key]={value:val,scale:range,signed};
   const readout=key?math(numeric(val,descriptor(key,work))+'\\,\\mathrm{'+descriptor(key,work).unit+'}'):null;
-  gauges.push(measurementPanel.dial(name,{value:val,scale:range,unit,signed},readout,origin));
+  gauges.push(measurementPanel.dial(name,{value:val,scale:range,unit,signed,projector:true},readout,origin));
  }
  if(!ratio){
   const volts=instrumentReadings(work,row);

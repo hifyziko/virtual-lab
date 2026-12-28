@@ -73,8 +73,8 @@
  #mechanism #domainState{line-height:1.15}
  #harmonic-editor th .katex,main[data-transformer-lesson^=tr06] .small .katex{font-size:1em!important}
  svg[data-lab-ink] [data-ink="gauge"],svg[data-lab-ink] .auxiliary-label,
- #protocol :is(.meterBox,#acFaces,#meterBlock) svg[data-lab-ink] text,
- #protocol svg[id$=Face] text,#protocol [data-scale-unit] .katex{
+ #protocol .meterBox svg[data-lab-ink] text,
+ #protocol svg[id$=Face] text{
   font-size:clamp(10px,var(--ink-gauge),22px)!important;
  }
  #board svg[id$=Face] text{font-size:19px!important}
@@ -120,7 +120,14 @@
   .pitch .pl-canvas-math .pl-math>.katex{font-size:1.1em!important}
  }
  /* Constrained instruments and insets. Keep values separate from the scale. */
- #stationOverview svg[data-lab-ink] text,#protocol .motor-diagram svg text{font-size:var(--ink-gauge)!important}
+ /* The protocol replaces SVGs during live measurements. Use their fixed drawing
+    coordinates from the first paint, independent of the next ink observer pass. */
+ #protocol :is(#diagram,#stationOverview,#acFaces,#acMeters,#meterDiagram,.meterBox) text{font-family:var(--hf-family)}
+ #protocol #acFaces [data-scale-unit] .katex{font-size:var(--hf-ui-major)!important}
+ #protocol #stationOverview svg text{font-size:calc(2 * var(--hf-ui-title))!important}
+ #protocol .motor-diagram svg text,#protocol :is(#acMeters,#meterDiagram) text{font-size:calc(2 * var(--hf-ui-note))!important}
+ #protocol:not(.ratioPanel) #acFaces svg text{font-size:var(--hf-ui-section)!important}
+ #protocol.ratioPanel #acFaces svg .scale-labels text{font-size:var(--hf-ui-display)!important}
  #history #chart-empty text{font-size:var(--ink-body)!important}
  #machine #poles .katex,#machine .delta-b-marker .katex{font-size:var(--ink-gauge)!important}
  #paths g text[data-ink="rotor-caption"]{font-size:12px!important;transform:translateY(-3px)}
@@ -156,9 +163,9 @@
  #paths g.pole-path-detail .drive-marker text{font-size:clamp(16px,calc(2 * var(--ink-gauge)),30px)!important}
  #paths g.pole-path-detail .drive-marker circle{r:clamp(17px,calc(2.1 * var(--ink-gauge)),30px)}
  /* A full-size diagram is available from the schematic preview button. */
- #lab[data-machine-viewport="sm13-mereni"] #stationOverview svg.station-circuit text{font-size:clamp(18px,var(--ink-gauge),27px)!important}
- #lab[data-machine-viewport="sm13-mereni"] #stationOverview svg.station-circuit text:is([data-terminal=phase],[data-terminal=field]){font-size:clamp(22px,var(--ink-gauge),31.2px)!important}
- #stationOverview svg.station-circuit text[data-terminal=aux]{font-size:clamp(22px,calc(.95 * var(--ink-gauge)),29.5px)!important}
+ #lab[data-machine-viewport="sm13-mereni"] #stationOverview svg.station-circuit text{font-size:calc(2 * var(--hf-ui-medium))!important}
+ #lab[data-machine-viewport="sm13-mereni"] #stationOverview svg.station-circuit text:is([data-terminal=phase],[data-terminal=field]){font-size:calc(2 * var(--hf-ui-large))!important}
+ #lab[data-machine-viewport="sm13-mereni"] #stationOverview svg.station-circuit text[data-terminal=strip]{font-size:calc(2 * var(--hf-ui-note))!important}
  @layer labInstruments {
   @media(max-width:${spec.desktop-1}px){
    #rod-scene>text[font-size="13"]{font-size:24px!important}
@@ -472,7 +479,10 @@ function components(phone){
     style("#controls:has(#startTime):has(#rb)", "grid-template-rows:repeat(4,minmax(min-content,1fr))!important");
     style("#controls>.adjust:has(#rb)", "grid-row:3!important");
     style("#controls>.adjust:has(#load)", "grid-row:4!important");
-    if(!phone) block("#controls", "10em");
+    if(!phone){
+     block("#settings #controls", "10em");
+     block("#protocol #controls", "7.5em");
+    }
     if(phone){
      block("#settings #controls", "209px");
      block("#protocol #controls", "126px");

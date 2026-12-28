@@ -134,7 +134,24 @@
       }
       const label = document.createElement('div');
       label.className = 'wow-worlds-heading';
-      label.innerHTML = '<h2>Oblasti laboratoře</h2>';
+      const onlineGames = 'https://hifyziko.github.io/escape-games/';
+      const localGames = location.protocol === 'file:';
+      const cover = 'U995/hra/docs/rozcestnik.jpg';
+      label.innerHTML = `<h2>Oblasti laboratoře</h2>
+        <a class="hry-card" href="${localGames ? 'hry/index.html' : onlineGames}">
+          <img src="${localGames ? 'hry/' : onlineGames}${cover}" alt="" decoding="async">
+          <span class="hry-copy"><span class="hry-info">2 PŘÍBĚHY · ČESKÝ DABING</span>
+          <span class="hry-title">Únikové hry</span><span class="hry-link">Vyberte si příběh</span></span>
+          <span class="hry-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3.8Q5 1.8 6.9 2.8L21 11Q22.8 12 21 13L6.9 21.2Q5 22.2 5 20.2Z"/></svg></span>
+        </a>`;
+      if (localGames) {
+        const card = label.querySelector('.hry-card');
+        const image = card.querySelector('img');
+        image.addEventListener('error', () => {
+          card.href = onlineGames;
+          image.src = onlineGames + cover;
+        }, {once:true});
+      }
       root.querySelector('.physics-areas').before(label);
     }
     for (const card of root.querySelectorAll('.physics-area-link')) {

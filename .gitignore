@@ -206,6 +206,7 @@
 !/tools/project/check.cjs
 !/tools/project/common.cjs
 !/tools/project/files.cjs
+!/tools/project/games.cjs
 !/tools/project/handoff.cjs
 !/tools/project/lesson-browser.cjs
 !/tools/project/lesson-check.cjs
@@ -216,6 +217,7 @@
 !/tools/project/release-output.cjs
 !/tools/project/restore.cjs
 !/tools/project/search-pages.cjs
+!/tools/project/test-measurement-type.cjs
 !/tools/project/test-search-pages.cjs
 !/tools/project/test-tools.cjs
 !/tools/project/zip.cjs
