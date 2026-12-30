@@ -312,6 +312,7 @@ html[data-tone] body{background:var(--tone-paper)}
 .wow-home .wow-worlds-heading{display:grid;grid-template-columns: minmax(0,1fr) calc(50% - 11px);align-items:center;gap:22px;margin-inline:0}
 .wow-worlds-heading .hry-card{position:relative;display:flex;align-items:center;justify-content:space-between;overflow:hidden;isolation:isolate;border-radius:22px;background:#0d2f34;color:#fffaf0;text-decoration:none;padding:10px 24px;min-height:98px;box-sizing:border-box;box-shadow:0 6px 16px #0e373014;transition:box-shadow .25s}
 .hry-card img,.hry-card::before{position:absolute;height:100%;inset:0 0 0 auto;z-index:-2;width:71%;object-fit:cover;object-position:55% 52%;transition:transform .35s}
+.hry-card img[data-slide="2"]{object-position:70% 58%}
 .hry-card::before{content:"";z-index:-1;width:100%;background:linear-gradient(90deg,#0d3035 10%,#0d3035 29%,#0b2a30da 42%,#0c252941 69%,#04161d33)}
 .hry-card .hry-copy{display:grid;gap:2px;text-align:left}
 .hry-card .hry-info{font:var(--hf-bold) var(--hf-body-tiny)/1.4 var(--hf-family);letter-spacing:1.55px;color:#ffca81}

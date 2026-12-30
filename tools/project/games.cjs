@@ -5,7 +5,7 @@ module.exports=function includeLocalGames(dest){
  const source=path.resolve(root,'../escape-games')
  if(process.env.CI||!fs.existsSync(path.join(source,'index.html')))return
  const files=['index.html','Dabing/Spustit.html','Dabing/Pod-hladinou.html',
-  'Dabing/documentation/hra/unikovka/strojovna-tg2.jpg','Dabing/msg-ponorka.mp3',
+  'Dabing/documentation/hra/unikovka/strojovna-tg2.jpg','Dabing/documentation/stola.jpg','Dabing/msg-ponorka.mp3',
   'Dabing/msg-smena.mp3','U995/hra/docs/rozcestnik.jpg','U995/model/THREE-LICENSE.txt','U995/model/U995.html']
  const file=path.join(dest,'manifest.json'), manifest=json(file)
  for(const name of files){
