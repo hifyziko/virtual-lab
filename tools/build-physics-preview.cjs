@@ -63,7 +63,7 @@ if(visual){
  fs.copyFileSync(path.join(dir,'galerie.css'),path.join(catalog,'galerie.css'));
  fs.mkdirSync(path.join(catalog,'obrazy'),{recursive:true});
  for(const image of [
-  'lipno-i.webp',
+  'ml4550.webp', 'skoda-109e.webp', 'lipno-i.webp',
   'hydrogenerator.webp',
   'ag10.webp',
   'stavba-statoru.webp',
@@ -73,6 +73,7 @@ if(visual){
  ])fs.copyFileSync(path.join(dir,'obrazy',image),path.join(catalog,'obrazy',image));
  for(const asset of ['hud.js','hud.css','callouts.js'])fs.copyFileSync(path.join(dir,asset),path.join(catalog,asset));
  // Independent hydraulic unit with an offline Three.js viewer.
+ require(path.join(dir,'skoda-109e/build.cjs'))(path.join(dir,'skoda-109e'),path.join(catalog,'skoda-109e'));
  require(path.join(dir,'lipno-i/build.cjs'))(path.join(dir,'lipno-i'),path.join(catalog,'lipno-i'));
  require(path.join(dir,'hydrogenerator/build.cjs'))(path.join(dir,'hydrogenerator'),path.join(catalog,'hydrogenerator'));
  const links=fs.readFileSync(path.join(__dirname,'machine-construction-links.js'),'utf8');

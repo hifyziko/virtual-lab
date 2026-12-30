@@ -10463,6 +10463,139 @@
    "type-5e461f0709b6d4f09e05": 1,
    "token-e9d968791c8db2de8169": 1,
    "token-0901f4371f82ff168aee": 2
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/study/assembly.js": {
+   "canvas-c91d8e28e3bb9ee074f5": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/study/inspect.js": {
+   "type-5e461f0709b6d4f09e05": 3,
+   "type-3b4a6452bb3a65dd1e1f": 1,
+   "type-7e19e6d1c156398e7bab": 1,
+   "type-a49cca52becd9f404609": 1,
+   "type-67a9cd107f6a3309a039": 1,
+   "type-8fd8de6a9ded896b5798": 1,
+   "type-f7e900466e80581ce160": 1,
+   "type-226444d36645173ff49d": 1,
+   "type-04029ba99f8dadf43ceb": 1,
+   "type-33ee29812798969d305c": 1,
+   "token-13c94f906b2d454c7dfa": 1,
+   "token-d79a964b7697e2917ee4": 1,
+   "token-f9f1bc80d20953827b20": 1,
+   "type-4cc834885ffa69371d7b": 1,
+   "drawing-45b571993c5282d78d4a": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/study/style.js": {
+   "chart-51dddc7bb8584018b091": 1,
+   "type-00f4f5e93d1c21fe1a93": 1,
+   "type-48358ab3256a34c8ed18": 1,
+   "type-a3970b9f8a9dc5d02730": 2,
+   "type-7e19e6d1c156398e7bab": 1,
+   "type-4cbeb4a232b92f5668cc": 1,
+   "type-5e461f0709b6d4f09e05": 6,
+   "type-5306f18f749b315e9886": 1,
+   "type-fd839588b0554c3197f5": 1,
+   "type-a7e7940fd7364a86317e": 1,
+   "type-a49cca52becd9f404609": 10,
+   "type-438fb0a5f64b998cc94b": 1,
+   "type-6e8bcfac8d63185411b7": 2,
+   "type-d8fdab61087fc6cf45f2": 1,
+   "type-62d13db6ae4e7a7e7ac3": 1,
+   "type-aeb12309874822158569": 1,
+   "type-66e3abff57c4e4f07d0b": 1,
+   "type-226444d36645173ff49d": 2,
+   "type-33ee29812798969d305c": 3,
+   "token-d79a964b7697e2917ee4": 1,
+   "token-e9d968791c8db2de8169": 2,
+   "token-0901f4371f82ff168aee": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/study/winding.js": {
+   "canvas-c91d8e28e3bb9ee074f5": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/train/body.js": {
+   "drawing-736f00ed21f7c3bbb869": 1,
+   "drawing-f0e246d35ff1d2c6e594": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/train/cab.js": {
+   "canvas-c91d8e28e3bb9ee074f5": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/train/chassis.js": {
+   "drawing-6378876c5778d690b0b5": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/train/console.js": {
+   "type-71a7d915b715ab51e1a4": 3,
+   "type-d4adcc0636adbfcfd590": 1,
+   "type-68aa9568f7ef1d720fd8": 1,
+   "drawing-8cff106209bf3aec2226": 1,
+   "drawing-eb3029c5fa83d92004fa": 1,
+   "drawing-772ae31bcbacc5d043e9": 1,
+   "drawing-3efae885b12ff4273c59": 1,
+   "drawing-e6454cdbece45ff2da18": 1,
+   "drawing-ef36ebb2b010ae961e64": 1,
+   "drawing-aa05c2f94220e3844ccf": 1,
+   "drawing-f262178332526f11a437": 1,
+   "canvas-58a16fedfd2f7fb75dd9": 1,
+   "canvas-ea7495ba81f0c6d3fb36": 1,
+   "canvas-c91d8e28e3bb9ee074f5": 4,
+   "canvas-b875896bce82b83b2194": 1,
+   "canvas-d53e07ce86c1e78bf5a1": 1,
+   "canvas-2f376abe1b015eb55864": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/train/devices.js": {
+   "type-dbfbfb22c01e08ebbc47": 1,
+   "type-4afb23002905ef33fc16": 1,
+   "type-d4adcc0636adbfcfd590": 1,
+   "type-95eb269b9f9018ed78d7": 1,
+   "type-93263eaed1453dfe81eb": 1,
+   "drawing-ccecb575388254f38256": 1,
+   "drawing-805b6c1fac9bed374ba2": 1,
+   "drawing-631f1884cb545497561e": 1,
+   "drawing-e6454cdbece45ff2da18": 1,
+   "drawing-2a88b9d86ef71e6fdd38": 1,
+   "drawing-3372a9748864bc8c034f": 1,
+   "canvas-9c2cd388773ebf3c4870": 1,
+   "canvas-c3798b32fbb79417f9ad": 1,
+   "canvas-798cd2fe60ccbad2f937": 1,
+   "canvas-281e37d04b904fb72256": 1,
+   "canvas-9c12eb946686b421aa77": 1,
+   "canvas-9608787666455f73c533": 1,
+   "canvas-ab784af4547f99e7abe2": 1,
+   "canvas-cb7b88e6d408409ec24c": 1,
+   "canvas-c91d8e28e3bb9ee074f5": 1,
+   "canvas-67c3a40ccdb3d50c3822": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/night/viewer.js": {
+   "canvas-465e148293992545a906": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/src/engine/materials.js": {
+   "canvas-9da3090be10dfb557f5f": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/src/world/kit.js": {
+   "type-71a7d915b715ab51e1a4": 1,
+   "drawing-805b6c1fac9bed374ba2": 1,
+   "drawing-edf03c8d4950df5fb8f0": 1,
+   "canvas-29f3221c9238a6405fcc": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/src/world/markings.js": {
+   "type-71a7d915b715ab51e1a4": 2,
+   "type-9c33520de3df19cb2cff": 1,
+   "type-f50215a0f7e3ffed5aed": 1,
+   "drawing-372d445e4542c47edb99": 2,
+   "drawing-482f6a1a63efedd2122b": 1,
+   "drawing-90eb25871cc3ce42a15d": 1,
+   "drawing-e5ca5c76a6741bc4eb90": 1,
+   "drawing-ee109c494642f0e17715": 1,
+   "drawing-cd98a895cd9632019ad0": 1,
+   "drawing-baa96ed862b335664bca": 1,
+   "drawing-348bbd2a1018d34ba567": 1,
+   "canvas-28e2801dfc0c47644365": 1,
+   "canvas-69268f100c74704acb2c": 1,
+   "canvas-a38f0ae78f6faa2f0700": 1,
+   "canvas-5f5d5144a404ed592104": 1,
+   "canvas-fcba07826f5cb67eb75e": 1
+  },
+  "versions/vyvoj/m_files/Web/machine-construction/skoda-109e/template.html": {
+   "type-41d7935da6ebc2a0d764": 1,
+   "token-6df9d27aa082c057d545": 1
   }
  }
 }

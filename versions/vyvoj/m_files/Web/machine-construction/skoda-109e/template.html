@@ -1,0 +1,11 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Škoda 109E · Konstrukce strojů</title>
+<style>body{margin:0;background:#142632;color:white;font:16px/1.55 system-ui;overflow:hidden}canvas{display:block}dialog{border:1px solid #79919a;background:#13232d;color:white;max-width:min(32rem,80vw);border-radius:8px}dialog::backdrop{background:#0009}button{padding:.5rem 1rem}#loading{position:absolute;inset:45% 0;text-align:center}</style>
+<body><canvas></canvas><div id="loading">Načítám model lokomotivy…</div><div id="study"></div>
+<dialog><h2>Ovládání a výklad</h2><p>Tažením otáčej lokomotivou, kolečkem nebo dvěma prsty měň přiblížení. Táhlem Rozebrání odsuň díly od sebe. U motoru posouvej Odkrývání od štítů přes stator k hřídeli. Rotor se po otevření otáčí. Zastav ho a sleduj tyče mezi kruhy nakrátko. V nabídce zařízení vyber díl pro detailní pohled.</p><p>Najdi hlavní transformátor pod podlahou a měniče ve strojovně. Při napájení ze střídavé sítě transformátor sníží napětí. Měniče vytvářejí pro trakční motory střídavé napětí s proměnnou frekvencí.</p><p>Pokračuj k podvozku a otevři řez motorem. Sleduj, kde končí drážky statoru a jak se vodiče spojují v čelech vinutí. Porovnej je s tyčemi rotorové klece.</p><form method="dialog"><button>Zpět k modelu</button></form></dialog>
+<script>/*CODE*/
+const imports={}
+for(let [key,src] of Object.entries(scripts))imports['project/'+key]=URL.createObjectURL(new Blob([src],{type:'text/javascript'}))
+const map=document.createElement('script')
+map.type='importmap';map.textContent=JSON.stringify({imports});document.head.appendChild(map)
+window.onerror=(msg)=>{document.querySelector('#loading').textContent=String(msg).slice(0,200)}
+</script><script type="module">import 'project/night/viewer.js'</script></body></html>
