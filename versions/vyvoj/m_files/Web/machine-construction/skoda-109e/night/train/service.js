@@ -18,7 +18,7 @@ const positionMap=new Map(Object.entries(cells).map(([id,c])=>[c.side+'/'+Math.r
 export const auxiliaryAt=(s,j)=>positionMap.get(s+'/'+j)
 export const auxiliaryName=id=>cells[id]?.name
 const opened=new WeakMap()
-const sides=[-1,1],r=.177,base=.477
+const sides=[-1,1],r=.177,base=.489
 const heights={machine:1.074,meter:.997,vent:1.005,...Object.fromEntries(Object.keys(instruments).map(id=>[id,instrumentHeight-.034]))}
 const lockNames=new Map()
 export function lockedTarget(side,j){
@@ -221,22 +221,20 @@ function ventilator(p,fixed,m){
 }
 function leaves(frame,m,id){
  return sides.map(sign=>{
-   const hinge=group(frame,sign*r,0,.476)
-   const leaf=group(hinge,-sign*r*.5,0,0)
+   const hinge=group(frame,sign*r,0,.464)
+   const leaf=group(hinge,-sign*r*.5,0,-.013)
    box(leaf,m.lid,0,.978,0,r-.003,1.132,.022,.006)
    box(leaf,m.ivory,0,.978,-.011,r-.045,1.067,.006)
    for(const y of [.498,1.46]){
      cyl(hinge,m.rim,0,y,0,.012,.073,10)
      box(leaf,m.steel,sign*(r/2-.012),y,.008,.022,.036,.011)
    }
-   for(const v of sides){
-    box(leaf,m.frame,-sign*(r/2-.039),1.152,v*.014,.035,.139,.012,.003)
-    box(leaf,m.rim,-sign*(r/2-.039),1.152,v*.024,.02,.094,.018,.004)
-   }
+   box(leaf,m.frame,-sign*(r/2-.039),1.152,.014,.035,.139,.012,.003)
+   box(leaf,m.rim,-sign*(r/2-.039),1.152,.024,.02,.094,.018,.004)
    bake(hinge)
    let paper=null
    if(sign===-1){
-     paper=group(hinge,-sign*r*.5,0,0)
+     paper=group(hinge,-sign*r*.5,0,-.013)
      paperChart(paper,m,id)
      bake(paper)
    }
@@ -262,7 +260,7 @@ function recessShade(fixed){
 }
 function path(cell,t,j,u){
  const a=t*(cell.read?2.35:1.858)
- return [cell.side*(base-u*Math.sin(a)),cell.z+cell.side*j*(r-u*Math.cos(a))]
+ return [cell.side*(base-u*Math.sin(a)+.013*Math.cos(a)),cell.z+cell.side*j*(r-u*Math.cos(a)-.013*Math.sin(a))]
 }
 function leafBoxes(cell,t){
  if(t<.001)return []
@@ -279,7 +277,7 @@ export function auxiliary(root,cover,m,id){
  const trim=group(frame)
  for(const j of sides){
    box(trim,m.lid,j*.201,.978,.446,.048,1.128,.027,.006)
-   box(trim,m.graphite,j*.176,.978,.43,.009,1.136,.032)
+   box(trim,m.graphite,j*.179,.978,.43,.007,1.136,.032)
  }
  bake(trim)
  const doors=leaves(frame,m,id),contents=group(root,side*.953,1.52,z,-side*Math.PI/2)

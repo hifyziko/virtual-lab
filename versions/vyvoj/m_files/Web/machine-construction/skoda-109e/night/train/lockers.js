@@ -141,18 +141,18 @@ function make(cover,m,key,back){
  box(frame,small?m.cabinet:m.trim,0,0,-d-.005,r*2,h,.011)
  if(!small)face(frame,back,0,0,-d+.001,r*2,h)
  for(const j of [-1,1]){
-   box(frame,metal,j*(r+half)/2,0,-d/2-.012,half-r,h+.058,d-.003,.009)
-   box(frame,metal,0,j*(h*.5+.023),-d/2-.012,half*2,.044,d-.004,.007)
+   box(frame,metal,j*(r+half+.001)/2,0,-d/2+.001,half-r-.001,h+.058,d+.022,.003)
+   box(frame,metal,0,j*(h*.5+.024),-d/2+.001,2*r,.042,d+.021,.003)
    box(frame,m.rubber,j*(r+.004),0,-.019,.016,h+.031,.021)
-   for(let k=0;k<6;k++)box(frame,m.dark,j*(half-.053),.142+k*.026,.001,.057,.006,.003)
+   for(let k=0;k<6;k++)box(frame,m.dark,j*(half-.053),.142+k*.026,.013,.057,.006,.003)
  }
  for(const [idx,place] of Object.entries(places))if(place[0]===key)holder(body,m,+idx,place)
  const pivots=[]
  const swing=small?2.695:2.781
  for(const sign of [-1,1]){
-   const hinge=group(cover,x,y,z+s*sign*r,-s*Math.PI/2)
+   const hinge=group(cover,x-s*.012,y,z+s*sign*r,-s*Math.PI/2)
    pivots.push({hinge,sign})
-   const door=group(hinge,-sign*r*.5,0,0)
+   const door=group(hinge,-sign*r*.5,0,-.012)
    box(door,small?m.body:m.lid,0,0,0,r-.004,h,.023,.006)
    box(door,m.trim,0,0,-.013,r-.054,h-.068,.008,.003)
    box(door,small?m.cabinet:m.ivory,0,0,-.018,r-.072,h-.093,.006)
@@ -172,7 +172,7 @@ function make(cover,m,key,back){
  let value=0,previous=null
  function edge(t,dir,u){
    const a=swing*t
-   return [x-s*Math.sin(a)*u,z+s*dir*(r-Math.cos(a)*u)]
+   return [x-s*(Math.sin(a)*u+.012*(1-Math.cos(a))),z+s*dir*(r-Math.cos(a)*u-.012*Math.sin(a))]
  }
  function blocks(t=value){
    if(t<.009)return []

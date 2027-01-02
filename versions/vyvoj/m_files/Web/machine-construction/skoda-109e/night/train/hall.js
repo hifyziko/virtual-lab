@@ -74,7 +74,6 @@ function cabinets(p,m,s,j,key){
     box(a,m.lid,0,1.674,.447,.447,.244,.029)
     box(a,m.lid,0,.236,.447,.447,.328,.029)
     label(a,0,1.72,.464,.416,.055,(names[key]||auxiliaryName(key)).toUpperCase(),'#2d4346','#f3ecd7',true)
-    label(a,0,1.65,.464,.398,.042,'DIDAKTICKÁ REKONSTRUKCE','#d5d7cb','#344141')
  }
  for(const y of [.32,1.522])cyl(a,m.rim,-.309,y,.461,.012,.114,10)
 }
@@ -146,17 +145,17 @@ function installation(a,m){
 function opening(root,cover,m,s,j,key){
  const z=j*.631
  const frame=group(cover,.953*s,1.52,z,-s*pi/2)
- const hinge=group(frame,-.222,0,.476)
+ const pivot=group(frame,-.222,0,.464),hinge=group(pivot,0,0,-.013)
  box(hinge,m.lid,.222,.978,0,.441,1.137,.023,.009)
  for(const y of [.528,1.42]){
-    cyl(hinge,m.iron,0,y,0,.014,.114,12)
+    cyl(pivot,m.iron,0,y,0,.014,.114,12)
     box(hinge,m.iron,.02,y,.005,.049,.071,.011)
  }
  for(const sign of sides){
    box(hinge,m.graphite,.381,1.088,sign*.017,.046,.169,.012,.003)
    box(hinge,m.rim,.381,1.088,sign*.027,.023,.123,.009,.003)
  }
- label(hinge,.202,.944,.012,.264,.063,({air:'PNEU',tools:'NÁŘADÍ',kit:'ADAPTÉRY'})[key],'#343c42','#efe8d8')
+ label(hinge,.202,.944,.0128,.264,.063,({air:'PNEU',tools:'NÁŘADÍ',kit:'ADAPTÉRY'})[key],'#343c42','#efe8d8')
  bake(hinge)
  const inside=group(root,.953*s,1.52,z,-s*pi/2)
  ;({air:airEquipment,tools,kit:installation})[key](inside,m)
@@ -172,7 +171,7 @@ function opening(root,cover,m,s,j,key){
  let value=0
  function position(t,u=.381){
     const ang=t*2.045
-    return [s*(.477-Math.sin(ang)*u),z+s*(Math.cos(ang)*u-.222)]
+    return [s*(.489-Math.sin(ang)*u+.013*Math.cos(ang)),z+s*(Math.cos(ang)*u-.222+.013*Math.sin(ang))]
  }
  function blocks(t=value){
     if(t<.015)return []
@@ -190,7 +189,7 @@ function opening(root,cover,m,s,j,key){
        const hits=t=>b&&blocks(t).some(([x,r,z,w])=>(b.x-T.MathUtils.clamp(b.x,x,r))**2+(b.z-T.MathUtils.clamp(b.z,z,w))**2<.17**2)
        if(!hits(next)||hits(value))value=next
     }
-    hinge.rotation.y=-value*2.045
+    pivot.rotation.y=-value*2.045
     if(needle)needle.rotation.z=2.35-state.pressure*.47
     inside.visible=!!(value>.004||state.cut)
     coverPane.visible=value>.004

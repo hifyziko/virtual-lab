@@ -41,7 +41,8 @@ function panel(root,cover,m,key){
  for(const i of sides){
    box(body,m.body,i*.259,0,-.056,.098,.635,.101,.008)
    box(body,m.body,0,i*.279,-.055,.416,.079,.102,.008)
-   box(body,m.iron,i*.204,0,-.045,.012,.478,.087)
+   box(body,m.iron,i*.206,0,-.04,.012,.478,.097)
+   box(body,m.iron,0,i*.243,.001,.399,.011,.014)
    for(const j of sides)screw(body,m,i*.282,j*.294,-.003,.008)
    for(let j=0;j<7;j++)box(body,m.graphite,i*.257,.096-j*.031,-.004,.048,.009,.006)
  }

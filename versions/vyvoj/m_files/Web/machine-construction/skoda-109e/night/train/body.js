@@ -4,7 +4,7 @@ import {group,part,beam,face,bake} from '../../src/engine/parts.js'
 import {label,ink} from '../../src/world/markings.js'
 import {glass,recess,screw} from '../../src/world/kit.js'
 import {paint,plain,glow} from '../../src/engine/materials.js'
-import {boardingRail,belt,width,radius,shoulder,depth,curve,top,front,sideTop,cap,halfPane,pane} from './profile.js'
+import {boardingRail,belt,width,radius,shoulder,depth,curve,top,front,sideTop,cabLift,cabBlend,cap,halfPane,pane} from './profile.js'
 const pi=Math.PI,sides=[-1,1]
 const mix=(a,b,t)=>a+(b-a)*t
 const both=mat=>{const m=mat.clone();m.side=T.DoubleSide;return m}
@@ -46,6 +46,15 @@ function brand(p,x,y,z,w,h){
 }
 
 export function skin(p,m,sidesBySign){
+ // One mipmapped panel keeps distant slats from shimmering.
+ const filter=new T.MeshStandardMaterial({roughness:.48,metalness:.27,side:T.DoubleSide,map:paint(512,192,c=>{
+  c.fillStyle='#7798b7';c.fillRect(0,0,512,192)
+  c.fillStyle='#102842';c.fillRect(4,4,504,184)
+  for(let y=7;y<185;y+=15){
+   c.fillStyle='#204e81';c.fillRect(7,y,498,12)
+   c.fillStyle='#376a9d';c.fillRect(7,y,498,3)
+  }
+ })})
  const blue=both(m.inkBlue),al=both(m.al)
  if(!sidesBySign)box(p,m.frame,0,1.369,0,2.446,.209,16.22)
  else for(const s of sides){
@@ -105,15 +114,9 @@ export function skin(p,m,sidesBySign){
    const [x,y]=sideTop(t),up=.145*T.MathUtils.smoothstep(2.42-Math.abs(z),0,.43)
    return [s*(x+d*Math.cos(t*1.4)),y+up*t+d*Math.sin(t*1.4),z]
   }
-  surface(p,blue,120,14,(u,v)=>rail(mix(-5.21,5.21,u),v),s>0,5)
-  for(const b of sides)for(const [lo,hi] of [[.023,1.029],[1.054,1.977],[2.43,3.503],[3.544,4.595],[4.628,5.264],[5.303,5.804]]){
-   const span=(u)=>b*mix(lo,hi,u)
-   surface(p,both(m.iron),5,7,(u,v)=>rail(span(u),.124+.492*v,.003))
-   for(let j=0;j<7;j++)surface(p,blue,1,1,(u,v)=>rail(span(u),.121+j*.067+.027*v,.009))
-   for(const x of [lo+.024,hi-.024])for(const t of [.09,.64]){
-    const [a,y,z]=rail(x*b,t,.005)
-    cyl(p,m.rim,a,y,z,.011,.01,8,'x')
-   }
+  surface(p,blue,120,20,(u,v)=>rail(mix(-5.2,5.2,u),v),s>0,5)
+  for(const b of sides)for(const [lo,hi] of [[.023,1.029],[1.054,1.977],[2.43,3.54],[3.58,4.66],[4.70,5.804]]){
+   surface(p,filter,1,11,(u,v)=>rail(b*mix(lo,hi,u),.10+.55*v,.007),s*b<0)
   }
  }
 }
@@ -125,13 +128,16 @@ function canopy(p,blue,m){
  for(const s of sides){
   const xAt=(u,v)=>s*sideTop(v)[0]*Math.sin(u*pi*.5)
   surface(p,blue,48,20,(u,v)=>cap(xAt(u,v),v))
-  surface(p,blue,5,20,(u,v)=>{
+  surface(p,blue,32,20,(u,v)=>{
    const [x,y]=sideTop(v),z=cap(x,v)[2]
-   return [s*x,y,mix(z,-5.199,u)]
+   const end=mix(z,-5.2,u)
+   return [s*x,y+cabLift(v)*cabBlend(end),end]
   })
-  surface(p,blue,48,8,(u,v)=>{
+  surface(p,blue,48,32,(u,v)=>{
    const [x,y,z]=cap(xAt(u,1),1)
-   return [x,mix(y,3.762,T.MathUtils.smoothstep(v,0,.49)),mix(z,-5.199,v)]
+   const end=mix(z,-5.2,v)
+   const h=3.761+cabLift(1)*cabBlend(end)+(y-3.761-cabLift(1))*T.MathUtils.smoothstep(-end,5.86,7.02)
+   return [x,h,end]
   })
   const seal=both(m.rubber)
   surface(p,seal,36,1,(u,v)=>{
@@ -142,7 +148,7 @@ function canopy(p,blue,m){
   box(p,m.rubber,s*(width+.002),edge-.01,(line-5.824)/2,.009,.019,-line-5.824,.003)
   surface(p,seal,1,16,(u,v)=>{
     const [x,y]=sideTop(v)
-    return [s*(x+.002),y+.002,-7.226+.203*v+.009*u]
+    return [s*(x+.002),y+cabLift(v)+.003,-7.226+.161*v+.009*u]
   })
  }
 }

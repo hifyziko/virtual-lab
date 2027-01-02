@@ -46,14 +46,22 @@ export function train(scene,m,camera){
  })
  const pc=group(root)
  const service=laptop(pc,m)
- const bulb=new T.PointLight(0xffefd7,1.6,4.6,2)
+ // Mount lights under the diffusers in train/hall.js, independent of the eye.
+ function ceilingLight(z,range){
+   const source=new T.PointLight(0xffefd7,0,range,2)
+   source.position.set(0,3.52,z)
+   root.add(source)
+   return source
+ }
+ const aisleLights=Array.from({length:7},(_,i)=>ceilingLight((i-3)*1.526,2.95))
+ const cabLights=ends.map(end=>ceilingLight(end*6.32,3.4))
  const glare=new T.PointLight(0x5bcaff,.23,1.6,2);glare.position.set(-.86,2.60,-5.81)
  const lamps=ends.map(end=>{
    const l=new T.SpotLight(0xe8f7ff,0,57,.365,.54,1.65)
    l.position.set(0,2.22,end*8.46);l.target.position.set(.22,.24,27*end);root.add(l,l.target)
    return l
  })
- root.add(bulb,glare)
+ root.add(glare)
  let prev=false
  function cut(enabled){
    if(prev===enabled)return
@@ -154,9 +162,9 @@ export function train(scene,m,camera){
      }
    }
    room.update(s,dt);service(s)
-   bulb.position.set(0,3.52,near>4.9?Math.sign(cp.z)*6.32:T.MathUtils.clamp(cp.z,-4.24,4.24))
    glare.intensity=!s.damage.laptop&&outsideDistance<15?.23:0
-   bulb.intensity=outsideDistance>=15?0:near<5.2?((s.machineLight??s.cabin)?3.34:.13):s.cabin?(near>4.9?4.7:3.34):.08
+   for(const light of aisleLights)light.intensity=(s.machineLight??s.cabin)?2.05:.065
+   for(const light of cabLights)light.intensity=s.cabin?1.55:.04
    lamp.color.set(0xfff6df).multiplyScalar(s.cabin?3.5:.04)
    flood.color.set(0xfff5dc).multiplyScalar(s.head?9:.04)
    for(const l of lamps)l.intensity=s.head?229:0

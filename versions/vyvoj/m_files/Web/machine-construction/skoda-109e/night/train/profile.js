@@ -23,12 +23,18 @@ export function sideTop(t){
  const a=t*Math.PI/2
  return [width-.317*(1-Math.cos(a))-.102*t**1.67,top(width)+(3.761-top(width))*Math.sin(a)]
 }
+// Odhad podle bokorysu 109E. Plynulý přechod k vaně sběrače.
+export const cabLift=t=>.058*Math.sin(t*Math.PI/2)
+export function cabBlend(z){
+ const t=Math.max(0,Math.min(1,(Math.abs(z)-5.83)/.51))
+ return t*t*(3-2*t)
+}
 export function cap(x,t,lift=0){
  const a=t*Math.PI/2,[w,h]=sideTop(t)
  const u=x*width/w,y0=top(u)
  const edge=top(width)
- const y=h+(y0-edge)*(1-Math.sin(a))+.083*(1-(x/w)**2)*Math.sin(a)
- const z=depth(y0)-curve(u)-.092*Math.sin(a)-.365*(1-Math.cos(a))
+ const y=h+(y0-edge)*(1-Math.sin(a))+cabLift(t)+.054*(1-(x/w)**2)*Math.sin(a)
+ const z=depth(y0)-curve(u)-.092*Math.sin(a)-.323*(1-Math.cos(a))
  return [x,y+lift*Math.sin(a),-z-lift*Math.cos(a)]
 }
 export function halfPane(v){
