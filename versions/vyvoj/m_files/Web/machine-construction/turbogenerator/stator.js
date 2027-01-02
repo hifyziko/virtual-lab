@@ -2,23 +2,20 @@ import {statorCore} from './core.js'
 
 export function stationary(tools){
  const {T,tau,lod,put,box,radial,cyl,ring,tube}=tools
- const slots=48,pitch=tau/slots,turn=[]
+ const slots=48,pitch=tau/slots,turn=[],ends=[]
  statorCore(tools,slots)
+ inlet(tools)
 
  for(const s of [-1,1]){
   ring('cage','inner',s*3.171,.39,1.416,1.596)
   ring('cage','steel',s*3.378,.024,1.218,1.578)
   ring('braces','resin',s*3.424,.062,1.227,1.542)
+  supports(tools,s)
   for(let i=0;i<24;i++){
    const t=tau*i/24
    radial('cage','dark',s*3.174,1.598,t,.196,.006,.076,.008)
    radial('cage','ins',s*3.174,1.604,t,.162,.005,.041)
-   cyl('braces','steel',s*3.475,1.439*Math.cos(t),1.439*Math.sin(t),.046,.048,null,6)
-   radial('braces','inner',s*3.84,1.329,t,.784,.074,.066,.013)
-   radial('braces','tie',s*4.18,1.274,t,.104,.154,.088,.018)
-   cyl('braces','steel',s*4.248,1.284*Math.cos(t),1.284*Math.sin(t),.028,.04,null,6)
   }
-  for(const x of [3.597,3.966,4.147])ring('braces','inner',s*x,.065,1.214,1.296)
   ring('braces','inner',s*4.28,.071,.718,.804)
  }
  for(let i=-4;i<=4;i++){
@@ -146,6 +143,11 @@ export function stationary(tools){
     end+k,end+n,end+k+length,end+n,end+n+length,end+k+length)
   }
 
+  ends.push([0,copper.length-24].map(offset=>{
+   const v=new T.Vector3()
+   for(let j=0;j<8;j++)v.add(new T.Vector3().fromArray(copper,offset+j*3))
+   return v.multiplyScalar(.125)
+  }))
   copper.push(...copper.slice(0,24),...copper.slice(-24))
   for(let k=1;k<7;k++)metal.push(length,length+k+1,length+k,length+8,length+8+k,length+9+k)
   function sweep(material,vertices,faces){
@@ -190,5 +192,70 @@ export function stationary(tools){
    radial('braces','inner',s*4.232,.855,t+.026,.101,.112,.069,.012)
   }
  }
+ connect(tools,ends)
  return turn
+}
+
+function supports({T,put,radial,cyl,ring,tau,lod},s){
+ const shape=new T.Shape()
+ shape.moveTo(3.453,1.444)
+ shape.lineTo(3.58,1.444)
+ for(let j=0;j<7;j++){
+  const x=3.58+j*.098
+  shape.quadraticCurveTo(x+.049,1.407,x+.098,1.444)
+ }
+ for(const [x,r] of [[4.33,1.424],[4.36,1.39],[4.36,1.20],[4.27,1.188],[4.10,1.189],[3.92,1.176],[3.76,1.14],[3.59,1.066],[3.456,1.004],[3.453,1.444]])shape.lineTo(x,r)
+ for(const x of [3.538,3.664,3.794,4.058,4.192,4.294]){
+  const h=new T.Path()
+  h.absarc(x,1.365,x===4.294?.025:.015,0,tau,true)
+  shape.holes.push(h)
+ }
+ const slot=new T.Path()
+ slot.moveTo(3.846,1.229);slot.lineTo(3.846,1.388);slot.lineTo(4.012,1.388);slot.lineTo(4.012,1.229);slot.closePath()
+ shape.holes.push(slot)
+ const plate=new T.ExtrudeGeometry(shape,{depth:.054,bevelEnabled:false,curveSegments:lod?5:9})
+ plate.translate(0,0,-.027)
+ if(s<0)plate.rotateY(Math.PI)
+ for(let j=0;j<24;j++){
+  const a=j*tau/24
+  put('braces','support',plate.clone(),0,0,0,a)
+  radial('braces','support',s*3.48,1.39,a,.054,.231,.155,.006)
+  for(const d of [-.043,.043])cyl('braces','steel',s*3.526,1.412*Math.cos(a+d),1.412*Math.sin(a+d),.022,.042,null,6)
+  radial('braces','support',s*4.284,1.182,a,.105,.065,.09,.006)
+  cyl('braces','steel',s*4.363,1.257*Math.cos(a),1.257*Math.sin(a),.024,.028,null,6)
+ }
+ for(let i=0;i<4;i++)ring('braces','ivory',s*(3.87+i*.039),.037,1.235,1.365)
+}
+
+function inlet({T,tau,put,box,lod}){
+ const face=new T.Shape()
+ face.moveTo(-.26,-.143);face.lineTo(.26,-.143);face.lineTo(.26,.143);face.lineTo(-.26,.143);face.closePath()
+ for(const x of [-.108,.108]){
+  const h=new T.Path()
+  h.absellipse(x,0,.068,.084,0,tau,true,0)
+  face.holes.push(h)
+ }
+ const plate=new T.ExtrudeGeometry(face,{depth:.041,bevelEnabled:false,curveSegments:lod?12:24})
+ plate.translate(0,0,1.49)
+ put('cage','inner',plate,.3595,0,0,tau/48)
+ for(const x of [.106,.613])box('cage','inner',x,-.197,1.471,.026,.29,.098,tau/48)
+}
+
+function connect({T,put,lod,radial},ends){
+ const pt=(x,r,a)=>new T.Vector3(-x,r*Math.cos(a),r*Math.sin(a))
+ for(const [inner,outer] of ends){
+  const u=Math.atan2(inner.z,inner.y),v=Math.atan2(outer.z,outer.y)
+  const lo=Math.hypot(inner.y,inner.z),hi=Math.hypot(outer.y,outer.z)
+  const points=[pt(4.328,lo,u),pt(4.372,lo,u),pt(4.412,lo+.018,u),
+   pt(4.423,(lo+hi)/2,u+Math.atan2(Math.sin(v-u),Math.cos(v-u))/2),
+   pt(4.412,hi-.018,v),pt(4.372,hi,v),pt(4.328,hi,v)]
+  const path=new T.CatmullRomCurve3(points)
+  const bend=(part,material,r)=>put(part,material,new T.TubeGeometry(path,lod?16:30,r,lod?10:16))
+  bend('bars','statorCopper',.029)
+  bend('insulation','resin',.035)
+  for(const [r,a] of [[lo,u],[hi,v]]){
+   radial('bars','statorCopper',-4.313,r,a,.069,.069,.071,.007)
+   radial('insulation','tie',-4.32,r,a,.076,.078,.079,.006)
+  }
+ }
 }

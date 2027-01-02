@@ -14,7 +14,7 @@ export function assembly(lod,splitEnds=false){
  const palette={
   shell:[0x829398,.27,.39],rib:[0x9ca9aa,.24,.42],lip:[0x596a70,.42,.33],inner:[0xc5c9b5,.13,.39],
   channel:[0x45231a,.42,.55],spacer:[0xd0a457,.17,.48],wrap:[0xe5b537,.10,.46],lace:[0xfdf6d9,.08,.56],
-  statorCopper:[0xd4763b,.56,.32],ivory:[0xe2debe,.11,.4],tie:[0xb8b497,.15,.46],resin:[0x874838,.22,.38],ins:[0x544539,.28,.4],
+  support:[0x638962,.17,.48],statorCopper:[0xd4763b,.56,.32],ivory:[0xe2debe,.11,.4],tie:[0xb8b497,.15,.46],resin:[0x874838,.22,.38],ins:[0x544539,.28,.4],
   packet:[0x242a2d,1,.48],lamination:[0x505b5e,.71,.39],bright:[0xc0caca,.86,.27],steel:[0x868f93,.82,.33],gun:[0x414951,.74,.34],
   dark:[0x191f23,.3,.49],wire:[0xad552a,.67,.34],bronze:[0xad8051,.71,.32],band:[0xa0a4a4,.83,.26]
  }

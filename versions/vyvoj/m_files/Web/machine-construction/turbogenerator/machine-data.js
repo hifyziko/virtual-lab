@@ -109,12 +109,21 @@ window.MachineGeometry=function(){
  const winding=G.bars.clone()
 
  study('winding',text('Vinutí statoru','Stator winding'),
-  text('Měď všech cívek bez izolace. Na jednom čele jsou volné konce, na druhém se obě strany cívky spojují.','All stator coils without insulation. One end shows the free terminals. The two sides of each turn join at the other end.'),winding)
+  text('Na čele vinutí jsou měděné oblouky a hlavice tyčí. Model ukazuje vnější tvar spojek. Zapojení do fází není zakreslené.','The end winding shows the external shape of the copper bends and bar heads. Phase connections are omitted.'),winding)
+ detail('links',text('Čelní spojky','End connections'),
+  text('Na koncích tyčí jsou nasazené hlavice s měděnými oblouky. V pohledu Opěry čel jsou vidět i izolační kryty.','Copper bends fit into the bar heads. Select End supports to see the insulating covers.'),
+  ['bars'],[-4.31,.24,.99],[-1,.11,.44],.85)
+ detail('supports',text('Opěry čel','End supports'),
+  text('Zelené opěry kotví koš vinutí k čelnímu prstenci. Všimni si světlého pásu v otvorech opěr.','The green brackets anchor the winding basket to the end ring. Notice the pale band through the brackets.'),
+  ['braces','bars','insulation','cage'],[-3.92,.24,1.26],[-.37,.57,1],1.29)
+ detail('inlet',text('Vstup vodíku','Hydrogen inlet'),
+  text('Pod radiálními kanály je dvojice otvorů v zapuštěné desce. Vnitřní rozvod vodíku je vynechán.','A recessed plate below the radial ducts has two openings. The internal hydrogen circuit is omitted.'),
+  ['core','cage','bars','insulation'],[.3595,-.116,1.48],[-.18,-.116,1],.93)
  detail('ducts',text('Radiální kanály','Radial ducts'),
   text('V okně vnitřní kostry jsou vidět ústí kanálů mezi pakety plechů. Mezerami kolem rozpěrek prochází chladicí vodík. Rozteč je přibližná.','Look through the frame opening to see the gaps between lamination packets. Cooling hydrogen passes around the spacers. The pitch is approximate.'),
   ['core','cage','insulation','bars'],[.3595,.54,1.30],[-.305,.505,1],.66)
  study('turn',text('Jeden závit statoru','Single stator turn'),
-  text('Od jednoho volného konce sleduj tyč až ke spojení na protějším čele. Druhou drážkou se závit vrací. Zapojení do fází je vynechané.','Follow one bar from its free end to the connection at the far end. The other side returns through a different slot. Phase connections are omitted.'),singleTurn)
+  text('Od jednoho volného konce sleduj tyč až ke spojení na protějším čele. Druhou drážkou se závit vrací. Spojky uvidíš v pohledu Vinutí statoru.','Follow one bar from its free end to the connection at the far end. The other side returns through a different slot. Select Stator winding to see the links.'),singleTurn)
  detail('ties',text('Převazy čel','End ties'),
   text('Sleduj světlé převazy mezi sousedními tyčemi a žluté pásky na izolaci v ohybu.','Look for the pale ties between adjacent bars and the yellow tape on the bends.'),
   ['core','insulation','bars','braces'],[3.57,.694,.316],[1,-.616,-.312],.76)
@@ -132,9 +141,8 @@ window.MachineGeometry=function(){
  window.MachineCallouts={terms,models:{[folder]:bindings}}
  return {title:text('Turbogenerátor','Turbogenerator'),
   intro:text('Odkrývej vrstvy od kostry až k hřídeli.','Reveal the layers from the housing down to the shaft.'),
-  lesson:text('V nabídce Zobrazit zvol Radiální kanály a porovnej mezery mezi pakety s podélným řezem. V detailu Jeden závit statoru sleduj obě strany jedné cívky. V Odkrývání přejdi z Izolace na Vinutí. V nabídce Zobrazit můžeš prohlédnout celé Vinutí statoru bez rotoru. Sleduj, kde tyče vystupují z drážek a jak jsou na čelech svázané. V nabídce Zobrazit zvol Převazy čel. Potom přejdi na Rotor a porovnej zakrytá čela s pohledem Vložky pod bandáží. V podélném řezu najdi vzduchovou mezeru mezi rotorem a statorem. Rozměry a počty prvků jsou přibližné.',
-  'Select Radial ducts to see the gaps between packets. Follow the two sides in Single stator turn. Move Reveal from Insulation to Windings. Select Stator winding to inspect the copper without the rotor. Select End ties to see how they are braced. Switch to Rotor and compare the covered ends with End spacers. Locate the air gap in the longitudinal section. Dimensions and counts are approximate.'),
+  lesson:text('Porovnej Čelní spojky s pohledem Opěry čel. Najdi dvojici otvorů v pohledu Vstup vodíku. V nabídce Zobrazit zvol Radiální kanály a porovnej mezery mezi pakety s podélným řezem. V detailu Jeden závit statoru sleduj obě strany jedné cívky. V Odkrývání přejdi z Izolace na Vinutí. V nabídce Zobrazit můžeš prohlédnout celé Vinutí statoru bez rotoru. Sleduj, kde tyče vystupují z drážek a jak jsou na čelech svázané. V nabídce Zobrazit zvol Převazy čel. Potom přejdi na Rotor a porovnej zakrytá čela s pohledem Vložky pod bandáží. V podélném řezu najdi vzduchovou mezeru mezi rotorem a statorem. Rozměry a počty prvků jsou přibližné.',
+  'Compare End connections with End supports. Find the two openings in Hydrogen inlet. Select Radial ducts to see the gaps between packets. Follow the two sides in Single stator turn. Move Reveal from Insulation to Windings. Select Stator winding to inspect the copper without the rotor. Select End ties to see how they are braced. Switch to Rotor and compare the covered ends with End spacers. Locate the air gap in the longitudinal section. Dimensions and counts are approximate.'),
   parts,studies,revealOrder,axis:[1,0,0],center:[0,0,0],initialView:[2.24,.29],fieldOfView:29,
   fitToParts:true,studioFinish:true,stableMobileCanvas:true,initialMode:'all',hasSection:true,cutPlane}
 }
-
