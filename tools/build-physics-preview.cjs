@@ -66,12 +66,13 @@ if(visual){
   'ml4550.webp', 'skoda-109e.webp', 'lipno-i.webp',
   'hydrogenerator.webp',
   'ag10.webp',
-  'stavba-statoru.webp',
+  'stavba-statoru.webp', 'turbogenerator.jpg',
   'tvv-200.webp',
   'prius-iv.webp',
   'dynamometr.webp', 'dynamo.webp', 'dc-megawatt.webp', 'transformator.webp', 'am1.webp', 'am2.webp', 'am3.webp', 'asynchronni.webp', 'bldc-1404.webp', 'bldc-ciag.webp', 'hero.webp', 'ipmsm-prius.webp', 'my1016.webp', 'spmsm.webp', 'vinuty-rotor.webp', 'vynikle-poly.webp'
  ])fs.copyFileSync(path.join(dir,'obrazy',image),path.join(catalog,'obrazy',image));
  for(const asset of ['hud.js','hud.css','callouts.js'])fs.copyFileSync(path.join(dir,asset),path.join(catalog,asset));
+
  // Independent hydraulic unit with an offline Three.js viewer.
  require(path.join(dir,'skoda-109e/build.cjs'))(path.join(dir,'skoda-109e'),path.join(catalog,'skoda-109e'));
  require(path.join(dir,'lipno-i/build.cjs'))(path.join(dir,'lipno-i'),path.join(catalog,'lipno-i'));
@@ -132,6 +133,7 @@ if(visual){
    fs.writeFileSync(path.join(place,name),data);
   }
  }
+ require(path.join(dir,'turbogenerator/build.cjs'))(path.join(dir,'turbogenerator'),path.join(catalog,'turbogenerator'));
 }
 fs.writeFileSync(path.join(dest,'web/index.html'),html);
 fs.mkdirSync(path.join(dest,'preview-source'),{recursive:true});

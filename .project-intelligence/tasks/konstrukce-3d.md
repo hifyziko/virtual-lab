@@ -146,3 +146,7 @@ Při výkladu postup od přítoku přes oběžné kolo po hřídeli k buzenému 
 Ověřeno přes node tools/test-hydrogenerator.cjs pro aktualni i unikovky-nahled v Chrome offline při 1440 × 900 a 390 × 844 s dotykem. Průchod kartou, ovládání a výklad, přichycení a uvolnění posuvníku, rozložení, pól, turbína, změna otevření, pauza, průhlednost věnce, pohled zdola, anglické rozhraní a návrat do skupiny. Sestavení a kontrola shody telefonní kopie pro 613 souborů prošly. Dotyk ověřen v emulaci, fyzický telefon netestován.
 
 Při rozlišení monitoru 3840 × 2160 se vykresluje samotná plocha modelu. Panel, navigace a popisky se zvětšují podle volného místa. V Chromu ověřeny velikosti plátna a ovládání při měřítku 100 % a 150 % u hydrogenerátoru, Lipna I a asynchronního motoru. Testy proběhly se softwarovým WebGL, bez měření rychlosti na fyzickém monitoru. Telefonní kopie souhlasí pro 617 souborů.
+
+## Turbogenerátor s jednozávitovým vinutím
+
+Galerie web/konstrukce/turbogenerator/ používá zdroje v versions/vyvoj/m_files/Web/machine-construction/turbogenerator/. Sestavu vytváří assembly v model.js, popisy a odkrývání jsou v machine-data.js. Počet paketů a krok vinutí jsou přibližné. Ověřit volby Vinutí statoru, Jeden závit statoru, Radiální kanály a přechod Izolace → Vinutí. Exporty celku, statoru a rotoru jsou soukromé. Do veřejného repozitáře ani webu nepatří hotové GLB, ZIP ani ovládání exportu, včetně Lipna.

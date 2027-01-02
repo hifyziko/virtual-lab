@@ -77,7 +77,7 @@ function filletPlate(w,h,d,r){
  return new T.ExtrudeGeometry(s,{depth:d-.018,bevelThickness:.009,bevelSize:.009,bevelSegments:3,curveSegments:12}).translate(0,0,-d/2+.009);
 }
 const shaft=(r,a,b,c)=>cylinder(c,r,b-a,[matrix((a+b)/2)]);
-// Axial sections are traced from the cutaway at 0:02 and 1:57.
+// Axial sections of the machine.
 // Each profile runs from the outer surface back along the bore.
 function revolve(profile,color,placements,start=0,sweep=tau){
  const points=profile.map(([x,r])=>new T.Vector2(r,x));
@@ -331,7 +331,7 @@ for(const s of [-1,1]){
  mesh(blade,0x9caabb,round(20));
 }
 begin('guide','Vstupní hrdla a pevné lopatky','Zaoblené hrdlo vede plyn k oběžnému kolu. Vnější věnec lopatek je upevněný na čele statoru a při otáčení hřídele stojí.','housing',[0,0,0]);
-// Rolled inlet lip, annular end baffle and stationary vanes, visible at 0:05.
+// Rolled inlet lip, annular end baffle and stationary vanes.
 const lip=[[3.46,.635],[3.58,.635]];
 for(let j=0;j<=32;j++){
  const a=j*pi/32;

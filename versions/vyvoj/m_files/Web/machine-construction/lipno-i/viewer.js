@@ -3,7 +3,7 @@ import {studioPass} from './studio.js'
 import * as T from 'three'
 import {OrbitControls} from './vendor/OrbitControls.js'
 import {lightRig,finish} from './finish.js'
-import {GLTFExporter} from './vendor/GLTFExporter.js'
+
 import {assembly,names,moving} from './model.js'
 const $=s=>document.getElementById(s), stage=$('stage'),canvas=document.querySelector('canvas'),scene=new T.Scene()
 // Geometry uses the multisampled target in studioPass, the final pass is a quad.
@@ -427,7 +427,7 @@ function recreate(){
  const remember=colouring;colouring=false;recolour();colouring=remember
  for(const m of [model,other])if(m){scene.remove(m.root);m.flow?.dispose();m.dispose()}
  other=null
- $('splitLabels').hidden=!split;$('gateN').disabled=split;$('glb').disabled=split;$('tags').disabled=split
+ $('splitLabels').hidden=!split;$('gateN').disabled=split;$('tags').disabled=split
  if(split){
   other=assembly({lod:$('lod').selectedIndex,historical:true,gateN:24,runnerN:+$('runnerN').value})
   other.flow=tracers(other);scene.add(other.root)
@@ -500,19 +500,10 @@ canvas.ondblclick=e=>{
  const hit=a.intersectObjects(parts,false).find(o=>!$('cut').selectedIndex||plane.distanceToPoint(o.point)>=0)
  if(hit)orbit(cam,hit.point,dir(),height()*.55)
 }
-async function exportGLB(){
- const data=await new GLTFExporter().parseAsync(model.root,{binary:true,onlyVisible:true})
- return data
-}
-$('glb').onclick=async()=>{
- play(false);$('glb').disabled=true
- try{const data=await exportGLB(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'model/gltf-binary'}));a.download='Lipno-'+$('unit').value+'-'+(preset+1)+'.glb';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
- catch(e){$('status').textContent=e.message}finally{$('glb').disabled=false}
-}
 new ResizeObserver(fit).observe(stage);window.addEventListener('resize',fit);fit()
 const opts=new URLSearchParams(location.search);const requested=Number(location.hash.slice(1));if(requested>=1&&requested<=views.length)preset=requested-1
 recreate()
-window.tg={get model(){return model},get other(){return other},mode,get water(){return water},get camera(){return cam},get target(){return ctrl.target},views,select,gate,explode,render,section,show,orbit,exportGLB,r,scene,play,recreate,get preset(){return preset}}
+window.tg={get model(){return model},get other(){return other},mode,get water(){return water},get camera(){return cam},get target(){return ctrl.target},views,select,gate,explode,render,section,show,orbit,r,scene,play,recreate,get preset(){return preset}}
 requestAnimationFrame(loop)
 
 if(opts.has('compare'))mode(2)

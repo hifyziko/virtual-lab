@@ -535,6 +535,7 @@
 !/versions/vyvoj/m_files/Web/machine-construction/obrazy/spmsm.webp
 !/versions/vyvoj/m_files/Web/machine-construction/obrazy/stavba-statoru.webp
 !/versions/vyvoj/m_files/Web/machine-construction/obrazy/transformator.webp
+!/versions/vyvoj/m_files/Web/machine-construction/obrazy/turbogenerator.jpg
 !/versions/vyvoj/m_files/Web/machine-construction/obrazy/tvv-200.webp
 !/versions/vyvoj/m_files/Web/machine-construction/obrazy/vinuty-rotor.webp
 !/versions/vyvoj/m_files/Web/machine-construction/obrazy/vynikle-poly.webp
@@ -598,6 +599,15 @@
 !/versions/vyvoj/m_files/Web/machine-construction/transformator/index.html
 !/versions/vyvoj/m_files/Web/machine-construction/transformator/model.js
 !/versions/vyvoj/m_files/Web/machine-construction/transformator/viewer.js
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/ZDROJE.html
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/build.cjs
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/casing.js
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/coil.js
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/core.js
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/machine-data.js
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/model.js
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/rotor.js
+!/versions/vyvoj/m_files/Web/machine-construction/turbogenerator/stator.js
 !/versions/vyvoj/m_files/Web/machine-construction/tvv-200/ZDROJE.html
 !/versions/vyvoj/m_files/Web/machine-construction/tvv-200/controls.css
 !/versions/vyvoj/m_files/Web/machine-construction/tvv-200/machine-data.js
